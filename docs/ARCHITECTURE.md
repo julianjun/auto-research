@@ -1,0 +1,220 @@
+# Research Harness 架构设计（ARCHITECTURE）
+
+> 一句话定位：**一个“强 Baseline 复现 → 细粒度诊断 → 最小探针 → 证据锚定的 Idea → 方法学闭环”的科研操作系统**，
+> 让 Antigravity（Neon/Hydrogen）与 Codex（Astra/Sol）在同一个课题目录里各司其职、互相制衡，
+> 并且**每一个 Idea 都能沿着证据链追溯回“哪个实验、哪个现象、哪篇论文”**。
+
+ARIS `main` 仅作为参考（插件封装、`codex exec` 桥接、反幻觉核验、扁平软链安装）。本项目不继承它的 80+ 技能，
+而是重新设计为 **12 个职责正交的 Skill + 1 个零依赖 CLI（`rh`）**。
+
+---
+
+## 1. 设计原则（从真实顶会经验提炼，而非口号）
+
+| 原则 | 来源（真实案例） | 在系统中的落地（可执行门禁） |
+|---|---|---|
+| 强 Baseline 先复现、绝不压低 | 何恺明组“前六个月先复现”“MAE 把 baseline 复现得比原文还好”；郭必扬：复现不上原文数字的数据集直接放弃 | `baseline-audit` + `rh gate baseline`：没有 `config_alignment.md`、未达容差、未经人类确认的适配改动 → 不得作为对比基准 |
+| 痛点来自多 Baseline 的系统性失败 | HorusEye：多种去噪方法在同一数据上全部失效 → 追问 log-Poisson 假设 | `diagnose-failures`：切片诊断 → `OBS` 记录；≥2 个 Baseline 同切片失效 → 强制“隐含假设追问” |
+| 先量化验证假设，再设计方法 | HorusEye 用 PCC/SCC/MI 量化“层内连续、层间不连续”；何恺明回到无雾图像库统计验证 Dark Channel | `H` 假设卡必须写“验证该假设的统计量”；`probe-loop` 先测假设再改模型 |
+| 不信长期假设、尽早最小实验 | LatentLens：“never trust long-held assumptions… test simplest assumptions early” | Probe 默认最小成本：手工规则 / Oracle / 简单替换（郭必扬“人工构造什么，就让模型学什么”） |
+| 用实验裁判，不靠辩论 | 邓明扬：“很多 research 问题并不是通过讨论就能得出答案…更重要的是去试” | Neon×Astra 分歧最多 2 轮，未决的事实性分歧自动转成裁判 Probe |
+| 一到两个研究问题，不是五个 | AURORA：“one (or maybe two) clear research question… not five” | `project.md` 的 `research_questions` 最多 2 条，`rh gate charter` 检查 |
+| 做减法、每条线都必要 | 陆伊炀：恺明“把不起作用的部分都去掉”“图上每一根线、表头每一个字都得是必要的” | `method-design`：每个模块必须 `addresses` 一个 OBS/H；强制逐模块移除消融 |
+| 撞车不慌，矩阵拆解 | 网友案例：横向 query 生成 × 纵向特征聚合，标出已覆盖格 | `collision-rescue`：覆盖矩阵脚本；空格必须**同时**被诊断证据支持，防止“为空而填”的缝合 |
+| 叙事升维 | HorusEye 从“一个去噪应用”升维到“可泛化的修复框架”；ProS 用熟悉任务（CDR）做跳板讲清 UCDR | `method-design` 的“迁移性洞察”字段与审稿人预检 |
+| 实验必须先写目的、后写结论 | 郭必扬：“每次实验前先想清楚目的…结束后马上记录印证了什么” | `rh exp new` 必填 `--purpose`；`rh gate ledger` 统计“复盘债” |
+| 掉点排查先只读 | 网友整合版：“先别修改任何现有代码…先告诉我你发现了什么” | Read-Only First：`call_codex` 审计/排查类调用强制 `read-only`，写权限需要已批准的 Task |
+
+> 甄别说明：`原版整合版.md` 与 `网友1分享.txt` 中的经验（工程规范、prompt 习惯、矩阵拆解）只作为辅助参考；
+> 门禁主要依据何恺明、郭必扬、方恺鹏、AURORA、LatentLens、HorusEye、邓明扬、陆伊炀这些有明确出处的复盘。
+> 例如“空格即创新”的矩阵法本身容易导致缝合怪，所以本系统要求空格必须有诊断证据支撑。
+
+---
+
+## 2. 仓库目录（本项目自身）
+
+```
+bin/rh                     # 零依赖 CLI 启动器（软链到 ~/.local/bin/rh）
+rh/                        # 纯 Python 标准库实现（≥3.9）
+  yamlish.py               #   YAML 子集解析/输出（无 PyYAML 依赖）
+  util.py                  #   路径、原子写、ID 分配、frontmatter、文件锁
+  config.py                #   config/models.yaml + 环境变量覆盖 + 档位解析
+  records.py               #   研究记录：OBS/H/I/D/T 的创建、更新、追溯链（trail）
+  ledger.py                #   实验账本 experiments/EXP-xxx
+  workspace.py             #   init / adopt（接管已有乱目录）/ check（目录卫生）
+  gates.py                 #   charter / baseline / idea / method / ledger 门禁
+  status.py                #   rh status：当前阶段、阻塞决策、下一步建议
+  bridges/                 #   call_agy / call_codex / handoff 契约
+  lit/                     #   arXiv / Semantic Scholar / OpenAlex / DBLP / OpenReview / CrossRef 检索与核验
+  cards.py                 #   方法卡片库 ~/.research-cards
+  drpack.py                #   Deep Research 任务包导出 / 报告解析入库
+  dashboard/               #   http.server 后端 + 单文件前端
+  doctor.py                #   环境自检
+  templates/               #   课题脚手架模板（AGENTS.md、project.md、任务/假设模板）
+  prompts/roles/           #   四个档位的角色卡（注入 handoff request）
+config/models.yaml         # 逻辑档位 → CLI/模型/effort/默认权限
+scripts/bridges/call_agy.py, call_codex.py   # 规范要求的桥接入口（薄封装 rh.bridges）
+scripts/doctor.py, scripts/exp_ledger.py     # 规范要求的入口（薄封装）
+mcp-servers/rh-bridge/     # 可选 MCP 薄封装（复用同一桥接核心）
+agents/antigravity/        # agy 只读审阅 agent 配置（rh-readonly.md）
+skills/<12 个技能>/        # SKILL.md + references/ + scripts/（自包含，无 ../）
+.claude-plugin/ .codex-plugin/ .agents/plugins/   # 三端插件清单
+tools/install.sh           # 扁平软链安装（受管 manifest）
+tests/                     # unittest 全套（Mock CLI）
+```
+
+**为什么是 “CLI + Skill” 两层**：状态读写（账本、记录、门禁、桥接）必须是确定性的代码，
+而不是让模型每次自由发挥；Skill 只负责“在什么时机、以什么标准、调用哪个命令、产出什么”。
+Skill 内部的 `scripts/` 仅放与该技能强相关的纯分析脚本（如切片诊断、覆盖矩阵），保证独立安装零断链。
+
+---
+
+## 3. 课题目录（`rh init` 生成 / 接管）
+
+```
+<课题>/
+  AGENTS.md  GEMINI.md  CLAUDE.md   # 受管区块（<!-- rh:begin --> … <!-- rh:end -->），不覆盖用户原有内容
+  baselines/<name>/                 # 外部 Baseline 代码（只读；改动走 baselines/<name>.patches/ + 记录）
+  src/  configs/  scripts/          # 本项目方法代码 / 声明式配置 / 训练评测诊断入口
+  experiments/EXP-007-small-lesion-probe/
+      meta.json  summary.md  config/  run.log  metrics.json  figures/
+  research/
+      project.md                    # 课题章程（领域、目标会议、≤2 个研究问题、数据、指标、算力）
+      shared.md                     # 全局共识（精简，≤150 行，rh check 会警告）
+      tasks/T003-xxx.md             # 单任务独立记忆 + 执行 Spec（锁定参数、写入范围、验收标准）
+      observations/OBS-002-xxx.md   # 诊断出的现象（证据：EXP 与切片）
+      hypotheses/H004-xxx.md        # 假设 → 最小验证 → 结果 → 归因 → 下一步
+      ideas/I002-xxx.md             # Idea 卡（必须锚定 OBS/H；门禁判定）
+      decisions/D005-xxx.md         # 需要人类拍板的决策（blocking 置顶）
+      baselines/SCOUT.md, <name>/config_alignment.md, <name>/repro.md
+      method/METHOD.md, framework.mmd, EXPERIMENT_PLAN.md
+      lit/L003-xxx/{log.md,results.jsonl}, lit/cards.json, lit/DEEP_RESEARCH_BRIEF.md
+      notes/legacy/                 # 接管时归档的旧笔记
+  scratch/                          # 临时脚本（gitignore），禁止在根目录乱堆
+  .research/                        # 机器状态：handoffs/、adoption 计划与回滚日志、锁、artifacts 注册表
+```
+
+**接管已有乱目录（adopt）**：`rh init --adopt` 只做扫描和分类，写出 `research/ADOPTION_PLAN.md`；
+人类确认后 `rh init --apply-plan` 才执行移动（git 仓库内用 `git mv`），每一步写入回滚日志，`rh init --undo-adoption` 可撤销。
+**权重、数据、实验输出永不移动、永不删除**，只登记到 `.research/artifacts.json`；旧日志可 `rh exp import` 成 `legacy` 实验。
+
+---
+
+## 4. 研究证据链（Research Trail）数据模型
+
+所有记录都是 **Markdown + YAML frontmatter**（人和 AI 都能读，脚本能解析），ID 自动递增、带文件锁防并发冲突。
+
+```
+EXP(repro/diagnosis) ──▶ OBS(现象) ──▶ H(假设) ──▶ EXP(probe) ──▶ H.status=supported
+                                                         │
+CARD(论文卡) ─────────────────────────────────────────────┼──▶ I(Idea) ──▶ gate ──▶ METHOD ──▶ EXP(main/ablation)
+                                                         │
+                         D(人类决策) 贯穿：Baseline 选择 / 协议改动 / Pivot / 大算力实验
+```
+
+| 类型 | 关键字段（frontmatter） |
+|---|---|
+| `OBS` | `source_exps`, `baselines`, `slice`, `metric`, `effect`, `systematic`(≥2 baseline 同向失效), `confidence` |
+| `H` | `statement`, `motivated_by`(OBS/EXP/CARD), `assumption_challenged`, `test_statistic`, `status`(open/testing/supported/refuted/inconclusive/parked), `probes`(EXP), `next`(deepen/reverse/pivot/stop) |
+| `I` | `pain`(OBS), `grounded_by`(H), `assumption`, `mechanism`, `abstraction`(去术语化数学描述), `why_naive_fails`, `transferable_insight`, `nearest_work`(CARD), `verdict`(pending/PURSUE/REFINE/PROBE/ABANDON), `equivalent_work` |
+| `D` | `question`, `status`(open/decided/withdrawn), `blocking`, `options`, `recommendation`, `decided_option`, `decided_by` |
+| `T` | `owner`(档位或 human), `status`, `write_scope`, `locked`(锁定参数), `acceptance`, `related` |
+| `EXP`（meta.json） | `kind`(repro/diagnosis/probe/main/ablation/legacy), `purpose`(必填), `hypothesis`, `baseline`, `compare_to`, `status`(planned/running/succeeded/failed/lost/cancelled/imported), `command`, `params`, `config_snapshot`, `dataset`, `git`(commit/dirty/patch), `metrics.overall`/`metrics.slices`, `artifacts`, `conclusion`(verdict/text/next) |
+
+`rh trail I002` 打印完整证据链；看板“研究链路”视图把它画出来——**任何时候都能回答“我们为什么做这个实验、为什么走到这个 Idea”**。
+
+---
+
+## 5. 12 个核心 Skill（职责正交）
+
+| 阶段 | Skill | 主责档位 | 产物 | 门禁 |
+|---|---|---|---|---|
+| 0 | `workspace-init` | agy_worker / 任意 | 目录、AGENTS.md、project.md、ADOPTION_PLAN | `rh gate charter` |
+| 横向 | `exp-ledger` | codex_coder | EXP 记录、对比、复盘 | `rh gate ledger` |
+| 横向 | `lit-scout` | agy_brain（抽象）+ 脚本 | 三路检索日志、核验结果 | `rh lit check` |
+| 横向 | `method-cards` | agy_worker | 方法卡片（痛点/被挑战假设/数学抽象/失效条件/可迁移模块/复现评分） | 去重、核验状态 |
+| 横向 | `deep-research-pack` | agy_brain | DEEP_RESEARCH_BRIEF.md；ingest 报告 → 卡片 | 引用真伪核验 |
+| A | `baseline-scout` | agy_brain + codex_critic | SCOUT.md（2–3 个强 Baseline 推荐）+ D 决策 | 代码健康度评分 |
+| A | `baseline-audit` | codex_critic（只读）→ codex_coder | config_alignment.md、repro.md | `rh gate baseline` |
+| B | `diagnose-failures` | codex_coder（脚本）+ agy_brain（追问） | 切片报告、Bad Case 画廊、OBS、假设追问 | 系统性失败 → 强制追问 |
+| C | `probe-loop` | agy_brain（设计）+ codex_coder（执行） | H 卡循环、probe EXP；裁判 Probe | 每轮必须落盘 |
+| D | `idea-gate` | agy_brain 提出 × codex_critic 审 | I 卡 verdict、审稿记录 | `rh gate idea` |
+| D | `collision-rescue` | agy_brain + codex_critic | 覆盖矩阵、差异化切口 | 空格需证据支撑 |
+| E | `method-design` | agy_brain + codex_critic | METHOD.md、framework.mmd、EXPERIMENT_PLAN.md | `rh gate method` |
+
+每个 `SKILL.md` ≤ 400 行、< 4,500 tokens（测试强制），细节在各自 `references/`。
+
+---
+
+## 6. 双模型协作与 CLI 互调协议
+
+### 6.1 档位（`config/models.yaml`，Skill 中只出现档位名）
+
+| 档位 | CLI | 默认模型偏好（可被 `agy models` 探测/环境变量覆盖） | effort | 默认权限 |
+|---|---|---|---|---|
+| `agy_brain` | agy | Neon | high | read-only（plan） |
+| `agy_worker` | agy | Hydrogen | high | read-only（需要写卡片时显式 `--write`） |
+| `codex_critic` | codex | Astra（最新） | xhigh | **永远 read-only** |
+| `codex_coder` | codex | Sol（最新） | xhigh | read-only；写权限需 `--task` 指向已批准任务 |
+
+覆盖顺序：命令行 `--model/--effort` > 环境变量 `RH_TIER_<TIER>_MODEL/EFFORT` > 课题 `.research/models.yaml` > 仓库 `config/models.yaml`。
+
+### 6.2 调用
+
+```
+rh call agy   --tier agy_brain    --prompt-file req.md [--files a b] [--task T003] [--resume <handoff>]
+rh call codex --tier codex_critic --prompt "..." --purpose audit
+rh call codex --tier codex_coder  --task T005 --write          # 写权限：任务须 status=approved 且声明 write_scope
+```
+
+- agy：优先 `--input-format stream-json --output-format stream-json`（长提示走 stdin，避开 argv 长度限制），
+  否则回退 `-p … --output-format json`；只读时加 `--mode plan`/`--sandbox`/`--agent rh-readonly`（按 `agy --help` 能力探测）。
+- codex：`codex exec --json --skip-git-repo-check -m <model> -c model_reasoning_effort="xhigh" --sandbox <mode> --output-last-message <path> -`；
+  版本探测 `codex --version`（要求 ≥ 0.154.0，**不依赖已移除的 `codex mcp-server`**）；续接用 `codex exec resume <thread>` 并通过 `-c sandbox_mode=` 重申沙箱。
+- 超时：杀整个进程组；状态 `timeout`，不自动重试。错误降级：CLI 缺失 / 鉴权失败 / 模型不可用 → `status=unavailable`，
+  返回码 3，Skill 按“降级路径”继续（例如由宿主模型自审并在记录中标注 `REVIEW_UNAVAILABLE`），**绝不伪造对方意见**。
+
+### 6.3 Handoff 契约（`.research/handoffs/<id>/`）
+
+| 文件 | 内容 |
+|---|---|
+| `request.md` | 角色卡 + 边界 + 任务 Spec + 用户提示（原样发送的完整提示） |
+| `context_manifest.json` | 引用文件（路径、sha256、大小）、任务 ID、目的、调用方 |
+| `response.md` | 最终回答；若末尾含 ```json 块则另存 `response.json` |
+| `meta.json` | 档位、CLI 版本、解析后的模型、effort、沙箱、argv（不含提示）、起止时间、退出码、状态、thread/conversation id、`changed_files`、`scope_violations` |
+
+### 6.4 Read-Only First（防坑硬约束）
+
+1. `--purpose` 为 `audit|debug|repro|review` 或档位为 `codex_critic` → 强制只读，忽略 `--write`。
+2. 写权限必须 `--task T…`，且任务 frontmatter `status: approved`、`write_scope` 非空；任务正文须包含《配置与假设差异清单》已确认段落。
+3. 写入后用 `git status` 前后对比得到 `changed_files`，越界改动记为 `scope_violations` 并返回码 4，提醒人类审查。
+
+### 6.5 分歧裁判
+
+Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工作）→ Neon 逐条接受/反驳 → 仍有事实性分歧 →
+`rh referee` 生成最小可证伪 Probe（H + 计划中的 EXP），由实验结果裁决。Astra 的 `ABANDON` 必须给出**已核验**的等价已发表工作。
+
+---
+
+## 7. 实验账本与看板
+
+- `rh exp new/run/start/refresh/metrics/close/list/show/compare/import`：
+  运行包装不侵入训练代码（注入 `RH_EXP_ID`/`RH_EXP_DIR`，脚本可选写 `metrics.json`）；`--detach` 后台运行，
+  进程消失且无退出码 → `lost`（服务器断连重启后可识别）。`compare` 先比较**生效参数**差异，再比较指标——掉点排查第一步。
+- 看板 `rh dash`：只读、绑定 127.0.0.1（Windows 浏览器经 `ssh -L 8765:localhost:8765` 访问），
+  视图：①决策队列（置顶）②实验矩阵（行/列/指标透视、基线 Delta 高亮）③运行状态（报错摘要、配置、日志尾部、图片预览）
+  ④研究链路 ⑤任务与 Agent 交接。文件访问白名单 + 路径穿越防护 + 大小上限。
+
+---
+
+## 8. 文献：三路防偷懒检索
+
+| 路线 | 目的 | 最低覆盖（`rh lit check`） |
+|---|---|---|
+| `same-track` | 同赛道最新 Baseline 与经典 | ≥3 个查询、≥2 个数据源、覆盖近 3 年 + 经典 |
+| `failure` | 出现同类失败现象/痛点的文献（可跨任务） | ≥3 个查询，查询中必须包含失败现象描述 |
+| `cross-domain` | 去术语化数学/机制抽象后的跨领域检索 | 必须先写 `--abstraction`，≥2 种不同抽象表述 |
+
+结果统一去重（DOI/arXiv/规范化标题），标注会议档次（OpenAlex `listed_in`、内置会议表）、
+Oral/Spotlight（OpenReview `venue` 字段；未知就是 `unknown`，**不编造**）、Workshop 自动降权。
+核验：404/0 结果 → `unverified`；406/408/429/5xx/网络错误/401/403 → `verify_pending`（不误判幻觉）。
