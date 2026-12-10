@@ -35,9 +35,11 @@ def recent_handoffs(project: Path, n: int = 8) -> List[Dict[str, Any]]:
     return out
 
 
-def compute(project: Path) -> Dict[str, Any]:
+def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
+    """Project status. refresh=False never writes (used by the read-only dashboard)."""
     project = Path(project)
-    ledger.refresh_all(project)
+    if refresh:
+        ledger.refresh_all(project)
     charter = gates.gate_charter(project)
     bverd = _baseline_verdicts(project)
     good_baselines = [k for k, v in bverd.items() if v == "REPRODUCED" or

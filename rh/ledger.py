@@ -126,7 +126,8 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         hypothesis: Optional[str] = None, baseline: Optional[str] = None,
         compare_to: Optional[str] = None, configs: Optional[List[str]] = None,
         params: Optional[Dict[str, Any]] = None, dataset: Optional[str] = None,
-        tags: Optional[List[str]] = None, cwd: Optional[str] = None) -> Dict[str, Any]:
+        tags: Optional[List[str]] = None, cwd: Optional[str] = None,
+        metrics_file: Optional[str] = None) -> Dict[str, Any]:
     if kind not in KINDS:
         raise RHError("kind must be one of %s" % ", ".join(KINDS))
     if not purpose or len(purpose.strip()) < 8:
@@ -166,7 +167,7 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         "env": {"host": platform.node(), "python": platform.python_version(),
                 "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")},
         "owner": os.environ.get("RH_AGENT", "human"),
-        "tags": tags or [], "created": now_iso(), "started": None, "ended": None,
+        "tags": tags or [], "metrics_file": metrics_file, "created": now_iso(), "started": None, "ended": None,
         "pid": None, "exit_code": None, "error_summary": None,
         "metrics": {"overall": {}, "slices": {}}, "artifacts": {"figures": [], "badcases": [], "checkpoints": []},
         "conclusion": None,
@@ -199,8 +200,9 @@ def run(project: Path, exp_id: str, detach: bool = False) -> Dict[str, Any]:
     env = dict(os.environ)
     env.update({"RH_EXP_ID": meta["id"], "RH_EXP_DIR": str(d.resolve()), "RH_PROJECT": str(Path(project).resolve())})
     cwd = (Path(project) / (meta.get("cwd") or ".")).resolve()
-    wrapper = '%s\ncode=$?\necho "$code" > %s\n%s exp refresh %s >/dev/null 2>&1\nexit "$code"\n' % (
-        meta["command"], shlex.quote(str(d / "exit_code")), _rh_cmd(), meta["id"])
+    # the user command runs in its own `bash -c` so even a syntax error still yields an exit code
+    wrapper = 'bash -c %s\ncode=$?\necho "$code" > %s\n%s exp refresh %s >/dev/null 2>&1\nexit "$code"\n' % (
+        shlex.quote(meta["command"]), shlex.quote(str(d / "exit_code")), _rh_cmd(), meta["id"])
     meta.update({"status": "running", "started": now_iso(), "ended": None, "exit_code": None, "error_summary": None})
     log = open(d / "run.log", "ab")
     try:
@@ -296,11 +298,17 @@ def refresh_one(project: Path, exp_id: str) -> Dict[str, Any]:
             meta["ended"] = now_iso()
             if code != 0:
                 meta["error_summary"] = error_summary(d / "run.log")
-            if (d / "metrics.json").is_file():
-                try:
-                    ingest_metrics_file(meta, d / "metrics.json")
-                except RHError as exc:
-                    meta["error_summary"] = (meta.get("error_summary") or "") + "\n[metrics.json] " + str(exc)
+            # $RH_EXP_DIR/metrics.json, plus --metrics-file for code we cannot modify (official baselines)
+            sources = [d / "metrics.json"]
+            if meta.get("metrics_file"):
+                mf = Path(meta["metrics_file"])
+                sources.append(mf if mf.is_absolute() else Path(project) / (meta.get("cwd") or ".") / mf)
+            for src in sources:
+                if src.is_file():
+                    try:
+                        ingest_metrics_file(meta, src)
+                    except RHError as exc:
+                        meta["error_summary"] = (meta.get("error_summary") or "") + "\n[%s] %s" % (src.name, exc)
             save_meta(project, meta)
         elif not _pid_alive(meta.get("pid")):
             meta["status"] = "lost"

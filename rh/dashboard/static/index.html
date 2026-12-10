@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Harness 看板</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --surface-2: #f0f0ee; --border: #e2e2de;
+  --text-primary: #191919; --text-secondary: #666666; --text-tertiary: #8a8a8a;
+  --accent: #257de0;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --div-pos: 37,125,224; --div-neg: 236,70,71; --div-mid: #efefef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --surface-2: #232323; --border: #333333;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7a7a7a;
+    --accent: #338ced; --div-pos: 51,140,237; --div-neg: 235,98,99; --div-mid: #383838;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #111111; --surface-1: #191919; --surface-2: #232323; --border: #333333;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #7a7a7a;
+  --accent: #338ced; --div-pos: 51,140,237; --div-neg: 235,98,99; --div-mid: #383838;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { min-height: 100vh; background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--surface-1); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+header .sub { color: var(--text-secondary); font-size: 12px; }
+nav { display: flex; gap: 4px; margin-left: auto; }
+nav button, .btn { background: none; border: 1px solid transparent; color: var(--text-secondary); padding: 6px 10px; border-radius: 6px; cursor: pointer; font: inherit; }
+nav button[aria-selected="true"] { color: var(--text-primary); background: var(--surface-2); border-color: var(--border); }
+.btn { border-color: var(--border); }
+main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; }
+section[hidden] { display: none; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.card h2 { font-size: 14px; margin: 0 0 10px; font-weight: 600; }
+.muted { color: var(--text-secondary); }
+.small { font-size: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.tile .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .k { color: var(--text-secondary); font-size: 12px; }
+.stages { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); }
+.stage.done { color: var(--text-primary); }
+.stage.done::before { content: "✓ "; color: var(--good); font-weight: 700; }
+.stage.next { border-color: var(--accent); color: var(--text-primary); font-weight: 600; }
+.stage.next::before { content: "→ "; color: var(--accent); }
+.attn { display: grid; gap: 6px; }
+.attn-row { display: grid; grid-template-columns: 110px 90px 1fr; gap: 10px; align-items: start; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
+.attn-row code { font-size: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.good .dot { background: var(--good); } .warning .dot { background: var(--warning); }
+.serious .dot { background: var(--serious); } .critical .dot { background: var(--critical); }
+.neutral .dot { background: var(--text-tertiary); } .info .dot { background: var(--accent); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-weight: 600; font-size: 12px; color: var(--text-secondary); position: sticky; top: 0; background: var(--surface-1); }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+.delta { display: block; font-size: 11px; color: var(--text-secondary); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+select, input[type=search] { font: inherit; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.scroll { overflow: auto; max-height: 62vh; }
+pre { background: var(--surface-2); padding: 10px; border-radius: 8px; overflow: auto; max-height: 360px; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 1000px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+.kv { display: grid; grid-template-columns: 140px 1fr; gap: 4px 10px; font-size: 13px; }
+.kv div:nth-child(odd) { color: var(--text-secondary); }
+.list-item { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; }
+.list-item:hover { background: var(--surface-2); }
+.id { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.thumbs img { max-width: 220px; max-height: 160px; border-radius: 6px; border: 1px solid var(--border); }
+.tree { font-size: 13px; }
+.tree ul { list-style: none; margin: 0; padding-left: 18px; border-left: 1px dashed var(--border); }
+.tree > ul { border-left: none; padding-left: 0; }
+.tree li { margin: 4px 0; }
+.edge { color: var(--text-tertiary); font-size: 11px; margin-right: 4px; }
+.empty { color: var(--text-secondary); padding: 12px 0; }
+.tooltip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12); z-index: 20; display: none; max-width: 360px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <div>
+    <h1 id="title">Research Harness</h1>
+    <div class="sub" id="subtitle">只读看板 · 数据来自 experiments/ 与 research/</div>
+  </div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-tab="overview" aria-selected="true">总览</button>
+    <button role="tab" data-tab="exps">实验矩阵</button>
+    <button role="tab" data-tab="trail">研究链路</button>
+    <button role="tab" data-tab="agents">协作与交接</button>
+    <button role="tab" data-tab="lit">文献</button>
+  </nav>
+  <button class="btn" id="theme" title="切换明暗">◐</button>
+</header>
+<main>
+  <section id="overview">
+    <div class="card"><h2>需要你处理（置顶）</h2><div class="attn" id="attention"></div></div>
+    <div class="card"><h2>研究阶段</h2><div class="stages" id="stages"></div><p class="small muted" id="nexthint"></p></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h2>Baseline 复现状态</h2><div id="baselines"></div></div>
+      <div class="card"><h2>运行中的实验</h2><div id="running"></div></div>
+    </div>
+  </section>
+
+  <section id="exps" hidden>
+    <div class="card">
+      <div class="filters">
+        <input type="search" id="f-text" placeholder="搜索 ID / 标题 / 目的">
+        <select id="f-kind"><option value="">全部类型</option></select>
+        <select id="f-status"><option value="">全部状态</option></select>
+        <select id="f-scope" title="指标范围"><option value="">整体指标</option></select>
+        <label class="small muted">对比基准
+          <select id="f-base"><option value="">各行 compare_to</option></select>
+        </label>
+        <span class="small muted" id="exp-count"></span>
+      </div>
+      <div class="scroll"><table id="exp-table"><thead></thead><tbody></tbody></table></div>
+      <p class="small muted">差值 = 当前行 − 对比基准；▲ 表示变好、▼ 表示变差（loss / error / HD95 等按“越低越好”判断，可在 project.md 的 metric_directions 覆盖）。底色深浅与相对变化幅度成正比。</p>
+    </div>
+    <div class="card" id="exp-detail" hidden></div>
+  </section>
+
+  <section id="trail" hidden>
+    <div class="grid3">
+      <div class="card"><h2>观察 OBS</h2><div id="l-obs"></div></div>
+      <div class="card"><h2>假设 H</h2><div id="l-hyp"></div></div>
+      <div class="card"><h2>Idea</h2><div id="l-idea"></div></div>
+    </div>
+    <div class="card"><h2>决策 D</h2><div id="l-decision"></div></div>
+    <div class="card" id="trail-detail" hidden></div>
+  </section>
+
+  <section id="agents" hidden>
+    <div class="card"><h2>任务（Spec）</h2><div class="scroll"><table id="task-table"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2>跨模型交接记录（.research/handoffs）</h2><div class="scroll"><table id="ho-table"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card" id="ho-detail" hidden></div>
+  </section>
+
+  <section id="lit" hidden>
+    <div class="card"><h2>检索覆盖</h2><div id="lit-cov"></div></div>
+    <div class="card"><h2>检索日志</h2><div class="scroll"><table id="lit-table"><thead></thead><tbody></tbody></table></div></div>
+    <div class="card"><h2>本课题关联的方法卡片</h2><div id="lit-cards"></div></div>
+  </section>
+</main>
+<div class="tooltip" id="tip"></div>
+</div>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+function put(el, ...kids) { el.replaceChildren(...kids.flat().filter((x) => x != null && x !== false)); }
+const api = (p) => fetch(p, { cache: "no-store" }).then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || r.status); return j; }));
+const fileUrl = (p) => "/api/file?path=" + encodeURIComponent(p);
+const fmt = (v) => typeof v === "number" ? (Math.abs(v) >= 100 || Number.isInteger(v) ? String(v) : v.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")) : (v == null ? "" : String(v));
+
+const STATUS = {
+  succeeded: ["good", "成功"], supported: ["good", "支持"], decided: ["good", "已决定"], done: ["good", "完成"], ok: ["good", "ok"],
+  REPRODUCED: ["good", "已复现"], PURSUE: ["good", "PURSUE"], confirmed: ["good", "已确认"], approved: ["info", "已批准"],
+  running: ["info", "运行中"], testing: ["info", "测试中"], in_progress: ["info", "进行中"], review: ["warning", "待验收"],
+  planned: ["neutral", "计划"], open: ["neutral", "开放"], todo: ["neutral", "待批准"], draft: ["neutral", "草稿"], pending: ["neutral", "待定"],
+  imported: ["neutral", "历史导入"], inconclusive: ["warning", "不确定"], PARTIAL: ["warning", "部分复现"], REFINE: ["warning", "REFINE"],
+  PROBE: ["warning", "PROBE"], parked: ["neutral", "搁置"], blocked: ["serious", "受阻"], failed: ["critical", "失败"], lost: ["serious", "丢失"],
+  refuted: ["critical", "被否定"], FAILED: ["critical", "复现失败"], ABANDON: ["critical", "ABANDON"], abandoned: ["critical", "放弃"],
+  timeout: ["serious", "超时"], error: ["critical", "错误"], unavailable: ["serious", "不可用"], scope_violation: ["critical", "越界"],
+  cancelled: ["neutral", "取消"], withdrawn: ["neutral", "撤回"], dismissed: ["neutral", "驳回"], explained: ["good", "已解释"],
+  critical: ["critical", "紧急"], serious: ["serious", "重要"], warning: ["warning", "待办"],
+};
+function pill(s, label) {
+  const [cls, txt] = STATUS[s] || ["neutral", s || "—"];
+  return h("span", { class: "pill " + cls }, h("span", { class: "dot" }), label || txt);
+}
+
+function verdictPill(v, prefix) {
+  const map = { supports: ["supported", "支持"], refutes: ["refuted", "推翻"], inconclusive: ["inconclusive", "不确定"], "n/a": ["neutral", "n/a"] };
+  const [k, t] = map[v] || ["neutral", v];
+  return pill(k, prefix + t);
+}
+let SUMMARY = null, EXPS = null, RESEARCH = null, HANDOFFS = null;
+const tip = $("#tip");
+function showTip(e, text) { tip.textContent = text; tip.style.display = "block"; tip.style.left = Math.min(e.clientX + 12, innerWidth - 380) + "px"; tip.style.top = (e.clientY + 12) + "px"; }
+function hideTip() { tip.style.display = "none"; }
+
+/* ── tabs & theme ─────────────────────────────── */
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+function selectTab(t) {
+  document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-selected", String(x.dataset.tab === t)));
+  document.querySelectorAll("main > section").forEach((s) => (s.hidden = s.id !== t));
+  location.hash = t;
+  load(t);
+}
+$("#theme").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
+  localStorage.setItem("rh-theme", document.documentElement.dataset.theme);
+});
+if (localStorage.getItem("rh-theme")) document.documentElement.dataset.theme = localStorage.getItem("rh-theme");
+
+/* ── overview ─────────────────────────────────── */
+async function loadOverview() {
+  SUMMARY = await api("/api/summary");
+  $("#title").textContent = SUMMARY.title || "(未命名课题)";
+  const m = SUMMARY.meta || {};
+  $("#subtitle").textContent = [m.task, m.domain, (m.target_venues || []).join("/")].filter(Boolean).join(" · ") || SUMMARY.project;
+  const at = $("#attention"); put(at, );
+  if (!SUMMARY.attention.length) at.append(h("div", { class: "empty" }, "没有待你处理的事项。"));
+  const KIND = { decision: "决策", approval: "任务批准", review: "任务验收", violation: "越界改动", lost: "实验丢失", debt: "复盘债" };
+  for (const a of SUMMARY.attention) {
+    at.append(h("div", { class: "attn-row" }, h("div", {}, pill(a.level, KIND[a.kind] || a.kind)),
+      h("div", { class: "id" }, a.id), h("div", {}, h("div", {}, a.title || ""), h("code", { class: "muted" }, a.action))));
+  }
+  const st = $("#stages"); put(st, );
+  const nextKey = SUMMARY.next && SUMMARY.next.key;
+  for (const s of SUMMARY.stages) st.append(h("span", { class: "stage" + (s.done ? " done" : "") + (s.key === nextKey ? " next" : ""), title: s.hint }, s.label));
+  $("#nexthint").textContent = SUMMARY.next ? "下一步：" + SUMMARY.next.hint : "所有阶段已完成。";
+  const c = SUMMARY.counts;
+  const tiles = [["观察 OBS", c.obs], ["假设 H", c.hyp], ["Idea", c.idea], ["实验总数", c.exp], ["运行中", c.exp_running || 0],
+    ["失败/丢失", (c.exp_failed || 0) + (c.exp_lost || 0)], ["待处理事项", SUMMARY.attention.length]];
+  put($("#tiles"), ...tiles.map(([k, v]) => h("div", { class: "tile" }, h("div", { class: "v" }, v), h("div", { class: "k" }, k))));
+  const bl = Object.entries(SUMMARY.baselines || {});
+  put($("#baselines"), bl.length ? h("table", {}, h("tbody", {}, bl.map(([n, v]) => h("tr", {}, h("td", {}, n), h("td", {}, pill(v)))))) : h("div", { class: "empty" }, "还没有 baseline 对齐记录（research/baselines/<name>/config_alignment.md）。"));
+  put($("#running"), SUMMARY.running.length ? h("div", {}, SUMMARY.running.map((r) => h("div", { class: "list-item", onclick: () => { selectTab("exps"); openExp(r.id); } },
+    h("span", { class: "id" }, r.id), r.title, r.pid_state ? pill("lost", r.pid_state === "probably-lost" ? "进程已消失" : "已结束待刷新") : pill("running")))) : h("div", { class: "empty" }, "无。"));
+}
+
+/* ── experiments ──────────────────────────────── */
+function metricOf(row, scope, k) {
+  const m = row.metrics || {};
+  const src = scope ? ((m.slices || {})[scope] || {}) : (m.overall || {});
+  const v = src[k];
+  return typeof v === "number" ? v : (v != null && !isNaN(+v) ? +v : null);
+}
+function deltaCell(v, b, dir, metric) {
+  const td = h("td", { class: "num" }, fmt(v));
+  if (v == null || b == null) return td;
+  const d = v - b;
+  const better = dir === "lower" ? d < 0 : d > 0;
+  const rel = Math.abs(d) / (Math.abs(b) || 1);
+  const alpha = d === 0 ? 0 : Math.min(0.55, 0.12 + rel * 2.2);
+  if (d !== 0) td.style.background = `rgba(var(${better ? "--div-pos" : "--div-neg"}), ${alpha.toFixed(3)})`;
+  td.append(h("span", { class: "delta" }, d === 0 ? "±0" : (better ? "▲ " : "▼ ") + (d > 0 ? "+" : "") + fmt(+d.toFixed(5))));
+  td.addEventListener("mousemove", (e) => showTip(e, `${metric}: ${fmt(v)}  基准 ${fmt(b)}  差值 ${(d > 0 ? "+" : "") + fmt(+d.toFixed(6))}（${(rel * 100).toFixed(1)}%，${dir === "lower" ? "越低越好" : "越高越好"}）`));
+  td.addEventListener("mouseleave", hideTip);
+  return td;
+}
+async function loadExps() {
+  EXPS = await api("/api/experiments");
+  const kinds = [...new Set(EXPS.rows.map((r) => r.kind))], stats = [...new Set(EXPS.rows.map((r) => r.status))];
+  const fill = (sel, vals, first) => { const cur = sel.value; sel.replaceChildren(h("option", { value: "" }, first), ...vals.map((v) => h("option", { value: v }, v))); sel.value = vals.includes(cur) ? cur : ""; };
+  fill($("#f-kind"), kinds, "全部类型"); fill($("#f-status"), stats, "全部状态");
+  fill($("#f-scope"), EXPS.slices, "整体指标");
+  const base = $("#f-base"), cur = base.value;
+  base.replaceChildren(h("option", { value: "" }, "各行 compare_to"), ...EXPS.rows.map((r) => h("option", { value: r.id }, r.id + " " + (r.title || "").slice(0, 24))));
+  base.value = cur;
+  renderExps();
+}
+function renderExps() {
+  const q = $("#f-text").value.trim().toLowerCase(), kind = $("#f-kind").value, stt = $("#f-status").value, scope = $("#f-scope").value, base = $("#f-base").value;
+  const byId = Object.fromEntries(EXPS.rows.map((r) => [r.id, r]));
+  const rows = EXPS.rows.filter((r) => (!kind || r.kind === kind) && (!stt || r.status === stt) &&
+    (!q || [r.id, r.title, r.purpose, r.hypothesis].join(" ").toLowerCase().includes(q)));
+  const metrics = EXPS.metrics.filter((k) => rows.some((r) => metricOf(r, scope, k) != null));
+  put($("#exp-table thead"), h("tr", {}, h("th", {}, "ID"), h("th", {}, "标题"), h("th", {}, "类型"), h("th", {}, "状态"), h("th", {}, "假设"),
+    h("th", {}, "对比"), ...metrics.map((k) => h("th", { class: "num" }, k + (EXPS.directions[k] === "lower" ? " ↓" : " ↑"))), h("th", {}, "结论")));
+  const tb = $("#exp-table tbody"); put(tb, );
+  for (const r of rows) {
+    const refId = base || r.compare_to, ref = refId && refId !== r.id ? byId[refId] : null;
+    const tr = h("tr", { "data-id": r.id, onclick: () => openExp(r.id) },
+      h("td", { class: "id" }, r.id), h("td", {}, r.title || "", r.legacy_path ? h("span", { class: "small muted" }, "  (历史导入)") : null),
+      h("td", {}, r.kind), h("td", {}, r.pid_state === "probably-lost" ? pill("lost", "进程消失") : pill(r.status)), h("td", { class: "id" }, r.hypothesis || ""),
+      h("td", { class: "id" }, ref ? ref.id : ""),
+      ...metrics.map((k) => ref ? deltaCell(metricOf(r, scope, k), metricOf(ref, scope, k), EXPS.directions[k], k) : h("td", { class: "num" }, fmt(metricOf(r, scope, k)))),
+      h("td", { title: r.conclusion_text || "" }, r.verdict ? verdictPill(r.verdict, "") : (["succeeded", "failed", "lost"].includes(r.status) ? pill("warning", "未复盘") : "")));
+    tb.append(tr);
+  }
+  $("#exp-count").textContent = `${rows.length} / ${EXPS.rows.length} 个实验`;
+  if (!rows.length) tb.append(h("tr", {}, h("td", { colspan: 7 + metrics.length, class: "empty" }, "没有实验。用 rh exp new --purpose … 登记第一个实验。")));
+}
+["#f-text", "#f-kind", "#f-status", "#f-scope", "#f-base"].forEach((s) => $(s).addEventListener("input", renderExps));
+
+async function openExp(id) {
+  document.querySelectorAll("#exp-table tr.sel").forEach((x) => x.classList.remove("sel"));
+  const row = document.querySelector(`#exp-table tr[data-id="${CSS.escape(id)}"]`); if (row) row.classList.add("sel");
+  const box = $("#exp-detail"); box.hidden = false; put(box, h("div", { class: "muted" }, "加载中…"));
+  let d; try { d = await api("/api/experiments/" + encodeURIComponent(id)); } catch (e) { put(box, h("div", {}, "加载失败：" + e.message)); return; }
+  const m = d.meta, met = m.metrics || {}, arts = m.artifacts || {};
+  const kv = (pairs) => h("div", { class: "kv" }, pairs.filter(([, v]) => v != null && v !== "").flatMap(([k, v]) => [h("div", {}, k), h("div", {}, v)]));
+  const sliceNames = Object.keys(met.slices || {}), sliceMetrics = [...new Set(sliceNames.flatMap((s) => Object.keys(met.slices[s])))];
+  const imgs = (list) => h("div", { class: "thumbs" }, (list || []).map((p) => {
+    const path = p.startsWith(m._dir) || p.startsWith("experiments/") || p.startsWith("research/") ? p : m._dir + "/" + p;
+    return /\.(png|jpe?g|gif|webp|svg)$/i.test(path) ? h("a", { href: fileUrl(path), target: "_blank" }, h("img", { src: fileUrl(path), alt: path, loading: "lazy" })) : h("a", { href: fileUrl(path), target: "_blank" }, path);
+  }));
+  put(box, 
+    h("h2", {}, `${m.id} · ${m.title}`), h("p", {}, pill(m.status), " ", m.conclusion && m.conclusion.verdict ? verdictPill(m.conclusion.verdict, "判定：") : ""),
+    h("div", { class: "grid2" },
+      h("div", {}, kv([["目的", m.purpose], ["假设", m.hypothesis], ["Baseline", m.baseline], ["对比", m.compare_to], ["命令", m.command ? h("code", {}, m.command) : null],
+        ["Git", m.git && m.git.commit ? `${m.git.branch || ""} @ ${m.git.commit.slice(0, 10)}${m.git.dirty ? "（有未提交改动，patch 已存档）" : ""}` : "（不是 git 仓库，无法追溯代码版本）"],
+        ["数据集", m.dataset ? `${m.dataset.name}${m.dataset.version ? "@" + m.dataset.version : ""}` : null], ["主机/GPU", m.env ? `${m.env.host} · CUDA_VISIBLE_DEVICES=${m.env.cuda_visible_devices ?? "-"}` : null],
+        ["开始/结束", [m.started, m.ended].filter(Boolean).join(" → ")], ["负责人", m.owner], ["历史路径", m.legacy_path]])),
+      h("div", {}, h("h2", {}, "整体指标"), kv(Object.entries(met.overall || {}).map(([k, v]) => [k, fmt(v)])),
+        sliceNames.length ? h("div", {}, h("h2", { style: "margin-top:10px" }, "切片指标"), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "切片"), ...sliceMetrics.map((k) => h("th", { class: "num" }, k)))),
+          h("tbody", {}, sliceNames.map((s) => h("tr", {}, h("td", {}, s), ...sliceMetrics.map((k) => h("td", { class: "num" }, fmt(met.slices[s][k])))))))) : null)),
+    m.conclusion ? h("div", {}, h("h2", { style: "margin-top:12px" }, "结论"), h("p", {}, m.conclusion.text || String(m.conclusion)),
+      m.conclusion.next ? h("p", { class: "muted" }, "下一步：" + m.conclusion.next) : null,
+      h("p", { class: "small muted" }, `${m.conclusion.by || ""} @ ${(m.conclusion.at || "").replace("T", " ").slice(0, 16)}`)) : null,
+    m.error_summary ? h("div", {}, h("h2", { style: "margin-top:12px" }, "错误摘要"), h("pre", {}, m.error_summary)) : null,
+    Object.keys(m.params || {}).length ? h("details", {}, h("summary", {}, `配置参数（${Object.keys(m.params).length}）`), h("pre", {}, Object.entries(m.params).map(([k, v]) => `${k} = ${JSON.stringify(v)}`).join("\n"))) : null,
+    (arts.badcases || []).length ? h("div", {}, h("h2", { style: "margin-top:12px" }, "Bad cases"), imgs(arts.badcases)) : null,
+    (arts.figures || []).length ? h("div", {}, h("h2", { style: "margin-top:12px" }, "图"), imgs(arts.figures)) : null,
+    h("details", { open: m.status === "running" || m.status === "failed" }, h("summary", {}, "日志末尾（run.log）"), h("pre", {}, d.log_tail || "（无日志）")),
+    h("details", {}, h("summary", {}, `文件（${d.files.length}）`), h("div", {}, d.files.map((f) => h("div", {}, h("a", { href: fileUrl(f.path), target: "_blank" }, f.path), h("span", { class: "small muted" }, `  ${(f.size / 1024).toFixed(1)} KB`))))),
+  );
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ── research trail ───────────────────────────── */
+async function loadTrail() {
+  RESEARCH = await api("/api/research");
+  const item = (r, extra) => h("div", { class: "list-item", onclick: () => openRecord(r.id) }, h("span", { class: "id" }, r.id), h("span", { style: "flex:1" }, r.title || ""), extra);
+  const fill = (sel, rows, f) => $(sel).replaceChildren(...(rows.length ? rows.map(f) : [h("div", { class: "empty" }, "暂无")]));
+  fill("#l-obs", RESEARCH.obs, (r) => item(r, h("span", {}, r.systematic ? pill("warning", "系统性") : "", " ", pill(r.status))));
+  fill("#l-hyp", RESEARCH.hyp, (r) => item(r, pill(r.status)));
+  fill("#l-idea", RESEARCH.idea, (r) => item(r, pill(r.verdict || r.status)));
+  fill("#l-decision", RESEARCH.decision, (r) => item(r, h("span", {}, r.blocking && r.status === "open" ? pill("critical", "阻塞") : "", " ", pill(r.status), r.decided_option ? " → " + r.decided_option : "")));
+}
+function citedBy(id) {
+  const re = new RegExp("(^|[^A-Za-z0-9_-])" + id.replace(/[-:]/g, "\\$&") + "(?![0-9])");
+  const out = [];
+  for (const kind of ["obs", "hyp", "idea", "decision", "task"]) for (const r of RESEARCH[kind] || []) {
+    if (r.id === id) continue;
+    const rest = Object.entries(r).filter(([k]) => !["id", "_path", "title", "created", "updated"].includes(k));
+    if (re.test(JSON.stringify(rest))) out.push(r);
+  }
+  return out;
+}
+async function openRecord(id) {
+  const box = $("#trail-detail"); box.hidden = false; put(box, h("div", { class: "muted" }, "加载中…"));
+  let t; try { t = await api("/api/trail/" + encodeURIComponent(id)); } catch (e) { put(box, h("div", {}, "加载失败：" + e.message)); return; }
+  const by = Object.fromEntries(t.nodes.map((n) => [n.id, n])), kids = {};
+  for (const e of t.edges) (kids[e.from] = kids[e.from] || []).push(e);
+  const node = (rid, field, seen) => {
+    const n = by[rid] || { title: "?" };
+    const li = h("li", {}, field ? h("span", { class: "edge" }, field) : null, h("span", { class: "id" }, rid), " ", n.title || "", " ", (n.verdict || n.status) ? pill(n.verdict || n.status) : "");
+    if (!seen.has(rid) && (kids[rid] || []).length) li.append(h("ul", {}, kids[rid].map((e) => node(e.to, e.field, new Set([...seen, rid])))));
+    return li;
+  };
+  const back = citedBy(id);
+  put(box, h("h2", {}, `${id} 的证据链`), h("p", { class: "small muted" }, "向下展开 = 它依据的证据（来源）；CLI：rh trail " + id),
+    h("div", { class: "tree" }, h("ul", {}, node(id, "", new Set()))),
+    h("h2", { style: "margin-top:12px" }, "引用它的记录"),
+    back.length ? h("div", {}, back.map((r) => h("div", { class: "list-item", onclick: () => openRecord(r.id) }, h("span", { class: "id" }, r.id), r.title, pill(r.verdict || r.status)))) : h("div", { class: "empty" }, "无"),
+    by[id] && by[id].kind !== "exp" ? h("p", { class: "small" }, h("a", { href: fileUrl(((RESEARCH[by[id].kind] || []).find((r) => r.id === id) || {})._path || ""), target: "_blank" }, "打开原始记录")) : null);
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ── agents & handoffs ────────────────────────── */
+async function loadAgents() {
+  if (!RESEARCH) RESEARCH = await api("/api/research");
+  HANDOFFS = await api("/api/handoffs");
+  const tasks = RESEARCH.task;
+  put($("#task-table thead"), h("tr", {}, ["ID", "标题", "负责", "状态", "写权限范围", "批准"].map((x) => h("th", {}, x))));
+  put($("#task-table tbody"), ...(tasks.length ? tasks.map((t) => h("tr", { onclick: () => window.open(fileUrl(t._path), "_blank") },
+    h("td", { class: "id" }, t.id), h("td", {}, t.title), h("td", {}, t.owner || "-"), h("td", {}, pill(t.status)),
+    h("td", { class: "small" }, (Array.isArray(t.write_scope) ? t.write_scope : [t.write_scope]).filter(Boolean).join(", ") || "（只读）"),
+    h("td", { class: "small" }, t.approved_by ? `${t.approved_by} @ ${(t.approved_at || "").slice(0, 16)}` : "—"))) : [h("tr", {}, h("td", { colspan: 6, class: "empty" }, "暂无任务"))]));
+  put($("#ho-table thead"), h("tr", {}, ["时间", "调用方 → 档位", "目的", "权限", "任务", "状态", "耗时", "改动"].map((x) => h("th", {}, x))));
+  put($("#ho-table tbody"), ...(HANDOFFS.length ? HANDOFFS.map((x) => h("tr", { onclick: () => openHandoff(x) },
+    h("td", { class: "small" }, (x.started || "").replace("T", " ").slice(0, 19)), h("td", {}, `${x.caller || "?"} → ${x.tier}`, h("span", { class: "small muted" }, x.persona ? ` (${x.persona})` : "")),
+    h("td", {}, x.purpose || ""), h("td", {}, x.access === "read-only" ? "只读" : "可写"), h("td", { class: "id" }, x.task || ""),
+    h("td", {}, pill(x.status)), h("td", { class: "num" }, x.duration_sec != null ? x.duration_sec + "s" : ""),
+    h("td", { class: "small" }, (x.scope_violations || []).length ? pill("critical", "越界 " + x.scope_violations.length) : ((x.changed_files || []).length ? (x.changed_files.length + " 个文件") : "")))) : [h("tr", {}, h("td", { colspan: 8, class: "empty" }, "还没有跨模型调用记录"))]));
+}
+async function openHandoff(x) {
+  const box = $("#ho-detail"); box.hidden = false;
+  const base = ".research/handoffs/" + x.id + "/";
+  const get = (f) => fetch(fileUrl(base + f)).then((r) => (r.ok ? r.text() : "（无）"));
+  const [req, resp] = await Promise.all([get("request.md"), get("response.md")]);
+  put(box, h("h2", {}, `交接 ${x.id}`), h("p", {}, pill(x.status), ` ${x.tier} · ${x.model || ""} · effort=${x.effort || ""} · thread=${x.thread_id || "-"}`),
+    x.error ? h("pre", {}, x.error) : null,
+    (x.scope_violations || []).length ? h("p", {}, pill("critical", "越界改动"), " " + x.scope_violations.join(", ")) : null,
+    h("div", { class: "grid2" }, h("div", {}, h("h2", {}, "请求 request.md"), h("pre", {}, req)), h("div", {}, h("h2", {}, "回答 response.md"), h("pre", {}, resp))));
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ── literature ───────────────────────────────── */
+async function loadLit() {
+  if (!RESEARCH) RESEARCH = await api("/api/research");
+  const cov = RESEARCH.lit_coverage || { items: [] };
+  const lvl = { PASS: "good", WARN: "warning", FAIL: "critical" };
+  put($("#lit-cov"), ...cov.items.map((i) => h("div", { style: "margin:3px 0" }, pill(lvl[i.level] || "neutral", i.level), " ", i.msg)));
+  put($("#lit-table thead"), h("tr", {}, ["ID", "路线", "标题 / 抽象", "结果", "入选", "筛选"].map((x) => h("th", {}, x))));
+  const ROUTE = { "same-track": "同赛道", failure: "失败现象", "cross-domain": "跨域抽象" };
+  put($("#lit-table tbody"), ...(RESEARCH.lit.length ? RESEARCH.lit.map((l) => h("tr", { onclick: () => window.open(fileUrl(l._dir + "/log.md"), "_blank") },
+    h("td", { class: "id" }, l.id), h("td", {}, ROUTE[l.route] || l.route), h("td", {}, l.title, l.abstraction ? h("div", { class: "small muted" }, "抽象：" + l.abstraction) : null),
+    h("td", { class: "num" }, l.n_results), h("td", { class: "num" }, (l.picked || []).length), h("td", {}, l.screened ? pill("done", "已筛完") : pill("warning", "未筛完")))) : [h("tr", {}, h("td", { colspan: 6, class: "empty" }, "还没有检索日志：rh lit search --route …"))]));
+  put($("#lit-cards"), ...(RESEARCH.cards.length ? RESEARCH.cards.map((c) => h("div", { class: "list-item" }, h("span", { class: "id" }, c.id), c.title, h("span", { class: "small muted" }, c.why || ""))) : [h("div", { class: "empty" }, "暂无（rh cards link <slug>）")]));
+}
+
+/* ── loading & refresh ────────────────────────── */
+const LOADERS = { overview: loadOverview, exps: loadExps, trail: loadTrail, agents: loadAgents, lit: loadLit };
+let current = "overview";
+async function load(t) {
+  current = t;
+  try { await LOADERS[t](); } catch (e) { console.error(e); const s = document.getElementById(t); if (s && !s.querySelector(".loaderr")) s.prepend(h("div", { class: "card loaderr" }, "加载失败：" + e.message)); }
+}
+addEventListener("hashchange", () => { const t = location.hash.slice(1); if (t in LOADERS && t !== current) selectTab(t); });
+selectTab((location.hash || "#overview").slice(1) in LOADERS ? (location.hash || "#overview").slice(1) : "overview");
+setInterval(() => { if (!document.hidden && (current === "overview" || current === "agents")) load(current); }, 15000);
+</script>
+</body>
+</html>

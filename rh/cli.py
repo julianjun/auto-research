@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shlex
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -211,6 +212,7 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
         n.add_argument("--dataset", help="name@version")
         n.add_argument("--tag", action="append", default=[])
         n.add_argument("--cwd")
+        n.add_argument("--metrics-file", help="命令结束后自动读取的指标 JSON（相对 --cwd）；默认读 $RH_EXP_DIR/metrics.json")
         if name == "start":
             n.add_argument("--detach", action="store_true")
         n.add_argument("--json", action="store_true")
@@ -257,10 +259,11 @@ def handle_exp(args: argparse.Namespace) -> int:
         cmd = list(args.command or [])
         if cmd and cmd[0] == "--":
             cmd = cmd[1:]
-        command = " ".join(cmd) if len(cmd) != 1 else cmd[0]
+        # several argv tokens → keep each token intact (shell-quote them); one token → a shell string
+        command = shlex.join(cmd) if len(cmd) > 1 else (cmd[0] if cmd else None)
         meta = ledger.new(project, args.title, args.kind, args.purpose, command or None, args.hypothesis,
                           args.baseline, args.compare_to, args.config, parse_kv(args.param), args.dataset,
-                          args.tag, args.cwd)
+                          args.tag, args.cwd, args.metrics_file)
         if a == "start":
             meta = ledger.run(project, meta["id"], detach=args.detach)
         _emit(meta, args.json, "%s %s（%s）" % (meta["id"], meta["status"], meta["_dir"]))
