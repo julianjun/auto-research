@@ -298,3 +298,38 @@ def require_human(action: str) -> None:
             "%s 需要人类在终端中执行（检测到非交互环境）。如确需由 Agent 执行，"
             "请人类显式设置 RH_ALLOW_AGENT_APPROVAL=1。" % action
         )
+
+
+def _journal(project: Path) -> Path:
+    return Path(project) / ".research" / "approvals.jsonl"
+
+
+def journal_approval(project: Path, task_id: str, write_scope: List[Any], note: Optional[str] = None) -> Dict[str, Any]:
+    """Append-only record of a human approval; write access is checked against it, not only frontmatter."""
+    import json as _json
+
+    entry = {"task": task_id, "write_scope": [str(x) for x in as_list(write_scope)],
+             "by": os.environ.get("USER", "human"), "at": now_iso(), "note": note or ""}
+    j = _journal(project)
+    j.parent.mkdir(parents=True, exist_ok=True)
+    with open(j, "a", encoding="utf-8") as fh:
+        fh.write(_json.dumps(entry, ensure_ascii=False) + "\n")
+    return entry
+
+
+def approved_scope(project: Path, task_id: str) -> Optional[List[str]]:
+    """write_scope of the latest journaled human approval of task_id, or None if never approved."""
+    import json as _json
+
+    j = _journal(project)
+    found: Optional[List[str]] = None
+    if not j.is_file():
+        return None
+    for line in j.read_text(encoding="utf-8").splitlines():
+        try:
+            e = _json.loads(line)
+        except ValueError:
+            continue
+        if e.get("task") == task_id:
+            found = list(e.get("write_scope") or [])
+    return found

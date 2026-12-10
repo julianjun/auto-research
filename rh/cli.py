@@ -152,7 +152,9 @@ def handle_record(args: argparse.Namespace) -> int:
             print("提示：该任务没有 write_scope；Agent 仍不能获得写权限。", file=sys.stderr)
         records.update(project, args.id, fields={"status": "approved", "approved_by": os.environ.get("USER", "human"),
                                                  "approved_at": now_iso()},
-                       log="人类批准" + ("：" + args.note if args.note else ""))
+                       log="人类批准（write_scope=%s）" % ", ".join(str(x) for x in as_list(meta.get("write_scope")))
+                       + ("：" + args.note if args.note else ""))
+        records.journal_approval(project, args.id, as_list(meta.get("write_scope")), args.note)
         print("%s 已批准" % args.id)
         return 0
     if a == "resolve":
