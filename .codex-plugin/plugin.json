@@ -1,0 +1,19 @@
+{
+  "name": "research-harness",
+  "version": "0.1.0",
+  "description": "Baseline-first, diagnosis-driven research harness for Codex x Antigravity: config-aligned baseline reproduction, per-sample failure diagnosis, falsifiable probes, gated ideas, progressive method design and an experiment ledger. Requires the rh CLI (tools/install.sh).",
+  "author": {
+    "name": "julianjun",
+    "url": "https://github.com/julianjun"
+  },
+  "homepage": "https://github.com/julianjun/auto-research",
+  "repository": "https://github.com/julianjun/auto-research",
+  "license": "MIT",
+  "keywords": ["research", "baseline", "diagnosis", "medical-imaging", "skills", "codex"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Research Harness",
+    "shortDescription": "Strong baselines, diagnosed failures, gated ideas",
+    "developerName": "julianjun"
+  }
+}
