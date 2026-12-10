@@ -34,7 +34,13 @@ class Report:
 
 def _exists(project: Path, rid: str) -> bool:
     if rid.startswith("CARD:"):
-        return True
+        from . import cards
+
+        try:
+            cards.card_path(rid)
+            return True
+        except RHError:
+            return False
     try:
         if rid.startswith("EXP-"):
             ledger.find_exp(project, rid)
@@ -174,6 +180,13 @@ def gate_idea(project: Path, idea_id: str) -> Report:
     missing_lit = [x for x in lit if not (lit_dir.is_dir() and any(p.name == x or p.name.startswith(str(x) + "-") for p in lit_dir.iterdir()))]
     r.ok(bool(nw) or (bool(lit) and not missing_lit), "已对照最近工作 / 检索日志",
          "nearest_work 为空且检索日志不存在%s：没查文献不能过门禁" % ((" (" + ", ".join(missing_lit) + ")") if missing_lit else ""))
+    if lit and not missing_lit:
+        from .lit.search import coverage
+
+        cov = coverage(project, idea_id)
+        for it in cov.items:  # lazy search blocks PURSUE; earlier verdicts only get a warning
+            if it["level"] == FAIL:
+                r.add(FAIL if m.get("verdict") == "PURSUE" else WARN, "检索覆盖：" + it["msg"])
     text = " ".join(str(m.get(k) or "") for k in ("title", "mechanism")) + " " + body[:2000]
     if SHELL_PHRASES.search(text):
         r.add(WARN, "检测到“首次将 X 用于 Y”式表述：请确认贡献不是纯套壳，而是揭示了直接套用为何失效")
