@@ -16,6 +16,8 @@
 | codex · Sol（codex_coder） | 按任务 Spec 实现与运行实验、诊断脚本、图表脚本 | 不擅自改超参/分辨率/预处理/评测协议/Baseline 实现 |
 
 跨端调用一律通过 `rh call agy|codex --tier <档位> …`（会在 `.research/handoffs/` 留档），不要直接拼 CLI 命令。
+调用失败（返回码 3 = 对方 CLI/模型不可用，5 = 超时）时：**绝不伪造对方的意见**；在相关记录日志中写 `REVIEW_UNAVAILABLE` 并告诉人类，
+由人类决定等待重试，还是由你自审（自审结论必须标注“单模型意见，未经交叉审查”）。
 
 ## 2. 目录边界（东西放哪里）
 - `baselines/<name>/`：外部 Baseline 代码，**只读**；必要的工程适配写成补丁并在 `research/baselines/<name>/config_alignment.md` 登记，由人类确认。

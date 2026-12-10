@@ -20,7 +20,7 @@ ARIS `main` 仅作为参考（插件封装、`codex exec` 桥接、反幻觉核�
 | 用实验裁判，不靠辩论 | 邓明扬：“很多 research 问题并不是通过讨论就能得出答案…更重要的是去试” | Neon×Astra 分歧最多 2 轮，未决的事实性分歧自动转成裁判 Probe |
 | 一到两个研究问题，不是五个 | AURORA：“one (or maybe two) clear research question… not five” | `project.md` 的 `research_questions` 最多 2 条，`rh gate charter` 检查 |
 | 做减法、每条线都必要 | 陆伊炀：恺明“把不起作用的部分都去掉”“图上每一根线、表头每一个字都得是必要的” | `method-design`：每个模块必须 `addresses` 一个 OBS/H；强制逐模块移除消融 |
-| 撞车不慌，矩阵拆解 | 网友案例：横向 query 生成 × 纵向特征聚合，标出已覆盖格 | `collision-rescue`：覆盖矩阵脚本；空格必须**同时**被诊断证据支持，防止“为空而填”的缝合 |
+| 撞车不慌，矩阵拆解 | 网友案例：横向 query 生成 × 纵向特征聚合，标出已覆盖格 | `collision-rescue`：覆盖矩阵脚本；对他人工作的每个判断必须附原文证据，未读原文的格子不算“独有”；我们的主张只来自已过门禁（有诊断证据）的 Idea，防止“为空而填”的缝合 |
 | 叙事升维 | HorusEye 从“一个去噪应用”升维到“可泛化的修复框架”；ProS 用熟悉任务（CDR）做跳板讲清 UCDR | `method-design` 的“迁移性洞察”字段与审稿人预检 |
 | 实验必须先写目的、后写结论 | 郭必扬：“每次实验前先想清楚目的…结束后马上记录印证了什么” | `rh exp new` 必填 `--purpose`；`rh gate ledger` 统计“复盘债” |
 | 掉点排查先只读 | 网友整合版：“先别修改任何现有代码…先告诉我你发现了什么” | Read-Only First：`call_codex` 审计/排查类调用强制 `read-only`，写权限需要已批准的 Task |
@@ -88,13 +88,13 @@ Skill 内部的 `scripts/` 仅放与该技能强相关的纯分析脚本（如�
       decisions/D005-xxx.md         # 需要人类拍板的决策（blocking 置顶）
       baselines/SCOUT.md, <name>/config_alignment.md, <name>/repro.md
       method/METHOD.md, framework.mmd, EXPERIMENT_PLAN.md
-      lit/L003-xxx/{log.md,results.jsonl}, lit/cards.json, lit/DEEP_RESEARCH_BRIEF.md
+      lit/L003-xxx/{log.md,results.jsonl}, lit/cards.json, lit/deep_research/DR-001-xxx/DEEP_RESEARCH_BRIEF.md
       notes/legacy/                 # 接管时归档的旧笔记
   scratch/                          # 临时脚本（gitignore），禁止在根目录乱堆
   .research/                        # 机器状态：handoffs/、adoption 计划与回滚日志、锁、artifacts 注册表
 ```
 
-**接管已有乱目录（adopt）**：`rh init --adopt` 只做扫描和分类，写出 `research/ADOPTION_PLAN.md`；
+**接管已有乱目录（adopt）**：在非空目录运行 `rh init` 时只做扫描和分类，写出 `research/ADOPTION_PLAN.md`（`--rescan` 重新扫描）；
 人类确认后 `rh init --apply-plan` 才执行移动（git 仓库内用 `git mv`），每一步写入回滚日志，`rh init --undo-adoption` 可撤销。
 **权重、数据、实验输出永不移动、永不删除**，只登记到 `.research/artifacts.json`；旧日志可 `rh exp import` 成 `legacy` 实验。
 
@@ -168,7 +168,8 @@ rh call codex --tier codex_coder  --task T005 --write          # 写权限：任
 ```
 
 - agy：优先 `--input-format stream-json --output-format stream-json`（长提示走 stdin，避开 argv 长度限制），
-  否则回退 `-p … --output-format json`；只读时加 `--mode plan`/`--sandbox`/`--agent rh-readonly`（按 `agy --help` 能力探测）。
+  否则回退 `-p … --output-format json`；只读时优先 `--agent rh-readonly`（工具受限的 agent 档案，`tools/install.sh` 安装），
+  未安装时回退 `--mode plan`，并在支持时加 `--sandbox`（均按 `agy --help` 能力探测）；调用前后快照对比，任何改动都记为越界。
 - codex：`codex exec --json --skip-git-repo-check -m <model> -c model_reasoning_effort="xhigh" --sandbox <mode> --output-last-message <path> -`；
   版本探测 `codex --version`（要求 ≥ 0.154.0，**不依赖已移除的 `codex mcp-server`**）；续接用 `codex exec resume <thread>` 并通过 `-c sandbox_mode=` 重申沙箱。
 - 超时：杀整个进程组；状态 `timeout`，不自动重试。错误降级：CLI 缺失 / 鉴权失败 / 模型不可用 → `status=unavailable`，
@@ -185,9 +186,11 @@ rh call codex --tier codex_coder  --task T005 --write          # 写权限：任
 
 ### 6.4 Read-Only First（防坑硬约束）
 
-1. `--purpose` 为 `audit|debug|repro|review` 或档位为 `codex_critic` → 强制只读，忽略 `--write`。
-2. 写权限必须 `--task T…`，且任务 frontmatter `status: approved`、`write_scope` 非空；任务正文须包含《配置与假设差异清单》已确认段落。
-3. 写入后用 `git status` 前后对比得到 `changed_files`，越界改动记为 `scope_violations` 并返回码 4，提醒人类审查。
+1. `--purpose` 为 `audit|debug|repro|review|diagnose|critique` 时一律只读，带 `--write` 直接拒绝（先出《配置与假设差异清单》，确认后以 `--purpose implement` 再申请）；
+   档位 `codex_critic` 为 `write_forbidden`，任何情况下都不能写。
+2. 写权限必须 `--task T…`：任务 `status: approved`、`write_scope` 非空，且 `.research/approvals.jsonl` 中有人类在终端 `rh task approve` 留下的批准记录；
+   批准后若 `write_scope` 被扩大，写权限被拒绝（必须重新批准）。
+3. 调用前后做快照（git 仓库用 `git status`，否则用 mtime）得到 `changed_files`，范围外或只读期间的改动记为 `scope_violations` 并返回码 4，提醒人类审查。
 
 ### 6.5 分歧裁判
 
@@ -202,8 +205,9 @@ Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工�
   运行包装不侵入训练代码（注入 `RH_EXP_ID`/`RH_EXP_DIR`，脚本可选写 `metrics.json`）；`--detach` 后台运行，
   进程消失且无退出码 → `lost`（服务器断连重启后可识别）。`compare` 先比较**生效参数**差异，再比较指标——掉点排查第一步。
 - 看板 `rh dash`：只读、绑定 127.0.0.1（Windows 浏览器经 `ssh -L 8765:localhost:8765` 访问），
-  视图：①决策队列（置顶）②实验矩阵（行/列/指标透视、基线 Delta 高亮）③运行状态（报错摘要、配置、日志尾部、图片预览）
-  ④研究链路 ⑤任务与 Agent 交接。文件访问白名单 + 路径穿越防护 + 大小上限。
+  视图：①总览（待人类处理的队列置顶：阻塞决策、待批任务、越界改动、丢失运行、复盘债）②实验矩阵（指标、切片、相对基线的 Delta、
+  结论；单个实验的配置、日志尾部、图片预览）③研究链路（OBS→H→I 证据树）④协作与交接（handoff 请求/回答/越界改动）⑤文献。
+  只接受 GET；文件访问白名单（experiments/、research/、.research/handoffs/）+ 路径穿越防护 + 2MB 上限。
 
 ---
 
@@ -211,10 +215,14 @@ Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工�
 
 | 路线 | 目的 | 最低覆盖（`rh lit check`） |
 |---|---|---|
-| `same-track` | 同赛道最新 Baseline 与经典 | ≥3 个查询、≥2 个数据源、覆盖近 3 年 + 经典 |
-| `failure` | 出现同类失败现象/痛点的文献（可跨任务） | ≥3 个查询，查询中必须包含失败现象描述 |
-| `cross-domain` | 去术语化数学/机制抽象后的跨领域检索 | 必须先写 `--abstraction`，≥2 种不同抽象表述 |
+| `same-track` | 同赛道最新 Baseline 与经典 | 至少 1 次检索（缺失 → FAIL） |
+| `failure` | 出现同类失败现象/痛点的文献（可跨任务） | 至少 1 次检索；未用 `--obs` 关联诊断记录会警告 |
+| `cross-domain` | 去术语化数学/机制抽象后的跨领域检索 | 必须写 `--abstraction`（≥10 字），查询残留领域术语会警告；少于 2 种抽象 → WARN |
+
+另外：有效数据源 < 2 → FAIL；不同查询 < 3 → WARN；检索了没筛选（`rh lit pick`）→ WARN。
+`rh gate idea` 中，覆盖检查的 FAIL 对 PURSUE 是硬失败，对其它判定是警告。
 
 结果统一去重（DOI/arXiv/规范化标题），标注会议档次（OpenAlex `listed_in`、内置会议表）、
 Oral/Spotlight（OpenReview `venue` 字段；未知就是 `unknown`，**不编造**）、Workshop 自动降权。
-核验：404/0 结果 → `unverified`；406/408/429/5xx/网络错误/401/403 → `verify_pending`（不误判幻觉）。
+核验：404/0 结果/arXiv 号与标题不符，或两个确定性来源都找不到相近标题 → `unverified`；
+406/408/429/5xx/网络错误/401/403/反爬页 → `verify_pending`（不误判幻觉）；unverified ≥ 20% → BLOCKED。
