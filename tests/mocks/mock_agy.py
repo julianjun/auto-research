@@ -70,6 +70,7 @@ def main():
         with open(os.path.join("src", "agy_wrote.py"), "w") as fh:
             fh.write("x = 1\n")
     answer = "Neon 的回答。\n```json\n{\"verdict\": \"PROBE\", \"n\": 1}\n```"
+    answer = os.environ.get("MOCK_REPLY") or answer
     if mode == "empty":
         answer = ""
     if stream:

@@ -3,6 +3,7 @@
 
 MOCK_CODEX_MODE: ok | fail | auth | model | sleep | write | write_outside | nolast
 MOCK_CODEX_VERSION: version printed by --version (default 0.160.0)
+MOCK_REPLY: replaces the agent message text
 Every exec invocation is appended to $MOCK_LOG as JSON {argv, stdin, cwd}.
 """
 import json
@@ -58,6 +59,7 @@ def main():
         with open(os.path.join("configs", "base.yaml"), "w") as fh:
             fh.write("lr: 999\n")
     text = "Astra 审查意见：\n- [major] 基线配置未对齐。\n```json\n{\"fatal\": 0, \"major\": 1}\n```"
+    text = os.environ.get("MOCK_REPLY") or text
     emit({"type": "item.completed", "item": {"id": "i1", "type": "agent_message", "text": text}})
     emit({"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}})
     if last and mode != "nolast":
