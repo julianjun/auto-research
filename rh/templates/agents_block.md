@@ -41,7 +41,7 @@
 2. 先输出《配置与假设差异清单》（写进任务文件），说明你发现了什么、哪些只是猜测。
 3. 经人类或任务 Spec 确认后，才允许按 `write_scope` 修改；未经验证的猜想不许直接改代码。
 
-## 6. 何时必须停下来让人类拍板（`rh decide new … --blocking`）
+## 6. 何时必须停下来让人类拍板（`rh decide new …`，默认阻塞）
 选择/替换主 Baseline；改动数据划分、评测协议、指标口径；对 Baseline 做非纯工程的改动；
 Idea 的 PURSUE/ABANDON；大方向 Pivot；单次预计 > 1 天 GPU 的实验；任何不可逆操作。
 审批与决策（`rh task approve`、`rh decide resolve`）只能由人类在终端执行。

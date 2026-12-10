@@ -253,6 +253,22 @@ class GatesTest(ProjectCase):
         records.update(self.project, iid, fields={"verdict": "PROBE", "pain": ["OBS-404"]})
         self.assertFalse(gates.gate_idea(self.project, iid).passed)  # pain must exist
 
+    def test_pursue_needs_human_decision(self):
+        oid, _ = records.create(self.project, "obs", "失败现象", {"systematic": True})
+        hid, _ = records.create(self.project, "hyp", "假设", {"status": "supported"})
+        long = "这是一段足够长的描述用于通过门禁"
+        iid, _ = records.create(self.project, "idea", "尺度感知旁路", {
+            "pain": [oid], "grounded_by": [hid], "assumption": long, "mechanism": long, "abstraction": long,
+            "why_naive_fails": long, "transferable_insight": long, "nearest_work": ["CARD-less 参考"],
+            "verdict": "PURSUE"})
+        rep = gates.gate_idea(self.project, iid)
+        self.assertFalse(rep.passed)
+        self.assertTrue(any("人类拍板" in i["msg"] and i["level"] == "FAIL" for i in rep.items))
+        did, _ = records.create(self.project, "decision", "是否推进", {"related": [iid], "options": ["PURSUE"]})
+        self.assertFalse(gates.gate_idea(self.project, iid).passed)  # still open
+        records.update(self.project, did, fields={"status": "decided", "decided_option": "PURSUE"})
+        self.assertTrue(gates.gate_idea(self.project, iid).passed)
+
     def test_method_gate(self):
         oid, _ = records.create(self.project, "obs", "失败现象")
         hid, _ = records.create(self.project, "hyp", "假设", {"status": "supported"})

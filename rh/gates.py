@@ -61,6 +61,12 @@ def _decided(project: Path, did: Optional[str]) -> bool:
     return meta.get("status") == "decided"
 
 
+def _decisions_about(project: Path, rid: str) -> List[str]:
+    """Decided human decisions whose `related` field names this record."""
+    return [d["id"] for d in records.list_records(project, "decision", status="decided")
+            if rid in as_list(d.get("related"))]
+
+
 # ─── charter ───────────────────────────────────────────────────────────────
 
 def gate_charter(project: Path) -> Report:
@@ -197,6 +203,11 @@ def gate_idea(project: Path, idea_id: str) -> Report:
     if v == "PURSUE":
         r.ok(bool(supported), "PURSUE 有 supported 假设支撑：%s" % ", ".join(supported),
              "PURSUE 需要至少一个 status=supported 的假设（先跑最小探针）")
+    if v in ("PURSUE", "ABANDON"):
+        ds = _decisions_about(project, idea_id)
+        r.ok(bool(ds), "判定 %s 由人类拍板：%s" % (v, ", ".join(ds)),
+             "%s 必须由人类拍板：rh decide new … --related %s，然后 rh decide resolve" % (v, idea_id),
+             FAIL if v == "PURSUE" else WARN)
     if v == "ABANDON":
         r.ok(bool(str(m.get("equivalent_work") or "").strip()), "ABANDON 给出了等价已发表工作",
              "ABANDON 必须给出已核验的完全等价已发表工作（equivalent_work）；相近方向不构成否决理由")
