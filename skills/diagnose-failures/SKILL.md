@@ -63,7 +63,7 @@ python3 "$SKILL_DIR/scripts/slice_report.py" \
 - 对每个候选切片，取 5–10 个最差样本、2–3 个最好样本，**并排**看图像/标签/各 Baseline 预测。
 - 登记图和坏例：`rh exp metrics EXP-006 --figure research/diagnosis/fig_small.png --badcase case_017`。
 - 问：失败的形态是什么（漏检？边界偏移？假阳性？碎片化？）——不同形态指向不同机制。
-- 请 Neon 一起看（只读）：
+- 请 Carbon 一起看（只读）：
 
 ```bash
 rh call agy --tier agy_brain --purpose diagnose --files research/diagnosis/slices_dice.md \
@@ -95,7 +95,8 @@ rh hyp new --title "下采样导致 <2ml 病灶在瓶颈层特征中消失" --mo
   --support "<2ml 组在第 3 层后比值降至背景水平" --refute "各体积组比值无显著差异"
 ```
 
-判据先写死，再做实验（`probe-loop` 负责验证）。
+判据先写死，再做实验（`probe-loop` 负责验证）。一级假设被支持后继续追问下一级“为什么”，
+直到碰到一个可统计验证的规律（见参考文件里的“一直问为什么”阶梯）；停在第一级的解释通常只能做出平庸的方法。
 
 ## 6. Astra 审诊断（防假痛点）
 

@@ -59,7 +59,7 @@ def skill_locations(project: Optional[Path]) -> List[Dict[str, Any]]:
 
 def check_skill_links(doc: Doctor, project: Optional[Path]) -> None:
     names = skills_in_repo()
-    doc.add("skills", PASS if len(names) == 12 else WARN, "仓库内 Skill：%d 个" % len(names))
+    doc.add("skills", PASS if len(names) >= 13 else WARN, "仓库内 Skill：%d 个" % len(names))
     seen: Dict[str, List[str]] = {}
     any_installed = False
     for loc in skill_locations(project):

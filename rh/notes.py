@@ -291,7 +291,7 @@ def _fmt(n: Dict[str, Any]) -> str:
     return "%s %-8s %s%s %s" % (n["id"], TYPES.get(n["type"], n["type"]), flags, about, n["text"].splitlines()[0][:100])
 
 
-def main(argv: Optional[List[str]] = None, direction_mode: bool = False) -> int:
+def build_parser(direction_mode: bool = False) -> argparse.ArgumentParser:
     if direction_mode:
         p = argparse.ArgumentParser(prog="rh direction", description="记录研究方向的演化（方向会变，理由要留下）")
         s = p.add_subparsers(dest="action", required=True)
@@ -324,7 +324,11 @@ def main(argv: Optional[List[str]] = None, direction_mode: bool = False) -> int:
         e.add_argument("--text")
         e.add_argument("--type")
         e.add_argument("--about")
-    args = p.parse_args(argv)
+    return p
+
+
+def main(argv: Optional[List[str]] = None, direction_mode: bool = False) -> int:
+    args = build_parser(direction_mode).parse_args(argv)
     try:
         project = find_project()
         if direction_mode:

@@ -1,6 +1,6 @@
 ---
 name: probe-loop
-description: Test hypotheses with the cheapest falsifiable probes and log each round as hypothesis → observation → attribution → next guess, letting experiments (not model debate) referee disagreements between Neon and Astra. Use after diagnose-failures produced hypotheses, whenever an idea rests on an untested claim, or when two agents disagree on a fact. Updates H status (supported/refuted/inconclusive) through `rh exp --kind probe` and `rh hyp`.
+description: Test hypotheses with the cheapest falsifiable probes and log each round as hypothesis → observation → attribution → next guess, letting experiments (not model debate) referee disagreements between Carbon and Astra. Use after diagnose-failures produced hypotheses, whenever an idea rests on an untested claim, or when two agents disagree on a fact. Updates H status (supported/refuted/inconclusive) through `rh exp --kind probe` and `rh hyp`.
 ---
 
 # probe-loop：用最便宜的实验，最快地知道自己错在哪
@@ -31,7 +31,7 @@ Oracle 上界尤其重要：**如果“完美解决 X”都只带来很小提升
 
 ## 2. 写 Spec → 人类批准 → Sol 实现
 
-Neon 起草 Spec（锁定数据、划分、指标、seed、对照实验），Astra 只读检查判据是否真的能区分候选解释：
+Carbon 起草 Spec（锁定数据、划分、指标、seed、对照实验），Astra 只读检查判据是否真的能区分候选解释：
 
 ```bash
 rh call agy --tier agy_brain --purpose plan --files research/hypotheses/H003-*.md \
@@ -74,11 +74,11 @@ rh hyp set H003 --status supported --add probes=EXP-011 \
 
 ## 5. 分歧交给实验裁决
 
-Neon 和 Astra 对**事实**有分歧时，不要让它们继续辩论：
+Carbon 和 Astra 对**事实**有分歧时，不要让它们继续辩论：
 
 ```bash
 rh referee --question "小病灶失败是否主要来自标注噪声？" \
-  --claim-a "Neon：主要是下采样" --claim-b "Astra：主要是边界标注不一致" \
+  --claim-a "Carbon：主要是下采样" --claim-b "Astra：主要是边界标注不一致" \
   --support "在高一致性标注子集上失败依旧" --refute "高一致性子集上 gap 缩小一半以上" \
   --related OBS-002,H003
 ```

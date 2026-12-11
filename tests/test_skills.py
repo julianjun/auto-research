@@ -12,15 +12,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rh import cards, cli, drpack
-from rh import bridges
+from rh import bridges, cards, cli, drpack, notes, timeline, webresearch
+from rh.atlas import cli as atlas_cli
 from rh.lit import cli as lit_cli
 from rh.yamlish import load as yaml_loads
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
-EXPECTED = {"workspace-init", "baseline-scout", "baseline-audit", "diagnose-failures", "probe-loop", "lit-scout",
-            "method-cards", "deep-research-pack", "idea-gate", "collision-rescue", "method-design", "exp-ledger"}
+EXPECTED = {"research-copilot", "web-research", "venue-atlas", "baseline-scout", "baseline-audit", "diagnose-failures",
+            "probe-loop", "lit-scout", "method-cards", "idea-gate", "collision-rescue", "method-design", "exp-ledger"}
 
 
 def est_tokens(text: str) -> int:
@@ -53,7 +53,9 @@ def parse_rh(line: str) -> str:
         return ""
     cmd, rest = toks[1], toks[2:]
     parsers = {"lit": lit_cli.build_parser, "cards": cards.build_parser, "drpack": drpack.build_parser,
-               "call": bridges.build_parser}
+               "call": bridges.build_parser, "web": webresearch.build_parser, "atlas": atlas_cli.build_parser,
+               "note": notes.build_parser, "direction": lambda: notes.build_parser(True),
+               "timeline": timeline.build_parser}
     if cmd in ("dash", "doctor"):
         return ""
     err = io.StringIO()

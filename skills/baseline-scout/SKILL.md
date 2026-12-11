@@ -15,6 +15,10 @@ rh lit search --route same-track -q "<任务> <数据集>" -q "<任务> state of
 rh lit search --route same-track -q "<任务> benchmark" -q "<数据集> leaderboard"
 ```
 
+最省力的起点：`rh web build --mode baselines --topic "<任务>"`，让网页版 GPT 读完近年工作，
+带回代码链接、数据集与指标数字（见 `web-research`），入库后 `rh web reading` 的“🎯 Baseline 候选”就是初筛名单。
+人类要亲自精读最终入选的 2–3 篇。
+
 候选来源：近两年顶会/顶刊的 SOTA、领域公认的“默认强基线”（例如医学分割里的 nnU-Net 类自配置方法）、
 数据集官方 benchmark 里的前列方法、审稿人最可能点名的方法。
 

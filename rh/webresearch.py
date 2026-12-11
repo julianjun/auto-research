@@ -669,7 +669,7 @@ def list_packets(project: Path) -> List[Dict[str, Any]]:
     return out
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rh web", description="网页版 GPT 调研：生成任务包 → 人类带回回复 → 核验入库")
     s = p.add_subparsers(dest="cmd", required=True)
     b = s.add_parser("build", help="生成任务包")
@@ -697,7 +697,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     mk.add_argument("title")
     mk.add_argument("--state", required=True, choices=["unread", "reading", "read", "reproducing", "skip"])
     mk.add_argument("--note", default="")
-    a = p.parse_args(argv)
+    return p
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    a = build_parser().parse_args(argv)
     try:
         project = find_project()
         if a.cmd == "build":

@@ -8,6 +8,16 @@ description: Systematic three-route literature search (same-track, failure-pheno
 > 真正能救一个 Idea 的论文，常常不在你的关键词里：HorusEye 的突破来自追问“log-Poisson 噪声假设”，
 > 而不是搜“更好的去噪网络”。所以检索必须覆盖三条路线，并且每一次检索都留下日志。
 
+## 三个文献来源，各司其职
+
+| 来源 | 擅长 | Skill |
+|---|---|---|
+| 网页版 GPT（人类当信使） | 广度与全文阅读：方向版图、Baseline 候选、精读提炼 | `web-research` |
+| `rh lit search`（本 Skill） | 可复查的检索日志、撞车排查、引用核验 | `lit-scout` |
+| 顶会荣誉论文资产库 | 跨领域借鉴：别的领域已被证明有效的机制 | `venue-atlas` |
+
+网页 GPT 推荐的论文同样要过 `rh lit verify`（`rh web ingest` 已自动做了）。
+
 ## 规则
 
 1. **只用 `rh lit search` 检索**（它会写 `research/lit/L00x-*/log.md + results.jsonl`）。凭记忆“列论文”不算检索。
@@ -56,7 +66,7 @@ rh lit search --route cross-domain --abstraction "强噪声中估计稀疏极小
 3. 工具会提醒你查询里残留的本领域术语（`project.md` 的 `domain/task/jargon`）——去掉它们再搜。
 4. 跨域结果噪声大是正常的：重点看**机制**是否同构，而不是题目是否相关。
 
-需要发散更多抽象视角时，请 Neon 帮忙（只读）：
+需要发散更多抽象视角时，请 Carbon 帮忙（只读）：
 `rh call agy --tier agy_brain --purpose consult --files research/observations/OBS-002-*.md --prompt "给出 3 种去术语化的数学抽象，各配 2 个其他领域的检索词"`
 
 ## 筛选与沉淀

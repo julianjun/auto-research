@@ -15,7 +15,7 @@ description: Grow a method module by module from a PURSUE idea — each module t
 
 ## 1. 第一个模块：最小可行机制
 
-只实现 Idea 的核心机制，不加任何“顺手的改进”。Neon 写 Spec，Sol 实现，Astra 只读审查 Spec：
+只实现 Idea 的核心机制，不加任何“顺手的改进”。Carbon 写 Spec，Sol 实现，Astra 只读审查 Spec：
 
 ```bash
 rh call agy --tier agy_brain --purpose plan --files research/ideas/I001-*.md research/baselines \

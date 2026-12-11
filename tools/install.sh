@@ -122,6 +122,24 @@ unlink_from_manifest() {  # manifest
   fi
 }
 
+prune_stale() {  # manifest → drop our links whose skill was renamed/removed in this repo (e.g. workspace-init → research-copilot)
+  local manifest="$1" link target kept=()
+  [ -f "$manifest" ] || return 0
+  while IFS=$'\t' read -r link target; do
+    [ -n "$link" ] || continue
+    case "$target" in
+      "$REPO"/skills/*)
+        if [ ! -d "$target" ] && [ -L "$link" ] && [ "$(readlink "$link")" = "$target" ]; then
+          run rm -f -- "$link"; say "  - $link (skill no longer exists)"; continue
+        fi ;;
+    esac
+    kept+=("$link	$target")
+  done < "$manifest"
+  if [ "$DRY" = 0 ]; then
+    if [ "${#kept[@]}" -gt 0 ]; then printf '%s\n' "${kept[@]}" > "$manifest"; else rm -f -- "$manifest"; fi
+  fi
+}
+
 want_agent() { [ "$WITH_AGENT" = 1 ] && { [ "$TARGET" = all ] || [ "$TARGET" = antigravity ] || command -v agy >/dev/null 2>&1; }; }
 
 if [ "$UNINSTALL" = 1 ]; then
@@ -143,6 +161,7 @@ for s in "$REPO"/skills/*/SKILL.md; do SKILLS+=("$(basename "$(dirname "$s")")")
 
 for d in "${DIRS[@]}"; do
   say "Skills → $d"
+  prune_stale "$d/$MANIFEST_NAME"
   for s in "${SKILLS[@]}"; do link_one "$d/$s" "$REPO/skills/$s" "$d/$MANIFEST_NAME"; done
 done
 

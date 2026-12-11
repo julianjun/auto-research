@@ -234,6 +234,8 @@ class Atlas:
 
     def resolve(self, ref: Any) -> Optional[sqlite3.Row]:
         s = str(ref).strip()
+        if s.lower().startswith("atlas:"):  # the form search results print
+            s = s[6:].strip()
         if s.isdigit():
             return self.db.execute("SELECT * FROM papers WHERE id=?", (int(s),)).fetchone()
         r = self.db.execute("SELECT * FROM papers WHERE key=?", (s,)).fetchone()

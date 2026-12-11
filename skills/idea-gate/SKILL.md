@@ -1,6 +1,6 @@
 ---
 name: idea-gate
-description: Turn supported hypotheses into 1–3 grounded ideas and judge them through a Neon proposal × Astra review with a fixed rubric, ending in PURSUE / REFINE / PROBE / ABANDON decided by the human and enforced by `rh gate idea`. Use when asked for research ideas, when judging whether an idea is novel or worth doing, before writing a method, or when an idea seems flashy-but-hollow or mediocre. ABANDON must cite an equivalent published paper.
+description: Turn supported hypotheses into 1–3 grounded ideas and judge them through a Carbon proposal × Astra review with a fixed rubric, ending in PURSUE / REFINE / PROBE / ABANDON decided by the human and enforced by `rh gate idea`. Use when asked for research ideas, when judging whether an idea is novel or worth doing, before writing a method, or when an idea seems flashy-but-hollow or mediocre. ABANDON must cite an equivalent published paper.
 ---
 
 # idea-gate：好 Idea 必须长在证据上，并经得起冷酷审稿
@@ -14,7 +14,9 @@ description: Turn supported hypotheses into 1–3 grounded ideas and judge them 
   只有 OBS 没有 supported H 的 Idea 可以登记，但只能判 PROBE/REFINE，不能 PURSUE。
 - 三路文献检索已做（`lit-scout`）；相关论文已做成方法卡（`method-cards`）。
 
-## 1. Neon 提出 1–3 个 Idea（不是 10 个）
+- 先查借鉴池：`rh atlas transfer --abstraction "<去术语化的痛点>" --not-domain <本领域>`（见 `venue-atlas`）。
+
+## 1. Carbon 提出 1–3 个 Idea（不是 10 个）
 
 ```bash
 rh call agy --tier agy_brain --purpose consult \
@@ -43,6 +45,12 @@ rh idea new --title "尺度感知的高分辨率旁路：让小病灶绕开瓶�
 rh lit check --idea I001          # 三路线都要有；FAIL 时不允许 PURSUE
 ```
 
+API 检索覆盖不到全文细节时，再让网页版 GPT 做一次等价工作排查（见 `web-research`）：
+
+```bash
+rh web build --mode novelty --topic "尺度感知的高分辨率旁路" --idea I001
+```
+
 发现高度相似的工作 → 进入 `collision-rescue`，不要直接放弃。
 
 ## 3. Astra 按固定量表审稿（只读）
@@ -66,14 +74,14 @@ rh call codex --tier codex_critic --purpose review \
 
 ## 4. 分歧处理
 
-- Neon 与 Astra 对**事实**有分歧（“这个前提在数据上成立吗”）→ `rh referee`，交给实验。
+- Carbon 与 Astra 对**事实**有分歧（“这个前提在数据上成立吗”）→ `rh referee`，交给实验。
 - 对**价值判断**有分歧（“这个贡献够不够顶会”）→ 交给人类，附双方理由。
 - ABANDON 的等价工作先核验：`rh lit verify --title "…"`，`unverified` 的不算数。
 
 ## 5. 人类拍板并写入判定
 
 ```bash
-rh decide new --title "I001 是否进入方法设计" --question "Astra 建议 REFINE：…；Neon 认为 …" \
+rh decide new --title "I001 是否进入方法设计" --question "Astra 建议 REFINE：…；Carbon 认为 …" \
   --option PURSUE --option REFINE --option PROBE --option ABANDON --recommend REFINE --related I001
 rh decide resolve D004 --option PURSUE --note "…"       # 人类在终端执行
 rh idea set I001 --verdict PURSUE --status pursuing --add reviews=<handoff-id> --log "D004：人类决定 PURSUE"
@@ -88,6 +96,10 @@ ABANDON 时：`rh idea set I001 --verdict ABANDON --status abandoned --field equ
 1. **一句话测试**：能否一句话说清“大家都以为 A，其实在 B 情况下不成立，所以 C”？
 2. **迁移测试**：洞察能否迁到另一个任务/模态？只能用在一个数据集上的技巧，难有影响力。
 3. **反常识测试**：结果是否会让同行惊讶？完全意料之中的提升，审稿人会觉得是增量。
+4. **减法测试**：删掉任何一个模块，故事还成立吗？成立说明那个模块是装饰。
+5. **证据测试**：预期在 ≥3 个数据集或设置上一致吗？增益会不会小于种子方差？
+
+给人类汇报前，用 `research-copilot` Skill 附带的研究品味清单（“提交前 10 问”）逐条自查，答不上的如实写出。
 
 ## 完成标准
 

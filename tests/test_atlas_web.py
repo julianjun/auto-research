@@ -128,6 +128,7 @@ class AtlasTest(ProjectCase):
             self.assertEqual(p["tier"], "oral")
             self.assertIn("gpt-web:WR-009", p["sources"])
             self.assertIn("optimal-transport", p["mechanisms"])
+            self.assertEqual(at.paper("atlas:%d" % p["id"])["id"], p["id"])  # the form search results print
             lesion = at.paper("Dark Channel Statistics for Sparse Lesion Detection in CT")
             self.assertIn("medical", lesion["domains"])
             hits = at.search("optimal transport sinkhorn", not_domain="medical")

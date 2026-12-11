@@ -122,13 +122,17 @@ def render(evs: List[Dict[str, Any]]) -> str:
     return "\n".join(L).strip() or "（还没有任何记录）"
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rh timeline", description="研究时间线：想了什么→做了什么→学到什么→下一步")
     p.add_argument("--limit", type=int, default=60)
     p.add_argument("--kind", action="append", help="只看某类：direction/note/obs/hyp/idea/decision/task/exp/handoff/web")
     p.add_argument("--exp", help="单个实验的故事卡")
     p.add_argument("--json", action="store_true")
-    a = p.parse_args(argv)
+    return p
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    a = build_parser().parse_args(argv)
     try:
         project = find_project()
         if a.exp:

@@ -69,6 +69,10 @@ def compose_request(project: Path, tier: Dict[str, Any], prompt: str, purpose: s
          "", role.strip(), "",
          "## 课题上下文",
          "- 课题根目录：`%s`；协作硬约束见 `AGENTS.md`，全局共识见 `research/shared.md`（请先读）。" % project]
+    if (project / "research" / "DIRECTION.md").is_file():
+        L.append("- 当前研究方向与演化理由：`research/DIRECTION.md`。")
+    if (project / "research" / "notes" / "HUMAN_NOTES.md").is_file():
+        L.append("- 人类笔记：`research/notes/HUMAN_NOTES.md`（置顶与待办优先于你的推断；与之冲突时明确指出）。")
     if task_id:
         L.append("- 关联任务：`%s`（Spec 见下文）" % task_id)
     if manifest["files"]:

@@ -79,7 +79,7 @@ class DoctorTest(ProjectCase):
         doc = doctor.run()
         msg = [i for i in doc.items if i["section"] == "skills" and ".agents/skills" in i["msg"]][0]
         self.assertEqual(msg["level"], doctor.WARN)
-        self.assertIn("1/12", msg["msg"])
+        self.assertIn("1/%d" % len(SKILL_NAMES), msg["msg"])
         self.assertIn("exp-ledger", msg["msg"])
         self.assertIn("probe-loop", msg["msg"])
 
@@ -163,6 +163,20 @@ class InstallTest(unittest.TestCase):
         self.assertEqual((d / "lit-scout" / "SKILL.md").read_text(), "mine")
         self.assertTrue((d / "my-skill").is_dir())
         self.assertEqual(os.readlink(d / "exp-ledger"), "/somewhere/else")
+
+    def test_renamed_skill_link_is_pruned(self):
+        d = self.proj / ".claude" / "skills"
+        d.mkdir(parents=True)
+        old = ROOT / "skills" / "workspace-init"  # an older release's name, no longer in the repo
+        os.symlink(old, d / "workspace-init")
+        (d / ".research-harness.tsv").write_text("%s\t%s\n" % (d / "workspace-init", old))
+        os.symlink("/user/own-skill", d / "mine")
+        r = self.sh("--target", "claude", "--no-bin", "--no-agent")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertFalse((d / "workspace-init").is_symlink())
+        self.assertIn("research-copilot", self.links(d))
+        self.assertEqual(os.readlink(d / "mine"), "/user/own-skill")
+        self.assertNotIn("workspace-init", (d / ".research-harness.tsv").read_text())
 
     def test_link_changed_after_install_is_kept_on_uninstall(self):
         self.sh("--target", "claude", "--no-bin", "--no-agent")
