@@ -320,16 +320,59 @@ def _journal(project: Path) -> Path:
     return Path(project) / ".research" / "approvals.jsonl"
 
 
-def journal_approval(project: Path, task_id: str, write_scope: List[Any], note: Optional[str] = None) -> Dict[str, Any]:
+def journal_approval(project: Path, task_id: str, write_scope: List[Any], note: Optional[str] = None,
+                     by: Optional[str] = None, via: str = "cli", client: str = "") -> Dict[str, Any]:
     """Append-only record of a human approval; write access is checked against it, not only frontmatter."""
     import json as _json
 
     entry = {"task": task_id, "write_scope": [str(x) for x in as_list(write_scope)],
-             "by": os.environ.get("USER", "human"), "at": now_iso(), "note": note or ""}
+             "by": by or os.environ.get("USER", "human"), "at": now_iso(), "note": note or "", "via": via}
+    if client:
+        entry["client"] = client[:200]
+    _journal_write(project, entry)
+    return entry
+
+
+def _journal_write(project: Path, entry: Dict[str, Any]) -> None:
+    import json as _json
+
     j = _journal(project)
     j.parent.mkdir(parents=True, exist_ok=True)
     with open(j, "a", encoding="utf-8") as fh:
         fh.write(_json.dumps(entry, ensure_ascii=False) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def approve_task(project: Path, task_id: str, note: Optional[str] = None, by: Optional[str] = None,
+                 via: str = "cli", client: str = "") -> Dict[str, Any]:
+    """Human approval of a task (callers must have established that a human is acting)."""
+    meta, _, _ = load(project, task_id)
+    scope = as_list(meta.get("write_scope"))
+    who = by or os.environ.get("USER", "human")
+    update(project, task_id, fields={"status": "approved", "approved_by": who, "approved_at": now_iso(),
+                                     "approved_via": via},
+           log="人类批准（%s；write_scope=%s）" % (via, ", ".join(str(x) for x in scope)) + ("：" + note if note else ""))
+    return journal_approval(project, task_id, scope, note, who, via, client)
+
+
+def resolve_decision(project: Path, decision_id: str, option: str, note: Optional[str] = None,
+                     by: Optional[str] = None, via: str = "cli", client: str = "") -> Dict[str, Any]:
+    """Human decision (callers must have established that a human is acting)."""
+    option = (option or "").strip()
+    if not option:
+        raise RHError("decision needs an option")
+    meta, _, _ = load(project, decision_id)
+    if meta.get("status") != "open":
+        raise RHError("%s is %s, not open" % (decision_id, meta.get("status")))
+    who = by or os.environ.get("USER", "human")
+    update(project, decision_id, fields={"status": "decided", "decided_option": option, "decided_by": who,
+                                         "decided_at": now_iso(), "decided_via": via},
+           log="人类决定（%s）：%s%s" % (via, option, ("；" + note) if note else ""))
+    entry = {"decision": decision_id, "option": option, "by": who, "at": now_iso(), "note": note or "", "via": via}
+    if client:
+        entry["client"] = client[:200]
+    _journal_write(project, entry)
     return entry
 
 

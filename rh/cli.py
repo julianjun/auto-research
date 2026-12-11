@@ -151,18 +151,12 @@ def handle_record(args: argparse.Namespace) -> int:
         meta, _, _ = records.load(project, args.id)
         if not as_list(meta.get("write_scope")):
             print("提示：该任务没有 write_scope；Agent 仍不能获得写权限。", file=sys.stderr)
-        records.update(project, args.id, fields={"status": "approved", "approved_by": os.environ.get("USER", "human"),
-                                                 "approved_at": now_iso()},
-                       log="人类批准（write_scope=%s）" % ", ".join(str(x) for x in as_list(meta.get("write_scope")))
-                       + ("：" + args.note if args.note else ""))
-        records.journal_approval(project, args.id, as_list(meta.get("write_scope")), args.note)
+        records.approve_task(project, args.id, args.note)
         print("%s 已批准" % args.id)
         return 0
     if a == "resolve":
         records.require_human("决策拍板")
-        records.update(project, args.id, fields={"status": "decided", "decided_option": args.option,
-                                                 "decided_by": os.environ.get("USER", "human"), "decided_at": now_iso()},
-                       log="人类决定：%s%s" % (args.option, ("；" + args.note) if args.note else ""))
+        records.resolve_decision(project, args.id, args.option, args.note)
         print("%s 已拍板：%s" % (args.id, args.option))
         return 0
     if a == "withdraw":

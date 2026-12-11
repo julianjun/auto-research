@@ -14,8 +14,9 @@ from typing import Any, Dict, List, Optional
 from . import ledger, notes, records
 from .util import RHError, find_project, read_json
 
-KIND_LABEL = {"direction": "🧭 方向", "note": "📝 笔记", "obs": "🔍 现象", "hyp": "❓ 假设", "idea": "💡 Idea",
+KIND_LABEL = {"direction": "🧭 方向", "note": "📝 笔记", "obs": "🔍 现象", "hyp": "🤔 假设", "idea": "💡 Idea",
               "decision": "⚖️ 决策", "task": "🛠 任务", "exp": "🧪 实验", "handoff": "🤝 交接", "web": "🌐 网页调研"}
+NOTE_LABEL = {"idea": "💡 想法", "insight": "🎯 收获", "todo": "➡️ 下一步", "question": "❓ 疑问", "note": "📝 笔记"}
 
 
 def _ev(at: Optional[str], kind: str, rid: str, title: str, **kw: Any) -> Optional[Dict[str, Any]]:
@@ -31,9 +32,12 @@ def events(project: Path, limit: int = 400) -> List[Dict[str, Any]]:
     out: List[Optional[Dict[str, Any]]] = []
     for n in notes.list_notes(project):
         kind = "direction" if n["type"] == "direction" else "note"
-        out.append(_ev(n.get("created"), kind, n["id"], n["text"].splitlines()[0][:120], text=n["text"],
-                       note_type=n["type"], why=n.get("why"), about=n.get("about"), by=n.get("by"),
-                       status=n.get("status")))
+        e = _ev(n.get("created"), kind, n["id"], n["text"].splitlines()[0][:120], text=n["text"],
+                note_type=n["type"], why=n.get("why"), about=n.get("about"), by=n.get("by"),
+                status=n.get("status"))
+        if e and kind == "note":
+            e["label"] = NOTE_LABEL.get(n["type"], e["label"])
+        out.append(e)
     for kind in ("obs", "hyp", "idea", "decision", "task"):
         for r in records.list_records(project, kind):
             rid, title = r.get("id"), r.get("title")
@@ -69,11 +73,13 @@ def events(project: Path, limit: int = 400) -> List[Dict[str, Any]]:
                            status=meta.get("status"), task=meta.get("task"), by=meta.get("caller")))
     wd = project / "research" / "lit" / "web"
     if wd.is_dir():
+        from .webresearch import MODES
         for w in sorted(wd.iterdir()):
             meta = read_json(w / "packet.json", {}) or {}
             if meta:
                 out.append(_ev(meta.get("created"), "web", meta.get("id", w.name), meta.get("title") or w.name,
-                               status=meta.get("status"), why=meta.get("mode")))
+                               status=meta.get("status"),
+                               why=(MODES.get(meta.get("mode")) or {}).get("label") or meta.get("mode")))
     evs = [e for e in out if e]
     evs.sort(key=lambda e: e["at"], reverse=True)
     return evs[:limit]

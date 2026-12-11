@@ -158,7 +158,7 @@ def _lock(project: Path):
 
 
 def add(project: Path, text: str, ntype: str = "note", about: Optional[List[str]] = None,
-        why: str = "", via: str = "cli") -> Dict[str, Any]:
+        why: str = "", via: str = "cli", by: Optional[str] = None) -> Dict[str, Any]:
     text = (text or "").strip()
     if not text:
         raise RHError("note text is empty")
@@ -169,7 +169,7 @@ def add(project: Path, text: str, ntype: str = "note", about: Optional[List[str]
         evs = read_events(project)
         ev = {"op": "add", "id": _next_id(evs), "type": ntype, "text": text,
               "about": [str(a).strip() for a in (about or []) if str(a).strip()],
-              "why": (why or "").strip(), "by": _who(), "via": via, "at": now_iso()}
+              "why": (why or "").strip(), "by": by or _who(), "via": via, "at": now_iso()}
         _append(project, ev)
         evs.append(ev)
         _render(project, evs)
@@ -179,7 +179,7 @@ def add(project: Path, text: str, ntype: str = "note", about: Optional[List[str]
 
 
 def change(project: Path, nid: str, op: str, text: Optional[str] = None, ntype: Optional[str] = None,
-           about: Optional[List[str]] = None, via: str = "cli") -> Dict[str, Any]:
+           about: Optional[List[str]] = None, via: str = "cli", by: Optional[str] = None) -> Dict[str, Any]:
     if op not in OPS or op == "add":
         raise RHError("bad op %r" % op)
     with _lock(project):
@@ -187,7 +187,7 @@ def change(project: Path, nid: str, op: str, text: Optional[str] = None, ntype: 
         state = fold(evs)
         if nid not in state:
             raise RHError("note %s not found" % nid)
-        ev: Dict[str, Any] = {"op": op, "id": nid, "by": _who(), "via": via, "at": now_iso()}
+        ev: Dict[str, Any] = {"op": op, "id": nid, "by": by or _who(), "via": via, "at": now_iso()}
         if text is not None:
             if len(text) > MAX_TEXT:
                 raise RHError("note too long")
