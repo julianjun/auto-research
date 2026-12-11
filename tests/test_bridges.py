@@ -8,7 +8,7 @@ import time
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from tests._util import ROOT, ProjectCase
+from tests._util import MOCK_CODEX_MODEL_OVERRIDES, ROOT, ProjectCase
 
 from rh import bridges, records
 from rh.bridges.common import EXIT_SCOPE, EXIT_TIMEOUT, EXIT_UNAVAILABLE
@@ -44,7 +44,7 @@ class CodexBridgeTest(ProjectCase):
         self.assertEqual(argv[0], "exec")
         self.assertIn("--json", argv)
         self.assertEqual(argv[argv.index("--sandbox") + 1], "read-only")
-        self.assertEqual(argv[argv.index("-m") + 1], "gpt-6-astra")
+        self.assertEqual(argv[argv.index("-m") + 1], meta["model"])
         self.assertIn('model_reasoning_effort="xhigh"', argv)
         self.assertNotIn("mcp-server", argv)
         self.assertEqual(argv[-1], "-")
@@ -169,6 +169,37 @@ class CodexBridgeTest(ProjectCase):
     def test_tier_cli_mismatch(self):
         with self.assertRaises(RHError):
             bridges.call("agy", "codex_critic", "x")
+
+    def test_dynamic_codex_latest_model_resolution(self):
+        for key in MOCK_CODEX_MODEL_OVERRIDES:
+            os.environ.pop(key)
+        chome = self.tmp / "codex-home"
+        chome.mkdir()
+        config_path = chome / "config.toml"
+        config_path.write_text('model = "gpt-9.10-sol"\n', encoding="utf-8")
+        cache = chome / "models_cache.json"
+        cache.write_text(json.dumps({
+            "models": [
+                {"slug": "gpt-9.9-sol", "visibility": "list"},
+                {"slug": "gpt-9.10-astra", "visibility": "list"},
+                {"slug": "gpt-9.9-astra", "visibility": "list"},
+            ]
+        }), encoding="utf-8")
+        os.environ["CODEX_HOME"] = str(chome)
+        for tier, expected in (("codex_critic", "gpt-9.10-astra"), ("codex_coder", "gpt-9.10-sol")):
+            with self.subTest(tier=tier):
+                meta = bridges.call("codex", tier, "x")
+                self.assertEqual(meta["model"], expected)
+                self.assertEqual(meta["model_resolved_by"], "listing")
+                argv = self.mock_calls()[-1]["argv"]
+                self.assertEqual(argv[argv.index("-m") + 1], expected)
+
+        config_path.write_text('model = "gpt-9.10"\n', encoding="utf-8")
+        cache.write_text('{"models": []}', encoding="utf-8")
+        for tier in ("codex_critic", "codex_coder"):
+            with self.subTest(tier=tier):
+                with self.assertRaisesRegex(RHError, "no matching model in the local Codex model catalog"):
+                    bridges.call("codex", tier, "x")
 
     def test_cli_entry_exit_codes(self):
         env = dict(os.environ)

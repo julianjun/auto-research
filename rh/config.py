@@ -139,7 +139,51 @@ def resolve_model(prefer: List[str], available: Optional[List[str]]) -> Dict[str
     return {"model": None, "resolved_by": "unresolved", "pattern": None}
 
 
+def list_codex_models() -> Optional[List[str]]:
+    """Discover locally available Codex model slugs from $CODEX_HOME/{config.toml,models_cache.json}."""
+    codex_home = Path(os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))).expanduser()
+    if not codex_home.exists():
+        return None
+    visible: List[str] = []
+    hidden: List[str] = []
+    cfg_toml = codex_home / "config.toml"
+    if cfg_toml.is_file():
+        try:
+            text = cfg_toml.read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r'^\s*model\s*=\s*"([A-Za-z0-9._:/-]+)"', text, re.M):
+                visible.append(m.group(1))
+            nux = re.search(r"\[tui\.model_availability_nux\](.*?)(?:\n\[|\Z)", text, re.S)
+            if nux:
+                for m in re.finditer(r'^\s*"?([A-Za-z0-9._-]+)"?\s*=\s*\d+', nux.group(1), re.M):
+                    visible.append(m.group(1))
+        except OSError:
+            pass
+    mcache = codex_home / "models_cache.json"
+    if mcache.is_file():
+        try:
+            data = json.loads(mcache.read_text(encoding="utf-8", errors="replace"))
+            for item in (data.get("models") or []) if isinstance(data, dict) else []:
+                if not isinstance(item, dict) or not item.get("slug"):
+                    continue
+                slug = str(item["slug"])
+                if item.get("visibility") == "hide" or item.get("upgrade"):
+                    hidden.append(slug)
+                else:
+                    visible.append(slug)
+        except (OSError, ValueError):
+            pass
+    out: List[str] = []
+    seen = set()
+    for slug in visible + hidden:
+        if slug not in seen:
+            seen.add(slug)
+            out.append(slug)
+    return out or None
+
+
 def list_cli_models(cfg: Dict[str, Any], cli: str, use_cache: bool = True, timeout: int = 30) -> Optional[List[str]]:
+    if cli == "codex":
+        return list_codex_models()
     ccfg = (cfg.get("clis") or {}).get(cli) or {}
     args = ccfg.get("list_models_args")
     if not args:
@@ -191,6 +235,9 @@ def tier_settings(cfg: Dict[str, Any], tier: str, model_override: Optional[str] 
     if efforts and effort not in efforts:
         raise RHError("effort %r not supported for %s (allowed: %s)" % (effort, cli, ", ".join(efforts)))
     if not res.get("model"):
+        if cli == "codex":
+            raise RHError("tier %s: no matching model in the local Codex model catalog. "
+                          "Refresh the catalog or set RH_TIER_%s_MODEL." % (tier, tier.upper()))
         raise RHError("tier %s: could not resolve a model; set RH_TIER_%s_MODEL" % (tier, tier.upper()))
     return {
         "tier": tier,

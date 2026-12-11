@@ -13,6 +13,10 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 MOCKS = Path(__file__).resolve().parent / "mocks"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+MOCK_CODEX_MODEL_OVERRIDES = {
+    "RH_TIER_CODEX_CRITIC_MODEL": "mock-astra",
+    "RH_TIER_CODEX_CODER_MODEL": "mock-sol",
+}
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -52,6 +56,8 @@ class ProjectCase(unittest.TestCase):
         dst.write_text(src, encoding="utf-8")
         dst.chmod(dst.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
         os.environ["RH_%s_BIN" % name.upper()] = str(dst)
+        if name == "codex":
+            os.environ.update(MOCK_CODEX_MODEL_OVERRIDES)
         return dst
 
     def mock_calls(self):

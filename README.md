@@ -161,11 +161,11 @@ Skill 里只出现档位名，具体模型 ID 只在 [`config/models.yaml`](conf
 |---|---|---|
 | `agy_brain` | `model: auto`，按 `agy models` 列表匹配 Neon | high |
 | `agy_worker` | `model: auto`，匹配 Hydrogen | high |
-| `codex_critic` | Astra | xhigh |
-| `codex_coder` | Sol | xhigh |
+| `codex_critic` | `model: auto`，按 `$CODEX_HOME` 自动匹配最新 Astra | xhigh |
+| `codex_coder` | `model: auto`，按 `$CODEX_HOME` 自动匹配最新 Sol | xhigh |
 
 覆盖顺序：命令行 `--model/--effort` > `RH_TIER_<档位>_MODEL` / `RH_TIER_<档位>_EFFORT` > 课题 `.research/models.yaml` > 仓库配置。
-模型名以 `rh doctor --live` 的实际握手结果为准；不一致时改环境变量即可，例如 `export RH_TIER_CODEX_CRITIC_MODEL=<你的模型 ID>`。
+Codex 默认从本机模型目录选取各系列的最新版本。若 `rh doctor` 提示找不到匹配项，可先更新 Codex 的模型列表，或显式覆盖对应档位，例如 `export RH_TIER_CODEX_CRITIC_MODEL=<你的模型 ID>`。用 `rh doctor --live` 验证实际调用。
 
 ## 文献检索与隐私
 

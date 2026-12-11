@@ -8,8 +8,10 @@
 #   <课题>/.research/models.yaml（同结构，只写需要覆盖的字段）
 #   本文件
 #
-# model: auto  → 用 `agy models` 的实际列表按 prefer 依次匹配（支持通配符，多个命中取版本号最新者）；
-#                无法列出模型时退回 prefer 中第一个不含通配符的 ID。
+# model: auto  →
+#   - agy：用 `agy models` 的实际列表按 prefer 依次匹配（支持通配符，多个命中取版本号最新者）；
+#   - codex：从 $CODEX_HOME/config.toml 与 models_cache.json 发现 Astra / Sol，选各自最新版本。
+#   - agy 在列表无匹配时可退回 prefer 中第一个具体 ID。
 # 运行 `rh doctor` 查看每个档位最终解析到的模型；`rh doctor --live` 做真实只读握手。
 version: 1
 
@@ -48,8 +50,8 @@ tiers:
     cli: codex
     persona: Astra
     role: 冷酷审稿人 / 只读审计官 / 疑难根因分析
-    model: gpt-6-astra
-    prefer: [gpt-6-astra]
+    model: auto
+    prefer: ["gpt-*-astra*", "*astra*"]
     effort: xhigh
     access: read-only
     write_forbidden: true       # 审稿档位永远不能写
@@ -57,7 +59,7 @@ tiers:
     cli: codex
     persona: Sol
     role: 核心工程与实验执行者
-    model: gpt-5.6-sol
-    prefer: [gpt-5.6-sol]
+    model: auto
+    prefer: ["gpt-*-sol*", "*sol*"]
     effort: xhigh
     access: read-only           # Read-Only First：写权限必须 --task 指向已批准任务
