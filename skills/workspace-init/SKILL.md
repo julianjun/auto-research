@@ -75,23 +75,26 @@ rh dash                       # 可选：只读看板（远程服务器用 ssh -
 | 方法学闭环 | `method-design` |
 | 主实验与消融 | `exp-ledger` |
 
-## 5. 角色分工（按你所在的 CLI 认领）
+## 5. 角色分工与双向调度（支持 Agy 计划→Codex 执行，也支持 Codex 计划→Agy 执行）
 
-- 你在 **agy** 里：默认是 Neon（规划、诊断追问、Idea、Spec）。需要审稿/审计时
-  `rh call codex --tier codex_critic --purpose review …`；需要写代码时先建任务（第 6 节）。
-- 你在 **codex** 里：默认是 Sol（按 Spec 实现与跑实验）或 Astra（只读审稿，看任务 owner）。
-  需要发散/抽象时 `rh call agy --tier agy_brain …`。
+- 你在 **agy** 里：
+  - 做全局计划、深挖 Idea、方法学设计与写 Spec 用 Carbon（`agy_brain`）；干日常主力活与代码落地用 Neon（`agy_coder`）；简单但大量重复耗额度的批量整理用 Hydrogen（`agy_worker`）。
+  - 需要冷酷审稿/审计时：`rh call codex --tier codex_critic --purpose review …`；写好计划交给 Codex 执行时建 `--owner codex_coder` 的任务（第 6 节）。
+- 你在 **codex** 里：
+  - 默认是 Sol（`codex_coder`，落地代码与实验）或 Astra（`codex_critic`，只读审稿与严谨规划）。
+  - 需要发散/跨领域抽象/做科研规划时：`rh call agy --tier agy_brain …`；若由 Codex 制定了计划想交给 Agy 执行，建 `--owner agy_coder` 的任务，批准后调 `rh call agy --tier agy_coder --task T00x --write --purpose implement …`。
 - 每次跨端调用都会在 `.research/handoffs/` 留档；不要直接拼 `agy`/`codex` 命令。
 
-## 6. 任务 Spec：把意图变成无歧义的执行单
+## 6. 任务 Spec：把意图变成无歧义的执行单（双向通用）
 
 ```bash
 rh task new --title "实现 X" --owner codex_coder --write-scope "src/,scripts/" --accept "单测通过；EXP 登记"
 ```
 
+（若由 Codex 做计划交给 Agy 执行，把 `--owner` 设为 `agy_coder` 即可。）
 然后编辑 `research/tasks/T00x-*.md` 的各节：目标、锁定参数（不许动的超参/分辨率/预处理/评测口径）、
-允许修改范围、禁止事项、验收标准。**人类**执行 `rh task approve T00x` 后，Sol 才能
-`rh call codex --tier codex_coder --task T00x --write --purpose implement …`。
+允许修改范围、禁止事项、验收标准。**人类**在独立终端执行 `rh task approve T00x` 后，执行方才能运行
+`rh call codex --tier codex_coder --task T00x --write --purpose implement --prompt "按 T00x 执行"`（或对 `agy` 调 `--tier agy_coder`）。
 
 ## 7. 必须停下来问人类（`rh decide new --title … --question … --option A --option B --recommend A`）
 

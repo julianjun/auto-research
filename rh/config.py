@@ -6,6 +6,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -14,8 +15,25 @@ from typing import Any, Dict, List, Optional
 from . import yamlish
 from .util import RH_HOME, RHError, find_project
 
-TIERS = ("agy_brain", "agy_worker", "codex_critic", "codex_coder")
+TIERS = ("agy_brain", "agy_coder", "agy_worker", "codex_critic", "codex_coder")
 CACHE_DIR = Path(os.environ.get("RH_CACHE_DIR", str(Path.home() / ".cache" / "research-harness")))
+
+
+def resolve_cli_bin(binary: str) -> Optional[str]:
+    """Locate a CLI binary on PATH, falling back to standard user-local install dirs."""
+    if not binary:
+        return None
+    found = shutil.which(binary)
+    if found:
+        return found
+    if os.path.sep in binary:
+        p = Path(binary).expanduser()
+        return str(p) if (p.is_file() and os.access(str(p), os.X_OK)) else None
+    home = Path.home()
+    for cand in (home / ".local" / "bin" / binary, home / ".local" / "node" / "bin" / binary):
+        if cand.is_file() and os.access(str(cand), os.X_OK):
+            return str(cand)
+    return None
 
 
 def _deep_merge(base: Dict[str, Any], over: Dict[str, Any]) -> Dict[str, Any]:
@@ -188,28 +206,36 @@ def list_cli_models(cfg: Dict[str, Any], cli: str, use_cache: bool = True, timeo
     args = ccfg.get("list_models_args")
     if not args:
         return None
+    raw_bin = ccfg.get("bin", cli)
+    exe = resolve_cli_bin(raw_bin) or raw_bin
     cache = CACHE_DIR / ("%s_models.json" % cli)
     if use_cache and cache.is_file() and time.time() - cache.stat().st_mtime < 6 * 3600:
         try:
             data = json.loads(cache.read_text())
-            if data.get("bin") == ccfg.get("bin"):
+            if data.get("bin") == exe:
                 return data.get("models") or None
         except (OSError, ValueError):
             pass
-    try:
-        proc = subprocess.run(
-            [ccfg.get("bin", cli)] + list(args),
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            timeout=timeout, text=True,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if proc.returncode != 0:
+    proc = None
+    for attempt in range(2):
+        try:
+            proc = subprocess.run(
+                [exe] + list(args),
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                timeout=timeout, text=True,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            proc = None
+        if proc is not None and proc.returncode == 0:
+            break
+        if attempt == 0:
+            time.sleep(1.0)
+    if proc is None or proc.returncode != 0:
         return None
     models = parse_model_list(proc.stdout)
     try:
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps({"bin": ccfg.get("bin"), "models": models}))
+        cache.write_text(json.dumps({"bin": exe, "models": models}))
     except OSError:
         pass
     return models or None
@@ -222,6 +248,9 @@ def tier_settings(cfg: Dict[str, Any], tier: str, model_override: Optional[str] 
     tc = dict(cfg["tiers"][tier])
     cli = tc["cli"]
     ccfg = dict(cfg["clis"][cli])
+    raw_bin = ccfg.get("bin", cli)
+    resolved_bin = resolve_cli_bin(raw_bin) or raw_bin
+    available: Optional[List[str]] = None
     res: Dict[str, Any]
     if model_override:
         res = {"model": model_override, "resolved_by": "cli-flag", "pattern": None}
@@ -239,13 +268,23 @@ def tier_settings(cfg: Dict[str, Any], tier: str, model_override: Optional[str] 
             raise RHError("tier %s: no matching model in the local Codex model catalog. "
                           "Refresh the catalog or set RH_TIER_%s_MODEL." % (tier, tier.upper()))
         raise RHError("tier %s: could not resolve a model; set RH_TIER_%s_MODEL" % (tier, tier.upper()))
+    fallback_model = None
+    fallback_effort = tc.get("fallback_effort") or effort
+    if tc.get("fallback_prefer") and not model_override and tc.get("_model_source") != "env":
+        if available is None:
+            available = list_cli_models(cfg, cli, use_cache=use_cache)
+        fb = resolve_model(list(tc.get("fallback_prefer") or []), available)
+        if fb.get("model") and fb["model"] != res["model"]:
+            fallback_model = fb["model"]
     return {
         "tier": tier,
         "cli": cli,
-        "bin": ccfg.get("bin", cli),
+        "bin": resolved_bin,
         "model": res["model"],
         "model_resolved_by": res["resolved_by"],
         "effort": effort,
+        "fallback_model": fallback_model,
+        "fallback_effort": fallback_effort,
         "access": tc.get("access", "read-only"),
         "write_forbidden": bool(tc.get("write_forbidden")),
         "persona": tc.get("persona", ""),

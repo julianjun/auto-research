@@ -68,7 +68,16 @@ class RecordsTest(ProjectCase):
             stdin.isatty.return_value = False
             with self.assertRaisesRegex(RHError, "人类"):
                 records.require_human("批准任务")
-        p = rh("task", "approve", tid, cwd=str(self.project))  # subprocess stdin is not a TTY
+        # Even when an agent allocates a PTY (isatty() == True), agent env markers block self-approval
+        with mock.patch("sys.stdin") as stdin:
+            stdin.isatty.return_value = True
+            with mock.patch.dict(os.environ, {"ANTIGRAVITY_AGENT": "1"}, clear=False):
+                with self.assertRaisesRegex(RHError, "AI Agent"):
+                    records.require_human("批准任务")
+            clean_env = {k: v for k, v in os.environ.items() if k not in records.AGENT_ENV_MARKERS}
+            with mock.patch.dict(os.environ, clean_env, clear=True):
+                records.require_human("批准任务")
+        p = rh("task", "approve", tid, cwd=str(self.project))  # blocked inside agent / non-interactive env
         self.assertEqual(p.returncode, 2)
         self.assertEqual(rh("task", "set", tid, "--status", "approved", cwd=str(self.project)).returncode, 2)
         self.approve(tid)

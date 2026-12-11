@@ -1,5 +1,5 @@
 # Research Harness — 逻辑档位配置
-# Skill / 脚本中只出现档位名（agy_brain / agy_worker / codex_critic / codex_coder），
+# Skill / 脚本中只出现档位名（agy_brain / agy_coder / agy_worker / codex_critic / codex_coder），
 # 具体模型 ID 只允许出现在本文件或环境变量中。
 #
 # 覆盖优先级（高 → 低）：
@@ -17,14 +17,14 @@ version: 1
 
 clis:
   agy:
-    bin: agy                    # 环境变量 RH_AGY_BIN 可覆盖
+    bin: agy                    # 环境变量 RH_AGY_BIN 可覆盖；自动兜底 ~/.local/bin/agy
     transport: auto             # auto | stream-json | print-json
     list_models_args: [models]  # `agy models`
     efforts: [low, medium, high, xhigh, max]
     timeout_sec: 3600
-    readonly_agent: rh-readonly # tools/install.sh 安装到 ~/.gemini/config/agents/rh-readonly.md
+    readonly_agent: rh-readonly # 仅在 `agy agents` 确认加载该档案时启用，否则自动走 --mode plan --sandbox
   codex:
-    bin: codex                  # 环境变量 RH_CODEX_BIN 可覆盖
+    bin: codex                  # 环境变量 RH_CODEX_BIN 可覆盖；自动兜底 ~/.local/node/bin/codex
     min_version: 0.154.0        # 0.154.0 起移除 `codex mcp-server`，本项目只用 `codex exec`
     efforts: [minimal, low, medium, high, xhigh, ultra]
     timeout_sec: 3600
@@ -32,24 +32,34 @@ clis:
 tiers:
   agy_brain:
     cli: agy
-    persona: Neon
-    role: 科研大脑 / 需求翻译官 / 跨领域发散者 / Spec 编写者
+    persona: Carbon
+    role: 科研总大脑 / 全局计划官 / Idea 深挖与方法学架构设计 / Spec 编写者
     model: auto
-    prefer: [gemini-4-neon-high, "gemini-4-neon*", "*neon*"]
-    effort: high
+    prefer: ["gemini-*-carbon-medium", "*carbon*medium*", gemini-4-carbon-medium, "*carbon*"]
+    effort: medium
     access: read-only
+  agy_coder:
+    cli: agy
+    persona: Neon
+    role: Agy 主力执行官（干大部分常规活、分析诊断、或按 Codex/Carbon 计划落地代码）
+    model: auto
+    prefer: ["gemini-*-neon-high", "*neon*high*", gemini-4-neon-high, "*neon*"]
+    effort: high
+    access: read-only           # Read-Only First：写权限必须 --task 指向已批准任务
   agy_worker:
     cli: agy
     persona: Hydrogen
-    role: 高效常规助手（卡片整理、日志摘要、归档）
+    role: 高吞吐轻量工兵（简单重复、不费脑子但极耗额度的批量活：方法卡片、长日志摘要、归档）
     model: auto
-    prefer: [gemini-4-hydrogen-high, "gemini-4-hydrogen*", "*hydrogen*"]
-    effort: high
+    prefer: ["gemini-*-hydrogen-xhigh", "*hydrogen*xhigh*", gemini-4-hydrogen-xhigh, gemini-4-hydrogen-high, "*hydrogen*"]
+    effort: xhigh
+    fallback_prefer: ["gemini-*-neon-high", gemini-4-neon-high, "*neon*"]
+    fallback_effort: high
     access: read-only
   codex_critic:
     cli: codex
     persona: Astra
-    role: 冷酷审稿人 / 只读审计官 / 疑难根因分析
+    role: 冷酷审稿人 / 只读审计官 / 疑难根因诊断与严谨规划参谋
     model: auto
     prefer: ["gpt-*-astra*", "*astra*"]
     effort: xhigh
@@ -58,7 +68,7 @@ tiers:
   codex_coder:
     cli: codex
     persona: Sol
-    role: 核心工程与实验执行者
+    role: 核心工程与实验执行主力（按 Agy/Codex 任务 Spec 落地代码与实验，也可起草工程计划）
     model: auto
     prefer: ["gpt-*-sol*", "*sol*"]
     effort: xhigh

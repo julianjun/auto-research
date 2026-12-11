@@ -175,22 +175,23 @@ def handle_record(args: argparse.Namespace) -> int:
 # ─── referee ───────────────────────────────────────────────────────────────
 
 def handle_referee(args: argparse.Namespace) -> int:
-    """Turn an unresolved Neon×Astra disagreement into a falsifiable probe."""
+    """Turn an unresolved Carbon/Neon×Astra disagreement into a falsifiable probe."""
     project = _project(args)
     related = as_list(args.related)
+    owner = getattr(args, "owner", None) or "codex_coder"
     stmt = "裁判：%s" % args.question
     hid, _ = records.create(project, "hyp", stmt, {
         "statement": args.question, "motivated_by": related,
-        "criteria_support": args.support or "（Neon 主张成立的判据，实验前写死）",
-        "criteria_refute": args.refute or "（Astra 主张成立的判据，实验前写死）",
+        "criteria_support": args.support or "（主张 A 成立的判据，实验前写死）",
+        "criteria_refute": args.refute or "（主张 B 成立的判据，实验前写死）",
         "test_statistic": args.stat or "",
     })
-    records.update(project, hid, log="分歧双方：\n- Neon：%s\n- Astra：%s" % (args.claim_a, args.claim_b))
+    records.update(project, hid, log="分歧双方：\n- 主张 A：%s\n- 主张 B：%s" % (args.claim_a, args.claim_b))
     tid, _ = records.create(project, "task", "裁判探针：%s" % args.question, {
-        "owner": "codex_coder", "related": [hid] + related, "write_scope": as_list(args.write_scope) or ["scripts/", "scratch/"],
+        "owner": owner, "related": [hid] + related, "write_scope": as_list(args.write_scope) or ["scripts/", "scratch/"],
         "acceptance": ["按 %s 的判据给出 supports/refutes，实验经 rh exp 登记并关联 %s" % (hid, hid)],
     })
-    print("已生成裁判假设 %s 与执行任务 %s（任务需人类 `rh task approve %s` 后 Sol 才能写代码）" % (hid, tid, tid))
+    print("已生成裁判假设 %s 与执行任务 %s（owner=%s；需人类 `rh task approve %s` 后才能写代码）" % (hid, tid, owner, tid))
     return 0
 
 
@@ -359,13 +360,14 @@ def build_parser() -> argparse.ArgumentParser:
     add_record_parsers(sub)
     rf = sub.add_parser("referee", help="把未决分歧变成可证伪探针")
     rf.add_argument("--question", required=True)
-    rf.add_argument("--claim-a", required=True, help="Neon 的主张")
-    rf.add_argument("--claim-b", required=True, help="Astra 的主张")
+    rf.add_argument("--claim-a", required=True, help="甲方（如 Carbon/Neon）的主张")
+    rf.add_argument("--claim-b", required=True, help="乙方（如 Astra）的主张")
     rf.add_argument("--support")
     rf.add_argument("--refute")
     rf.add_argument("--stat")
     rf.add_argument("--related")
     rf.add_argument("--write-scope")
+    rf.add_argument("--owner", default="codex_coder", help="执行探针的档位（codex_coder 或 agy_coder）")
     add_exp_parser(sub)
 
     c = sub.add_parser("call", help="跨端调用（agy|codex），记录 handoff", add_help=False)

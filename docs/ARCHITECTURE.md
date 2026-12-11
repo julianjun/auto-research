@@ -150,10 +150,11 @@ CARD(论文卡) ─────────────────────�
 
 ### 6.1 档位（`config/models.yaml`，Skill 中只出现档位名）
 
-| 档位 | CLI | 默认模型偏好（可被 `agy models` 探测/环境变量覆盖） | effort | 默认权限 |
+| 档位 | CLI | 默认模型偏好（自动取本机最新，可被环境变量覆盖） | effort | 默认权限 |
 |---|---|---|---|---|
-| `agy_brain` | agy | Neon | high | read-only（plan） |
-| `agy_worker` | agy | Hydrogen | high | read-only（需要写卡片时显式 `--write`） |
+| `agy_brain` | agy | Carbon（最新） | medium | read-only（plan） |
+| `agy_coder` | agy | Neon（最新） | high | read-only；写权限需 `--task` 指向已批准任务 |
+| `agy_worker` | agy | Hydrogen（最新，地区受限时自动回退 Neon） | xhigh | read-only（需要写卡片时显式 `--write`） |
 | `codex_critic` | codex | Astra（最新） | xhigh | **永远 read-only** |
 | `codex_coder` | codex | Sol（最新） | xhigh | read-only；写权限需 `--task` 指向已批准任务 |
 

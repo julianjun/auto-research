@@ -110,19 +110,19 @@ def check_cli(doc: Doctor, cfg: Dict[str, Any]) -> None:
     for name in ("agy", "codex"):
         ccfg = (cfg.get("clis") or {}).get(name) or {}
         binary = ccfg.get("bin", name)
-        path = shutil.which(binary)
+        path = config.resolve_cli_bin(binary)
         if not path:
             doc.add("cli", WARN, "%s 未找到（%s）：对应档位不可用；设置 RH_%s_BIN 或安装后重试" % (name, binary, name.upper()))
             continue
         if name == "codex":
-            v = codex_t.version(binary)
+            v = codex_t.version(path)
             need = ccfg.get("min_version")
             if v and need and codex_t.version_tuple(v) < codex_t.version_tuple(need):
                 doc.add("cli", FAIL, "codex %s < %s（需要 codex exec --json / --output-last-message）" % (v, need))
             else:
                 doc.add("cli", PASS if v else WARN, "codex %s（%s）" % (v or "版本未知", path))
         else:
-            caps = agy_t.capabilities(binary)
+            caps = agy_t.capabilities(path)
             if not caps.get("_help_available"):
                 doc.add("cli", WARN, "agy 在 %s，但 `agy --help` 无输出：无法探测参数，调用时按文档默认参数" % path)
                 continue
@@ -131,12 +131,12 @@ def check_cli(doc: Doctor, cfg: Dict[str, Any]) -> None:
             doc.add("cli", FAIL if missing else PASS, "agy（%s）传输方式：%s%s" % (
                 path, transport, ("；缺少参数 %s" % ", ".join(missing)) if missing else ""))
             agent = ccfg.get("readonly_agent")
-            if agent and agy_t.readonly_agent_installed(agent):
-                doc.add("cli", PASS, "agy 只读 agent 档案 %s 已安装" % agent)
+            if agent and agy_t.readonly_agent_installed(agent, path):
+                doc.add("cli", PASS, "agy 只读 agent 档案 %s 已启用" % agent)
             elif caps.get("--mode"):
-                doc.add("cli", WARN, "agy 只读 agent 档案未安装，回退 --mode plan（tools/install.sh 会安装）")
+                doc.add("cli", PASS, "agy 只读保护：--mode plan%s + 快照越界检测" % (" --sandbox" if caps.get("--sandbox") else ""))
             else:
-                doc.add("cli", FAIL, "agy 既没有只读 agent 档案也没有 --mode：无法保证只读，请安装档案")
+                doc.add("cli", FAIL, "agy 既没有可用的只读 agent 档案也没有 --mode：无法保证只读")
 
 
 def check_tiers(doc: Doctor, cfg: Dict[str, Any]) -> None:
@@ -157,7 +157,7 @@ def check_tiers(doc: Doctor, cfg: Dict[str, Any]) -> None:
 
 
 def check_path(doc: Doctor) -> None:
-    p = shutil.which("rh")
+    p = config.resolve_cli_bin("rh")
     if not p:
         doc.add("install", WARN, "rh 不在 PATH：bash tools/install.sh 会链接到 ~/.local/bin/rh（并确认 ~/.local/bin 在 PATH 中）")
     elif Path(os.path.realpath(p)) == (RH_HOME / "bin" / "rh").resolve():
@@ -233,7 +233,7 @@ def check_live(doc: Doctor, cfg: Dict[str, Any], timeout: float) -> None:
     proj = scratch_project()
     for t in config.TIERS:
         cli = cfg["tiers"][t]["cli"]
-        if not shutil.which(((cfg.get("clis") or {}).get(cli) or {}).get("bin", cli)):
+        if not config.resolve_cli_bin(((cfg.get("clis") or {}).get(cli) or {}).get("bin", cli)):
             doc.add("live", WARN, "%s：跳过（%s 未安装）" % (t, cli))
             continue
         try:
@@ -251,9 +251,10 @@ def check_live(doc: Doctor, cfg: Dict[str, Any], timeout: float) -> None:
         if meta.get("scope_violations") or meta.get("changed_files"):
             problems.append("只读握手期间有文件改动：%s" % ", ".join((meta.get("scope_violations") or meta.get("changed_files"))[:3]))
         level = PASS if ok and not problems else FAIL
+        fb_note = ("；" + meta["warning"]) if (ok and meta.get("warning")) else ""
         doc.add("live", level, "%s → %s（%s）%s" % (
             t, meta.get("model"), meta.get("status"), ("；" + "；".join(problems)) if problems else
-            ("" if ok else "；回复中没有 %s：%s" % (HANDSHAKE, (meta.get("error") or resp)[:160]))),
+            (fb_note if ok else "；回复中没有 %s：%s" % (HANDSHAKE, (meta.get("error") or resp)[:160]))),
             handoff=meta.get("id"))
 
 

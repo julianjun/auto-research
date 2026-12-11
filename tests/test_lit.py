@@ -92,6 +92,7 @@ class VenueTest(ProjectCase):
             "Asian Conference on Computer Vision": ("other", None),
             "International Conference on Machine Learning and Applications": ("other", None),
             "Medical Image Computing and Computer Assisted Intervention – MICCAI 2023": ("top", "MICCAI"),
+            "2024 IEEE International Conference on Bioinformatics and Biomedicine (BIBM)": ("top", "BIBM"),
             "IEEE Transactions on Medical Imaging": ("top", "TMI"),
             "ICLR 2027 Conference Submission": ("not-accepted", None),
             "arXiv": ("preprint", None),

@@ -51,16 +51,16 @@ class DoctorTest(ProjectCase):
         os.environ["MOCK_REPLY"] = doctor.HANDSHAKE
         doc = doctor.run(live=True, timeout=30)
         live = [i for i in doc.items if i["section"] == "live"]
-        self.assertEqual(len(live), 4, doctor.render(doc))
+        self.assertEqual(len(live), len(config.TIERS), doctor.render(doc))
         self.assertTrue(all(i["level"] == doctor.PASS for i in live), doctor.render(doc))
         calls = self.mock_calls()
-        self.assertEqual(len(calls), 4)
+        self.assertEqual(len(calls), len(config.TIERS))
         codex_calls = [c for c in calls if c["argv"][:1] == ["exec"]]
         self.assertTrue(all("read-only" in c["argv"] for c in codex_calls))
         agy_calls = [c for c in calls if c["argv"][:1] != ["exec"]]
         self.assertTrue(all("--mode" in c["argv"] or "--agent" in c["argv"] for c in agy_calls))
         hand = doctor.scratch_project() / ".research" / "handoffs"
-        self.assertGreaterEqual(len(list(hand.iterdir())), 4)
+        self.assertGreaterEqual(len(list(hand.iterdir())), len(config.TIERS))
 
     def test_live_flags_wrong_reply_and_writes(self):
         os.environ["MOCK_AGY_MODE"] = "write"  # agy writes a file during a read-only call

@@ -24,6 +24,7 @@ TOP: Dict[str, str] = {
     "KDD": r"\bKDD\b|Knowledge Discovery and Data Mining",
     "ACM MM": r"ACM Multimedia|\bACM MM\b|ACM International Conference on Multimedia",
     "MICCAI": r"\bMICCAI\b|Medical Image Computing and Computer[- ]Assisted Intervention",
+    "BIBM": r"\bBIBM\b|Bioinformatics and Biomedicine",
     "IPMI": r"\bIPMI\b|Information Processing in Medical Imaging",
     "TPAMI": r"\bTPAMI\b|Pattern Analysis and Machine Intelligence",
     "IJCV": r"\bIJCV\b|International Journal of Computer Vision",

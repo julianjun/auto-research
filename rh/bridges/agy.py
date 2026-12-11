@@ -5,9 +5,11 @@ Two transports, chosen by capability probing of `agy --help` (cached):
     ({"event":"init"|"result"|"error", ...}) — no argv length limit.
   * print-json: `agy -p <prompt> --output-format json`; prompts larger than the
     argv-safe limit are replaced by a pointer to request.md in the handoff dir.
-Read-only: `--agent rh-readonly` (a tool-restricted profile installed by tools/install.sh;
-fallback `--mode plan`), plus `--sandbox` when available.  Flags can be pinned in models.yaml
-(clis.agy.readonly_args / write_args) if a CLI release changes them.
+Read-only: `--agent rh-readonly` when installed AND recognised by `agy agents`
+(fallback `--mode plan`), plus `--sandbox` when available.
+Workspace-write (for approved tasks): `--mode auto --dangerously-skip-permissions`
+(or custom `clis.agy.write_args` in models.yaml), still bounded by `--sandbox` and
+post-run write_scope verification.
 """
 from __future__ import annotations
 
@@ -19,24 +21,26 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from ..config import CACHE_DIR
+from ..config import CACHE_DIR, resolve_cli_bin
 
 ARGV_SAFE = 100 * 1024
 FLAGS = ("--input-format", "--output-format", "--mode", "--agent", "--sandbox", "--effort", "--add-dir",
-         "--print-timeout", "--conversation", "--resume", "--disable-slash-commands", "--model", "--log-file")
+         "--print-timeout", "--conversation", "--resume", "--disable-slash-commands", "--model", "--log-file",
+         "--dangerously-skip-permissions")
 
 
 def help_text(binary: str, timeout: int = 20) -> str:
+    exe = resolve_cli_bin(binary) or binary
     try:
-        st = os.stat(_which(binary) or binary)
-        key = hashlib.sha1(("%s:%s:%s" % (binary, st.st_mtime, st.st_size)).encode()).hexdigest()[:12]
+        st = os.stat(exe)
+        key = hashlib.sha1(("%s:%s:%s" % (exe, st.st_mtime, st.st_size)).encode()).hexdigest()[:12]
     except OSError:
         key = None
     cache = CACHE_DIR / ("agy_help_%s.txt" % key) if key else None
     if cache and cache.is_file():
         return cache.read_text(encoding="utf-8", errors="replace")
     try:
-        p = subprocess.run([binary, "--help"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        p = subprocess.run([exe, "--help"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=timeout, text=True)
         text = p.stdout or ""
     except (OSError, subprocess.TimeoutExpired):
@@ -50,22 +54,31 @@ def help_text(binary: str, timeout: int = 20) -> str:
     return text
 
 
-def _which(binary: str) -> Optional[str]:
-    from shutil import which
-
-    return which(binary)
-
-
 def capabilities(binary: str) -> Dict[str, bool]:
     text = help_text(binary)
     caps = {f: (f in text) for f in FLAGS}
     caps["_help_available"] = bool(text)
+    caps["_has_agents_cmd"] = bool(re.search(r"^\s+agents\b", text, re.M))
     return caps
 
 
-def readonly_agent_installed(name: str) -> bool:
+def readonly_agent_installed(name: str, binary: Optional[str] = None) -> bool:
     base = Path(os.environ.get("RH_AGY_AGENTS_DIR", str(Path.home() / ".gemini" / "config" / "agents")))
-    return (base / ("%s.md" % name)).is_file()
+    if not (base / ("%s.md" % name)).is_file():
+        return False
+    if not binary:
+        return True
+    caps = capabilities(binary)
+    if not caps.get("_has_agents_cmd"):
+        return True
+    exe = resolve_cli_bin(binary) or binary
+    try:
+        p = subprocess.run([exe, "agents"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=10, text=True)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    listed = (p.stdout or "").strip()
+    return bool(listed and re.search(r"\b%s\b" % re.escape(name), listed))
 
 
 def build(settings: Dict[str, Any], prompt: str, access: str, request_path: Path,
@@ -95,16 +108,20 @@ def build(settings: Dict[str, Any], prompt: str, access: str, request_path: Path
         if extra:
             argv += list(extra)
         else:
-            # Verified path (ARIS antigravity-exec): a tool-restricted agent profile + --sandbox.
-            # `--mode plan` is only a fallback when the profile is not installed; the post-run
-            # snapshot in rh.bridges.call() still flags any file change as a violation.
             agent = cfg.get("readonly_agent")
-            if agent and has("--agent") and readonly_agent_installed(agent):
+            if agent and has("--agent") and readonly_agent_installed(agent, binary):
                 argv += ["--agent", agent]
             elif has("--mode"):
                 argv += ["--mode", "plan"]
     else:
-        argv += list(cfg.get("write_args") or [])
+        extra_w = cfg.get("write_args")
+        if extra_w:
+            argv += list(extra_w)
+        else:
+            if has("--mode"):
+                argv += ["--mode", "auto"]
+            if has("--dangerously-skip-permissions"):
+                argv.append("--dangerously-skip-permissions")
     if has("--sandbox"):
         argv.append("--sandbox")
     if known and caps.get("--disable-slash-commands"):
@@ -190,3 +207,5 @@ def parse(transport: str, lines: List[str], returncode: Optional[int], stderr: s
 
 AUTH_PAT = re.compile(r"not (logged|signed) in|authenticat|login required|unauthori[sz]ed|\b401\b|sign in", re.I)
 MODEL_PAT = re.compile(r"(unknown|unsupported|invalid|not found|unavailable).{0,40}model|model.{0,40}(not found|unknown|unsupported|unavailable|invalid)", re.I)
+TRANSIENT_PAT = re.compile(r"Eligibility check failed.*EOF|connection reset by peer|TLS handshake timeout", re.I)
+REGION_PAT = re.compile(r"User location is not supported|FAILED_PRECONDITION.*location", re.I)

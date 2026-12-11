@@ -1,8 +1,8 @@
 # Research Harness（rh）
 
 > **强 Baseline 复现 → 系统性失败诊断 → 最小探针 → 证据锚定的 Idea → 递进式方法设计**
-> 让 Antigravity（Neon / Hydrogen）与 Codex（Astra / Sol）在同一个课题目录里各司其职、互相制衡，
-> 关键节点由人类拍板；每个 Idea 都能沿证据链追溯到“哪个实验、哪个现象、哪篇论文”。
+> 让 Antigravity（Carbon / Neon / Hydrogen）与 Codex（最新 Astra / Sol）在同一个课题目录里双向调度、各司其职、互相制衡，
+> 既支持 **Agy 做计划 → Codex 执行**（主力模式），也支持 **Codex 做计划 → Agy 执行**；关键节点由人类拍板。
 
 适用：Linux 服务器上的 **Antigravity CLI（`agy`）+ Codex CLI**（Claude Code 也可用）。
 任何课题、任何目录（空的、或已经乱成一团的）都能接入。只依赖 Python ≥ 3.9 标准库。
@@ -34,15 +34,16 @@
  横向贯穿：exp-ledger（实验账本） · lit-scout（三路检索） · method-cards（方法卡） · deep-research-pack · collision-rescue（撞车救援）
 ```
 
-| 角色 | CLI · 档位 | 负责 | 不做 |
+| 角色 | CLI · 档位（默认 effort） | 负责 | 不做 |
 |---|---|---|---|
-| **Neon** | agy · `agy_brain` | 规划、诊断追问、跨领域抽象、Idea 与方法设计、写无歧义 Spec | 不直接大改代码 |
-| **Hydrogen** | agy · `agy_worker` | 方法卡片、日志摘要、归档 | 不做研究方向判断 |
-| **Astra** | codex · `codex_critic` | 只读审稿、配置对齐审计、根因分析、Claim 审计；判 ABANDON 必须给出等价已发表论文 | **永远不改文件** |
-| **Sol** | codex · `codex_coder` | 按 Spec 实现与运行实验、诊断脚本 | 不擅自改超参 / 预处理 / 评测协议 |
-| **你** | 终端 | `rh task approve`、`rh decide resolve`、`rh init --apply-plan` | — |
+| **Carbon** | agy · `agy_brain` (`medium`) | 科研大脑、全局计划、诊断深挖、跨领域抽象、方法设计、写无歧义任务 Spec | 不直接大改代码 |
+| **Neon** | agy · `agy_coder` (`high`) | Agy 日常主力干活档：常规分析，或按 Codex/Carbon 批准的 Spec 落地代码 | 无批准任务不写业务代码 |
+| **Hydrogen** | agy · `agy_worker` (`xhigh`) | 简单重复、大批量耗额度工兵（方法卡片草稿、长日志摘要、归档） | 不做研究方向判断 |
+| **Astra** | codex · `codex_critic` (最新 · `xhigh`) | 冷酷只读审稿、配置对齐审计、根因分析、Claim 审计；或只读起草严谨计划 | **永远不改文件** |
+| **Sol** | codex · `codex_coder` (最新 · `xhigh`) | 核心代码与实验执行主力（按 Spec 落地）；也可起草工程任务派给 `agy_coder` | 不擅自改超参 / 预处理 / 评测协议 |
+| **你** | 独立终端 | `rh task approve`、`rh decide resolve`、`rh init --apply-plan` | — |
 
-> 审批与拍板命令只能在交互终端由人执行，Agent 在非交互环境调用会被拒绝（这是设计）。
+> 审批与拍板命令只能由人类在独立终端执行，AI Agent 在自身伪终端（PTY）或非交互环境调用均会被自动识别并拦截。
 
 ## 安装（Linux 服务器）
 
@@ -157,10 +158,11 @@ ssh -L 8765:127.0.0.1:8765 <服务器>
 
 Skill 里只出现档位名，具体模型 ID 只在 [`config/models.yaml`](config/models.yaml) 或环境变量中：
 
-| 档位 | 默认 | effort |
+| 档位 | 默认模型寻优 | effort |
 |---|---|---|
-| `agy_brain` | `model: auto`，按 `agy models` 列表匹配 Neon | high |
-| `agy_worker` | `model: auto`，匹配 Hydrogen | high |
+| `agy_brain` | `model: auto`，按 `agy models` 匹配最新 Carbon | medium |
+| `agy_coder` | `model: auto`，按 `agy models` 匹配最新 Neon | high |
+| `agy_worker` | `model: auto`，按 `agy models` 匹配最新 Hydrogen（代理地区受限时自动回退 Neon） | xhigh |
 | `codex_critic` | `model: auto`，按 `$CODEX_HOME` 自动匹配最新 Astra | xhigh |
 | `codex_coder` | `model: auto`，按 `$CODEX_HOME` 自动匹配最新 Sol | xhigh |
 

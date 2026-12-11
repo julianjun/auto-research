@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -21,6 +22,16 @@ from .common import (EXIT_ERROR, EXIT_OK, EXIT_SCOPE, EXIT_TIMEOUT, EXIT_UNAVAIL
                      run_process, scope_violations, snapshot, write_handoff_files)
 
 ROLES = Path(__file__).resolve().parent.parent / "prompts" / "roles"
+
+
+def _augmented_path(cur_path: str) -> str:
+    home = Path.home()
+    extras = [str(home / ".local" / "bin"), str(home / ".local" / "node" / "bin")]
+    parts = [p for p in (cur_path or "").split(os.pathsep) if p]
+    for e in reversed(extras):
+        if e not in parts and os.path.isdir(e):
+            parts.insert(0, e)
+    return os.pathsep.join(parts)
 
 
 def decide_access(tier: Dict[str, Any], want_write: bool, purpose: str, task_meta: Optional[Dict[str, Any]],
@@ -131,6 +142,7 @@ def call(cli: str, tier_name: str, prompt: str, project: Optional[Path] = None, 
     }
     write_json(d / "meta.json", meta)
     env = dict(os.environ)
+    env["PATH"] = _augmented_path(env.get("PATH", ""))
     env["RH_AGENT"] = tier_name
     env["RH_PROJECT"] = str(project)
     env["RH_HANDOFF"] = d.name
@@ -155,6 +167,28 @@ def call(cli: str, tier_name: str, prompt: str, project: Optional[Path] = None, 
         meta["argv"] = [a if len(a) < 300 else "<prompt>" for a in argv]
         rr = run_process(argv, project, stdin_text, t_out, env, d / "raw_events.jsonl")
         parsed = agy_t.parse(transport, rr.stdout_lines, rr.returncode, rr.stderr)
+        err_txt = (parsed.get("error") or "") + "\n" + (rr.stderr or "")
+        # Retry once on transient 0-turn SSH proxy tunnel EOFs
+        if not rr.not_found and not rr.timed_out and parsed.get("error") and agy_t.TRANSIENT_PAT.search(err_txt):
+            time.sleep(1.5)
+            rr = run_process(argv, project, stdin_text, t_out, env, d / "raw_events.jsonl")
+            parsed = agy_t.parse(transport, rr.stdout_lines, rr.returncode, rr.stderr)
+            err_txt = (parsed.get("error") or "") + "\n" + (rr.stderr or "")
+        # Graceful region fallback (e.g. Hydrogen blocked by current proxy region → Neon)
+        if (not rr.not_found and not rr.timed_out and parsed.get("error")
+                and agy_t.REGION_PAT.search(err_txt) and tier.get("fallback_model")):
+            orig_model = tier["model"]
+            tier_fb = dict(tier, model=tier["fallback_model"],
+                           effort=tier.get("fallback_effort") or tier["effort"])
+            argv, stdin_text, transport = agy_t.build(tier_fb, request, access["access"], d / "request.md",
+                                                      add_dirs or [], resume_thread)
+            meta["fallback_from"] = orig_model
+            meta["model"] = tier_fb["model"]
+            meta["effort"] = tier_fb["effort"]
+            meta["argv"] = [a if len(a) < 300 else "<prompt>" for a in argv]
+            meta["warning"] = "首选模型 %s 当前代理出口地区不支持，已自动回退至 %s" % (orig_model, tier_fb["model"])
+            rr = run_process(argv, project, stdin_text, t_out, env, d / "raw_events.jsonl")
+            parsed = agy_t.parse(transport, rr.stdout_lines, rr.returncode, rr.stderr)
         auth_pat, model_pat = agy_t.AUTH_PAT, agy_t.MODEL_PAT
     meta["ended"] = now_iso()
     meta["duration_sec"] = rr.duration
@@ -175,7 +209,7 @@ def call(cli: str, tier_name: str, prompt: str, project: Optional[Path] = None, 
             err += "\n提示：请先在终端交互式登录 `%s`。" % cli
         elif model_pat.search(err) or model_pat.search(rr.stderr or ""):
             meta["status"], code = "error", EXIT_ERROR
-            err += "\n提示：模型 %s 不可用，运行 `rh doctor` 并设置 RH_TIER_%s_MODEL。" % (tier["model"], tier_name.upper())
+            err += "\n提示：模型 %s 不可用，运行 `rh doctor` 并设置 RH_TIER_%s_MODEL。" % (meta["model"], tier_name.upper())
         else:
             meta["status"], code = "error", EXIT_ERROR
         meta["error"] = err
@@ -253,6 +287,8 @@ def main(argv: Optional[List[str]] = None, cli: Optional[str] = None) -> int:
     else:
         print("[handoff %s] %s → %s (%s, %s) status=%s" % (meta["id"], meta["caller"], meta["tier"], meta["model"],
                                                          meta["access"], meta["status"]))
+        if meta.get("warning"):
+            print("note: %s" % meta["warning"], file=sys.stderr)
         if meta.get("error"):
             print("error: %s" % meta["error"], file=sys.stderr)
         if meta.get("scope_violations"):

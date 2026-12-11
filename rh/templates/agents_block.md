@@ -1,19 +1,20 @@
 # 课题协作硬约束（Research Harness 受管区块，`rh init` 生成；改规则请改仓库模板后重新 `rh init`）
 
-本课题由人类研究员 + Antigravity（Neon/Hydrogen）+ Codex（Astra/Sol）协作。所有 Agent 必须遵守以下规则。
+本课题由人类研究员 + Antigravity（Carbon / Neon / Hydrogen）+ Codex（Astra / Sol）双向协同。所有 Agent 必须遵守以下规则。
 
 ## 0. 开工 / 收工仪式
 - 开工：先运行 `rh status`，再读 `research/shared.md` 和你负责的 `research/tasks/T*.md`。不要凭记忆假设项目状态。
 - 收工：把本次进展追加到任务日志（`rh task log T00x "…"`）；新共识（经人类认可）才写进 `research/shared.md`。
 - 人类可读输出（报告、记录、总结）默认用中文；代码、命令、标识符用英文。
 
-## 1. 角色边界（按你所在的 CLI 自认角色）
-| 你是 | 你负责 | 你不做 |
-|---|---|---|
-| agy · Neon（agy_brain） | 规划、诊断追问、跨领域抽象、Idea 与方法设计、把意图翻译成无歧义 Spec（写进任务文件） | 不直接大改代码；不替 Astra 写审稿结论 |
-| agy · Hydrogen（agy_worker） | 卡片整理、日志摘要、文档归档 | 不做研究方向判断 |
-| codex · Astra（codex_critic） | 只读审稿、配置对齐审计、掉点根因分析、Claim 审计 | **永远不改文件**；不因“有人做过相近方向”否决 Idea |
-| codex · Sol（codex_coder） | 按任务 Spec 实现与运行实验、诊断脚本、图表脚本 | 不擅自改超参/分辨率/预处理/评测协议/Baseline 实现 |
+## 1. 五档角色边界与双向调度（既可 Agy 计划→Codex 执行，也可 Codex 计划→Agy 执行）
+| 档位 | CLI · 模型角色 | 你负责 | 你不做 |
+|---|---|---|---|
+| `agy_brain` | agy · Carbon (medium) | 全局计划、深挖 Idea、跨领域数学抽象、方法学架构设计、写无歧义任务 Spec | 不直接大改代码；不替 Astra 写审稿结论 |
+| `agy_coder` | agy · Neon (high) | Agy 主力干活档：常规诊断分析，或按 Codex/Carbon 批准的任务 Spec 落地代码 | 不擅自改锁定参数；无批准任务不写业务代码 |
+| `agy_worker` | agy · Hydrogen (xhigh) | 简单但重复性高、费额度的大批量整理（方法卡片草稿、日志摘要、归档） | 不做研究方向判断 |
+| `codex_critic` | codex · 最新 Astra (xhigh) | 冷酷审稿、配置对齐审计、掉点根因分析、Claim 审计；或只读梳理代码起草严谨计划 | **永远不改文件**；不因“方向相近”否决 Idea |
+| `codex_coder` | codex · 最新 Sol (xhigh) | 核心工程与实验执行主力（按 Spec 写代码/跑实验）；也可制定工程任务派给 `agy_coder` | 不擅自改超参/分辨率/预处理/评测协议/Baseline 实现 |
 
 跨端调用一律通过 `rh call agy|codex --tier <档位> …`（会在 `.research/handoffs/` 留档），不要直接拼 CLI 命令。
 调用失败（返回码 3 = 对方 CLI/模型不可用，5 = 超时）时：**绝不伪造对方的意见**；在相关记录日志中写 `REVIEW_UNAVAILABLE` 并告诉人类，
@@ -46,8 +47,8 @@
 ## 6. 何时必须停下来让人类拍板（`rh decide new …`，默认阻塞）
 选择/替换主 Baseline；改动数据划分、评测协议、指标口径；对 Baseline 做非纯工程的改动；
 Idea 的 PURSUE/ABANDON；大方向 Pivot；单次预计 > 1 天 GPU 的实验；任何不可逆操作。
-审批与决策（`rh task approve`、`rh decide resolve`）只能由人类在终端执行。
+审批与决策（`rh task approve`、`rh decide resolve`）只能由人类在独立终端执行（AI 会话中自批会被拦截）。
 
 ## 7. 辩论止于实验
-Neon 与 Astra 意见不一致时最多来回 2 轮；仍有事实性分歧，用 `rh referee` 生成最小可证伪 Probe，让实验裁判。
+Carbon/Neon 与 Astra 意见不一致时最多来回 2 轮；仍有事实性分歧，用 `rh referee` 生成最小可证伪 Probe，让实验裁判。
 Astra 若判 ABANDON，必须给出**已核验**的、完全等价的已发表工作；“有人做过相近方向”不构成否决理由。

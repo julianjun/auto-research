@@ -289,14 +289,30 @@ def refs_in(meta: Dict[str, Any]) -> List[Tuple[str, str]]:
     return out
 
 
+AGENT_ENV_MARKERS = (
+    "RH_AGENT",
+    "ANTIGRAVITY_AGENT",
+    "ANTIGRAVITY_CONVERSATION_ID",
+    "ANTIGRAVITY_TRAJECTORY_ID",
+    "CODEX_SANDBOX",
+    "CODEX_SANDBOX_NETWORK_DISABLED",
+    "CODEX_THREAD_ID",
+    "CODEX_CI",
+    "CLAUDECODE",
+    "CLAUDE_CODE_ENTRYPOINT",
+)
+
+
 def require_human(action: str) -> None:
     """Approvals/decisions must come from a person at a terminal (or explicit policy)."""
     if os.environ.get("RH_ALLOW_AGENT_APPROVAL") == "1":
         return
-    if not sys.stdin.isatty():
+    active_markers = [k for k in AGENT_ENV_MARKERS if os.environ.get(k)]
+    if active_markers or not sys.stdin.isatty():
+        why = ("检测到 AI Agent 会话环境：%s" % ", ".join(active_markers)) if active_markers else "检测到非交互环境"
         raise RHError(
-            "%s 需要人类在终端中执行（检测到非交互环境）。如确需由 Agent 执行，"
-            "请人类显式设置 RH_ALLOW_AGENT_APPROVAL=1。" % action
+            "%s 需要人类在独立终端中执行（%s）。如确需由 Agent 执行，"
+            "请人类显式设置 RH_ALLOW_AGENT_APPROVAL=1。" % (action, why)
         )
 
 

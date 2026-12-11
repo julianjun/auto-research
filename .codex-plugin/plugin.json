@@ -1,7 +1,7 @@
 {
   "name": "research-harness",
   "version": "0.1.0",
-  "description": "Baseline-first, diagnosis-driven research harness for Codex x Antigravity: config-aligned baseline reproduction, per-sample failure diagnosis, falsifiable probes, gated ideas, progressive method design and an experiment ledger. Requires the rh CLI (tools/install.sh).",
+  "description": "Baseline-first, diagnosis-driven research harness for Codex x Antigravity (Carbon/Neon/Hydrogen x Astra/Sol): config-aligned baseline reproduction, per-sample failure diagnosis, falsifiable probes, gated ideas, progressive method design and an experiment ledger. Requires the rh CLI (tools/install.sh).",
   "author": {
     "name": "julianjun",
     "url": "https://github.com/julianjun"
@@ -13,7 +13,16 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Research Harness",
-    "shortDescription": "Strong baselines, diagnosed failures, gated ideas",
-    "developerName": "julianjun"
+    "shortDescription": "Baseline-first AI research",
+    "longDescription": "Baseline-first, diagnosis-driven research workflow with bidirectional Antigravity x Codex collaboration, human decision gates, and an auditable experiment ledger.",
+    "developerName": "julianjun",
+    "category": "Research",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": [
+      "Run rh status and tell me our current research stage and next step.",
+      "Audit our baseline configuration alignment before running diagnosis."
+    ],
+    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.svg"
   }
 }

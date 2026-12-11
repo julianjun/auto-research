@@ -222,13 +222,13 @@ class AgyBridgeTest(ProjectCase):
         meta = bridges.call("agy", "agy_brain", "诊断失败模式", purpose="consult")
         self.assertEqual(meta["status"], "ok", meta)
         self.assertEqual(meta["transport"], "stream-json")
-        self.assertEqual(meta["model"], "gemini-4-neon-high")  # the pinned id wins while it is listed
+        self.assertEqual(meta["model"], "gemini-4-carbon-medium")
         self.assertEqual(meta["model_resolved_by"], "listing")
         self.assertEqual(meta["thread_id"], "conv-agy-1")
         call = self.mock_calls()[-1]
         argv = call["argv"]
         self.assertIn("--input-format", argv)
-        self.assertEqual(argv[argv.index("--effort") + 1], "high")
+        self.assertEqual(argv[argv.index("--effort") + 1], "medium")
         self.assertIn("--sandbox", argv)
         ev = json.loads(call["stdin"])
         self.assertEqual(ev["event"], "user")
@@ -236,10 +236,45 @@ class AgyBridgeTest(ProjectCase):
         self.assertEqual(read_json(self.project / meta["handoff_dir"] / "response.json")["verdict"], "PROBE")
 
     def test_glob_fallback_picks_newest_listed_model(self):
-        os.environ["MOCK_AGY_MODELS"] = "gemini-4.1-neon-high\ngemini-4.2-neon-high\ngemini-3.8-flash-high"
+        os.environ["MOCK_AGY_MODELS"] = "gemini-4.1-carbon-medium\ngemini-4.2-carbon-medium\ngemini-4.1-neon-high\ngemini-4.2-neon-high"
         self.install_mock("agy", "full")
         meta = bridges.call("agy", "agy_brain", "x")
-        self.assertEqual(meta["model"], "gemini-4.2-neon-high")
+        self.assertEqual(meta["model"], "gemini-4.2-carbon-medium")
+        meta_coder = bridges.call("agy", "agy_coder", "x")
+        self.assertEqual(meta_coder["model"], "gemini-4.2-neon-high")
+        self.assertEqual(meta_coder["effort"], "high")
+
+    def test_codex_plan_executed_by_agy_coder_with_write_scope(self):
+        self.install_mock("agy", "full")
+        tid, _ = records.create(self.project, "task", "按 Codex 计划实现模块",
+                                {"owner": "agy_coder", "write_scope": ["src/"]})
+        self.approve(tid)
+        os.environ["MOCK_AGY_MODE"] = "write"
+        meta = bridges.call("agy", "agy_coder", "按任务 Spec 实现", purpose="implement",
+                            task_id=tid, want_write=True)
+        self.assertEqual(meta["status"], "ok", meta)
+        self.assertEqual(meta["access"], "workspace-write")
+        self.assertIn("src/agy_wrote.py", meta["changed_files"])
+        self.assertEqual(meta["scope_violations"], [])
+        argv = self.mock_calls()[-1]["argv"]
+        self.assertEqual(argv[argv.index("--mode") + 1], "auto")
+        self.assertIn("--dangerously-skip-permissions", argv)
+        self.assertIn("--sandbox", argv)
+
+    def test_hydrogen_region_fallback_and_transient_eof_retry(self):
+        self.install_mock("agy", "full")
+        os.environ["MOCK_AGY_MODE"] = "region"
+        meta = bridges.call("agy", "agy_worker", "批量整理卡片")
+        self.assertEqual(meta["status"], "ok", meta)
+        self.assertEqual(meta["fallback_from"], "gemini-4-hydrogen-xhigh")
+        self.assertEqual(meta["model"], "gemini-4.1-neon-high")
+        self.assertEqual(meta["effort"], "high")
+        self.assertIn("自动回退", meta["warning"])
+
+        os.environ["MOCK_AGY_MODE"] = "transient_once"
+        os.environ["MOCK_TRANSIENT_FILE"] = str(self.tmp / "transient.once")
+        meta2 = bridges.call("agy", "agy_brain", "重试测试")
+        self.assertEqual(meta2["status"], "ok", meta2)
 
     def test_readonly_prefers_agent_profile_then_plan_mode(self):
         self.install_mock("agy", "full")

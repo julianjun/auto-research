@@ -23,7 +23,7 @@ from rh import bridges  # noqa: E402
 from rh.util import RHError, read_json  # noqa: E402
 
 _CALL_PROPS = {
-    "tier": {"type": "string", "description": "agy_brain | agy_worker (for rh_agy); codex_critic | codex_coder (for rh_codex)"},
+    "tier": {"type": "string", "description": "agy_brain | agy_coder | agy_worker (for rh_agy); codex_critic | codex_coder (for rh_codex)"},
     "prompt": {"type": "string", "description": "What to ask. Point to files instead of pasting them."},
     "purpose": {"type": "string", "description": "consult|plan|review|audit|debug|repro|implement|summarize. audit/debug/repro/review are always read-only."},
     "files": {"type": "array", "items": {"type": "string"}, "description": "Context files relative to the project root."},
@@ -35,7 +35,7 @@ _CALL_PROPS = {
 }
 
 TOOLS = [
-    {"name": "rh_agy", "description": "Ask Antigravity (Neon brain / Hydrogen worker) via `agy`, recorded under .research/handoffs/.",
+    {"name": "rh_agy", "description": "Ask Antigravity (Carbon brain / Neon coder / Hydrogen worker) via `agy`, recorded under .research/handoffs/.",
      "inputSchema": {"type": "object", "properties": _CALL_PROPS, "required": ["tier", "prompt"]}},
     {"name": "rh_codex", "description": "Ask Codex (Astra critic / Sol coder) via `codex exec`, recorded under .research/handoffs/.",
      "inputSchema": {"type": "object", "properties": _CALL_PROPS, "required": ["tier", "prompt"]}},
