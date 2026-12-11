@@ -461,7 +461,25 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
         from .atlas import store as AS
 
         if meta["mode"] == "honors":
-            stats["atlas"] = AS.import_rows(parsed["rows"], source="gpt-web:%s" % meta.get("id", pid))
+            src = "gpt-web:%s" % meta.get("id", pid)
+            tri = AS.triage_honors(parsed["rows"], src)
+            added, suspects = 0, list(tri["unmatched"])
+            if tri["to_verify"]:  # venue-year without a base list: the title itself must check out
+                rep = verify_many([{"title": r.get("title"), "year": r.get("year"), "venue": r.get("venue")}
+                                   for r in tri["to_verify"]])
+                for r, v in zip(tri["to_verify"], rep["papers"]):
+                    if v["status"] == "verified" and not v.get("warnings"):
+                        added += AS.import_rows([r], source=src)["added"]
+                    else:
+                        suspects.append(dict(r, reason="核验%s：%s" % (
+                            "未通过" if v["status"] == "unverified" else "未完成（稍后重跑 ingest）",
+                            v.get("reason") or "; ".join(v.get("warnings") or []))))
+            stats["atlas"] = {"matched": tri["matched"], "added": added, "suspects": len(suspects)}
+            sus = ["# %s 可疑的荣誉条目（未写入资产库）" % meta.get("id", pid), "",
+                   "> 先到官方获奖/口头报告页面核对；确认无误后用 `rh atlas import <整理好的.csv> --source official` 导入。", ""]
+            sus += ["- %s %s [%s] %s —— %s" % (r.get("venue"), r.get("year"), r.get("tier"), r.get("title"), r.get("reason"))
+                    for r in suspects] or ["（无）"]
+            atomic_write(pd / "SUSPECTS.md", "\n".join(sus) + "\n")
         else:
             stats["atlas"] = AS.import_digests(parsed["rows"], by="gpt-web:%s" % meta.get("id", pid))
         meta.update({"status": "ingested", "ingested": now_iso(), "atlas": stats["atlas"]})

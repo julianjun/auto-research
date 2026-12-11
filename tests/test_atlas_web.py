@@ -11,6 +11,7 @@ from tests._util import FIXTURES, ProjectCase
 
 from rh import cli, notes, webresearch
 from rh.atlas import harvest as H
+from rh.atlas import store as atlas_store
 from rh.atlas.store import Atlas, norm_tier, norm_venue
 from rh.lit import http
 
@@ -307,12 +308,31 @@ class WebResearchTest(ProjectCase):
         with self.assertRaisesRegex(RHError, "```paper"):
             webresearch.ingest(self.project, r["id"])
 
-    def test_honors_reply_goes_to_atlas(self):
-        r = webresearch.build(self.project, "honors", "MICCAI 荣誉", venues=["MICCAI"], years="2024")
+    def test_honors_reply_only_upgrades_official_base_rows(self):
+        atlas_store.import_rows([{"venue": "MICCAI", "year": 2024, "title": "Best Thing", "tier": "accepted"},
+                                 {"venue": "MICCAI", "year": 2024, "title": "Plain Thing", "tier": "accepted"}], "miccai")
+        r = webresearch.build(self.project, "honors", "MICCAI 荣誉", venues=["MICCAI"], years="2023–2024")
         webresearch.save_reply(self.project, r["id"], "来源：…\n```csv\nvenue,year,tier,title,url\n"
-                                                      "MICCAI,2024,award,Best Thing,u\nMICCAI,2024,oral,Oral Thing,u\n```\n")
-        out = webresearch.ingest(self.project, r["id"])
-        self.assertEqual(out["atlas"]["added"], 2)
+                                                      "MICCAI,2024,award,Best Thing,u\nMICCAI,2024,oral,Invented Thing,u\n"
+                                                      "MICCAI,2023,oral,Ghost Paper,u\n```\n")
+
+        def web(url, headers, timeout):  # nothing exists anywhere → the empty-cell row cannot be verified
+            if "openalex" in url:
+                return 200, json.dumps({"results": []})
+            if "semanticscholar" in url:
+                return 200, json.dumps({"data": []})
+            return 200, '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"></feed>'
+
+        with mock.patch.object(http, "FETCH", web):
+            out = webresearch.ingest(self.project, r["id"])
+        self.assertEqual(out["atlas"], {"matched": 1, "added": 0, "suspects": 2})
+        with atlas_store.Atlas() as at:
+            self.assertEqual(at.paper("Best Thing")["tier"], "award")
+            self.assertIsNone(at.find("MICCAI", 2024, "Invented Thing"))
+            self.assertIsNone(at.find("MICCAI", 2023, "Ghost Paper"))
+        sus = (self.project / r["dir"] / "SUSPECTS.md").read_text(encoding="utf-8")
+        self.assertIn("Invented Thing", sus)
+        self.assertIn("Ghost Paper", sus)
 
     def test_cli(self):
         buf = io.StringIO()

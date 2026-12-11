@@ -232,6 +232,23 @@ class Atlas:
                                                              json.dumps(dict(c)), now_iso(), note))
         return {"added": stats["added"], "updated": stats["updated"], "skipped": stats["skipped"]}
 
+    def find(self, venue: Any, year: Any, title: Any) -> Optional[sqlite3.Row]:
+        v = norm_venue(venue)
+        try:
+            y = int(str(year or "").strip()[:4])
+        except ValueError:
+            return None
+        nt = norm_title(title)
+        if not v or not nt:
+            return None
+        return self.db.execute("SELECT * FROM papers WHERE key=?", ("%s|%d|%s" % (v, y, nt),)).fetchone()
+
+    def base_size(self, venue: Any, year: int) -> int:
+        """Papers in a venue-year that came from a base list (anything but a GPT-web reply)."""
+        v = norm_venue(venue)
+        rows = self.db.execute("SELECT sources FROM papers WHERE venue=? AND year=?", (v, int(year)))
+        return sum(1 for (s,) in rows if any(x and not x.startswith("gpt-web:") for x in (s or "").split(",")))
+
     def resolve(self, ref: Any) -> Optional[sqlite3.Row]:
         s = str(ref).strip()
         if s.lower().startswith("atlas:"):  # the form search results print
@@ -483,6 +500,36 @@ class Atlas:
                                 (",".join(t["domains"]), ",".join(t["mechanisms"]), r["id"]))
                 n += 1
         return n
+
+
+def triage_honors(rows: Iterable[Dict[str, Any]], source: str) -> Dict[str, Any]:
+    """Honors claims from a GPT-web reply may only upgrade papers already in an official base list.
+
+    matched → tier upgraded in place; the venue-year has a base list but the title is absent → unmatched
+    (likely invented or mis-titled); the venue-year has no base list yet → to_verify (caller checks the
+    title against real metadata before adding it).
+    """
+    out: Dict[str, Any] = {"matched": 0, "unmatched": [], "to_verify": []}
+    with Atlas() as a:
+        for r in rows:
+            title = str(r.get("title") or "").strip()
+            try:
+                year = int(str(r.get("year") or "").strip()[:4])
+            except ValueError:
+                year = 0
+            if not title or not year or not norm_venue(r.get("venue")) or \
+                    norm_tier(r.get("tier")) in (None, "poster", "accepted", "unknown"):
+                out["unmatched"].append(dict(r, reason="字段不全或不是荣誉档位"))
+                continue
+            if a.find(r.get("venue"), r.get("year"), title) is not None:
+                with a.db:
+                    a.upsert(r, source)
+                out["matched"] += 1
+            elif a.base_size(r.get("venue"), year):
+                out["unmatched"].append(dict(r, reason="该会议年份的官方底表里没有这个标题"))
+            else:
+                out["to_verify"].append(r)
+    return out
 
 
 def import_rows(rows: Iterable[Dict[str, Any]], source: str, require_known_venue: bool = False) -> Dict[str, Any]:
