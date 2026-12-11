@@ -64,7 +64,7 @@ class DashboardTest(ProjectCase):
         self.assertEqual(kinds[0] in ("decision", "violation"), True)
         for k in ("decision", "approval", "violation", "lost"):
             self.assertIn(k, kinds)
-        self.assertEqual(len(s["stages"]), 7)
+        self.assertEqual(len(s["stages"]), 8)
         self.assertEqual(ledger.load_meta(self.project, "EXP-002")["status"], before["status"])  # still "running"
 
     def test_experiment_matrix_and_detail(self):

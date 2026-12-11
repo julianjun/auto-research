@@ -75,13 +75,30 @@ def gate_charter(project: Path) -> Report:
     if not r.ok(p.is_file(), "research/project.md 存在", "缺少 research/project.md"):
         return r
     m, _ = read_doc(p)
-    r.ok(bool(str(m.get("task") or "").strip()), "已写明任务", "task 为空：用一句话写清楚要解决的任务")
+    exploring = str(m.get("stage_mode") or "focused").strip() == "exploring"
+    s = lambda k: str(m.get(k) or "").strip()  # noqa: E731
+    has_dir = bool(s("task") or s("current_direction") or s("rough_idea") or as_list(m.get("interests")))
+    if exploring:
+        r.ok(has_dir, "探索期：已有方向线索（task/current_direction/rough_idea/interests）",
+             "探索期也需要一个起点：在 interests / rough_idea / current_direction 中至少写一句大白话")
+    else:
+        r.ok(bool(s("task")), "已写明任务", "task 为空：用一句话写清楚要解决的任务")
     rq = as_list(m.get("research_questions"))
-    r.ok(1 <= len(rq) <= 2, "研究问题 %d 条（≤2）" % len(rq),
-         "research_questions 应为 1–2 条可证伪问题（当前 %d 条）" % len(rq))
+    if exploring and not rq:
+        r.add(WARN, "探索期：研究问题暂缺（正常）。进入方法设计前需收敛到 1–2 条，并把 stage_mode 改为 focused")
+    else:
+        r.ok(1 <= len(rq) <= 2, "研究问题 %d 条（≤2）" % len(rq),
+             "research_questions 应为 1–2 条可证伪问题（当前 %d 条）" % len(rq))
     r.ok(bool(as_list(m.get("target_venues"))), "目标会议已设定", "target_venues 为空")
-    r.ok(m.get("contribution_type") in ("method", "dataset", "benchmark", "analysis"),
-         "贡献类型：%s" % m.get("contribution_type"), "contribution_type 需为 method/dataset/benchmark/analysis")
+    ct = m.get("contribution_type")
+    if exploring and ct in (None, "", "undecided"):
+        r.add(WARN, "贡献类型未定（探索期允许）：method / dataset / benchmark / analysis 越早定越好")
+    else:
+        r.ok(ct in ("method", "dataset", "benchmark", "analysis"), "贡献类型：%s" % ct,
+             "contribution_type 需为 method/dataset/benchmark/analysis")
+    r.ok(bool(s("compute")), "算力约束已写", "compute 为空：写清算力，Agent 才不会设计跑不动的实验", WARN)
+    r.ok(bool(s("advisor_requirements") or s("graduation_requirements")), "导师/毕业要求已写",
+         "advisor_requirements / graduation_requirements 为空：写下来，避免方向白做", WARN)
     r.ok(bool(as_list(m.get("datasets"))), "数据集已列出", "datasets 为空", WARN)
     r.ok(bool(as_list(m.get("metrics"))), "指标已列出", "metrics 为空", WARN)
     return r

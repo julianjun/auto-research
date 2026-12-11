@@ -374,13 +374,16 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("rest", nargs=argparse.REMAINDER)
 
     for name, hlp in (("lit", "文献检索/核验"), ("cards", "方法卡片库"), ("drpack", "Deep Research 任务包"),
+                      ("web", "网页版 GPT 调研任务包（人类当信使）"), ("atlas", "顶会荣誉论文资产库"),
+                      ("note", "人类笔记（持久、Agent 会读）"), ("direction", "研究方向演化"),
+                      ("timeline", "研究时间线（想了什么→做了什么→学到什么）"),
                       ("dash", "Web 看板"), ("doctor", "环境自检")):
         q = sub.add_parser(name, help=hlp, add_help=False)
         q.add_argument("rest", nargs=argparse.REMAINDER)
     return p
 
 
-PASSTHROUGH = ("call", "lit", "cards", "drpack", "dash", "doctor")
+PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "atlas", "note", "direction", "timeline", "dash", "doctor")
 
 
 def _passthrough(cmd: str, rest: List[str]) -> int:
@@ -400,6 +403,22 @@ def _passthrough(cmd: str, rest: List[str]) -> int:
         from . import drpack
 
         return drpack.main(rest)
+    if cmd == "web":
+        from . import webresearch
+
+        return webresearch.main(rest)
+    if cmd == "atlas":
+        from .atlas import cli as atlas_cli
+
+        return atlas_cli.main(rest)
+    if cmd in ("note", "direction"):
+        from . import notes
+
+        return notes.main(rest, direction_mode=(cmd == "direction"))
+    if cmd == "timeline":
+        from . import timeline
+
+        return timeline.main(rest)
     if cmd == "dash":
         from .dashboard import server
 

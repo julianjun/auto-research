@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List
 
-from . import gates, ledger, records
+from . import gates, ledger, notes, records
 from .util import RHError, as_list, read_doc, read_json
 
 
@@ -51,8 +51,12 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     tasks = [t for t in records.list_records(project, "task") if t.get("status") not in ("done", "cancelled")]
     exps = ledger.list_exps(project)
     method_ok = (project / "research" / "method" / "METHOD.md").is_file() and gates.gate_method(project).passed
+    reading_ok = _reading_done(project)
     stages = [
-        ("charter", "课题章程", charter.passed, "workspace-init：补全 research/project.md（任务、≤2 个研究问题、目标会议、数据、指标）"),
+        ("charter", "课题章程", charter.passed,
+         "research-copilot：用大白话说清兴趣、导师/毕业要求、算力和模糊想法，写进 research/project.md"),
+        ("reading", "广泛阅读与 Baseline 候选", reading_ok,
+         "web-research：生成网页版 GPT 调研任务包 → 人类带回结果 → rh web ingest 生成必读清单（或 lit-scout 自动检索）"),
         ("baselines", "强 Baseline 复现", bool(good_baselines),
          "baseline-scout → baseline-audit：至少 1 个（建议 2–3 个）Baseline 通过 `rh gate baseline`"),
         ("diagnosis", "系统性失败诊断", any(o.get("systematic") for o in obs),
@@ -60,21 +64,29 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         ("hypotheses", "假设被探针支持", any(h.get("status") == "supported" for h in hyps),
          "probe-loop：为 OBS 写可证伪假设 H，先跑最便宜的探针"),
         ("idea", "Idea 通过门禁", any(i.get("verdict") == "PURSUE" for i in ideas),
-         "idea-gate：Neon 提出 × Astra 审稿 → PURSUE/REFINE/PROBE/ABANDON"),
+         "idea-gate：Carbon 提出 × Astra 审稿 → 人类拍板 PURSUE/REFINE/PROBE/ABANDON"),
         ("method", "方法学闭环", method_ok, "method-design：递进因果链 + 逻辑闭环图 + 减法消融计划"),
         ("experiments", "主实验与消融", any(e.get("kind") in ("main", "ablation") and e.get("status") == "succeeded" for e in exps),
          "exp-ledger：按 EXPERIMENT_PLAN 跑主实验与逐模块消融"),
     ]
     nxt = next((s for s in stages if not s[2]), None)
     pj = project / "research" / "project.md"
-    title = ""
+    title, pmeta = "", {}
     if pj.is_file():
         try:
-            title = read_doc(pj)[0].get("title", "")
+            pmeta = read_doc(pj)[0]
+            title = pmeta.get("title", "")
         except Exception:
             title = "(project.md 解析失败)"
+    try:
+        nsum = notes.summary(project)
+    except Exception:  # notes are optional; never break status
+        nsum = {"open_todos": [], "pinned": [], "recent": [], "total": 0}
     return {
         "title": title,
+        "stage_mode": pmeta.get("stage_mode") or "focused",
+        "direction": pmeta.get("current_direction") or pmeta.get("task") or pmeta.get("rough_idea") or "",
+        "notes": nsum,
         "stages": [{"key": k, "label": lbl, "done": done, "hint": hint} for k, lbl, done, hint in stages],
         "next": {"key": nxt[0], "hint": nxt[3]} if nxt else None,
         "blocking_decisions": [d for d in decs if d.get("blocking")],
@@ -88,8 +100,29 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     }
 
 
+def _reading_done(project: Path) -> bool:
+    lit = Path(project) / "research" / "lit"
+    if (lit / "READING_LIST.md").is_file():
+        return True
+    try:
+        from .lit import search as SR
+
+        return SR.coverage(project).passed
+    except Exception:
+        return False
+
+
 def render(st: Dict[str, Any]) -> str:
-    L = ["# 课题：%s" % (st["title"] or "(未命名)"), ""]
+    L = ["# 课题：%s" % (st["title"] or "(未命名)")]
+    if st.get("direction"):
+        L.append("🧭 当前方向（%s）：%s" % ("探索期" if st.get("stage_mode") == "exploring" else "已收敛", st["direction"]))
+    L.append("")
+    nts = st.get("notes") or {}
+    if nts.get("pinned") or nts.get("open_todos"):
+        L.append("📌 人类笔记（Agent 必须遵从；全文 research/notes/HUMAN_NOTES.md）：")
+        for n in (nts.get("pinned") or []) + [t for t in nts.get("open_todos") or [] if not t.get("pinned")]:
+            L.append("   %s %s %s" % (n["id"], notes.TYPES.get(n["type"], n["type"]), n["text"].splitlines()[0][:90]))
+        L.append("")
     if st["blocking_decisions"]:
         L.append("🛑 等待人类拍板（阻塞）：")
         for d in st["blocking_decisions"]:

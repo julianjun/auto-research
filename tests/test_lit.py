@@ -168,6 +168,12 @@ class SearchTest(ProjectCase):
     def test_cross_domain_requires_abstraction_and_flags_jargon(self):
         with self.assertRaisesRegex(RHError, "abstraction"):
             SR.run_search(self.project, "cross-domain", ["x"], ["arxiv"])
+        from rh.util import read_doc, write_doc
+
+        pm = self.project / "research" / "project.md"
+        meta, body = read_doc(pm)
+        meta["domain"] = "medical-imaging"
+        write_doc(pm, meta, body)
         res = SR.run_search(self.project, "cross-domain", ["medical-imaging sparse support"], ["arxiv"],
                             abstraction="在强噪声下估计稀疏支撑集")
         self.assertTrue(any("术语" in w for w in res["warnings"]))
