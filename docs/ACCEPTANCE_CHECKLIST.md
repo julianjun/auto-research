@@ -25,7 +25,7 @@ cd ~/research-harness && python3 -m unittest discover -s tests -t .
 mkdir -p ~/rh-accept && cd ~/rh-accept && bash ~/research-harness/tools/install.sh --target all --scope project
 ```
 
-- [ ] `~/rh-accept/.agents/skills/` 和 `~/rh-accept/.claude/skills/` 下各有 12 个指向仓库的软链
+- [ ] `~/rh-accept/.agents/skills/` 和 `~/rh-accept/.claude/skills/` 下各有 13 个指向仓库的软链
 - [ ] `~/.local/bin/rh` 存在；`which rh` 能找到（否则按提示把 `~/.local/bin` 加入 PATH）
 - [ ] `~/.gemini/config/agents/rh-readonly.md` 存在
 - [ ] 再运行一次安装：全部显示 `=`（幂等），没有新增或冲突
@@ -121,6 +121,22 @@ rh lit check
 - [ ] `rh lit verify --title "Single Image Haze Removal Using Dark Channel Prior"` → verified
 - [ ] `rh lit verify --title "Quantum Hypergraph Diffusion for Lesion Segmentation in Martian Soil"`（虚构）→ unverified 或 verify_pending，**不是** verified
 
+### 7.1 网页版 GPT 调研
+
+```bash
+rh web build --mode survey --topic "医学图像小病灶分割"
+```
+
+- [ ] 生成 `research/lit/web/WR-001-survey-*/`，含 PACKET.md、PROMPT.md、FULL_PROMPT.md、README.md
+- [ ] 按 README 三步把 PACKET.md 交给 ChatGPT 网页版，回复粘贴到看板「网页调研」并保存；对 Agent 说“把 WR-001 入库”
+- [ ] `research/lit/READING_LIST.md` 生成；回复里若有编造的论文，出现在 `SUSPECTS.md` 和“❌ 查无此文”里，且没有生成卡片
+
+### 7.2 顶会资产库
+
+- [ ] 对 Codex 说“按 docs/ATLAS_PLAYBOOK.md 建资产库”；`rh atlas status` 的 10 × 5 覆盖矩阵逐步填满
+- [ ] `rh atlas transfer --abstraction "tiny structures vanish after strided downsampling" --not-domain medical` 返回别的领域的荣誉论文
+- [ ] `rh atlas note atlas:<编号> "…" --rating 5` 后，同一检索里这篇的排名上升
+
 ## 8. 门禁
 
 - [ ] 写一个没有对齐表的 Baseline：`rh gate baseline foo` FAIL，并说明缺什么
@@ -134,14 +150,17 @@ rh dash --port 8765
 ```
 
 - [ ] 在你自己的电脑执行 `ssh -L 8765:127.0.0.1:8765 <服务器>`，浏览器打开 `http://127.0.0.1:8765`
-- [ ] 五个标签页都能打开；实验矩阵中能看到 EXP-001；文献页能看到检索日志
-- [ ] `curl -X POST http://127.0.0.1:8765/api/summary` 返回 405（只读）
+- [ ] 七个标签页都能打开；实验矩阵中能看到 EXP-001；文献页能看到检索日志与资产库覆盖矩阵
+- [ ] 按 `n` 记一条笔记 → 刷新页面仍在；`research/notes/HUMAN_NOTES.md` 里能看到；停掉看板再启动，笔记仍在
+- [ ] 建一个任务（`rh task new --owner codex_coder --write-scope src/ …`），在「总览」点“批准”：任务变为 approved，`.research/approvals.jsonl` 记录 `via=dashboard`
+- [ ] `curl -X POST http://127.0.0.1:8765/api/notes -H 'Content-Type: application/json' -d '{"text":"x"}'`（不带令牌）返回 403
+- [ ] `rh dash --read-only` 启动后页面顶部显示只读提示，记笔记与批准按钮不可用
 
 ## 10. Skill 被 Agent 发现
 
-- [ ] 在 `~/rh-accept` 启动 `agy`，查看技能列表（`/skills`）：能看到 12 个 Skill
-- [ ] 在 `~/rh-accept` 启动 `codex`，查看技能列表：能看到 12 个 Skill
-- [ ] 对 agy 说“开工”：它先运行 `rh status` 并按 `workspace-init` 引导你补全 project.md
+- [ ] 在 `~/rh-accept` 启动 `agy`，查看技能列表（`/skills`）：能看到 13 个 Skill
+- [ ] 在 `~/rh-accept` 启动 `codex`，查看技能列表：能看到 13 个 Skill
+- [ ] 对 agy 说“开工”：它先读笔记与方向、运行 `rh status`，并按 `research-copilot` 问你兴趣、导师要求、算力等（最多 5 个问题），每轮回复有“✅ / 👉 / ➡️”三块
 
 ## 11. 卸载
 
@@ -149,5 +168,5 @@ rh dash --port 8765
 cd ~/rh-accept && bash ~/research-harness/tools/install.sh --scope project --uninstall
 ```
 
-- [ ] 12 个软链与清单被删除；你自己建的同名目录、其它 Skill 都还在
+- [ ] 13 个软链与清单被删除；你自己建的同名目录、其它 Skill 都还在
 - [ ] `bash ~/research-harness/tools/install.sh --scope global --uninstall` 删除 `~/.local/bin/rh` 与 agy 档案

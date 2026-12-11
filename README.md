@@ -5,7 +5,10 @@
 > 既支持 **Agy 做计划 → Codex 执行**（主力模式），也支持 **Codex 做计划 → Agy 执行**；关键节点由人类拍板。
 
 适用：Linux 服务器上的 **Antigravity CLI（`agy`）+ Codex CLI**（Claude Code 也可用）。
-任何课题、任何目录（空的、或已经乱成一团的）都能接入。只依赖 Python ≥ 3.9 标准库。
+任何 AI 课题、任何目录（空的、或已经乱成一团的）都能接入。只依赖 Python ≥ 3.9 标准库。
+
+> **第一次用？先读 [《使用指南》](docs/USER_GUIDE.md)。** 你不需要记命令：对 Agent 说大白话（“开工”“我想做 X”“为什么会失败”），
+> 它按 `research-copilot` Skill 做事，并告诉你哪里需要你点“批准/拍板”。
 
 ---
 
@@ -21,17 +24,23 @@
 | AI 搜文献偷懒、漏掉跨领域论文 | 三路检索（同赛道 / 失败现象 / 去术语化跨域抽象）全部留日志；覆盖不够，Idea 不能判 PURSUE |
 | AI 编造论文、编造结果 | `rh lit verify` 多源核验；看板与记录只显示实际运行产生的数据 |
 | 两个 AI 吵个没完 | 事实性分歧最多 2 轮，之后 `rh referee` 生成最小可证伪实验，让实验裁判 |
+| 想让网页版 ChatGPT 读大量论文 | `rh web`：生成任务包 → 人类当信使送去并带回 → 逐篇核验入库，生成必读清单和方法卡 |
+| 想借鉴别的领域的顶会工作，又不想把 PDF 全塞进上下文 | `rh atlas`：10 个顶会近 5 年荣誉论文资产库（只存元数据与摘要），去术语化跨域检索，人类笔记越用越准 |
+| 想法和收获散落在聊天记录里，回头找不到 | 看板笔记（按 `n` 随手记，追加写入、立即落盘）、方向演化记录、时间线与实验故事卡；Agent 开工先读笔记 |
+| 新手不知道的隐含要求（数据泄漏、种子、评测口径） | Codex 动手前列出隐含要求与默认做法，有歧义就停下来给选项；审稿档专门检查 |
 | AI 擅自改代码、越界 | Read-Only First：排查/审稿类调用强制只读；写代码需要人类在终端批准的任务和写入范围，越界改动会被检出 |
 
 ## 工作流与分工
 
 ```
-            人类：选题、拍板（Baseline 选择 / 适配确认 / PURSUE / Pivot / 大算力）、批准任务
+          人类：说大白话、读关键论文、在看板上拍板（Baseline / PURSUE / Pivot / 大算力）与批准任务
                  │
- workspace-init ─┼─▶ baseline-scout ─▶ baseline-audit ─▶ diagnose-failures ─▶ probe-loop ─▶ idea-gate ─▶ method-design
-                 │        (SCOUT.md)    (对齐表+复现)       (切片→OBS→H)        (探针→H 支持)   (Neon×Astra)   (递进模块+消融)
+ research-copilot（听懂人话、选 Skill、四块式汇报）
+                 │
+ web-research ─▶ baseline-scout ─▶ baseline-audit ─▶ diagnose-failures ─▶ probe-loop ─▶ idea-gate ─▶ method-design
+ (GPT 网页广读)    (SCOUT.md)       (对齐表+复现)      (切片→OBS→H)        (探针→H 支持)  (Carbon×Astra)  (递进模块+消融)
                  │                                                                              │
- 横向贯穿：exp-ledger（实验账本） · lit-scout（三路检索） · method-cards（方法卡） · deep-research-pack · collision-rescue（撞车救援）
+ 横向贯穿：exp-ledger（实验账本） · lit-scout（API 检索与核验） · venue-atlas（顶会借鉴池） · method-cards（方法卡） · collision-rescue（撞车救援）
 ```
 
 | 角色 | CLI · 档位（默认 effort） | 负责 | 不做 |
@@ -41,9 +50,9 @@
 | **Hydrogen** | agy · `agy_worker` (`xhigh`) | 简单重复、大批量耗额度工兵（方法卡片草稿、长日志摘要、归档） | 不做研究方向判断 |
 | **Astra** | codex · `codex_critic` (最新 · `xhigh`) | 冷酷只读审稿、配置对齐审计、根因分析、Claim 审计；或只读起草严谨计划 | **永远不改文件** |
 | **Sol** | codex · `codex_coder` (最新 · `xhigh`) | 核心代码与实验执行主力（按 Spec 落地）；也可起草工程任务派给 `agy_coder` | 不擅自改超参 / 预处理 / 评测协议 |
-| **你** | 独立终端 | `rh task approve`、`rh decide resolve`、`rh init --apply-plan` | — |
+| **你** | 看板 / 独立终端 | 在看板「总览」点“批准 / 拍板”（或终端 `rh task approve`、`rh decide resolve`）；`rh init --apply-plan` | — |
 
-> 审批与拍板命令只能由人类在独立终端执行，AI Agent 在自身伪终端（PTY）或非交互环境调用均会被自动识别并拦截。
+> 审批与拍板只能由人类完成：看板写入需要每次启动随机生成的令牌，Agent 被规则禁止调用；终端命令在 AI 的伪终端（PTY）或非交互环境中会被自动识别并拦截。
 
 ## 安装（Linux 服务器）
 
@@ -63,7 +72,7 @@ cd ~/research-harness && git checkout claude/keen-goodall-jfl1z4
 cd ~/my-project && bash ~/research-harness/tools/install.sh --target all --scope project
 ```
 
-- `.agents/skills/<skill>`（Codex 与 agy 共用）、`.claude/skills/<skill>` → 指向本仓库的 12 个 Skill（扁平软链）；
+- `.agents/skills/<skill>`（Codex 与 agy 共用）、`.claude/skills/<skill>` → 指向本仓库的 13 个 Skill（扁平软链；旧版本改名的 Skill 链接会被自动清理）；
 - `~/.local/bin/rh` → `bin/rh`；`~/.gemini/config/agents/rh-readonly.md`（agy 的只读 agent 档案）；
 - 每个链接都记入清单 `.research-harness.tsv`；**同名的已有文件一律不动**（报冲突，由你处理）。
 
@@ -103,7 +112,8 @@ cd ~/my-project && rh init --title "small-lesion-seg"
 ```
 
 - 空目录：直接生成结构；**已有内容**：只生成 `research/ADOPTION_PLAN.md`，你看过后在终端执行 `rh init --apply-plan`（可 `--undo-adoption` 撤销）。
-- 然后在 agy 或 codex 里说“开工”，Agent 会按 `workspace-init` Skill 先运行 `rh status`，告诉你当前阶段和下一步。
+- 然后在 agy 或 codex 里说“开工”，Agent 会按 `research-copilot` Skill 先读你的笔记和方向、运行 `rh status`，告诉你当前阶段和下一步。
+- 完整的对话式用法见 [《使用指南》](docs/USER_GUIDE.md)。
 
 常用命令：
 
@@ -118,8 +128,11 @@ cd ~/my-project && rh init --title "small-lesion-seg"
 | `rh call agy\|codex --tier … --prompt …` | 跨端调用（留档于 `.research/handoffs/`） |
 | `rh referee --question … --claim-a … --claim-b …` | 分歧 → 裁判实验 |
 | `rh lit search/pick/check/verify` | 三路检索与核验 |
-| `rh cards add/search/link` · `rh drpack build/ingest` | 方法卡片库 · Deep Research 任务包 |
-| `rh dash` | 只读看板 |
+| `rh web build/save-reply/ingest/followup/reading/mark` | 网页版 GPT 调研：任务包 → 人类信使 → 核验入库 → 阅读清单 |
+| `rh atlas status/search/transfer/gaps/show/note/card/digest` | 顶会荣誉论文资产库（建库见 [`docs/ATLAS_PLAYBOOK.md`](docs/ATLAS_PLAYBOOK.md)） |
+| `rh note add/list/done/pin` · `rh direction set/show` · `rh timeline` | 人类笔记 · 方向演化 · 研究时间线 |
+| `rh cards add/search/link` · `rh drpack build/ingest` | 方法卡片库 · 旧版 Deep Research 任务包（新课题请用 `rh web`） |
+| `rh dash [--read-only]` | 看板（人类可记笔记、批准、拍板） |
 
 ## 看板
 
@@ -127,27 +140,35 @@ cd ~/my-project && rh init --title "small-lesion-seg"
 rh dash --port 8765
 ```
 
-只监听 127.0.0.1。在自己电脑上建立端口转发后浏览器打开 `http://127.0.0.1:8765`：
+默认只监听 127.0.0.1。在自己电脑上建立端口转发后浏览器打开 `http://127.0.0.1:8765`：
 
 ```bash
 ssh -L 8765:127.0.0.1:8765 <服务器>
 ```
 
-总览（待你处理的决策/审批/越界/丢失运行/复盘债置顶）· 实验矩阵（指标、切片、相对基线的涨跌）· 研究链路 · 协作与交接 · 文献。
+- **总览**：当前方向与约束；需要你处理的事置顶（任务批准、决策拍板直接点按钮，待送 ChatGPT、待入库、越界、丢失运行、复盘债）；置顶笔记。
+- **研究日志**：随手记（任何页面按 `n`），时间线（当时怎么想 → 做了什么 → 学到什么 → 下一步）。
+- **实验**：指标矩阵与切片、相对基线涨跌；每个实验的故事卡（为什么做、假设与判据、结论、收获、下一步）与笔记。
+- **网页调研**：生成任务包、一键复制提示词、下载附件、粘贴回复、阅读清单。
+- 研究链路 · 协作与交接 · 文献与资产库（覆盖矩阵）。
 
-## 12 个 Skill
+写入安全：每次启动生成随机令牌嵌在页面里，写请求必须带令牌、JSON、本机 Host 与同源；绑定到非本机地址或 `--read-only`（`RH_DASH_READONLY=1`）时全部写入关闭。
+笔记追加写入 `research/notes/journal.jsonl` 并立即落盘，另生成可读的 `research/notes/HUMAN_NOTES.md`。
+
+## 13 个 Skill
 
 | Skill | 什么时候用 |
 |---|---|
-| `workspace-init` | 进入任何课题目录、问“到哪了 / 下一步”时 |
+| `research-copilot` | 入口：人类说大白话时（开工、到哪了、我想做 X、记一下、方向变了）；新课题 intake 与乱目录接管 |
+| `web-research` | 让网页版 GPT 广泛阅读 / 找 Baseline / 跨域借鉴 / 精读 / 撞车检查，人类当信使，回来逐篇核验 |
+| `venue-atlas` | 从顶会荣誉论文里跨领域借鉴机制；建库与维护资产库 |
 | `baseline-scout` | 选 2–3 个强 Baseline（不同方法家族） |
 | `baseline-audit` | 复现 Baseline，三列配置对齐表，`rh gate baseline` |
 | `diagnose-failures` | 逐样本切片诊断、看坏例、追问隐含假设 → OBS / H |
 | `probe-loop` | 用最便宜的探针验证假设：假设 → 观察 → 归因 → 下一轮 |
 | `lit-scout` | 三路检索、筛选、核验 |
 | `method-cards` | 把论文拆成可复用的方法卡（痛点、假设、机制、失效条件） |
-| `deep-research-pack` | 生成给 Deep Research 的任务包，并核验吸收其报告 |
-| `idea-gate` | Neon 提 1–3 个 Idea × Astra 量表审稿 → 人类拍板 |
+| `idea-gate` | Carbon 提 1–3 个 Idea × Astra 量表审稿 → 人类拍板 |
 | `collision-rescue` | 疑似撞车：核验、证据覆盖矩阵、救援路线 |
 | `method-design` | 递进式模块、闭环图、损失性质、减法消融计划 |
 | `exp-ledger` | 所有实验的登记、运行、对比、复盘 |
@@ -181,6 +202,9 @@ Codex 默认从本机模型目录选取各系列的最新版本。若 `rh doctor
 |---|---|
 | `RH_AGY_BIN` / `RH_CODEX_BIN` | CLI 路径 |
 | `RH_CARDS_HOME` | 方法卡片库位置（默认 `~/.research-cards`，跨课题共享） |
+| `RH_ATLAS_HOME` | 顶会资产库位置（默认 `~/.research-atlas`，跨课题共享） |
+| `RH_DASH_READONLY` | 设为 1 时看板只读 |
+| `OPENREVIEW_USERNAME` / `OPENREVIEW_PASSWORD`（或 `OPENREVIEW_TOKEN`） | 资产库从 OpenReview 采集 Oral/Spotlight 时使用，只从环境变量读取 |
 | `RH_DASH_PORT` | 看板端口 |
 | `RH_TOP_VENUES` | 追加顶会/顶刊识别规则 |
 | `RH_AGY_AGENTS_DIR`、`RH_*_SKILLS_DIR` | 非默认的 agy agent / Skill 目录 |
@@ -189,15 +213,17 @@ Codex 默认从本机模型目录选取各系列的最新版本。若 `rh doctor
 
 ```
 bin/rh                      # CLI 启动器
-rh/                         # 核心（标准库）：记录、账本、门禁、桥接、文献、卡片、看板、doctor
+rh/                         # 核心（标准库）：记录、账本、门禁、桥接、文献、网页调研、资产库、笔记、卡片、看板、doctor
 config/models.yaml          # 逻辑档位
-skills/<12 个>/             # SKILL.md + references/ + scripts/
+skills/<13 个>/             # SKILL.md + references/ + scripts/
 scripts/bridges/call_agy.py, call_codex.py, scripts/doctor.py, scripts/exp_ledger.py
 agents/antigravity/rh-readonly.md     # agy 只读 agent 档案
 mcp-servers/rh-bridge/      # 可选 MCP 封装（Claude Code 插件使用）
 .claude-plugin/  .codex-plugin/  .agents/plugins/   # 插件清单
 tools/install.sh            # 安装 / 卸载
 tests/                      # unittest，外部 CLI 全部用 mock
+docs/USER_GUIDE.md          # 给人看的使用指南（从这里开始）
+docs/ATLAS_PLAYBOOK.md      # 资产库建库手册（给 Codex 执行）
 docs/ARCHITECTURE.md  docs/ACCEPTANCE_CHECKLIST.md
 ```
 
@@ -206,6 +232,8 @@ docs/ARCHITECTURE.md  docs/ACCEPTANCE_CHECKLIST.md
 - agy 的命令行参数仍在演进：本项目在调用前探测 `agy --help`，并允许在 `models.yaml` 中固定 `readonly_args` / `write_args`。首次使用请跑 `rh doctor --live`。
 - 插件清单（`.claude-plugin`、`.codex-plugin`、`.agents/plugins`）按公开文档编写；**推荐用 `tools/install.sh` 安装**，插件方式作为补充。
 - 门禁只能检查“结构与证据是否齐全”，不能替代你对科学问题本身的判断。
+- 资产库采集器（OpenReview、DBLP、MICCAI 索引）是按公开接口与页面结构编写的，未在每个服务器网络环境下实测；
+  建库时按 [`docs/ATLAS_PLAYBOOK.md`](docs/ATLAS_PLAYBOOK.md) 逐步验证。paperlists 缺少部分会议年份的 Oral/Award 标记（例如 CVPR 2024），需要用官方页面或荣誉任务包补齐。
 
 ## 致谢
 

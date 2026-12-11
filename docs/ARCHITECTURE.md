@@ -5,7 +5,7 @@
 > 并且**每一个 Idea 都能沿着证据链追溯回“哪个实验、哪个现象、哪篇论文”**。
 
 ARIS `main` 仅作为参考（插件封装、`codex exec` 桥接、反幻觉核验、扁平软链安装）。本项目不继承它的 80+ 技能，
-而是重新设计为 **12 个职责正交的 Skill + 1 个零依赖 CLI（`rh`）**。
+而是重新设计为 **13 个职责正交的 Skill + 1 个零依赖 CLI（`rh`）**。
 
 ---
 
@@ -47,17 +47,21 @@ rh/                        # 纯 Python 标准库实现（≥3.9）
   bridges/                 #   call_agy / call_codex / handoff 契约
   lit/                     #   arXiv / Semantic Scholar / OpenAlex / DBLP / OpenReview / CrossRef 检索与核验
   cards.py                 #   方法卡片库 ~/.research-cards
-  drpack.py                #   Deep Research 任务包导出 / 报告解析入库
+  drpack.py                #   旧版 Deep Research 任务包（新流程用 webresearch.py）
+  webresearch.py           #   网页版 GPT 调研：任务包 → 人类信使 → 回复解析 → 核验入库 → 阅读清单
+  atlas/                   #   顶会荣誉论文资产库：SQLite+FTS5 存储、采集器（paperlists/OpenReview/DBLP/MICCAI）、词表
+  notes.py                 #   人类笔记（追加式 journal.jsonl + HUMAN_NOTES.md）与方向演化（DIRECTION.md）
+  timeline.py              #   研究时间线与实验故事卡
   dashboard/               #   http.server 后端 + 单文件前端
   doctor.py                #   环境自检
   templates/               #   课题脚手架模板（AGENTS.md、project.md、任务/假设模板）
-  prompts/roles/           #   四个档位的角色卡（注入 handoff request）
+  prompts/roles/           #   五个档位的角色卡（注入 handoff request）
 config/models.yaml         # 逻辑档位 → CLI/模型/effort/默认权限
 scripts/bridges/call_agy.py, call_codex.py   # 规范要求的桥接入口（薄封装 rh.bridges）
 scripts/doctor.py, scripts/exp_ledger.py     # 规范要求的入口（薄封装）
 mcp-servers/rh-bridge/     # 可选 MCP 薄封装（复用同一桥接核心）
 agents/antigravity/        # agy 只读审阅 agent 配置（rh-readonly.md）
-skills/<12 个技能>/        # SKILL.md + references/ + scripts/（自包含，无 ../）
+skills/<13 个技能>/        # SKILL.md + references/ + scripts/（自包含，无 ../）
 .claude-plugin/ .codex-plugin/ .agents/plugins/   # 三端插件清单
 tools/install.sh           # 扁平软链安装（受管 manifest）
 tests/                     # unittest 全套（Mock CLI）
@@ -125,15 +129,16 @@ CARD(论文卡) ─────────────────────�
 
 ---
 
-## 5. 12 个核心 Skill（职责正交）
+## 5. 13 个核心 Skill（职责正交）
 
 | 阶段 | Skill | 主责档位 | 产物 | 门禁 |
 |---|---|---|---|---|
-| 0 | `workspace-init` | agy_worker / 任意 | 目录、AGENTS.md、project.md、ADOPTION_PLAN | `rh gate charter` |
+| 0 | `research-copilot` | 任意（入口） | intake、方向记录、目录接管、四块式汇报；把大白话路由到其它 Skill | `rh gate charter`（探索期放宽） |
+| 0–A | `web-research` | agy_brain（出题）+ 人类信使 | WR 任务包、papers.jsonl、READING_LIST.md、SUSPECTS.md、卡片 | 引用真伪核验 |
+| 横向 | `venue-atlas` | agy_brain（借鉴）/ codex_coder（建库） | 资产库检索、借鉴候选、人类笔记与评分 | 荣誉档位只认官方底表 |
 | 横向 | `exp-ledger` | codex_coder | EXP 记录、对比、复盘 | `rh gate ledger` |
 | 横向 | `lit-scout` | agy_brain（抽象）+ 脚本 | 三路检索日志、核验结果 | `rh lit check` |
 | 横向 | `method-cards` | agy_worker | 方法卡片（痛点/被挑战假设/数学抽象/失效条件/可迁移模块/复现评分） | 去重、核验状态 |
-| 横向 | `deep-research-pack` | agy_brain | DEEP_RESEARCH_BRIEF.md；ingest 报告 → 卡片 | 引用真伪核验 |
 | A | `baseline-scout` | agy_brain + codex_critic | SCOUT.md（2–3 个强 Baseline 推荐）+ D 决策 | 代码健康度评分 |
 | A | `baseline-audit` | codex_critic（只读）→ codex_coder | config_alignment.md、repro.md | `rh gate baseline` |
 | B | `diagnose-failures` | codex_coder（脚本）+ agy_brain（追问） | 切片报告、Bad Case 画廊、OBS、假设追问 | 系统性失败 → 强制追问 |
@@ -205,10 +210,17 @@ Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工�
 - `rh exp new/run/start/refresh/metrics/close/list/show/compare/import`：
   运行包装不侵入训练代码（注入 `RH_EXP_ID`/`RH_EXP_DIR`，脚本可选写 `metrics.json`）；`--detach` 后台运行，
   进程消失且无退出码 → `lost`（服务器断连重启后可识别）。`compare` 先比较**生效参数**差异，再比较指标——掉点排查第一步。
-- 看板 `rh dash`：只读、绑定 127.0.0.1（Windows 浏览器经 `ssh -L 8765:localhost:8765` 访问），
-  视图：①总览（待人类处理的队列置顶：阻塞决策、待批任务、越界改动、丢失运行、复盘债）②实验矩阵（指标、切片、相对基线的 Delta、
-  结论；单个实验的配置、日志尾部、图片预览）③研究链路（OBS→H→I 证据树）④协作与交接（handoff 请求/回答/越界改动）⑤文献。
-  只接受 GET；文件访问白名单（experiments/、research/、.research/handoffs/）+ 路径穿越防护 + 2MB 上限。
+- 看板 `rh dash`：绑定 127.0.0.1（远程经 `ssh -L 8765:127.0.0.1:8765` 访问），
+  视图：①总览（方向与约束；待人类处理的队列置顶：阻塞决策、待批任务、待送 ChatGPT/待入库、越界改动、丢失运行、复盘债；置顶笔记）
+  ②研究日志（笔记 + 时间线）③实验矩阵（指标、切片、相对基线的 Delta；单个实验的故事卡、笔记、配置、日志尾部、图片预览）
+  ④研究链路（OBS→H→I 证据树）⑤网页调研（任务包、复制/下载、粘贴回复、阅读清单）⑥协作与交接 ⑦文献与资产库覆盖矩阵。
+- **人类写入通道**（笔记、方向、任务批准、决策拍板、保存回复、生成任务包、阅读状态）：每次启动生成随机令牌嵌入页面，
+  写请求必须带 `X-RH-Token`、`Content-Type: application/json`、本机 Host，Origin 若存在必须同源、`Sec-Fetch-Site` 必须 same-origin/none；
+  绑定非本机地址或 `--read-only`/`RH_DASH_READONLY=1` 时全部关闭。批准与拍板经 `records.approve_task/resolve_decision`，
+  与终端命令写同一份审批日志（`via=dashboard`）。这能防误操作和跨站请求，不能防同机上蓄意读取页面令牌的程序；Agent 由规则禁止调用。
+  读取文件仍走白名单（experiments/、research/、.research/handoffs/）+ 路径穿越防护 + 大小上限；PUT/DELETE/PATCH 一律 405。
+- 人类笔记：`research/notes/journal.jsonl` 追加式事件日志（add/edit/done/reopen/delete/pin/unpin），文件锁 + fsync，
+  末行损坏时新记录另起一行；折叠后渲染 `HUMAN_NOTES.md`；方向类笔记同步到 `DIRECTION.md` 与 project.md 的 `current_direction`。
 
 ---
 
@@ -222,6 +234,23 @@ Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工�
 
 另外：有效数据源 < 2 → FAIL；不同查询 < 3 → WARN；检索了没筛选（`rh lit pick`）→ WARN。
 `rh gate idea` 中，覆盖检查的 FAIL 对 PURSUE 是硬失败，对其它判定是警告。
+
+### 8.1 网页版 GPT 调研（`rh web`）
+
+广度交给网页版 GPT（深度研究），人类当信使：`build` 生成 PACKET.md（课题背景、约束、OBS/H、已读论文、任务、输出契约）、
+PROMPT.md、FULL_PROMPT.md；`save-reply` 保留历史版本；`ingest` 解析 ```paper 键值块 / ```jsonl / ```csv，
+逐条走同一套核验：unverified 写 SUSPECTS.md、不得成卡；核验通过的必读/高相关论文成卡（标注“GPT-web 提炼，待精读确认”）；
+更新 READING_LIST.md（Baseline 候选 / 必读 / 跨域 / 略读 / 查无此文）。`followup` 对失败与只读摘要的条目生成追问包。
+`rh status` 的“广泛阅读”阶段以 READING_LIST.md 存在或三路覆盖通过为准。
+
+### 8.2 顶会荣誉论文资产库（`rh atlas`）
+
+`$RH_ATLAS_HOME/atlas.db`（SQLite，WAL；FTS5 porter 分词，不可用时退化为 Python BM25），跨课题共享。
+表：papers（venue/year/tier/摘要/领域与机制标签/来源）、digests（去术语化摘要卡）、notes（人类笔记与 1–5 评分）、harvests。
+底表来自 paperlists、OpenReview、MICCAI 开放获取索引、DBLP；荣誉档位来自官方页面 CSV 或 GPT 荣誉任务包——
+后者只能升级底表中已存在的论文，底表为空的格子须先通过标题核验，其余写入 SUSPECTS.md。
+检索：`search`（FTS + 档位加权 + 人类评分加权）、`transfer`（默认排除本领域、只看荣誉论文）、`gaps`（他域常用、本域罕见的机制及趋势）。
+不存 PDF；Agent 永远先检索十几条再按需展开一篇。建库步骤见 `docs/ATLAS_PLAYBOOK.md`。
 
 结果统一去重（DOI/arXiv/规范化标题），标注会议档次（OpenAlex `listed_in`、内置会议表）、
 Oral/Spotlight（OpenReview `venue` 字段；未知就是 `unknown`，**不编造**）、Workshop 自动降权。
