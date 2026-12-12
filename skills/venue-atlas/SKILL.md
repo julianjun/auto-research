@@ -15,7 +15,7 @@ description: Query and grow the shared top-venue honored-paper atlas (CVPR, ICCV
 rh atlas status
 ```
 
-- 显示 10 个会议 × 5 年的覆盖矩阵：A=Award、O=Oral、S=Spotlight、H=Highlight，⚠ 表示缺荣誉档位。
+- CLI 默认 10 个会议近 5 个完整自然年，看板还显示当年。A=Award、O=Oral、S=Spotlight、H=Highlight。⚠ 是核对提醒。逐届查官方接收名单、荣誉类别、来源与遗漏。仅有计数不能证明完整。
 - 库不存在或大片空白：告诉人类“需要先建库，交给 Codex 按 `docs/ATLAS_PLAYBOOK.md` 执行，约需半天到一天，大部分时间在等网络”。
   建库属于批量工程活：用 `rh task new --owner codex_coder` 建任务，人类批准后派给 Sol；摘要卡批量生成可派给 Hydrogen 或走 GPT 网页。
 

@@ -18,6 +18,7 @@ import os
 import re
 import sqlite3
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -25,7 +26,8 @@ from ..util import RHError, now_iso
 from .lexicon import Lexicon
 
 DEFAULT_VENUES = ["CVPR", "ICCV", "ECCV", "NeurIPS", "ICLR", "ICML", "AAAI", "IJCAI", "ACM-MM", "MICCAI"]
-DEFAULT_YEARS = [2021, 2022, 2023, 2024, 2025]
+CURRENT_YEAR = date.today().year
+DEFAULT_YEARS = list(range(CURRENT_YEAR - 5, CURRENT_YEAR))
 TIER_RANK = {"award": 5, "oral": 4, "spotlight": 3, "highlight": 3, "poster": 1, "accepted": 1, "unknown": 0}
 HONORED = ("award", "oral", "spotlight", "highlight")
 TIER_BOOST = {"award": 0.6, "oral": 0.4, "spotlight": 0.25, "highlight": 0.25}
@@ -106,15 +108,19 @@ CREATE TABLE IF NOT EXISTS harvests(
 
 
 class Atlas:
-    def __init__(self, path: Optional[Path] = None):
+    def __init__(self, path: Optional[Path] = None, *, read_only=False):
         self.home = Path(path).parent if path else home()
-        self.home.mkdir(parents=True, exist_ok=True)
         self.path = Path(path) if path else self.home / "atlas.db"
-        self.db = sqlite3.connect(str(self.path), timeout=30)
+        if read_only:
+            self.db = sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro", uri=True, timeout=5)
+            self.fts = bool(self.db.execute("SELECT 1 FROM sqlite_master WHERE name='pfts'").fetchone())
+        else:
+            self.home.mkdir(parents=True, exist_ok=True)
+            self.db = sqlite3.connect(str(self.path), timeout=30)
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.executescript(SCHEMA)
+            self.fts = self._init_fts()
         self.db.row_factory = sqlite3.Row
-        self.db.execute("PRAGMA journal_mode=WAL")
-        self.db.executescript(SCHEMA)
-        self.fts = self._init_fts()
         self.lex = Lexicon(self.home)
 
     def close(self) -> None:
@@ -420,7 +426,12 @@ class Atlas:
                     missing.append("no-oral")
                 with_abs = self.db.execute("SELECT COUNT(*) FROM papers WHERE venue=? AND year=? AND abstract IS NOT NULL",
                                            (v, y)).fetchone()[0]
-                cells["%s %d" % (v, y)] = {"venue": v, "year": y, "tiers": c, "honored": honored, "sources": srcs,
+                # A non-empty import does not prove that the whole proceedings or all honors are present.
+                off_year = (v == "ICCV" and y % 2 == 0) or (v == "ECCV" and y % 2 == 1)
+                if off_year:
+                    missing = ["check-year"] if c else []
+                cells["%s %d" % (v, y)] = {"venue": v, "year": y, "off_year": off_year,
+                                           "tiers": c, "honored": honored, "sources": srcs,
                                            "digests": dig, "abstracts": with_abs, "total": sum(c.values()), "missing": missing}
         total = self.db.execute("SELECT COUNT(*) FROM papers").fetchone()[0]
         return {"db": str(self.path), "fts": self.fts, "total": total, "venues": venues, "years": years, "cells": cells}

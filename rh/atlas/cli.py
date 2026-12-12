@@ -182,16 +182,16 @@ def _run(at: Atlas, a: argparse.Namespace) -> int:
                 c = cov["cells"]["%s %d" % (v, y)]
                 t = c["tiers"]
                 if not c["total"]:
-                    cells.append("%-22s" % "· 空")
+                    cells.append("%-22s" % ("— 非会年" if c["off_year"] else "· 空"))
                     continue
                 txt = "A%d O%d S%d H%d 全%d" % (t.get("award", 0), t.get("oral", 0), t.get("spotlight", 0),
                                                 t.get("highlight", 0), c["total"])
-                cells.append("%-22s" % (("⚠ " if c["missing"] else "✓ ") + txt))
+                cells.append("%-22s" % (("⚠ " if c["missing"] else "· ") + txt))
             print("%-8s " % v + " ".join(cells))
-        print("\nA=Award O=Oral S=Spotlight H=Highlight 全=含普通接收；⚠ 表示缺荣誉档位（用 honors 任务包补）")
+        print("\nA=Award O=Oral S=Spotlight H=Highlight 全=含普通接收。⚠ 提醒核对年份及官方档位，有记录不代表已收齐。")
         gaps = [k for k, c in cov["cells"].items() if c["missing"]]
         if gaps:
-            print("待补：" + "，".join(gaps[:30]) + (" …" if len(gaps) > 30 else ""))
+            print("待核对 " + "，".join(gaps[:30]) + (" …" if len(gaps) > 30 else ""))
         return 0
     if a.cmd == "import-paperlists":
         venues = a.venue or DEFAULT_VENUES

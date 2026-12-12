@@ -150,6 +150,17 @@ class AtlasTest(ProjectCase):
             self.assertEqual(cov["cells"]["CVPR 2024"]["tiers"].get("award"), 1)
             self.assertEqual(cov["cells"]["ICLR 2024"]["missing"], ["no-award"])
 
+    def test_atlas_dashboard_reads_without_writes_and_marks_off_years(self):
+        import sqlite3
+        from rh.dashboard.server import Views
+        with Atlas() as at:
+            self.assertTrue(at.coverage(["ICCV"], [2024])["cells"]["ICCV 2024"]["off_year"])
+            self.assertFalse(at.coverage(["ECCV"], [2025])["cells"]["ECCV 2025"]["missing"])
+        with Atlas(read_only=True) as at, self.assertRaises(sqlite3.OperationalError):
+            at.db.execute("CREATE TABLE guard_check (id INTEGER)")
+        result = Views(self.project).atlas()
+        self.assertEqual(result["years"], list(range(atlas_store.CURRENT_YEAR - 5, atlas_store.CURRENT_YEAR + 1)))
+
     def test_python_bm25_fallback(self):
         with mock.patch.dict(os.environ, {"RH_ATLAS_NO_FTS": "1"}):
             with Atlas(self.tmp / "nofts" / "atlas.db") as at:

@@ -1235,14 +1235,14 @@ async function loadAtlas() {
   const head = h("tr", {}, h("th", {}, "会议"), ...a.years.map((y) => h("th", {}, y)));
   const rows = a.venues.map((v) => h("tr", {}, h("td", {}, v), ...a.years.map((y) => {
     const c = a.cells[`${v} ${y}`], t = c.tiers || {};
-    if (!c.total) return h("td", { class: "muted" }, "· 空");
+    if (!c.total) return h("td", { class: "muted" }, c.off_year?"— 非会年":"暂无记录");
     const ok = !c.missing.length;
-    const td = h("td", {}, pill(ok ? "ok" : "warning", ok ? "✓ 齐" : "⚠ 缺档"), h("div", { class: "small" }, `A${t.award || 0} O${t.oral || 0} S${t.spotlight || 0} H${t.highlight || 0}`), h("div", { class: "small muted" }, `共 ${c.total} · 摘要卡 ${c.digests}`));
+    const td = h("td", {}, pill(ok ? "ok" : "warning", c.off_year ? "年份待核" : ok ? "已收录" : "档位待核"), h("div", { class: "small" }, `A${t.award || 0} O${t.oral || 0} S${t.spotlight || 0} H${t.highlight || 0}`), h("div", { class: "small muted" }, `共 ${c.total} · 摘要卡 ${c.digests}`));
     td.addEventListener("mousemove", (e) => showTip(e, `${v} ${y}：来源 ${c.sources.join(", ") || "-"}；有摘要 ${c.abstracts}；缺：${c.missing.join(", ") || "无"}`));
     td.addEventListener("mouseleave", hideTip);
     return td;
   })));
-  put($("#atlas"), h("p", { class: "small muted" }, `${a.db} · 共 ${a.total} 篇 · A=Award O=Oral S=Spotlight H=Highlight；⚠ 表示缺 Award/Oral 档（用 honors 任务包补）`),
+  put($("#atlas"), h("p", { class: "small muted" }, `${a.db} · 共 ${a.total} 篇 · A=Award O=Oral S=Spotlight H=Highlight；记录按最高荣誉统计。待核表示缺 Award 或 Oral 记录，具体以当届官方名单为准。已收录不代表完整覆盖。`),
     h("div", { class: "scroll" }, h("table", { class: "cov" }, h("thead", {}, head), h("tbody", {}, rows))));
 }
 

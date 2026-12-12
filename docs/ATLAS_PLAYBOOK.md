@@ -6,7 +6,7 @@
 
 ## 目标与验收
 
-- 范围：CVPR、ICCV、ECCV、NeurIPS、ICLR、ICML、AAAI、IJCAI、ACM MM、MICCAI，近 5 年（默认 2021–2025；ICCV 只在奇数年、ECCV 只在偶数年举办）。
+- 范围：CVPR、ICCV、ECCV、NeurIPS、ICLR、ICML、AAAI、IJCAI、ACM MM、MICCAI，最近 5 个完整自然年。看板还显示当年，CLI 用 `--years` 指定额外的已发布届次。ICCV 在奇数年、ECCV 在偶数年举办。
 - 每个“会议 × 年份”格子：
   1. 有**底表**：该届全部接收论文（含 poster），来自官方或公认的整理来源；
   2. 有**荣誉档位**：该会议实际存在的档位都已标注。各会议的档位不同：
@@ -20,7 +20,8 @@
 | ACM MM | Award（Best Paper 及提名）、Oral |
 | MICCAI | Award（Best Paper、Young Scientist 等）、Oral |
 
-- 验收命令：`rh atlas status` 中每格都不是“· 空”；⚠ 只剩上表说明可忽略的档位。
+- 用 `rh atlas status` 查漏。每个非空格仍需按官方届次清单逐标题核对，区分未举办、该届没有该荣誉、名单未公开、已核对和待补。以官方信息修正上表的常见档位。
+- 每篇按最高荣誉计一次。不能用多档简单相加代替与去重后的官方集合比对。记录来源链接、日期、应有与已有数量、缺失和多出的标题。官方完整名单不可得时标“待核”。
 - 每一步的结果追加到任务日志：`rh task log T00x "…"`（先建任务，见第 0 步）。
 
 ## 0. 准备

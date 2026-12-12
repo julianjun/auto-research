@@ -183,7 +183,10 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     if tracks and mode != "survey":
         raise RHError("--track 仅用于 survey")
     scope = survey.plan(tracks)
-    years = years or ("2021–2025" if mode == "honors" else "截至检索当天")
+    if not years and mode == "honors":
+        from .atlas.store import DEFAULT_YEARS
+        years = "%d–%d" % (DEFAULT_YEARS[0], DEFAULT_YEARS[-1])
+    years = years or "截至检索当天"
     idea = None
     if idea_id:
         meta, _, _ = records.load(project, idea_id)

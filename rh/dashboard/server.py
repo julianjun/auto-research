@@ -260,8 +260,8 @@ class Views:
         db = AS.home() / "atlas.db"
         if not db.is_file():
             return {"exists": False, "hint": "资产库还没建：对 Codex 说“按 docs/ATLAS_PLAYBOOK.md 建资产库”"}
-        with AS.Atlas() as at:
-            cov = at.coverage()
+        with AS.Atlas(read_only=True) as at:
+            cov = at.coverage(years=AS.DEFAULT_YEARS + [AS.CURRENT_YEAR])
         return dict(cov, exists=True)
 
     def file(self, relpath: str) -> Tuple[bytes, str]:
