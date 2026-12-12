@@ -1,13 +1,14 @@
 # Research Harness 架构设计（ARCHITECTURE）
 
-> 一句话定位：**一个“强 Baseline 复现 → 细粒度诊断 → 最小探针 → 证据锚定的 Idea → 方法学闭环”的科研操作系统**，
-> 让 Antigravity（Neon/Hydrogen）与 Codex（Astra/Sol）在同一个课题目录里各司其职、互相制衡，
-> 并且**每一个 Idea 都能沿着证据链追溯回“哪个实验、哪个现象、哪篇论文”**。
+课题目录同时承载研究问题、实验与人的决定。13 个 Skill 指导本地助手理解意图，一个标准库 CLI 负责持久化、检查与可选的跨端调度。看板与 CLI 共用一份记录。不同课题可以从惯例、疑问、异常、意外成功或评测矛盾起步。
 
-ARIS `main` 仅作为参考（插件封装、`codex exec` 桥接、反幻觉核验、扁平软链安装）。本项目不继承它的 80+ 技能，
-而是重新设计为 **13 个职责正交的 Skill + 1 个零依赖 CLI（`rh`）**。
+### 工程参考与取舍
 
----
+- [ARIS](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep) 的插件封装、CLI 桥接与论文核验启发了安装和自动调用。保留默认手递委托，允许人类互换角色。
+- [AI Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) 的实验树启发了父子追问。这里每个分支要能追溯到来源，区别候选、实验结果和人类决定。允许保留反证。
+- [autoresearch](https://github.com/karpathy/autoresearch) 的固定预算与实验记录启发了低成本探针。先固定可比条件和停止规则，也记录可能损害的切片与证据不足的结果。
+
+以上是工程借鉴。作者复盘仅用于提问与设计，实际结论需要本课题自己的证据。具体例子见 [七种研究入口](../skills/research-copilot/references/research_taste.md)。
 
 ## 1. 设计原则（从真实顶会经验提炼，而非口号）
 
@@ -39,7 +40,9 @@ rh/                        # 纯 Python 标准库实现（≥3.9）
   yamlish.py               #   YAML 子集解析/输出（无 PyYAML 依赖）
   util.py                  #   路径、原子写、ID 分配、frontmatter、文件锁
   config.py                #   config/models.yaml + 环境变量覆盖 + 档位解析
-  records.py               #   研究记录：OBS/H/I/D/T 的创建、更新、追溯链（trail）
+  records.py               #   研究记录：OBS/Q/H/I/D/T 的创建、更新、追溯链（trail）
+  inquiry.py               #   问题分支、只读建议和手递委托
+  lit/survey.py            #   四路公开检索范围、任务包与覆盖统计
   ledger.py                #   实验账本 experiments/EXP-xxx
   workspace.py             #   init / adopt（接管已有乱目录）/ check（目录卫生）
   gates.py                 #   charter / baseline / idea / method / ledger 门禁
@@ -89,6 +92,7 @@ Skill 内部的 `scripts/` 仅放与该技能强相关的纯分析脚本（如�
       observations/OBS-002-xxx.md   # 诊断出的现象（证据：EXP 与切片）
       hypotheses/H004-xxx.md        # 假设 → 最小验证 → 结果 → 归因 → 下一步
       ideas/I002-xxx.md             # Idea 卡（必须锚定 OBS/H；门禁判定）
+      questions/Q001-xxx.md        # 追问、竞争解释、判据与父问题
       decisions/D005-xxx.md         # 需要人类拍板的决策（blocking 置顶）
       baselines/SCOUT.md, <name>/config_alignment.md, <name>/repro.md
       method/METHOD.md, framework.mmd, EXPERIMENT_PLAN.md
@@ -106,26 +110,25 @@ Skill 内部的 `scripts/` 仅放与该技能强相关的纯分析脚本（如�
 
 ## 4. 研究证据链（Research Trail）数据模型
 
-所有记录都是 **Markdown + YAML frontmatter**（人和 AI 都能读，脚本能解析），ID 自动递增、带文件锁防并发冲突。
+大部分研究记录使用 Markdown + YAML frontmatter，ID 自动递增并以文件锁串行分配。实验、网页任务、笔记和批准各自沿用原有格式。
 
 ```
-EXP(repro/diagnosis) ──▶ OBS(现象) ──▶ H(假设) ──▶ EXP(probe) ──▶ H.status=supported
-                                                         │
-CARD(论文卡) ─────────────────────────────────────────────┼──▶ I(Idea) ──▶ gate ──▶ METHOD ──▶ EXP(main/ablation)
-                                                         │
-                         D(人类决策) 贯穿：Baseline 选择 / 协议改动 / Pivot / 大算力实验
+N / WR / OBS / EXP → Q（可分支追问）→ H（可证伪假设）→ EXP（检验）→ 新的 Q
+                       ↓                ↓
+                    D（选择）      OBS/EXP + H + 最近工作 → I → 门禁 → METHOD → 主实验/消融
 ```
 
 | 类型 | 关键字段（frontmatter） |
 |---|---|
+| `Q` | `sources`, `parent`, `route`, `expected`, `observed`, `explanation`, `rival`, `test`, `cost`, `answer`, `next`, `history` |
 | `OBS` | `source_exps`, `baselines`, `slice`, `metric`, `effect`, `systematic`(≥2 baseline 同向失效), `confidence` |
-| `H` | `statement`, `motivated_by`(OBS/EXP/CARD), `assumption_challenged`, `test_statistic`, `status`(open/testing/supported/refuted/inconclusive/parked), `probes`(EXP), `next`(deepen/reverse/pivot/stop) |
+| `H` | `statement`, `motivated_by`(Q/OBS/EXP/CARD), `assumption_challenged`, `test_statistic`, `status`(open/testing/supported/refuted/inconclusive/parked), `probes`(EXP), `next`(deepen/reverse/pivot/stop) |
 | `I` | `pain`(OBS), `grounded_by`(H), `assumption`, `mechanism`, `abstraction`(去术语化数学描述), `why_naive_fails`, `transferable_insight`, `nearest_work`(CARD), `verdict`(pending/PURSUE/REFINE/PROBE/ABANDON), `equivalent_work` |
 | `D` | `question`, `status`(open/decided/withdrawn), `blocking`, `options`, `recommendation`, `decided_option`, `decided_by` |
 | `T` | `owner`(档位或 human), `status`, `write_scope`, `locked`(锁定参数), `acceptance`, `related` |
-| `EXP`（meta.json） | `kind`(repro/diagnosis/probe/main/ablation/legacy), `purpose`(必填), `hypothesis`, `baseline`, `compare_to`, `status`(planned/running/succeeded/failed/lost/cancelled/imported), `command`, `params`, `config_snapshot`, `dataset`, `git`(commit/dirty/patch), `metrics.overall`/`metrics.slices`, `artifacts`, `conclusion`(verdict/text/next) |
+| `EXP`（meta.json） | `kind`(repro/diagnosis/probe/main/ablation/legacy), `purpose`(必填), `hypothesis`, `baseline`, `compare_to`, `status`(planned/running/succeeded/failed/lost/cancelled/imported), `command`, `params`, `config_snapshot`, `dataset`, `git`(commit/dirty/patch), `metrics.overall`/`metrics.slices`, `artifacts`, `conclusion`(verdict/observed/attribution/text/next) |
 
-`rh trail I002` 打印完整证据链；看板“研究链路”视图把它画出来——**任何时候都能回答“我们为什么做这个实验、为什么走到这个 Idea”**。
+`rh trail I002` 打印完整证据链；看板“证据链”视图把它画出来——**任何时候都能回答“我们为什么做这个实验、为什么走到这个 Idea”**。
 
 ---
 
@@ -165,7 +168,9 @@ CARD(论文卡) ─────────────────────�
 
 覆盖顺序：命令行 `--model/--effort` > 环境变量 `RH_TIER_<TIER>_MODEL/EFFORT` > 课题 `.research/models.yaml` > 仓库 `config/models.yaml`。
 
-### 6.2 调用
+### 6.2 手递与显式调用
+
+默认 `rh handoff agy|codex --goal "…" --about Q001` 打印只读委托。附带 `--task` 时验证任务状态、当前范围、批准日志与阻塞决策，仍然只输出文字。看板用 `/api/brief` 获取只读模板，目标在浏览器填写。转交回复由助手按来源写入对应日志。只有显式要求时才实际调用另一端。
 
 ```
 rh call agy   --tier agy_brain    --prompt-file req.md [--files a b] [--task T003] [--resume <handoff>]
@@ -179,7 +184,7 @@ rh call codex --tier codex_coder  --task T005 --write          # 写权限：任
 - codex：`codex exec --json --skip-git-repo-check -m <model> -c model_reasoning_effort="xhigh" --sandbox <mode> --output-last-message <path> -`；
   版本探测 `codex --version`（要求 ≥ 0.154.0，**不依赖已移除的 `codex mcp-server`**）；续接用 `codex exec resume <thread>` 并通过 `-c sandbox_mode=` 重申沙箱。
 - 超时：杀整个进程组；状态 `timeout`，不自动重试。错误降级：CLI 缺失 / 鉴权失败 / 模型不可用 → `status=unavailable`，
-  返回码 3，Skill 按“降级路径”继续（例如由宿主模型自审并在记录中标注 `REVIEW_UNAVAILABLE`），**绝不伪造对方意见**。
+  返回码 3，记录 `REVIEW_UNAVAILABLE` 后让人类选择重试或自审，**绝不伪造对方意见**。
 
 ### 6.3 Handoff 契约（`.research/handoffs/<id>/`）
 
@@ -201,7 +206,7 @@ rh call codex --tier codex_coder  --task T005 --write          # 写权限：任
 ### 6.5 分歧裁判
 
 Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工作）→ Neon 逐条接受/反驳 → 仍有事实性分歧 →
-`rh referee` 生成最小可证伪 Probe（H + 计划中的 EXP），由实验结果裁决。Astra 的 `ABANDON` 必须给出**已核验**的等价已发表工作。
+`rh referee` 生成最小可证伪 Probe（H + 计划中的 EXP），由实验结果裁决。Astra 的 `ABANDON` 必须给出**已核验**的等价已发表工作。正式决定按对应 I 检查人类日志与选项。
 
 ---
 
@@ -210,10 +215,7 @@ Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工�
 - `rh exp new/run/start/refresh/metrics/close/list/show/compare/import`：
   运行包装不侵入训练代码（注入 `RH_EXP_ID`/`RH_EXP_DIR`，脚本可选写 `metrics.json`）；`--detach` 后台运行，
   进程消失且无退出码 → `lost`（服务器断连重启后可识别）。`compare` 先比较**生效参数**差异，再比较指标——掉点排查第一步。
-- 看板 `rh dash`：绑定 127.0.0.1（远程经 `ssh -L 8765:127.0.0.1:8765` 访问），
-  视图：①总览（方向与约束；待人类处理的队列置顶：阻塞决策、待批任务、待送 ChatGPT/待入库、越界改动、丢失运行、复盘债；置顶笔记）
-  ②研究日志（笔记 + 时间线）③实验矩阵（指标、切片、相对基线的 Delta；单个实验的故事卡、笔记、配置、日志尾部、图片预览）
-  ④研究链路（OBS→H→I 证据树）⑤网页调研（任务包、复制/下载、粘贴回复、阅读清单）⑥协作与交接 ⑦文献与资产库覆盖矩阵。
+- 看板 `rh dash` 绑定 127.0.0.1。视图包括课题总览、追问与验证、实验对比、证据链、研究日志、文献与调研、跨领域资产、协作与交接。总览按已有记录提示待处理与证据缺口。追问由 `/api/questions` 联结假设、实验、人工决定和笔记。范围变化需要结合并发任务核对。内置指南仅读取安装源固定的指南及模拟截图。
 - **人类写入通道**（笔记、方向、任务批准、决策拍板、保存回复、生成任务包、阅读状态）：每次启动生成随机令牌嵌入页面，
   写请求必须带 `X-RH-Token`、`Content-Type: application/json`、本机 Host，Origin 若存在必须同源、`Sec-Fetch-Site` 必须 same-origin/none；
   绑定非本机地址或 `--read-only`/`RH_DASH_READONLY=1` 时全部关闭。批准与拍板经 `records.approve_task/resolve_decision`，
@@ -237,11 +239,9 @@ Neon 提出 → Astra 结构化审稿（fatal/major/minor + 证据 + 等价工�
 
 ### 8.1 网页版 GPT 调研（`rh web`）
 
-广度交给网页版 GPT（深度研究），人类当信使：`build` 生成 PACKET.md（课题背景、约束、OBS/H、已读论文、任务、输出契约）、
-PROMPT.md、FULL_PROMPT.md；`save-reply` 保留历史版本；`ingest` 解析 ```paper 键值块 / ```jsonl / ```csv，
-逐条走同一套核验：unverified 写 SUSPECTS.md、不得成卡；核验通过的必读/高相关论文成卡（标注“GPT-web 提炼，待精读确认”）；
-更新 READING_LIST.md（Baseline 候选 / 必读 / 跨域 / 略读 / 查无此文）。`followup` 对失败与只读摘要的条目生成追问包。
-`rh status` 的“广泛阅读”阶段以 READING_LIST.md 存在或三路覆盖通过为准。
+首轮 `survey` 只提交公开问题、范围、去重标题和查证契约。网页端按领域、相同约束、邻域和通用证据四路查证，按实际阅读深度和原文位置记录。任务包有短提示、附件和可整段复制的完整版。保存原始回复后，`ingest` 核对书目，记录各路返回及核验数量。新版首轮通过核验的新条目进入待选，旧包沿用既有政策。人工分级后，阅读清单和惯例索引按保留档更新。书目核验、阅读深度和主张证据分别判断。
+
+具体模式和字段见 [调查任务要求](../skills/web-research/references/survey.md)。阅读阶段表示已积累资料，识别已核验的完整或部分保留记录、历史清单或本地检索覆盖。进展提示不能证明覆盖充分。
 
 ### 8.2 顶会荣誉论文资产库（`rh atlas`）
 
@@ -257,7 +257,7 @@ Oral/Spotlight（OpenReview `venue` 字段；未知就是 `unknown`，**不编�
 核验：404/0 结果/arXiv 号与标题不符，或两个确定性来源都找不到相近标题 → `unverified`；
 406/408/429/5xx/网络错误/401/403/反爬页 → `verify_pending`（不误判幻觉）；unverified ≥ 20% → BLOCKED。
 
-## 0.2 研究者主导的探索
+## 9. 0.2 版的兼容性与数据流
 
 按一次真实对话分四层实现。旧课题原地兼容，历史实验、批准和论文不批量改写。
 

@@ -1,6 +1,6 @@
 # 验收清单（Linux 服务器实机）
 
-云端沙箱里所有外部 CLI 都是 mock 测试过的；以下步骤在你的服务器上用真实的 `agy` / `codex` 逐项确认。
+常规回归在隔离目录使用模拟 CLI。以下实机检查请用单独的验收课题。真实模型握手和直接调用是可选测试，只在人类明确要求时执行。
 每一步写了“应当看到”的结果；不符合时把输出贴给 Agent 或开 issue。
 
 约定：仓库在 `~/research-harness`，验收用的临时课题在 `~/rh-accept`。
@@ -9,7 +9,7 @@
 
 - [ ] `python3 --version` ≥ 3.9
 - [ ] `agy --version`、`codex --version` 均可运行，且已登录（codex ≥ 0.154.0）
-- [ ] `cd ~/research-harness && git branch --show-current` 显示 `claude/keen-goodall-jfl1z4`
+- [ ] `~/research-harness/bin/rh --version` 显示 `rh 0.2.0`。发行包无需 Git 分支。
 
 ## 1. 单元测试（不调用真实模型）
 
@@ -17,7 +17,7 @@
 cd ~/research-harness && python3 -m unittest discover -s tests -t .
 ```
 
-- [ ] 最后一行是 `OK`（100 余个测试，约 20 秒）
+- [ ] 测试汇总显示 `OK` 且退出码为 0，拒绝越界等负例也会打印错误信息
 
 ## 2. 安装
 
@@ -28,8 +28,8 @@ mkdir -p ~/rh-accept && cd ~/rh-accept && bash ~/research-harness/tools/install.
 - [ ] `~/rh-accept/.agents/skills/` 和 `~/rh-accept/.claude/skills/` 下各有 13 个指向仓库的软链
 - [ ] `~/.local/bin/rh` 存在；`which rh` 能找到（否则按提示把 `~/.local/bin` 加入 PATH）
 - [ ] `~/.gemini/config/agents/rh-readonly.md` 存在
-- [ ] 再运行一次安装：全部显示 `=`（幂等），没有新增或冲突
-- [ ] 在 `.agents/skills/` 里先手动建一个同名目录再安装：该目录**未被改动**，安装报告冲突、退出码 1
+- [ ] 再次安装和初始化无冲突，Codex 副本与源码一致，用户规则与原接管计划保留
+- [ ] 另找空验收目录，在 `.agents/skills/` 里先手动建一个同名目录再安装：该目录**未被改动**，安装报告冲突、退出码 1
 
 ## 3. doctor
 
@@ -38,14 +38,14 @@ cd ~/rh-accept && rh doctor
 ```
 
 - [ ] 没有 ❌；`[cli]` 显示 agy 传输方式（stream-json 或 print-json）与 codex 版本
-- [ ] `[skills]` 显示 12/12 指向本仓库
+- [ ] `[skills]` 显示 13/13 指向本仓库
 - [ ] `[dashboard]` 自检 ok
 
 ```bash
 rh doctor --live
 ```
 
-- [ ] 4 个档位都是 ✅，显示实际使用的模型 ID
+- [ ] 5 个档位都是 ✅，显示实际使用的模型 ID
 - [ ] 若某档位模型不可用：设置 `RH_TIER_<档位>_MODEL` 后重跑，直到全部通过；把最终模型 ID 写进 `config/models.yaml`
 - [ ] `rh doctor --net`：arXiv / OpenAlex 至少两项可用
 
@@ -64,12 +64,18 @@ cd ~/rh-accept && rh init --title accept-test && rh status
 cd ~/rh-messy && rh init --title messy
 ```
 
-- [ ] 只生成 `research/ADOPTION_PLAN.md`，没有移动任何文件
+- [ ] 生成课题结构及 `research/ADOPTION_PLAN.md`，没有移动任何旧文件
 - [ ] 在终端执行 `rh init --apply-plan`：按计划移动笔记/图片/日志；`ckpt.pth` 等权重**原地不动**、只登记
 - [ ] `rh init --undo-adoption` 能恢复原状
 - [ ] 让 Agent 代为执行 `rh init --apply-plan`（非交互）：被拒绝
 
-## 5. 跨端调用与 Read-Only First
+## 5. 手递委托与可选跨端调用
+
+- [ ] 在测试项目执行 `rh next` 和 `rh handoff codex --goal "核对证据边界"`。应只显示建议和可复制委托，未新增交接、任务或实验。
+- [ ] 说“请自己追问，只提建议”，核对有预期、反例、不同预测与预算。说“先记录候选”后才建立 Q。选定后让助手登记 H 和探针。检查 `rh why tree` 显示父子关系，点击 H 能定位对应 EXP。
+- [ ] 复盘时标记不确定，记录原因，修改后还可查旧结论。没有人类对应选项或没有支持性实验时，尝试推进 Idea 会被门禁拦下。
+
+下面只在要求验证真实跨端服务时进行。假设是新建的独立测试目录，所有编号以实际返回为准。
 
 ```bash
 cd ~/rh-accept && rh call codex --tier codex_critic --purpose review --prompt "列出本目录结构中的风险点"
@@ -128,8 +134,9 @@ rh web build --mode survey --topic "医学图像小病灶分割"
 ```
 
 - [ ] 生成 `research/lit/web/WR-001-survey-*/`，含 PACKET.md、PROMPT.md、FULL_PROMPT.md、README.md
-- [ ] 按 README 三步把 PACKET.md 交给 ChatGPT 网页版，回复粘贴到看板「网页调研」并保存；对 Agent 说“把 WR-001 入库”
-- [ ] `research/lit/READING_LIST.md` 生成；回复里若有编造的论文，出现在 `SUSPECTS.md` 和“❌ 查无此文”里，且没有生成卡片
+- [ ] 按 README 三步把 PACKET.md 交给 ChatGPT 网页版，回复粘贴到看板「文献与调研 → 网页任务包」并保存；对 Agent 说“把 WR-001 入库”
+- [ ] 检查检索包四路查证、惯例、反证与协议说明，无私人笔记或预设结论。核验失败项不能进入正式库，网络失败保留待核状态。
+- [ ] 新 survey 中通过核验的新论文先待选，覆盖显示各路返回和已核验条数。手动保留后核对 `READING_LIST.md` 与有提取依据的 `PRACTICES.md`。排除后重新导入不应重新推荐。
 
 ### 7.2 顶会资产库
 
@@ -150,17 +157,16 @@ rh dash --port 8765
 ```
 
 - [ ] 在你自己的电脑执行 `ssh -L 8765:127.0.0.1:8765 <服务器>`，浏览器打开 `http://127.0.0.1:8765`
-- [ ] 七个标签页都能打开；实验矩阵中能看到 EXP-001；文献页能看到检索日志与资产库覆盖矩阵
+- [ ] 八个标签页和内置指南都能打开；实验矩阵中能看到 EXP-001；跨领域资产页能看到检索日志和按届次展示的覆盖矩阵
 - [ ] 按 `n` 记一条笔记 → 刷新页面仍在；`research/notes/HUMAN_NOTES.md` 里能看到；停掉看板再启动，笔记仍在
 - [ ] 建一个任务（`rh task new --owner codex_coder --write-scope src/ …`），在「总览」点“批准”：任务变为 approved，`.research/approvals.jsonl` 记录 `via=dashboard`
-- [ ] `curl -X POST http://127.0.0.1:8765/api/notes -H 'Content-Type: application/json' -d '{"text":"x"}'`（不带令牌）返回 403
 - [ ] `rh dash --read-only` 启动后页面顶部显示只读提示，记笔记与批准按钮不可用
 
 ## 10. Skill 被 Agent 发现
 
 - [ ] 在 `~/rh-accept` 启动 `agy`，查看技能列表（`/skills`）：能看到 13 个 Skill
 - [ ] 在 `~/rh-accept` 启动 `codex`，查看技能列表：能看到 13 个 Skill
-- [ ] 对 agy 说“开工”：它先读笔记与方向、运行 `rh status`，并按 `research-copilot` 问你兴趣、导师要求、算力等（最多 5 个问题），每轮回复有“✅ / 👉 / ➡️”三块
+- [ ] 对 agy 说“开工”：它先读笔记与方向、运行 `rh status`，并按 `research-copilot` 问你兴趣、导师要求、算力等（最多 5 个问题），每轮回复有“✅ / 👉 / ➡️ / ⚠️”四块
 
 ## 11. 卸载
 
