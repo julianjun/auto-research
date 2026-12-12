@@ -20,8 +20,8 @@ description: Find systematic failure modes of reproduced strong baselines by per
 让 Sol 写一个评测导出脚本（任务需人类批准），对每个 Baseline 输出**逐样本**表：
 
 ```
-id, dice, hd95, <属性1>, <属性2>, ...
-case_001, 0.91, 3.2, lesion_volume_ml=12.4, vendor=GE, spacing_z=5.0, n_components=1, ...
+id,dice,hd95,lesion_volume_ml,vendor,spacing_z,n_components
+case_001,0.91,3.2,12.4,GE,5.0,1
 ```
 
 ```bash
@@ -36,9 +36,11 @@ rh exp new --title "nnunet 逐病例导出" --kind diagnosis --baseline nnunet \
 
 ## 2. 切片统计
 
+用账本里的真实目录和编号替换示例。连续分数看尾部，边界并列全部保留。逐样本对错用 `--binary --higher-better`（1 表示正确），或 `--binary --lower-better`（1 表示错误），直接取全部错误。二元结果同时看分组错误数。罕见事件和全对全错时，普通均值重采样区间可能退化，另做适合比例的区间或配对检验。
+
 ```bash
 python3 "$SKILL_DIR/scripts/slice_report.py" \
-  --input nnunet=experiments/EXP-006-*/per_case.csv --input swinunetr=experiments/EXP-007-*/per_case.csv \
+  --input nnunet=experiments/EXP-006-nnunet/per_case.csv --input swinunetr=experiments/EXP-007-swinunetr/per_case.csv \
   --metric dice --by lesion_volume_ml:bins=0.5,2,10 --by vendor --by spacing_z:q=3 \
   --exp nnunet=EXP-006 --exp swinunetr=EXP-007 \
   --out research/diagnosis/slices_dice.md --json research/diagnosis/slices_dice.json
@@ -49,9 +51,9 @@ python3 "$SKILL_DIR/scripts/slice_report.py" \
 | 看什么 | 含义 |
 |---|---|
 | 🔴 + **系统性** | ≥2 个 Baseline 在同一切片显著更差（切片 vs 其余样本，95% CI 不跨 0）→ 候选痛点 |
-| 只有一个模型 🔴 | 方法特有的缺陷，通常不够做论文主线（但可能是消融材料） |
-| 最差样本 Jaccard ≫ 随机水平 | 困难来自数据本身；去看共同最差样本有什么共同点 |
-| 最差样本重叠≈随机 | 失败是各方法自己的事，别急着说“系统性” |
+| 只有一个模型 🔴 | 先核对实现，再找为何一种方法能避开的条件。分歧可能直接揭示机制 |
+| 重叠数高于独立随机参照 | 排查共享数据、标签、代码、骨干和指标。按类别与难度匹配，再查共同前提 |
+| 重叠数接近独立随机参照 | 仍可能在同类场景失效。区分切片均值、同一批样本和同一机制三种主张 |
 | 样本少 | 不下结论；必要时扩充数据或合并切片 |
 
 对 `lower-better` 指标（HD95 等）脚本会自动反向；也可 `--lower-better` 显式指定。
@@ -87,7 +89,7 @@ rh obs new --title "<2ml 病灶上 Dice 系统性偏低" --baselines nnunet,swin
   --systematic --confidence medium
 ```
 
-- `--systematic` 只在 ≥2 个 Baseline 同向失效时使用（`rh status` 的“诊断”阶段以此为准）。
+- `--systematic` 只在 ≥2 个 Baseline 同向失效时使用。其他可复核观察也能独立登记和确认。
 - 单个 Baseline 的失败也记 OBS，但不加 `--systematic`。
 
 ## 5. 人类和 AI 一起追问

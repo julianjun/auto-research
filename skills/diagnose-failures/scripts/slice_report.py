@@ -35,11 +35,14 @@ NA = "NA"
 
 def load_rows(path: Path) -> List[Dict[str, Any]]:
     text = path.read_text(encoding="utf-8-sig")
-    if path.suffix.lower() in (".jsonl", ".ndjson") or text.lstrip().startswith("{"):
-        return [json.loads(line) for line in text.splitlines() if line.strip()]
     if path.suffix.lower() == ".json":
         data = json.loads(text)
-        return data if isinstance(data, list) else data.get("samples", [])
+        rows = data.get("samples", [data]) if isinstance(data, dict) else data
+        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+            raise SystemExit("JSON must contain sample objects")
+        return rows
+    if path.suffix.lower() in (".jsonl", ".ndjson") or text.lstrip().startswith("{"):
+        return [json.loads(line) for line in text.splitlines() if line.strip()]
     dialect = csv.excel_tab if path.suffix.lower() == ".tsv" else csv.excel
     return list(csv.DictReader(text.splitlines(), dialect=dialect))
 
@@ -140,7 +143,7 @@ def gap_ci(a: Sequence[float], b: Sequence[float], boot: int, rng: random.Random
 
 def analyze(models: Dict[str, List[Dict[str, Any]]], metric: str, bys: List[Dict[str, Any]], id_col: str,
             lower_better: bool, min_n: int, boot: int, seed: int, worst_frac: float,
-            min_gap: float) -> Dict[str, Any]:
+            min_gap: float, binary: bool = False) -> Dict[str, Any]:
     rng = random.Random(seed)
     sign = -1.0 if lower_better else 1.0  # sign * gap < 0  ⇔  worse
     clean: Dict[str, List[Dict[str, Any]]] = {}
@@ -152,7 +155,9 @@ def analyze(models: Dict[str, List[Dict[str, Any]]], metric: str, bys: List[Dict
             if v is None:
                 dropped += 1
                 continue
-            kept.append({"id": str(r.get(id_col, i)), "v": v, "row": r})
+            if binary and v not in (0, 1):
+                raise SystemExit("model %s: --binary requires values 0 or 1" % name)
+            kept.append({"id": str(r.get(id_col, i)).strip(), "v": v, "row": r})
         clean[name] = kept
         model_info[name] = {"n": len(kept), "dropped": dropped, "mean": mean([k["v"] for k in kept])}
         if not kept:
@@ -210,11 +215,16 @@ def analyze(models: Dict[str, List[Dict[str, Any]]], metric: str, bys: List[Dict
                            "low_n": all(p["low_n"] for p in per.values())})
 
     # worst-case overlap on shared ids
-    worst: Dict[str, Any] = {"fraction": worst_frac, "sets": {}, "jaccard": {}, "common": []}
+    worst: Dict[str, Any] = {"fraction": None if binary else worst_frac, "sets": {}, "jaccard": {},
+                             "overlap": {}, "common": [], "binary": binary}
     review = {"shared": [], "disagreement": [], "controls": []}
     if shared:
         for name, rows in clean.items():
             rs = sorted((k for k in rows if k["id"] in shared), key=lambda k: sign * k["v"])
+            if binary:
+                error = 1 if lower_better else 0
+                worst["sets"][name] = [k["id"] for k in rs if k["v"] == error]
+                continue
             kk = max(1, int(round(worst_frac * len(rs))))
             threshold = sign * rs[kk-1]["v"]
             worst["sets"][name] = [k["id"] for k in rs if sign * k["v"] <= threshold]
@@ -222,7 +232,11 @@ def analyze(models: Dict[str, List[Dict[str, Any]]], metric: str, bys: List[Dict
                 warnings.append("%s 在尾部分位点有并列，已全部纳入。重叠比例仅供描述。" % name)
         for a, b in combinations(worst["sets"], 2):
             sa, sb = set(worst["sets"][a]), set(worst["sets"][b])
-            worst["jaccard"]["%s|%s" % (a, b)] = len(sa & sb) / len(sa | sb) if sa | sb else 0.0
+            pair = "%s|%s" % (a, b)
+            worst["jaccard"][pair] = len(sa & sb) / len(sa | sb) if sa | sb else None
+            worst["overlap"][pair] = {"observed": len(sa & sb), "a_only": len(sa - sb),
+                                      "b_only": len(sb - sa), "neither": len(shared - (sa | sb)),
+                                      "expected_if_independent": len(sa) * len(sb) / len(shared)}
         worst["common"] = sorted(set.intersection(*(set(s) for s in worst["sets"].values())))
         worst["shared_ids"] = len(shared)
         tails = {n: set(xs) for n, xs in worst["sets"].items()}
@@ -236,7 +250,7 @@ def analyze(models: Dict[str, List[Dict[str, Any]]], metric: str, bys: List[Dict
             return {"id": key, "scores": {n: ix[key]["v"] for n, ix in indexed.items()}}
 
         review["shared"] = [example(k) for k in sorted(common, key=lambda k: (max(quality(k)), k))[:8]
-                            if all(len(v) < len(shared) for v in tails.values())]
+                            if binary or all(len(v) < len(shared) for v in tails.values())]
         spread = lambda k: max(quality(k)) - min(quality(k))
         review["disagreement"] = [example(k) for k in sorted(union - common, key=lambda k: (-spread(k), k))[:8]]
         best = sorted(shared - union, key=lambda k: (-min(quality(k)), k))
@@ -263,8 +277,8 @@ def suggestions(rep: Dict[str, Any], exps: Dict[str, str]) -> List[str]:
         ex = ",".join(exps[n] for n in s["worse_models"] if n in exps)
         out.append("rh obs new --title %s --baselines %s%s --slice %s --metric %s --effect %s --systematic --confidence medium"
                    % (_q("%s=%s 上 %s 系统性%s" % (s["attr"], s["value"], rep["metric"], "偏低" if rep["direction"] == "higher" else "偏高")),
-                      ",".join(s["worse_models"]), (" --exps " + ex) if ex else "", _q("%s=%s" % (s["attr"], s["value"])),
-                      rep["metric"], _q("slice-vs-rest gap: " + eff)))
+                      _q(",".join(s["worse_models"])), (" --exps " + ex) if ex else "", _q("%s=%s" % (s["attr"], s["value"])),
+                      _q(rep["metric"]), _q("slice-vs-rest gap: " + eff)))
     return out
 
 
@@ -306,17 +320,24 @@ def render_md(rep: Dict[str, Any], sugg: List[str]) -> str:
     w = rep["worst"]
     L.extend("> " + msg for msg in rep["warnings"])
     if w.get("sets"):
-        L += ["## 最差样本重叠（各模型最差 %.0f%%，共享样本 %d 个）" % (100 * w["fraction"], w["shared_ids"]), ""]
+        label = "错误" if w["binary"] else "尾部"
+        desc = "按真实对错" if w["binary"] else "目标比例 %.1f%%，包含所有边界并列" % (100 * w["fraction"])
+        L += ["## %s样本重叠（%s，共同可配对 %d 个）" % (label, desc, w["shared_ids"]), ""]
+        L.append("- 各组实际数量 " + " / ".join("%s %d" % (n, len(xs)) for n, xs in w["sets"].items()))
         for pair, j in w["jaccard"].items():
-            L.append("- %s：Jaccard = %.2f" % (pair.replace("|", " vs "), j))
-        L.append("- 所有模型共同的最差样本（%d 个）：%s" % (len(w["common"]), ", ".join(w["common"][:30]) +
+            c = w["overlap"][pair]
+            L.append("- %s：共同 %d，只有前者 %d，只有后者 %d，均未入选 %d。独立随机入选时预期共同 %.2f，Jaccard %s" %
+                     (pair.replace("|", " vs "), c["observed"], c["a_only"], c["b_only"], c["neither"],
+                      c["expected_if_independent"], "未定义（两组都为空）" if j is None else "%.3f" % j))
+        L.append("- 独立随机入选仅作参照，没有控制类别、来源或难度，不提供因果或显著性结论。")
+        L.append("- 全部模型共同的%s样本（%d 个）%s" % (label, len(w["common"]), ", ".join(w["common"][:30]) +
                                                    (" …" if len(w["common"]) > 30 else "")))
         def cases(xs):
             return "、".join("%s (%s)" % (x["id"], " / ".join("%s %.4g" % pair for pair in x["scores"].items()))
                             for x in xs) or "暂无可比样本"
         review = rep["review"]
         L += ["", "## 逐例复查（本地打开原样本、标注和输出）",
-              "- 尾部样本：" + cases(review["shared"]),
+              "- " + label + "样本：" + cases(review["shared"]),
               "- 模型分歧：" + cases(review["disagreement"])]
         for group in review["controls"]:
             L.append("- %s 内相对成功的对照：%s" % (group["slice"], cases(group["examples"])))
@@ -347,6 +368,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--min-gap", type=float, default=0.0, help="ignore significant gaps smaller than this (absolute)")
     ap.add_argument("--boot", type=int, default=1000, help="bootstrap resamples (0 = normal approximation)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--binary", action="store_true", help="0/1 correctness or error indicator. Use actual errors, not percentiles")
     ap.add_argument("--worst", type=float, default=0.1, help="fraction of worst samples per model for the overlap analysis")
     ap.add_argument("--out", help="write the markdown report here")
     ap.add_argument("--json", help="write the JSON report here")
@@ -361,12 +383,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             ap.error("--input must be NAME=PATH")
         models[name] = load_rows(Path(path))
     exps = dict(s.partition("=")[::2] for s in a.exp)
+    if any(name not in models or not re.fullmatch(r"EXP-\d{3,}", eid) for name, eid in exps.items()):
+        ap.error("--exp must link an input name to an EXP-xxx record")
+    if a.binary and not (a.higher_better or a.lower_better):
+        ap.error("--binary requires --higher-better for correctness or --lower-better for error")
     lower = a.lower_better or (not a.higher_better and bool(LOWER_BETTER.search(a.metric)))
     total = sum(len(r) for r in models.values())
     boot = a.boot if total * max(1, len(a.by)) <= 200000 else 0
     if boot != a.boot:
         print("note: large input, using the normal approximation instead of bootstrap", file=sys.stderr)
-    rep = analyze(models, a.metric, [parse_by(b) for b in a.by], a.id_col, lower, a.min_n, boot, a.seed, a.worst, a.min_gap)
+    rep = analyze(models, a.metric, [parse_by(b) for b in a.by], a.id_col, lower, a.min_n, boot, a.seed, a.worst, a.min_gap, binary=a.binary)
     sugg = suggestions(rep, exps)
     rep["suggestions"] = sugg
     md = render_md(rep, sugg)

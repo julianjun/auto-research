@@ -104,3 +104,26 @@ class InquiryTest(ProjectCase):
             self.assertTrue(rep["warnings"])
             self.assertFalse(any(s["systematic"] for s in rep["slices"]))
         self.assertFalse(analyze([dict(r,v=1) for r in a])["review"]["shared"])
+
+    def test_binary_errors_use_actual_events_and_show_pair_counts(self):
+        mod = load_script(SKILLS / "diagnose-failures/scripts/slice_report.py")
+        path = self.tmp / "test.json"
+        rows = [{"id": i, "correct": int(i > 0)} for i in range(100)]
+        path.write_text(json.dumps({"samples":rows}, indent=2))
+        self.assertEqual(mod.load_rows(path), rows)
+
+        def analyze(a, b, lower=False):
+            return mod.analyze({"a":a, "b":b}, "correct", [], "id", lower, 5, 0, 0, .1, 0, binary=True)
+        b = [dict(r, correct=int(r["id"] > 1)) for r in reversed(rows)]
+        result = analyze(rows, b)
+        self.assertEqual(result["worst"]["common"], ["0"])
+        self.assertEqual(result["worst"]["overlap"]["a|b"], dict(
+            observed=1, a_only=0, b_only=1, neither=98, expected_if_independent=.02))
+        self.assertIn("0.02", mod.render_md(result, []))
+        self.assertEqual(analyze(rows, b, True)["worst"]["overlap"]["a|b"]["observed"], 98)
+        perfect = [dict(r, correct=1) for r in rows]
+        empty = analyze(perfect, perfect)
+        self.assertEqual(empty["worst"]["common"], [])
+        self.assertIn("未定义", mod.render_md(empty, []))
+        with self.assertRaises(SystemExit):
+            analyze(rows, [dict(rows[0], correct=.5)])
