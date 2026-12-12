@@ -10,9 +10,16 @@ from typing import Any, Dict, List, Optional, Tuple
 from .util import (RHError, as_list, file_lock, next_id, now_iso, read_doc, rel, slugify,
                    write_doc)
 
-ID_RE = re.compile(r"\b(OBS-\d{3,}|EXP-\d{3,}|H\d{3,}|I\d{3,}|D\d{3,}|T\d{3,}|CARD:[A-Za-z0-9._-]+)\b")
+ID_RE = re.compile(r"(?<![a-zA-Z0-9_])(Q\d{3,}|OBS-\d{3,}|EXP-\d{3,}|H\d{3,}|I\d{3,}|D\d{3,}|T\d{3,}|CARD:[A-Za-z0-9._-]+)(?![a-zA-Z0-9_])")
 
 KINDS: Dict[str, Dict[str, Any]] = {
+    "why": {
+        "dir": "questions", "prefix": "Q", "sep": "", "label": "追问",
+        "statuses": ["candidate", "exploring", "answered", "parked"],
+        "defaults": {"status": "candidate", "sources": [], "parent": "", "route": "anomaly",
+                     "expected": "", "observed": "", "explanation": "", "rival": "", "test": "",
+                     "cost": "", "answer": "", "next": ""},
+    },
     "obs": {
         "dir": "observations", "prefix": "OBS", "sep": "-", "label": "现象",
         "statuses": ["open", "confirmed", "explained", "dismissed"],
@@ -48,6 +55,17 @@ KINDS: Dict[str, Dict[str, Any]] = {
 }
 
 _TEMPLATES = {
+    "why": """
+## {title}
+
+## 选这条会改变什么判断
+- 来源、预期、观察、两个解释与区分办法见文首字段。候选未经人类选择。
+
+## 复查与边界
+- 对照与反例、不能排除的混杂、何时停止。保留没走的路与理由。
+
+## 日志
+""",
     "obs": """
 ## 现象
 {title}
@@ -162,7 +180,7 @@ _TEMPLATES = {
 
 
 def kind_of(record_id: str) -> str:
-    if record_id.startswith("OBS-"):
+    if re.fullmatch(r"OBS-\d{3,}", record_id):
         return "obs"
     for k, spec in KINDS.items():
         if k != "obs" and re.match(r"^%s\d{3,}$" % spec["prefix"], record_id):
@@ -197,6 +215,9 @@ def create(project: Path, kind: str, title: str, fields: Optional[Dict[str, Any]
         for k, v in (fields or {}).items():
             if v is not None:
                 meta[k] = v
+        if kind == "why":
+            from .inquiry import validate
+            validate(project, meta)
         _check_status(kind, meta.get("status"))
         meta["created"] = now_iso()
         meta["updated"] = meta["created"]
@@ -223,6 +244,12 @@ def update(project: Path, record_id: str, fields: Optional[Dict[str, Any]] = Non
     kind = kind_of(record_id)
     with file_lock(Path(project) / ".research" / "locks" / ("%s.lock" % kind)):
         meta, body, p = load(project, record_id)
+        if kind in ("why", "idea", "hyp"):
+            changes = ["%s 从 %s 变为 %s" % (k, meta.get(k) or "未定", v) for k, v in (fields or {}).items()
+                       if k != "history" and meta.get(k) != v]
+            if changes or log:
+                meta.setdefault("history", []).append({"at": now_iso(), "by": os.environ.get("RH_AGENT", "human"),
+                    "text": "。".join(changes + ([log] if log else []))})
         for k, v in (fields or {}).items():
             meta[k] = v
         for k, vals in (add or {}).items():
@@ -231,6 +258,11 @@ def update(project: Path, record_id: str, fields: Optional[Dict[str, Any]] = Non
                 if v not in cur:
                     cur.append(v)
             meta[k] = cur
+        if kind == "why" and (fields or add):
+            from .inquiry import validate
+            if {"id", "sources", "parent"} & (set(fields or {}) | set(add or {})):
+                raise RHError("追问的来源和父问题不可改写。请创建新分支")
+            validate(project, meta)
         if "status" in (fields or {}):
             _check_status(kind, meta["status"])
         meta["updated"] = now_iso()
@@ -283,7 +315,9 @@ def refs_in(meta: Dict[str, Any]) -> List[Tuple[str, str]]:
                 walk(field + "." + str(k), x)
 
     for k, v in meta.items():
-        if k in ("id", "_path"):
+        if k == "sources":
+            out.extend((k, x) for x in as_list(v) if isinstance(x, str) and re.fullmatch(r"N\d{4,}|WR-\d{3,}", x))
+        if k in ("id", "_path", "history"):
             continue
         walk(k, v)
     return out

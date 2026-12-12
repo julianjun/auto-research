@@ -42,8 +42,7 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         ledger.refresh_all(project)
     charter = gates.gate_charter(project)
     bverd = _baseline_verdicts(project)
-    good_baselines = [k for k, v in bverd.items() if v == "REPRODUCED" or
-                      (v == "PARTIAL" and gates.gate_baseline(project, k).passed)]
+    good_baselines = [k for k, v in bverd.items() if v in ("REPRODUCED", "PARTIAL") and gates.gate_baseline(project, k).passed]
     obs = records.list_records(project, "obs")
     hyps = records.list_records(project, "hyp")
     ideas = records.list_records(project, "idea")
@@ -55,7 +54,7 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     stages = [
         ("charter", "课题章程", charter.passed,
          "research-copilot：用大白话说清兴趣、导师/毕业要求、算力和模糊想法，写进 research/project.md"),
-        ("reading", "广泛阅读与 Baseline 候选", reading_ok,
+        ("reading", "已积累阅读材料", reading_ok,
          "web-research：生成网页版 GPT 调研任务包 → 人类带回结果 → rh web ingest 生成必读清单（或 lit-scout 自动检索）"),
         ("baselines", "强 Baseline 复现", bool(good_baselines),
          "baseline-scout → baseline-audit：至少 1 个（建议 2–3 个）Baseline 通过 `rh gate baseline`"),
@@ -82,7 +81,10 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         nsum = notes.summary(project)
     except Exception:  # notes are optional; never break status
         nsum = {"open_todos": [], "pinned": [], "recent": [], "total": 0}
+    questions = records.list_records(project, "why")
     return {
+        "questions": [{"id": q["id"], "title": q.get("title"), "status": q.get("status")} for q in questions
+                      if q.get("status") in ("candidate", "exploring")],
         "title": title,
         "stage_mode": pmeta.get("stage_mode") or "focused",
         "direction": pmeta.get("current_direction") or pmeta.get("task") or pmeta.get("rough_idea") or "",
@@ -102,8 +104,12 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
 
 def _reading_done(project: Path) -> bool:
     lit = Path(project) / "research" / "lit"
-    if (lit / "READING_LIST.md").is_file():
-        return True
+    if (lit / "library.json").is_file():
+        if any(p.get("verify") == "verified" and p.get("retention_tier") in ("full", "partial")
+               for p in read_json(lit / "library.json", [])):
+            return True
+    elif (lit / "READING_LIST.md").is_file() and (lit / "READING_LIST.md").stat().st_size:
+        return True  # pre-catalog project
     try:
         from .lit import search as SR
 
@@ -132,7 +138,10 @@ def render(st: Dict[str, Any]) -> str:
     for s in st["stages"]:
         L.append("  %s %s" % ("✅" if s["done"] else "⬜", s["label"]))
     if st["next"]:
-        L += ["", "👉 下一步：" + st["next"]["hint"]]
+        L += ["", "阶段提示（可并行探索）：" + st["next"]["hint"]]
+    if st.get("questions"):
+        L += ["追问（rh why tree）：" + "、".join(q["id"] for q in st["questions"][-8:])]
+    L.append("👉 询问下一步时用 rh next，只给建议，等你选择。")
     if st["tasks"]:
         L += ["", "进行中的任务："]
         for t in st["tasks"]:
@@ -150,10 +159,14 @@ def render(st: Dict[str, Any]) -> str:
 
 def trail(project: Path, root_id: str, depth: int = 6) -> Dict[str, Any]:
     """Evidence lineage graph from a record or experiment back to its sources."""
+    from .inquiry import external_sources
+    external = external_sources(project)
     nodes: Dict[str, Dict[str, Any]] = {}
     edges: List[Dict[str, str]] = []
 
     def meta_of(rid: str) -> Dict[str, Any]:
+        if rid in external:
+            return dict(external[rid], id=rid)
         if rid.startswith("CARD:"):
             return {"id": rid, "title": rid[5:], "kind": "card"}
         if rid.startswith("EXP-"):
@@ -176,7 +189,7 @@ def trail(project: Path, root_id: str, depth: int = 6) -> Dict[str, Any]:
         refs = m.pop("_refs", [])
         nodes[rid] = m
         for field, ref in refs:
-            if ref == rid:
+            if ref == rid or (rid.startswith("H") and field == "probes"):
                 continue
             edges.append({"from": rid, "to": ref, "field": field.split(".")[0]})
             visit(ref, d - 1)

@@ -133,6 +133,8 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
     if not purpose or len(purpose.strip()) < 8:
         raise RHError("--purpose 必填且要具体：这次实验要验证什么？预期看到什么？")
     if hypothesis:
+        if records.kind_of(hypothesis) != "hyp":
+            raise RHError("--hypothesis 需要 H 编号，追问请用 rh hyp new --motivated-by 关联")
         records.find_record(project, hypothesis)
     root = exp_root(project)
     root.mkdir(parents=True, exist_ok=True)
@@ -348,7 +350,8 @@ def set_metrics(project: Path, exp_id: str, file: Optional[str] = None, sets: Op
     return meta
 
 
-def close(project: Path, exp_id: str, verdict: str, conclusion: str, next_step: Optional[str] = None) -> Dict[str, Any]:
+def close(project: Path, exp_id: str, verdict: str, conclusion: str, next_step: Optional[str] = None,
+          observed: Optional[str] = None, attribution: Optional[str] = None) -> Dict[str, Any]:
     if verdict not in VERDICTS:
         raise RHError("verdict must be one of %s" % ", ".join(VERDICTS))
     if not conclusion or len(conclusion.strip()) < 8:
@@ -356,7 +359,9 @@ def close(project: Path, exp_id: str, verdict: str, conclusion: str, next_step: 
     meta = refresh_one(project, exp_id)
     if meta["status"] in ("planned", "running"):
         raise RHError("%s is still %s; close it after it finishes" % (meta["id"], meta["status"]))
-    meta["conclusion"] = {"verdict": verdict, "text": conclusion.strip(), "next": next_step, "at": now_iso(),
+    if isinstance(meta.get("conclusion"), dict):
+        meta.setdefault("review_history", []).append(meta["conclusion"])
+    meta["conclusion"] = {"observed": observed, "attribution": attribution, "verdict": verdict, "text": conclusion.strip(), "next": next_step, "at": now_iso(),
                           "by": os.environ.get("RH_AGENT", "human")}
     save_meta(project, meta)
     if meta.get("hypothesis"):
@@ -487,6 +492,9 @@ def render_summary(meta: Dict[str, Any]) -> str:
     L += ["## 复盘结论"]
     if c:
         L += ["- 判定：**%s**" % c.get("verdict"), "- 结论：%s" % c.get("text")]
+        for key, label in (("observed", "实测"), ("attribution", "归因与不确定性")):
+            if c.get(key):
+                L.append("- %s：%s" % (label, c[key]))
         if c.get("next"):
             L.append("- 下一步：%s" % c["next"])
     else:

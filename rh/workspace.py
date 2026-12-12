@@ -21,7 +21,7 @@ BEGIN, END = "<!-- rh:begin -->", "<!-- rh:end -->"
 
 STD_DIRS = [
     "baselines", "src", "configs", "scripts", "experiments", "scratch",
-    "research/tasks", "research/observations", "research/hypotheses", "research/ideas",
+    "research/tasks", "research/questions", "research/observations", "research/hypotheses", "research/ideas",
     "research/decisions", "research/baselines", "research/method", "research/lit", "research/notes",
     ".research/handoffs", ".research/locks", ".research/cache",
 ]
@@ -358,6 +358,8 @@ def check(project: Path) -> List[Dict[str, str]]:
             if r.get("status") == "malformed":
                 add("error", "%s frontmatter 解析失败：%s" % (r["_path"], r.get("error")))
     known |= {m["id"] for m in ledger.list_exps(project)}
+    from .inquiry import external_sources
+    known.update(external_sources(project))
     for kind in records.KINDS:
         for r in records.list_records(project, kind):
             for field, ref in records.refs_in(r):

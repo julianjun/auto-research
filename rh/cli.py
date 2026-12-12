@@ -14,6 +14,10 @@ from .util import RHError, as_list, find_project, now_iso, parse_kv, read_doc
 
 # per-kind CLI flags for `new`: (flag, field, type)
 RECORD_FLAGS = {
+    "why": [("--from", "sources", "list"), ("--parent", "parent", "str"), ("--route", "route", "str"),
+            ("--expected", "expected", "str"), ("--observed", "observed", "str"),
+            ("--explain", "explanation", "str"), ("--rival", "rival", "str"), ("--test", "test", "str"),
+            ("--cost", "cost", "str")],
     "obs": [("--exps", "source_exps", "list"), ("--baselines", "baselines", "list"), ("--slice", "slice", "str"),
             ("--metric", "metric", "str"), ("--effect", "effect", "str"), ("--systematic", "systematic", "bool"),
             ("--confidence", "confidence", "str")],
@@ -29,7 +33,7 @@ RECORD_FLAGS = {
     "task": [("--owner", "owner", "str"), ("--write-scope", "write_scope", "list"), ("--accept", "acceptance", "append"),
              ("--related", "related", "list")],
 }
-CMD_KIND = {"obs": "obs", "hyp": "hyp", "idea": "idea", "decide": "decision", "task": "task"}
+CMD_KIND = {"why": "why", "obs": "obs", "hyp": "hyp", "idea": "idea", "decide": "decision", "task": "task"}
 
 
 def _emit(data: Any, as_json: bool, text: Optional[str] = None) -> None:
@@ -58,6 +62,9 @@ def add_record_parsers(sub: argparse._SubParsersAction) -> None:
                 n.add_argument(flag, dest=field, action="append")
             else:
                 n.add_argument(flag, dest=field)
+        if kind == "why":
+            tree = s.add_parser("tree", help="追问、竞争解释、实验与后续分支")
+            tree.add_argument("--json", action="store_true")
         if kind == "decision":
             n.add_argument("--no-blocking", dest="no_blocking", action="store_true")
         n.add_argument("--json", action="store_true")
@@ -95,6 +102,11 @@ def handle_record(args: argparse.Namespace) -> int:
     project = _project(args)
     kind = CMD_KIND[args.cmd]
     a = args.action
+    if a == "tree":
+        from .inquiry import threads, render
+        data = threads(project)
+        _emit(data, args.json, None if args.json else render(data))
+        return 0
     if a == "new":
         fields: Dict[str, Any] = {}
         for flag, field, typ in RECORD_FLAGS[kind]:
@@ -119,6 +131,8 @@ def handle_record(args: argparse.Namespace) -> int:
                 extra = r.get("verdict") if kind == "idea" else (r.get("owner") if kind == "task" else "")
                 print("%-8s %-12s %-10s %s" % (r["id"], r.get("status"), extra or "", r.get("title")))
         return 0
+    if records.kind_of(args.id) != kind:
+        raise RHError("命令与记录类型不匹配")
     if a == "show":
         _, _, p = records.load(project, args.id)
         print(p.read_text(encoding="utf-8"))
@@ -228,6 +242,8 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
     c.add_argument("id")
     c.add_argument("--verdict", required=True, choices=ledger.VERDICTS)
     c.add_argument("--conclusion", required=True)
+    c.add_argument("--observed", help="可复核的结果与切片")
+    c.add_argument("--attribution", help="原因推断及尚不能排除的解释")
     c.add_argument("--next")
     s.add_parser("cancel").add_argument("id")
     ls = s.add_parser("list")
@@ -278,7 +294,7 @@ def handle_exp(args: argparse.Namespace) -> int:
         print(json.dumps(meta.get("metrics"), ensure_ascii=False, indent=2))
         return 0
     if a == "close":
-        meta = ledger.close(project, args.id, args.verdict, args.conclusion, args.next)
+        meta = ledger.close(project, args.id, args.verdict, args.conclusion, args.next, args.observed, args.attribution)
         print("%s 已复盘：%s" % (meta["id"], args.verdict))
         return 0
     if a == "cancel":
@@ -351,6 +367,13 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("id")
     t.add_argument("--json", action="store_true")
 
+    nxt = sub.add_parser("next", help="基于现有证据给出候选下一步（只读）")
+    nxt.add_argument("--json", action="store_true")
+    hand = sub.add_parser("handoff", help="起草给另一个 Agent 的本地接力提示词，不调用模型")
+    hand.add_argument("to", choices=["agy", "codex"])
+    hand.add_argument("--goal", required=True)
+    hand.add_argument("--about", help="要交接的记录编号，用逗号分隔")
+    hand.add_argument("--task", help="明确委托执行时填写已批准任务编号")
     add_record_parsers(sub)
     rf = sub.add_parser("referee", help="把未决分歧变成可证伪探针")
     rf.add_argument("--question", required=True)
@@ -459,6 +482,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                         print("\n检测到已有内容 → 已生成接管计划 %s（%s）" % (rep["adoption_plan"], rep["adoption_summary"]))
                         print("请人类审阅后执行：rh init --apply-plan（可 rh init --undo-adoption 撤销）")
                     print("\n下一步：补全 research/project.md，然后 rh gate charter")
+            return 0
+        if cmd in ("next", "handoff"):
+            from . import inquiry
+            project = _project(args)
+            if cmd == "handoff":
+                print(inquiry.handoff(project, args.to, args.goal, as_list(args.about), args.task))
+            else:
+                advice = inquiry.suggest(project, status.compute(project, refresh=False))
+                _emit(advice, args.json, inquiry.explain(advice))
             return 0
         if cmd == "status":
             st = status.compute(_project(args))

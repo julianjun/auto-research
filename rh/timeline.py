@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 from . import ledger, notes, records
 from .util import RHError, find_project, read_json
 
-KIND_LABEL = {"direction": "🧭 方向", "note": "📝 笔记", "obs": "🔍 现象", "hyp": "🤔 假设", "idea": "💡 Idea",
+KIND_LABEL = {"why": "追问", "direction": "🧭 方向", "note": "📝 笔记", "obs": "🔍 现象", "hyp": "🤔 假设", "idea": "💡 Idea",
               "decision": "⚖️ 决策", "task": "🛠 任务", "exp": "🧪 实验", "handoff": "🤝 交接", "web": "🌐 网页调研"}
 NOTE_LABEL = {"idea": "💡 想法", "insight": "🎯 收获", "todo": "➡️ 下一步", "question": "❓ 疑问", "note": "📝 笔记"}
 
@@ -38,10 +38,14 @@ def events(project: Path, limit: int = 400) -> List[Dict[str, Any]]:
         if e and kind == "note":
             e["label"] = NOTE_LABEL.get(n["type"], e["label"])
         out.append(e)
-    for kind in ("obs", "hyp", "idea", "decision", "task"):
+    for kind in records.KINDS:
         for r in records.list_records(project, kind):
             rid, title = r.get("id"), r.get("title")
             extra: Dict[str, Any] = {"status": r.get("status"), "by": r.get("author"), "path": r.get("_path")}
+            if kind == "why":
+                extra.update(why=r.get("observed"), next=r.get("test"))
+            for change in r.get("history", []):
+                out.append(_ev(change["at"], kind, rid, title, learned=change["text"], by=change.get("by")))
             if kind == "hyp":
                 extra["why"] = ", ".join(str(x) for x in (r.get("motivated_by") or []))
                 extra["next"] = r.get("next")
@@ -59,6 +63,9 @@ def events(project: Path, limit: int = 400) -> List[Dict[str, Any]]:
         out.append(_ev(m.get("created"), "exp", m["id"], m.get("title"), why=m.get("purpose"),
                        hypothesis=m.get("hypothesis"), status="planned", exp_kind=m.get("kind")))
         concl = m.get("conclusion") if isinstance(m.get("conclusion"), dict) else None
+        for prev in m.get("review_history", []):
+            out.append(_ev(prev.get("at"), "exp", m["id"], "原复盘（已更新）", learned=prev.get("text"),
+                           verdict=prev.get("verdict"), next=prev.get("next")))
         if concl:
             out.append(_ev(concl.get("at") or m.get("ended"), "exp", m["id"], "复盘：%s" % m.get("title"),
                            verdict=concl.get("verdict"), learned=concl.get("text"), next=concl.get("next"),
@@ -101,6 +108,8 @@ def exp_story(project: Path, exp_id: str) -> Dict[str, Any]:
     return {"id": m["id"], "title": m.get("title"), "kind": m.get("kind"), "status": m.get("status"),
             "why": m.get("purpose"), "hypothesis": hyp, "baseline": m.get("baseline"), "compare_to": m.get("compare_to"),
             "command": m.get("command"), "params": m.get("params"), "metrics": m.get("metrics"),
+            "observed": concl.get("observed"), "attribution": concl.get("attribution"),
+            "history": m.get("review_history", []),
             "verdict": concl.get("verdict"), "learned": concl.get("text"), "next": concl.get("next"),
             "created": m.get("created"), "ended": m.get("ended"),
             "notes": notes.list_notes(project, about=m["id"])}

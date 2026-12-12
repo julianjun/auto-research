@@ -170,8 +170,21 @@ def analyze(models: Dict[str, List[Dict[str, Any]]], metric: str, bys: List[Dict
             return NA if raw in (None, "") else str(raw)
         return bin_label(to_float(raw), b["edges"])
 
+    indexed = {n: {k["id"]: k for k in rows} for n, rows in clean.items()}
+    warnings = []
+    for name, rows in clean.items():
+        if len(indexed[name]) != len(rows) or any(not str(k["row"].get(id_col) or "").strip()
+                                                   and k["row"].get(id_col) != 0 for k in rows):
+            warnings.append("%s 缺失或重复样本 ID，不能以行号配对。请先按独立评测单位聚合。" % name)
+    shared = set.intersection(*(set(ix) for ix in indexed.values())) if not warnings else set()
+    same_pool = bool(shared) and all(len(ix) == len(shared) for ix in indexed.values())
+    if not same_pool and len(clean) > 1:
+        warnings.append("评测样本集合不一致。仅描述各自切片，共同失败必须在同一队列复核。")
     slices = []
     for b in bys:
+        aligned = same_pool and all(len({label(ix[key], b) for ix in indexed.values()}) == 1 for key in shared)
+        if same_pool and not aligned:
+            warnings.append("%s 在不同模型下切片归属冲突，请检查元数据。" % b["attr"])
         values = sorted({label(k, b) for rows in clean.values() for k in rows},
                         key=(lambda s: bin_order(s, b.get("edges") or [])) if b["kind"] != "cat" else (lambda s: (s == NA, s)))
         if all(v == NA for v in values):
@@ -184,36 +197,60 @@ def analyze(models: Dict[str, List[Dict[str, Any]]], metric: str, bys: List[Dict
                 if not ins:
                     continue
                 g = mean(ins) - mean(rest) if rest else float("nan")
-                lo, hi = gap_ci(ins, rest, boot, rng) if len(ins) >= min_n and rest else (float("nan"), float("nan"))
+                lo, hi = gap_ci(ins, rest, boot, rng) if min(len(ins), len(rest)) >= min_n else (float("nan"), float("nan"))
                 # worse = the whole CI lies on the "bad" side of 0
                 sig_worse = (not math.isnan(lo)) and (hi < 0 if not lower_better else lo > 0)
                 per[name] = {"n": len(ins), "mean": mean(ins), "rest_mean": mean(rest) if rest else None,
-                             "gap": g, "ci": [lo, hi], "low_n": len(ins) < min_n,
+                             "gap": g, "ci": [lo, hi], "rest_n": len(rest), "low_n": min(len(ins), len(rest)) < min_n,
                              "worse": bool(sig_worse and abs(g) >= min_gap)}
             worse_models = [n for n, p in per.items() if p["worse"]]
             slices.append({"attr": b["attr"], "value": val, "per_model": per, "worse_models": worse_models,
-                           "systematic": len(worse_models) >= 2 and len(clean) >= 2,
+                           "systematic": aligned and val != NA and len(worse_models) >= 2,
+                           "aligned": aligned,
                            "low_n": all(p["low_n"] for p in per.values())})
 
     # worst-case overlap on shared ids
     worst: Dict[str, Any] = {"fraction": worst_frac, "sets": {}, "jaccard": {}, "common": []}
-    ids_by_model = {n: {k["id"] for k in rows} for n, rows in clean.items()}
-    shared = set.intersection(*ids_by_model.values()) if ids_by_model else set()
-    if len(clean) >= 2 and shared:
+    review = {"shared": [], "disagreement": [], "controls": []}
+    if shared:
         for name, rows in clean.items():
             rs = sorted((k for k in rows if k["id"] in shared), key=lambda k: sign * k["v"])
             kk = max(1, int(round(worst_frac * len(rs))))
-            worst["sets"][name] = [k["id"] for k in rs[:kk]]
+            threshold = sign * rs[kk-1]["v"]
+            worst["sets"][name] = [k["id"] for k in rs if sign * k["v"] <= threshold]
+            if len(worst["sets"][name]) > kk:
+                warnings.append("%s 在尾部分位点有并列，已全部纳入。重叠比例仅供描述。" % name)
         for a, b in combinations(worst["sets"], 2):
             sa, sb = set(worst["sets"][a]), set(worst["sets"][b])
             worst["jaccard"]["%s|%s" % (a, b)] = len(sa & sb) / len(sa | sb) if sa | sb else 0.0
         worst["common"] = sorted(set.intersection(*(set(s) for s in worst["sets"].values())))
         worst["shared_ids"] = len(shared)
-        # chance level of Jaccard for two random subsets of size k out of N: ~ p/(2-p), p = k/N
-        p = len(next(iter(worst["sets"].values()))) / len(shared)
-        worst["chance_jaccard"] = p / (2 - p) if p < 2 else 1.0
+        tails = {n: set(xs) for n, xs in worst["sets"].items()}
+        union = set.union(*tails.values())
+        common = set(worst["common"])
+        # Stable examples, with values for every model. No claim of matching on unobserved factors.
+        def quality(key):
+            return [sign * ix[key]["v"] for ix in indexed.values()]
+
+        def example(key):
+            return {"id": key, "scores": {n: ix[key]["v"] for n, ix in indexed.items()}}
+
+        review["shared"] = [example(k) for k in sorted(common, key=lambda k: (max(quality(k)), k))[:8]
+                            if all(len(v) < len(shared) for v in tails.values())]
+        spread = lambda k: max(quality(k)) - min(quality(k))
+        review["disagreement"] = [example(k) for k in sorted(union - common, key=lambda k: (-spread(k), k))[:8]]
+        best = sorted(shared - union, key=lambda k: (-min(quality(k)), k))
+        for s in slices:
+            if not s["aligned"] or not s["worse_models"] or s["value"] == NA:
+                continue
+            b = next(b for b in bys if b["attr"] == s["attr"])
+            ix = next(iter(indexed.values()))
+            sample = [k for k in best if label(ix[k], b) == s["value"]][:3]
+            if sample:
+                review["controls"].append({"slice": s["attr"] + "=" + s["value"],
+                                           "examples": [example(k) for k in sample]})
     return {"metric": metric, "direction": "lower" if lower_better else "higher", "min_n": min_n,
-            "boot": boot, "models": model_info, "slices": slices, "worst": worst}
+            "boot": boot, "models": model_info, "slices": slices, "worst": worst, "review": review, "warnings": warnings}
 
 
 def suggestions(rep: Dict[str, Any], exps: Dict[str, str]) -> List[str]:
@@ -267,14 +304,26 @@ def render_md(rep: Dict[str, Any], sugg: List[str]) -> str:
             L.append("| %s | %s | %s |" % (s["value"], " | ".join(cells), verdict))
         L.append("")
     w = rep["worst"]
+    L.extend("> " + msg for msg in rep["warnings"])
     if w.get("sets"):
         L += ["## 最差样本重叠（各模型最差 %.0f%%，共享样本 %d 个）" % (100 * w["fraction"], w["shared_ids"]), ""]
         for pair, j in w["jaccard"].items():
-            L.append("- %s：Jaccard = %.2f（随机水平约 %.2f）" % (pair.replace("|", " vs "), j, w["chance_jaccard"]))
+            L.append("- %s：Jaccard = %.2f" % (pair.replace("|", " vs "), j))
         L.append("- 所有模型共同的最差样本（%d 个）：%s" % (len(w["common"]), ", ".join(w["common"][:30]) +
                                                    (" …" if len(w["common"]) > 30 else "")))
-        L += ["", "> 重叠显著高于随机水平 → 困难来自数据本身（共同失败），值得逐例看图找共同属性；",
-              "> 接近随机 → 失败更可能是各方法特有的，别急着下“系统性痛点”的结论。", ""]
+        def cases(xs):
+            return "、".join("%s (%s)" % (x["id"], " / ".join("%s %.4g" % pair for pair in x["scores"].items()))
+                            for x in xs) or "暂无可比样本"
+        review = rep["review"]
+        L += ["", "## 逐例复查（本地打开原样本、标注和输出）",
+              "- 尾部样本：" + cases(review["shared"]),
+              "- 模型分歧：" + cases(review["disagreement"])]
+        for group in review["controls"]:
+            L.append("- %s 内相对成功的对照：%s" % (group["slice"], cases(group["examples"])))
+        L += ["", "1. 逐例排查标签、划分、预处理、阈值与共享代码问题。重叠不能证明原因在数据。",
+              "2. 在同一切片找成功反例，匹配场景和难度。哪个变量应该相同却不同？",
+              "3. 给出机制与混杂两种解释。写出各自预测、最小负对照与停止条件，再让人选择。",
+              "4. 行级区间假定样本独立。同人多行先按人聚合，多重探索后另取验证数据复核。", ""]
     if sugg:
         L += ["## 建议登记的现象（先人工看图确认，再执行）", "", "```bash"] + sugg + ["```", ""]
     else:
@@ -302,11 +351,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out", help="write the markdown report here")
     ap.add_argument("--json", help="write the JSON report here")
     a = ap.parse_args(argv)
+    if not 0 < a.worst < 1 or a.min_n < 2 or a.boot < 0:
+        ap.error("要求 0 < --worst < 1，--min-n >= 2，--boot >= 0")
 
     models: Dict[str, List[Dict[str, Any]]] = {}
     for spec in a.input:
         name, sep, path = spec.partition("=")
-        if not sep:
+        if not sep or not name or name in models:
             ap.error("--input must be NAME=PATH")
         models[name] = load_rows(Path(path))
     exps = dict(s.partition("=")[::2] for s in a.exp)
@@ -327,7 +378,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         sys.stdout.write(md)
     if a.json:
         Path(a.json).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.json).write_text(json.dumps(rep, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+        def finite(obj):
+            if isinstance(obj, dict):
+                return {k: finite(v) for k, v in obj.items()}
+            if isinstance(obj, list):
+                return [finite(v) for v in obj]
+            return None if isinstance(obj, float) and not math.isfinite(obj) else obj
+        Path(a.json).write_text(json.dumps(finite(rep), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
     return 0
 
 

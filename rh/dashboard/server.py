@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
+from .. import inquiry
 from ..lit import library, intake
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
@@ -138,7 +139,8 @@ class Views:
         for e in exps:
             by_status[e.get("status", "?")] = by_status.get(e.get("status", "?"), 0) + 1
         pm = self._project_meta()
-        return {"version": __version__, "project": str(self.project), "title": st["title"],
+        return {"advice": inquiry.suggest(self.project, st), "questions": st["questions"],
+                "version": __version__, "project": str(self.project), "title": st["title"],
                 "meta": {k: pm.get(k) for k in ("task", "domain", "target_venues", "research_questions", "metrics", "datasets",
                                                 "stage_mode", "current_direction", "rough_idea", "interests",
                                                 "advisor_requirements", "graduation_requirements", "compute", "deadline")},
@@ -183,7 +185,7 @@ class Views:
 
     def research(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
-        for kind in ("obs", "hyp", "idea", "decision", "task"):
+        for kind in records.KINDS:
             rows = []
             for r in records.list_records(self.project, kind):
                 rows.append({k: v for k, v in r.items() if not str(k).startswith("_") or k == "_path"})
@@ -361,6 +363,8 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     page = (STATIC / "index.html").read_text(encoding="utf-8")
                     page = page.replace('content="__RH_TOKEN__"', 'content="%s"' % (token if writes else ""), 1)
                     self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+                elif path == "/api/questions":
+                    self._json(inquiry.threads(views.project))
                 elif path == "/api/notes":
                     self._json(views.notes(include_deleted=bool(q.get("all"))))
                 elif path == "/api/timeline":
