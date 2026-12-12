@@ -1,12 +1,13 @@
 """Executable gates: turn research principles into PASS/FAIL checks."""
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import ledger, records
-from .util import RHError, as_list, read_doc
+from .util import RHError, as_list, read_doc, read_json
 
 PASS, WARN, FAIL = "PASS", "WARN", "FAIL"
 SHELL_PHRASES = re.compile(r"首次将|首次把|第一个将|first to (apply|introduce|use)|we are the first|introduce .* into|搬到|迁移到医学", re.I)
@@ -61,10 +62,43 @@ def _decided(project: Path, did: Optional[str]) -> bool:
     return meta.get("status") == "decided"
 
 
-def _decisions_about(project: Path, rid: str) -> List[str]:
-    """Decided human decisions whose `related` field names this record."""
-    return [d["id"] for d in records.list_records(project, "decision", status="decided")
-            if rid in as_list(d.get("related"))]
+def _idea_decision(project, rid):
+    """Honor the last journaled verdict, including a later reversal."""
+    related = {d["id"]: d for d in records.list_records(project, "decision", status="decided")
+               if rid in as_list(d.get("related"))}
+    journal = Path(project) / ".research/approvals.jsonl"
+    if not related or not journal.is_file():
+        return None
+    for line in reversed(journal.read_text(encoding="utf-8").splitlines()):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        decision = related.get(entry.get("decision"))
+        choice = entry.get("option")
+        if decision and choice in ("PURSUE", "ABANDON", "REFINE", "PROBE"):
+            return decision if decision.get("decided_option") == choice else None
+    return None
+
+
+def supported_ids(exps):
+    return {e.get("hypothesis") for e in exps if e.get("status") == "succeeded"
+            and isinstance(e.get("conclusion"), dict) and e["conclusion"].get("verdict") == "supports"}
+
+
+def _published_reference(project, ref):
+    """Check identity and publication metadata. Scientific equivalence is a human judgment."""
+    if not ref:
+        return False
+    for paper in read_json(Path(project) / "research/lit/library.json", []):
+        if ref not in (paper.get("key"), paper.get("doi"), paper.get("title"), paper.get("card")):
+            continue
+        venue = str(paper.get("venue") or "").strip().lower()
+        if (paper.get("verify") == "verified" and paper.get("year") and venue and
+                paper.get("retention_tier") in ("full", "partial") and paper.get("evidence_loc")
+                and paper.get("venue_type") != "preprint" and not re.search("arxiv|preprint|未知|待核|unknown", venue)):
+            return True
+    return False
 
 
 # ─── charter ───────────────────────────────────────────────────────────────
@@ -183,18 +217,19 @@ def gate_idea(project: Path, idea_id: str) -> Report:
          "痛点锚定在已存在的诊断证据：%s" % ", ".join(pain),
          "pain 必须引用已存在的 OBS/EXP（禁止凭空痛点）")
     hs = as_list(m.get("grounded_by"))
-    r.ok(bool(hs) and all(_exists(project, x) for x in hs), "关联假设：%s" % ", ".join(hs),
+    r.ok(bool(hs) and all(x.startswith("H") and _exists(project, x) for x in hs), "关联假设：%s" % ", ".join(hs),
          "grounded_by 必须引用至少一个已存在的假设 H")
     supported = []
+    backed = supported_ids(ledger.list_exps(project))
     for h in hs:
         try:
             hm, _, _ = records.load(project, h)
-            if hm.get("status") == "supported":
+            if hm.get("status") == "supported" and h in backed:
                 supported.append(h)
         except RHError:
             pass
     for field, label in (("assumption", "被打破的隐含假设"), ("mechanism", "核心机制"),
-                         ("abstraction", "去术语化抽象"), ("why_naive_fails", "为什么直接套用现有方法必然失效"),
+                         ("abstraction", "去术语化抽象"), ("why_naive_fails", "朴素解释或现有方法的证据边界"),
                          ("transferable_insight", "可迁移洞察")):
         r.ok(len(str(m.get(field) or "").strip()) >= 10, "%s 已写明" % label, "%s 缺失或过于空泛（%s）" % (label, field))
     nw = as_list(m.get("nearest_work"))
@@ -219,15 +254,15 @@ def gate_idea(project: Path, idea_id: str) -> Report:
     r.ok(v in ("pending", "PURSUE", "REFINE", "PROBE", "ABANDON"), "判定：%s" % v, "verdict 取值非法")
     if v == "PURSUE":
         r.ok(bool(supported), "PURSUE 有 supported 假设支撑：%s" % ", ".join(supported),
-             "PURSUE 需要至少一个 status=supported 的假设（先跑最小探针）")
+             "PURSUE 需要有成功实验关联 H、复盘为 supports 且该假设已标 supported")
     if v in ("PURSUE", "ABANDON"):
-        ds = _decisions_about(project, idea_id)
-        r.ok(bool(ds), "判定 %s 由人类拍板：%s" % (v, ", ".join(ds)),
-             "%s 必须由人类拍板：rh decide new … --related %s，然后 rh decide resolve" % (v, idea_id),
-             FAIL if v == "PURSUE" else WARN)
+        d = _idea_decision(project, idea_id)
+        r.ok(bool(d and d.get("decided_option") == v), "人类拍板 %s · %s" % (v, (d or {}).get("id")),
+             "需人类拍板 %s，最近一次相关决定与批准日志必须一致。选择时使用完整选项名。" % v)
     if v == "ABANDON":
-        r.ok(bool(str(m.get("equivalent_work") or "").strip()), "ABANDON 给出了等价已发表工作",
-             "ABANDON 必须给出已核验的完全等价已发表工作（equivalent_work）；相近方向不构成否决理由")
+        ref = str(m.get("equivalent_work") or "").strip()
+        r.ok(_published_reference(project, ref), "已匹配已核验出处和依据，完全等价性由人类核对",
+             "请在 equivalent_work 填入本课题已保留、已核验且有原文位置的正式论文标题、DOI 或卡号")
     return r
 
 
@@ -243,7 +278,7 @@ def gate_method(project: Path) -> Report:
     idea = m.get("idea")
     if r.ok(bool(idea) and _exists(project, str(idea)), "基于 Idea %s" % idea, "frontmatter.idea 必须指向已存在的 I 记录"):
         im, _, _ = records.load(project, str(idea))
-        r.ok(im.get("verdict") == "PURSUE", "Idea 判定为 PURSUE", "Idea %s 判定为 %s，未通过 idea-gate" % (idea, im.get("verdict")))
+        r.ok(im.get("verdict") == "PURSUE" and gate_idea(project, str(idea)).passed, "Idea 判定为 PURSUE", "Idea %s 判定为 %s，未通过 idea-gate" % (idea, im.get("verdict")))
     mods = m.get("modules") or []
     r.ok(isinstance(mods, list) and 1 <= len(mods) <= 4, "模块数 %d（1–4）" % len(mods) if isinstance(mods, list) else "",
          "modules 需为 1–4 个（模块越多越要证明每个都必要）")

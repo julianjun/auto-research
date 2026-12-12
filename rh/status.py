@@ -49,6 +49,7 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     decs = records.list_records(project, "decision", status="open")
     tasks = [t for t in records.list_records(project, "task") if t.get("status") not in ("done", "cancelled")]
     exps = ledger.list_exps(project)
+    backed = gates.supported_ids(exps)
     method_ok = (project / "research" / "method" / "METHOD.md").is_file() and gates.gate_method(project).passed
     reading_ok = _reading_done(project)
     stages = [
@@ -58,11 +59,12 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
          "web-research：生成网页版 GPT 调研任务包 → 人类带回结果 → rh web ingest 生成必读清单（或 lit-scout 自动检索）"),
         ("baselines", "强 Baseline 复现", bool(good_baselines),
          "baseline-scout → baseline-audit：至少 1 个（建议 2–3 个）Baseline 通过 `rh gate baseline`"),
-        ("diagnosis", "系统性失败诊断", any(o.get("systematic") for o in obs),
-         "diagnose-failures：切片诊断 → 记录 OBS；≥2 个 Baseline 同向失效才算系统性"),
-        ("hypotheses", "假设被探针支持", any(h.get("status") == "supported" for h in hyps),
+        ("diagnosis", "现象与边界诊断", any(o.get("systematic") or o.get("status") in ("confirmed","explained") for o in obs
+                                            if o.get("status") != "dismissed"),
+         "记录可复核的现象、反例或边界。多基线同向失效才标系统性"),
+        ("hypotheses", "假设被探针支持", any(h.get("status") == "supported" and h["id"] in backed for h in hyps),
          "probe-loop：为 OBS 写可证伪假设 H，先跑最便宜的探针"),
-        ("idea", "Idea 通过门禁", any(i.get("verdict") == "PURSUE" for i in ideas),
+        ("idea", "Idea 通过门禁", any(i.get("verdict") == "PURSUE" and gates.gate_idea(project, i["id"]).passed for i in ideas),
          "idea-gate：Carbon 提出 × Astra 审稿 → 人类拍板 PURSUE/REFINE/PROBE/ABANDON"),
         ("method", "方法学闭环", method_ok, "method-design：递进因果链 + 逻辑闭环图 + 减法消融计划"),
         ("experiments", "主实验与消融", any(e.get("kind") in ("main", "ablation") and e.get("status") == "succeeded" for e in exps),

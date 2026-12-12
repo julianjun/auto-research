@@ -275,13 +275,32 @@ class GatesTest(ProjectCase):
         self.assertTrue(any("人类拍板" in i["msg"] and i["level"] == "FAIL" for i in rep.items))
         did, _ = records.create(self.project, "decision", "是否推进", {"related": [iid], "options": ["PURSUE"]})
         self.assertFalse(gates.gate_idea(self.project, iid).passed)  # still open
-        records.update(self.project, did, fields={"status": "decided", "decided_option": "PURSUE"})
+        records.resolve_decision(self.project, did, "REFINE")
+        self.assertFalse(gates.gate_idea(self.project, iid).passed)
+        d2 = records.create(self.project, "decision", "再次审议", {"related": [iid]})[0]
+        records.resolve_decision(self.project, d2, "PURSUE")
+        self.assertFalse(gates.gate_idea(self.project, iid).passed)  # status alone isn't evidence
+        self._probe(hid)
         self.assertTrue(gates.gate_idea(self.project, iid).passed)
+        d3 = records.create(self.project, "decision", "复核", {"related": [iid]})[0]
+        records.resolve_decision(self.project, d3, "PROBE")
+        self.assertFalse(gates.gate_idea(self.project, iid).passed)
+
+    def _probe(self, hid):
+        e = ledger.new(self.project, "probe", "probe", "test predicted condition", hypothesis=hid, command="true")
+        ledger.run(self.project, e["id"])
+        ledger.close(self.project, e["id"], "supports", "isolated fixture for linked evidence")
 
     def test_method_gate(self):
         oid, _ = records.create(self.project, "obs", "失败现象")
         hid, _ = records.create(self.project, "hyp", "假设", {"status": "supported"})
-        iid, _ = records.create(self.project, "idea", "想法", {"verdict": "PURSUE"})
+        fields = {k:"足够长的测试用字段以校验门禁" for k in ("assumption", "mechanism", "abstraction",
+                                                       "why_naive_fails", "transferable_insight")}
+        iid, _ = records.create(self.project, "idea", "想法", dict(fields, verdict="PURSUE", pain=[oid],
+                                 grounded_by=[hid], nearest_work=["fixture"]))
+        self._probe(hid)
+        did = records.create(self.project, "decision", "推进", {"related":[iid]})[0]
+        records.resolve_decision(self.project, did, "PURSUE")
         d = self.project / "research" / "method"
         d.mkdir(parents=True, exist_ok=True)
         mods = [{"name": "ScaleHead", "addresses": [oid], "expected_effect": "小病灶 +0.1"},
@@ -303,7 +322,8 @@ class StatusCliTest(ProjectCase):
         iid, _ = records.create(self.project, "idea", "想法", {"pain": [oid], "grounded_by": [hid]})
         st = status.compute(self.project)
         done = {s["key"]: s["done"] for s in st["stages"]}
-        self.assertTrue(done["diagnosis"] and done["hypotheses"])
+        self.assertTrue(done["diagnosis"])
+        self.assertFalse(done["hypotheses"])  # no reviewed experiment
         self.assertFalse(done["charter"])
         self.assertEqual(st["next"]["key"], "charter")
         t = status.trail(self.project, iid)
