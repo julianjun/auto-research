@@ -190,25 +190,29 @@ def ingest(project: Path, pid: str, report_path: Path, make_cards: bool = True) 
     rep = verify_many(papers)
     made: List[str] = []
     dup: List[str] = []
-    if make_cards:
-        for row in rep["papers"]:
-            if row["status"] != "verified":
-                continue
-            p = row["input"]
-            m = row.get("matched") or {}
-            fields = {}
-            if p.get("mechanism_abstraction"):
-                fields["mechanism"] = "【DR 报告推断，待读原文确认】" + str(p["mechanism_abstraction"])
-            if p.get("assumption_challenged"):
-                fields["assumption"] = "【DR 报告推断，待读原文确认】" + str(p["assumption_challenged"])
-            if p.get("why_relevant"):
-                fields["relation"] = "%s（route=%s）" % (p["why_relevant"], p.get("route"))
-            slug, _, created = cards.add(m.get("title") or p["title"], m.get("authors") or as_list(p.get("authors")),
-                                         m.get("year") or p.get("year"), m.get("venue") or p.get("venue"),
-                                         m.get("doi") or p.get("doi"), m.get("arxiv_id") or p.get("arxiv_id"),
-                                         m.get("url") or p.get("url"), None, [], [], fields, "%s" % pid, "verified")
-            (made if created else dup).append(slug)
-            cards.link(slug, project, "deep research %s: %s" % (pid, p.get("why_relevant") or ""))
+    from .lit import library
+    batch=[]
+    for row in rep["papers"]:
+        if row["status"]!="verified":
+            continue
+        p = {k: v for k, v in row["input"].items() if k in FIELDS or k in library.EXTRACTION}
+        m = row.get("matched") or {}
+        from .lit.verify import _ratio
+        if _ratio(p.get("title"), m.get("title")) < 0.90:
+            continue
+        incoming=dict(p, **{k:v for k,v in m.items() if v})
+        incoming.update(verify=row["status"], matched_venue=m.get("venue"), packet=pid,
+                        evidence_loc=p.get("evidence_loc") or "旧版 DR 提炼，待读原文确认",
+                        method_summary=p.get("method_summary") or p.get("mechanism_abstraction"),
+                        assumption=p.get("assumption_challenged"))
+        batch.append(incoming)
+    before={path.stem for path in cards.cards_dir().glob("*.md")}
+    store=library.route(project,batch,make_cards)
+    for p in batch:
+        row=store[library.locate(store,p)]
+        if row.get("card"):
+            slug=row["card"][5:]
+            (dup if slug in before else made).append(slug)
     suspects = [r for r in rep["papers"] if r["status"] != "verified" or r.get("warnings")]
     L = ["# %s 可疑引用清单" % pid, "",
          "- ❌ unverified：所有数据源都明确找不到 → 极可能是幻觉，**不得引用**。",

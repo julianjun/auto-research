@@ -6,9 +6,14 @@ OpenAlex `source.listed_in` when a source provides them.
 """
 from __future__ import annotations
 
+import json
 import os
+from pathlib import Path
+from urllib.parse import urlsplit
 import re
 from typing import Dict, List, Optional
+
+from ..util import RHError, find_project
 
 TOP: Dict[str, str] = {
     "CVPR": r"\bCVPR\b|Computer Vision and Pattern Recognition",
@@ -93,3 +98,106 @@ def classify(venue: Optional[str], source: str = "", extra_text: str = "",
         return {"tier": "preprint", "top": None, "award": award, "ccf": ccf, "claimed": hint}
     t = top_venue(v)
     return {"tier": "top" if t else "other", "top": t, "award": award, "ccf": ccf}
+
+
+# Admission is independent of atlas ranking. Exact journal names avoid promoting
+# a different journal merely because its title mentions Blood, Cell or Nature.
+
+def _names(names):
+    return {s.strip().casefold() for s in names.split("|")}
+
+FLAGSHIP = _names(
+    "Nature|Nature Medicine|Nature Methods|Nature Machine Intelligence|Nature Biomedical Engineering|"
+    "Nature Biotechnology|Nature Communications|Nature Cancer|Nature Computational Science|Nature Cell Biology|"
+    "Nature Genetics|Nature Aging|Nature Human Behaviour|Nature Immunology|Nature Neuroscience|Nature Materials|"
+    "Nature Physics|Nature Chemistry|Nature Microbiology|Nature Nanotechnology|Nature Photonics|Nature Metabolism|"
+    "Nature Electronics|Nature Communications|Nature Chemical Biology|Nature Structural & Molecular Biology|"
+    "npj Digital Medicine|npj Precision Oncology|npj Genomic Medicine|Science|Science Advances|"
+    "Science Translational Medicine|Science Robotics|Science Immunology|Cell|Cancer Cell|Cell Systems|"
+    "Cell Reports Medicine|Immunity|Med|Lancet|Lancet Digital Health|Lancet Oncology|Lancet Haematology|"
+    "Lancet Respiratory Medicine|eBioMedicine|NEJM|New England Journal of Medicine|NEJM AI|IEEE TPAMI|"
+    "IEEE TMI|TMI|IEEE TIP|TIP|IJCV|JMLR|Information Fusion|IEEE Transactions on Cybernetics|Radiology|"
+    "Radiology: Artificial Intelligence|Blood|Leukemia|Journal of Hematology & Oncology|Haematologica|"
+    "American Journal of Hematology|Journal of Clinical Oncology|Annals of Oncology|JAMA|JAMA Oncology|"
+    "JAMA Network Open|BMJ|Medical Image Analysis|MedIA|TPAMI|PAMI")
+SOLID = _names("Scientific Data|IEEE JBHI|IEEE TBME|IEEE Journal of Biomedical and Health Informatics|"
+               "IEEE Transactions on Biomedical Engineering|Pattern Recognition|Computers in Biology and Medicine|"
+               "Computerized Medical Imaging and Graphics|Artificial Intelligence in Medicine|Bioinformatics|"
+               "Briefings in Bioinformatics|Blood Advances|British Journal of Haematology|PLOS Medicine|PLOS Biology")
+MDPI = _names("Diagnostics|Applied Sciences|Journal of Imaging|Sensors|Cancers|Cells|Bioengineering|IJMS|"
+              "International Journal of Molecular Sciences|Electronics|Mathematics|Healthcare|Tomography|Biomedicines")
+WARN = _names("Scientific Reports|Sci. Rep.|Sci Rep|PLOS ONE|PLOS Digital Health|IEEE Access|Cureus|Heliyon|"
+              "PeerJ|CMC|Computers, Materials & Continua|Machine Learning with Applications|"
+              "Multimedia Tools and Applications|Egyptian Journal of Internal Medicine")
+# Approximate historical bands (lower bounds, not current JCR measurements).
+JOURNAL_IF_TABLE = {"Nature": 10.0, "Science": 10.0, "Cell": 10.0, "Blood": 10.0}
+BADGES = {"tier_a":"🟢 顶会主会 / 旗舰期刊", "solid_venue":"🟢 合格会议/期刊（按需保留）",
+          "uncertain":"🟡 普通刊 / 待确认", "warn_low_rep":"🔴 水刊/低声誉预警（默认建议丢弃）"}
+SPECIALTY = re.compile(r"\b(MIDL|ISBI|WACV|BMVC|BIBM|ICASSP|ICIP|EMBC)\b|International Symposium on Biomedical Imaging|"
+                       r"Medical Imaging with Deep Learning|Winter Conference on Applications of Computer Vision|"
+                       r"International Conference on Acoustics, Speech and Signal Processing|British Machine Vision Conference", re.I)
+SATELLITE = re.compile(r"workshops?|satellite|hemarai|工作坊|卫星会|\b(?:cvpr|iccv|eccv|neurips|icml)w\b|"
+                       r"miccai-\d+-sat|\b(?:challenges?|demo|tutorial)s?\b", re.I)
+
+
+def evaluate_venue(venue, doi=None, url=None, extra_text="", listed_in=None, journal_if=None, *, project=None):
+    def result(badge, reason, label=None):
+        return dict(gate="auto_accept" if badge == "tier_a" else "inbox", badge=badge,
+                    badge_label=label or BADGES[badge], reason=reason)
+
+    name = str(venue or "").strip()
+    short = re.sub(r"\b(?:19|20)\d{2}\b", "", name).strip(" ,.-")
+    canonical = short.casefold().removeprefix("the ")
+    identifier = re.sub(r"^https?://(?:dx\.)?doi\.org/|^doi:", "", str(doi or "").lower())
+    parts = urlsplit(str(url or ""))
+    host = (parts.hostname or "").lower()
+    if host in ("doi.org", "dx.doi.org") and not identifier:
+        identifier = parts.path.lower().lstrip("/")
+    signal = " ".join((name,str(extra_text or "")))
+    if NOT_ACCEPTED.search(signal) or re.search(r"retract(?:ed|ion)|撤稿|拒稿|在投",signal,re.I):
+        return result("warn_low_rep","未录用或已撤稿","🔴 未录用/撤稿")
+    if SATELLITE.search(signal+" "+parts.path) or (not SPECIALTY.search(name) and re.search(r"\bsymposi(?:um|a)\b",signal,re.I)):
+        return result("uncertain","工作坊、卫星会或非主会轨道","🟡 Workshop / 卫星会")
+    if project is None:
+        try:
+            project = find_project()
+        except RHError:
+            pass
+    policy = {}
+    path = Path(project)/"research/lit/venue_policy.json" if project else None
+    if path and path.is_file():
+        try:
+            policy = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(policy, dict):
+                raise ValueError("expected an object")
+        except ValueError as exc:
+            raise RHError("invalid venue_policy.json: %s" % exc)
+    def listed(key):
+        return canonical in {str(v).casefold().removeprefix("the ") for v in policy.get(key, [])}
+    if listed("blacklist"):
+        return result("warn_low_rep","课题预警名单: "+name)
+    if canonical in MDPI or identifier.startswith("10.3390/") or host=="mdpi.com" or host.endswith(".mdpi.com"):
+        return result("warn_low_rep","MDPI 出版源: "+(identifier or name))
+    if canonical.rstrip(".") in {x.rstrip(".") for x in WARN} or canonical.startswith("frontiers in ") or identifier.startswith(("10.1038/s41598","10.3389/","10.1155/")) or host in ("frontiersin.org","www.frontiersin.org","hindawi.com","www.hindawi.com"):
+        return result("warn_low_rep","期刊名、DOI 或出版域名命中预警: "+name)
+    if identifier.startswith("10.1371/") or canonical.startswith("plos "):
+        flagship = identifier.startswith(("10.1371/journal.pbio","10.1371/journal.pmed")) if identifier else canonical in ("plos biology","plos medicine")
+        return result("solid_venue" if flagship else "warn_low_rep","PLOS 出版系列: "+name)
+    if re.search(r"arxiv|biorxiv|medrxiv|chemrxiv|research square|\bssrn\b|preprint|预印本",signal,re.I) or identifier.startswith(("10.48550/arxiv","10.1101/","10.64898/")):
+        return result("uncertain","预印本来源","🟡 预印本（待确认价值）")
+    if (not name or name=="出处待核") and (host=="arxiv.org" or host.endswith((".medrxiv.org",".biorxiv.org"))):
+        return result("uncertain","预印本页面","🟡 预印本（待确认价值）")
+    estimates = dict(JOURNAL_IF_TABLE, **policy.get("journal_if", {}))
+    configured_if = next((v for k,v in estimates.items() if k.casefold()==canonical), None)
+    if listed("whitelist") or (configured_if is not None and float(configured_if)>=10):
+        return result("tier_a","课题白名单或本地配置的期刊 IF: "+name)
+    if SPECIALTY.search(name) or canonical in SOLID:
+        return result("solid_venue","合格专业会议或期刊: "+name)
+    if name and any(str(rank).casefold() in ("ccf-a", "ccf-b") for rank in listed_in or []):
+        return result("tier_a", "索引核实的 CCF A/B 载体: " + name)
+    if canonical in FLAGSHIP:
+        return result("tier_a","旗舰研究期刊: "+name)
+    top = top_venue(short)
+    if (top and top not in {"Nature family","BIBM","MedIA"}) or re.search(r"\b(NAACL|WWW|SIGIR|CoRL|RSS|RECOMB|ISMB)\b",short,re.I) or canonical=="media":
+        return result("tier_a","核心顶会主会或旗舰期刊: "+name)
+    return result("uncertain","未命中本地直通名单: "+name)

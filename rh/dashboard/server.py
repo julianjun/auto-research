@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
+from ..lit import library, intake
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -95,6 +96,13 @@ class Views:
                               "title": d.get("question") or d.get("title"), "options": as_list(d.get("options")),
                               "recommendation": d.get("recommendation"), "path": d.get("_path"),
                               "action": "在下方选择选项拍板，或终端 rh decide resolve %s --option …" % d["id"]})
+        inbox = library.hub(self.project)["inbox"]
+        if inbox:
+            solid = sum(r["badge"]=="solid_venue" for r in inbox)
+            warn = sum(r["badge"]=="warn_low_rep" for r in inbox)
+            attention.append(dict(kind="lit_triage",level="warning",id="INBOX",
+                title="有 %d 篇文献等你点选（合格会议/期刊 %d 篇，水刊预警 %d 篇）" % (len(inbox),solid,warn),
+                action="打开文献待选择区，选择保留深度或丢弃"))
         for w in webresearch.list_packets(self.project):
             if w.get("status") == "ready":
                 attention.append({"kind": "courier", "level": "warning", "id": w["id"], "title": w.get("title"),
@@ -221,7 +229,7 @@ class Views:
         return timeline.exp_story(self.project, exp_id)
 
     def web(self) -> Dict[str, Any]:
-        return {"modes": {k: v["label"] for k, v in webresearch.MODES.items()},
+        return {**library.hub(self.project), "modes": {k: v["label"] for k, v in webresearch.MODES.items()},
                 "packets": webresearch.list_packets(self.project), "reading": webresearch.reading_list(self.project)}
 
     def web_packet(self, pid: str) -> Dict[str, Any]:
@@ -281,6 +289,12 @@ class Writes:
     def dispatch(self, path: str, body: Dict[str, Any], client: str) -> Dict[str, Any]:
         p = self.project
         parts = [x for x in path.split("/") if x]  # api, ...
+        if path == "/api/lit/add":
+            return intake.add(p,str(body.get("target") or ""),body.get("tier","inbox"),
+                              body.get("focus","med_data"),body.get("code"),body.get("note"),via="dashboard")
+        if path == "/api/lit/triage":
+            return library.decide(p,body.get("key"),body.get("tier"),body.get("focus","med_data"),
+                                  body.get("op"),via="dashboard")
         if parts[:2] == ["api", "notes"] and len(parts) == 2:
             about = [str(x) for x in as_list(body.get("about"))]
             return notes.add(p, str(body.get("text") or ""), str(body.get("type") or "note"), about,
@@ -353,6 +367,8 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     self._json(views.timeline(int((q.get("limit") or ["300"])[0])))
                 elif path.startswith("/api/story/"):
                     self._json(views.story(path.rsplit("/", 1)[-1]))
+                elif path == "/api/lit/hub":
+                    self._json(library.hub(views.project))
                 elif path == "/api/web":
                     self._json(views.web())
                 elif path.startswith("/api/web/"):

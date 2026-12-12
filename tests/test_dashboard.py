@@ -1,4 +1,6 @@
 """Dashboard: JSON views, the guarded human write channel, file whitelist, static page."""
+from unittest import mock
+import os
 import json
 import threading
 import urllib.error
@@ -168,6 +170,27 @@ class DashboardTest(ProjectCase):
         self.assertTrue(any(e["kind"] == "direction" for e in tl))
         self.assertTrue(any(e["kind"] == "web" for e in tl))
         self.assertIn("exists", json.loads(self.get("/api/atlas")[1]))
+
+    def test_literature_hub_writes_only_on_isolated_server(self):
+        from rh import cards
+        from rh.lit import intake, library
+        os.environ["RH_CARDS_HOME"] = str(self.tmp/"isolated-cards")
+        citation={"status":"verified","matched":{"title":"An Inbox Example","venue":"Diagnostics",
+                  "year":2025,"abstract":"Dataset overview","doi":"10.3390/mock"}}
+        with mock.patch.object(intake.V,"verify_one",return_value=citation):
+            code,res=self.post("/api/lit/add",{"target":"10.3390/mock"})
+        self.assertEqual(code,200,res)
+        key=res["result"]["key"]
+        self.assertEqual(json.loads(self.get("/api/web")[1])["n_inbox"],1)
+        self.assertTrue(any(x["kind"]=="lit_triage" for x in json.loads(self.get("/api/summary")[1])["attention"]))
+        self.assertEqual(self.post("/api/lit/triage",{"key":key,"tier":"full"},token="invalid")[0],403)
+        self.assertEqual(self.post("/api/lit/triage",{"op":"reject_all_warn"})[0],200)
+        self.assertEqual(json.loads(self.get("/api/lit/hub")[1])["rejected_count"],1)
+        self.assertEqual(self.post("/api/lit/triage",{"op":"restore","key":key})[0],200)
+        self.assertEqual(self.post("/api/lit/triage",{"key":key,"tier":"partial","focus":"med_data"})[0],200)
+        row=library.hub(self.project)["library"]["partial"][0]
+        self.assertEqual((row["by"],row["via"]),("human","dashboard"))
+        self.assertFalse(cards.all_cards())
 
     def test_read_only_flag_and_non_loopback(self):
         ro = server.serve(self.project, "127.0.0.1", 0, read_only=True)

@@ -57,9 +57,11 @@ def make_slug(title: str, authors: List[str], year: Optional[int]) -> str:
     return slugify("%s%s-%s" % (sur, year or "", "-".join(words[:4])), 48)
 
 
-def render_body(title: str, fields: Dict[str, str]) -> str:
+def render_body(title: str, fields: Dict[str, str], mechanism_only: bool = False) -> str:
     L = ["# %s" % title, ""]
     for key, label, hint in SECTIONS:
+        if mechanism_only and key in ("repro", "relation"):
+            continue
         L += ["## %s" % label, "<!-- %s -->" % hint, (fields.get(key) or PLACEHOLDER).strip(), ""]
     L += ["## 笔记", "", ""]
     return "\n".join(L)
@@ -115,11 +117,17 @@ def all_cards() -> List[Tuple[Dict[str, Any], str, Path]]:
 
 
 def find_duplicate(title: Optional[str], doi: Optional[str], arxiv_id: Optional[str],
-                   threshold: float = 0.92) -> Optional[str]:
+                   threshold: float = 0.92, scope: Optional[str] = None,
+                   project: Optional[Path] = None) -> Optional[str]:
     from .lit.sources import norm_arxiv, norm_doi, norm_title
 
     doi, arxiv_id, nt = norm_doi(doi), norm_arxiv(arxiv_id), norm_title(title)
     for meta, _, p in all_cards():
+        if scope and meta.get("card_scope", "algo_full") != scope:
+            owners = set(as_list(meta.get("projects")))
+            generated = meta.get("source", "").startswith("web ") or meta.get("source") == "lit add"
+            if not generated or owners != {str(project)}:
+                continue
         if doi and norm_doi(meta.get("doi")) == doi:
             return p.stem
         if arxiv_id and norm_arxiv(meta.get("arxiv_id")) == arxiv_id:
@@ -133,14 +141,15 @@ def add(title: str, authors: Optional[List[str]] = None, year: Optional[int] = N
         doi: Optional[str] = None, arxiv_id: Optional[str] = None, url: Optional[str] = None,
         code_url: Optional[str] = None, tags: Optional[List[str]] = None, abstraction_tags: Optional[List[str]] = None,
         fields: Optional[Dict[str, str]] = None, source: Optional[str] = None, verified: str = "unknown",
-        extra: Optional[Dict[str, Any]] = None, force: bool = False) -> Tuple[str, Path, bool]:
+        extra: Optional[Dict[str, Any]] = None, force: bool = False, scope: Optional[str] = None,
+        project: Optional[Path] = None) -> Tuple[str, Path, bool]:
     """Create a card; returns (slug, path, created). Existing duplicates are returned instead of re-created."""
     if not title or not title.strip():
         raise RHError("card needs a title")
     d = cards_dir()
     d.mkdir(parents=True, exist_ok=True)
     with file_lock(home() / ".locks" / "cards.lock"):
-        dup = None if force else find_duplicate(title, doi, arxiv_id)
+        dup = None if force else find_duplicate(title, doi, arxiv_id, scope=scope, project=project)
         if dup:
             return dup, d / ("%s.md" % dup), False
         slug = make_slug(title, authors or [], year)
@@ -152,6 +161,8 @@ def add(title: str, authors: Optional[List[str]] = None, year: Optional[int] = N
                                 "code_url": code_url, "tags": list(tags or []), "abstraction_tags": list(abstraction_tags or []),
                                 "verified": verified, "source": source, "projects": [], "status": "draft",
                                 "created": now_iso(), "updated": now_iso(), "author": os.environ.get("RH_AGENT", "human")}
+        if scope:
+            meta["card_scope"] = scope
         for k, v in (extra or {}).items():
             if v is not None:
                 meta[k] = v
@@ -204,6 +215,8 @@ def _index() -> Dict[str, Any]:
     fresh: Dict[str, Any] = {}
     changed = False
     for meta, body, p in all_cards():
+        if meta.get("card_scope") not in (None, "algo_full", "algo_idea"):
+            continue
         mt = p.stat().st_mtime
         old = docs.get(p.stem)
         if old and old.get("mtime") == mt:
@@ -222,8 +235,56 @@ def _index() -> Dict[str, Any]:
     return fresh
 
 
+def reindex():
+    """Refresh the BM25 cache, including removal of quarantined documents."""
+    return _index()
+
+
+def detach(project: Path, card_id: str) -> None:
+    """Detach this project's auto-created card, preserving shared cards and backups."""
+    slug = card_id.removeprefix("CARD:")
+    if Path(slug).name != slug:
+        raise RHError("invalid card id")
+    path = cards_dir() / (slug + ".md")
+    project = Path(project).resolve()
+    with file_lock(home() / ".locks/cards.lock"):
+        if path.is_file():
+            meta, body = read_doc(path)
+            projects = [x for x in as_list(meta.get("projects")) if x != str(project)]
+            ours = str(project) in as_list(meta.get("projects"))
+            if ours and not projects and (meta.get("source","").startswith("web ") or meta.get("source")=="lit add"):
+                dest = home() / "quarantine" / path.name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                i = 1
+                while dest.exists():
+                    i += 1
+                    dest = dest.with_name("%s.v%d.md" % (slug, i))
+                path.rename(dest)
+            elif ours:
+                meta["projects"] = projects
+                write_doc(path,meta,body)
+        links = project / "research/lit/cards.json"
+        current = read_json(links,[]) or []
+        kept = [r for r in current if r["id"]!="CARD:"+slug]
+        if kept != current:
+            write_json(links,kept)
+
+
 def search(query: str, top: int = 10, tag: Optional[str] = None) -> List[Dict[str, Any]]:
     docs = _index()
+    project = find_project(required=False)
+    if project:
+        from .lit.sources import norm_title
+        lit = project / "research/lit"
+        admitted = read_json(lit / "library.json", []) or []
+        pending = read_json(lit / "inbox.json", []) or []
+        rejected = read_json(lit / "rejected.json", []) or []
+        # If another project keeps a fuller version, only search the exact
+        # card linked under this project's retention decision.
+        permitted = {norm_title(p["title"]): p.get("card") for p in admitted}
+        permitted.update({norm_title(p["title"]): None for p in pending + rejected})
+        docs = {slug: d for slug, d in docs.items()
+                if permitted.get(norm_title(d["title"]), "CARD:" + slug) == "CARD:" + slug}
     if tag:
         docs = {k: v for k, v in docs.items() if tag in v.get("tags", []) + v.get("abstraction_tags", [])}
     q = tokenize(query)
@@ -383,6 +444,20 @@ def _main(args: argparse.Namespace) -> int:
         authors = as_list(args.authors) or info.get("authors") or []
         doi, arxiv_id = args.doi or info.get("doi"), args.arxiv or info.get("arxiv_id")
         year, venue = args.year or info.get("year"), args.venue or info.get("venue")
+        project = find_project(Path(args.project) if args.project else None, required=False)
+        if project:
+            from .lit import library
+            from .lit.sources import norm_arxiv, norm_doi
+            hub = library.hub(project)
+            managed = hub["inbox"] + hub["rejected"] + [p for group in hub["library"].values() for p in group]
+            by_key = {paper["key"]: paper for paper in managed}
+            identity = {"title": title or "", "doi": norm_doi(doi), "arxiv_id": norm_arxiv(arxiv_id)}
+            decision = by_key.get(library.locate(by_key, identity))
+            if decision and not decision.get("card"):
+                raise RHError("本课题的文献分级未准入方法卡，请先在看板调整保留档位")
+            if decision and decision.get("card"):
+                print("本课题已关联方法卡 %s" % decision["card"])
+                return 0
         verified = "verified" if args.from_ref else "unknown"  # API search results are real by construction
         if args.verify and not args.from_ref:
             from .lit.verify import verify_one

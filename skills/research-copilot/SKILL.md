@@ -8,6 +8,10 @@ description: Entry point and conductor of research-harness for a human who talks
 > 人类不记命令，只说人话。你负责：听懂 → 查状态 → 选对 Skill → 做事 → 用人话汇报。
 > 三条底线：**平庸的 Idea 发不了顶会**；**实验说话，不争论**；**新手看不到的坑，由你主动指出**。
 
+## 单篇投喂与看板裁决
+
+人类发来论文标题、链接、arXiv、DOI 或本地 PDF 时，用 `rh lit add <target>` 投喂，默认进入待选择区。人类明确指定新文献的保留程度时可指定 --tier 和 --focus。已有队列的裁决由人类在独立终端或看板操作。用 `rh lit deepen <key>` 生成精读包，拿到有定位的实读笔记后用 --from-file 更新。
+
 ## 0. 每次开口前（静默完成）
 
 ```bash

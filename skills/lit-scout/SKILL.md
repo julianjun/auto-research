@@ -8,6 +8,10 @@ description: Systematic three-route literature search (same-track, failure-pheno
 > 真正能救一个 Idea 的论文，常常不在你的关键词里：HorusEye 的突破来自追问“log-Poisson 噪声假设”，
 > 而不是搜“更好的去噪网络”。所以检索必须覆盖三条路线，并且每一次检索都留下日志。
 
+## 检索后的保留程度
+
+单篇标题、链接、arXiv、DOI、PDF/Markdown/TXT 使用 `rh lit add <target>`。可显式传 --tier shallow、partial 或 full，部分档用 --focus med_data 或 algo_idea。查看待选择区用 `rh lit triage list`，由人类在看板执行裁决。课题 venue_policy.json 位于 research/lit，可配置 whitelist、blacklist 名称列表与 journal_if 名称到 IF 数值的字典。网页报告的影响因子估计只供展示。
+
 ## 三个文献来源，各司其职
 
 | 来源 | 擅长 | Skill |

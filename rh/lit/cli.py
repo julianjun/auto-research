@@ -86,6 +86,26 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--out")
     v.add_argument("--no-cache", action="store_true")
     v.add_argument("--json", action="store_true")
+    from . import library as L
+    add=sub.add_parser("add",help="投喂单篇文献，默认先放待选择区")
+    add.add_argument("target")
+    add.add_argument("--tier",choices=("inbox",)+L.TIERS,default="inbox")
+    add.add_argument("--focus",choices=L.FOCUSES,default="med_data")
+    add.add_argument("--code")
+    add.add_argument("--note")
+    tr=sub.add_parser("triage").add_subparsers(dest="op",required=True)
+    tr.add_parser("list").add_argument("--json",action="store_true")
+    td=tr.add_parser("decide")
+    td.add_argument("key")
+    td.add_argument("--tier",required=True,choices=L.TIERS+("reject",))
+    td.add_argument("--focus",choices=L.FOCUSES,default="med_data")
+    deep=sub.add_parser("deepen")
+    deep.add_argument("key")
+    deep.add_argument("--from-file")
+    deep.add_argument("--read-depth",choices=L.DEPTHS[1:])
+    tk=sub.add_parser("takeaways")
+    tk.add_argument("--focus",choices=L.FOCUSES)
+    tk.add_argument("--json",action="store_true")
     return p
 
 
@@ -101,6 +121,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.cmd == "verify":
             return _verify(args)
         project = find_project(Path(args.project) if args.project else None)
+        from . import intake, library
+        if args.cmd in ("add","triage","deepen","takeaways"):
+            if args.cmd=="add":
+                result=intake.add(project,args.target,args.tier,args.focus,args.code,args.note)
+            elif args.cmd=="deepen":
+                result=intake.deepen(project,args.key,args.from_file,args.read_depth)
+            elif args.cmd=="takeaways":
+                result=library.takeaways(project,args.focus)
+            elif args.op=="list":
+                result=library.hub(project)["inbox"]
+            else:
+                result=library.decide(project,args.key,args.tier,args.focus)
+            if args.cmd=="triage" and args.op=="list" and not args.json:
+                for r in result:
+                    print(r["badge_label"],r["key"],r["title"])
+            else:
+                print(json.dumps(result,ensure_ascii=False,indent=2))
+            return 0
         if args.cmd == "search":
             res = SR.run_search(project, args.route, args.query, [s.strip() for s in args.sources.split(",") if s.strip()],
                                 args.limit, args.since, args.abstraction, args.obs, args.title, args.idea)
@@ -138,7 +176,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             rep = SR.coverage(project, args.idea)
             print(json.dumps(rep.as_dict(), ensure_ascii=False, indent=2) if args.json else render(rep))
             return 0 if rep.passed else 1
-    except RHError as exc:
+    except (RHError,OSError,ValueError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2
     return 2

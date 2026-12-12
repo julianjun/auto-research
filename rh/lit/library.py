@@ -1,0 +1,330 @@
+"""Project literature decisions and their searchable projections.
+
+The private source ledger retains extraction evidence for reversible tier changes.
+A pending ledger is replayed under the same lock after an interrupted projection.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from hashlib import sha256
+from contextlib import contextmanager
+
+from .. import cards, records
+from ..util import RHError, atomic_write, file_lock, now_iso, read_doc, read_json, write_doc, write_json
+from .sources import norm_title, norm_doi, norm_arxiv, paper_key
+from .venues import evaluate_venue
+
+DEPTHS = ("abstract-only", "full-text", "full-text+code")
+TIERS = ("full", "partial", "shallow")
+FOCUSES = ("med_data", "algo_idea")
+META = ("key","title","year","venue","url","doi","arxiv_id","authors","code","paper_category",
+        "verify","gate","badge","badge_label","reason","read_depth","evidence_loc","depth_gap",
+        "retention_tier","keep_focus","by","via","packet","decision_source","decision_at","note")
+EXTRACTION = ("problem_and_setting","method_summary","key_findings","data_and_splits","compute",
+              "limitations","takeaway_algo","takeaway_med_data","exception_note","assumption","abstract",
+              "venue_type","journal_if_est","honor","role","route","read_priority","code_inspection")
+LEGACY = {"problem_and_setting":"problem","method_summary":"mechanism","key_findings":"metrics_numbers",
+          "data_and_splits":"datasets","evidence_loc":"evidence"}
+
+def root(project):
+    return Path(project)/"research"/"lit"
+
+def select(row, fields):
+    return {k:row[k] for k in fields if k in row and row[k] is not None}
+
+def clean(text):
+    return str(text or "").replace("【GPT-web 提炼，待精读确认】","").removeprefix("【原文】").strip()
+
+def normalize(raw):
+    p = dict(raw)
+    for key,alias in LEGACY.items():
+        if not p.get(key) and p.get(alias):
+            p[key] = clean(p[alias])
+    evidence = p.get("evidence_loc","")
+    if p.get("read_depth") not in DEPTHS:
+        p["read_depth"] = next((d for d in reversed(DEPTHS) if evidence.lower().startswith(d)), "abstract-only")
+    if p.get("paper_category") not in ("general-algo","med-algo","med-domain"):
+        if p.get("role") in ("dataset","benchmark","survey"):
+            p["paper_category"] = "med-domain"
+        elif p.get("route")=="cross-domain":
+            p["paper_category"] = "general-algo"
+        else:
+            p["paper_category"] = "med-algo"
+    category = p["paper_category"]
+    # Legacy proposals are not experimental evidence. Prefer the reported
+    # mechanism or dataset over silently converting advice into a fact.
+    fallback = clean(p.get("transferable"))
+    if "【建议】" in fallback:
+        fallback = ""
+    p.setdefault("takeaway_algo", "none" if category=="med-domain" else fallback or p.get("method_summary",""))
+    p.setdefault("takeaway_med_data", "none" if category=="general-algo" else p.get("data_and_splits") or p.get("key_findings",""))
+    if p.get("doi"):
+        p["doi"] = norm_doi(p["doi"])
+    if p.get("arxiv_id") or p.get("arxiv"):
+        p["arxiv_id"] = norm_arxiv(p.get("arxiv_id") or p.get("arxiv"))
+    return p
+
+def depth_gap(p):
+    tier,depth = p["retention_tier"],p["read_depth"]
+    if tier not in ("full","partial"):
+        return None
+    if depth=="abstract-only":
+        return "needs_fulltext"
+    if tier=="full" and str(p.get("code","")).startswith(("https://","http://")) and depth!="full-text+code":
+        return "needs_code_check"
+    if tier=="full" and re.search("正文选读|未通读",p.get("evidence_loc","")):
+        return "needs_fulltext"
+    return None
+
+def admission(project, p):
+    checked = p.get("source_review") or {}
+    venue = checked.get("venue") or p.get("matched_venue") or p.get("venue","")
+    url = checked.get("url") or p.get("url") or p.get("verified_url")
+    signals = " ".join(str(p.get(k) or "") for k in ("venue_type","publication_status"))
+    # A workshop track in the supplied citation is significant even if the
+    # index abbreviates its booktitle to the parent conference.
+    if not checked:
+        signals += " "+str(p.get("venue") or "")
+    if not checked and not p.get("matched_venue") and p.get("packet"):
+        venue = "出处待核"
+    badge = evaluate_venue(venue, p.get("doi"), url, signals, listed_in=p.get("listed_in"), project=project)
+    if p.get("verify")!="verified":
+        badge.update(gate="inbox",badge="uncertain",badge_label="🟡 出处待核",reason="论文出处尚未核实")
+    return dict(p,venue=venue,url=url,**badge)
+
+def locate(store,p):
+    for key,r in store.items():
+        if ((p.get("doi") and p["doi"]==r.get("doi")) or
+            (p.get("arxiv_id") and p["arxiv_id"]==r.get("arxiv_id")) or
+            norm_title(p["title"])==norm_title(r["title"])):
+            return key
+    return paper_key(p)
+
+def gap_update(p):
+    p["depth_gap"] = depth_gap(p)
+    return p
+
+def retained(p):
+    if p["retention_tier"]=="shallow":
+        fields = ("key", "title", "authors", "year", "venue", "url", "code", "abstract",
+                  "doi", "arxiv_id", "retention_tier", "keep_focus", "read_depth", "depth_gap",
+                  "verify", "gate", "badge", "badge_label", "reason", "decision_source", "decision_at", "by", "via")
+        row = select(p, fields)
+        setting = clean(p.get("problem_and_setting"))
+        if setting:
+            row["problem_and_setting"] = re.split(r"(?<=[。！？])|(?<=[.!?])\s+", setting, maxsplit=1)[0]
+        return row
+    elif p["retention_tier"]=="partial" and p["keep_focus"]=="med_data":
+        fields = ("problem_and_setting","takeaway_med_data","key_findings","data_and_splits","limitations")
+    elif p["retention_tier"]=="partial":
+        fields = ("problem_and_setting","assumption","method_summary","takeaway_algo","limitations")
+    else:
+        fields = EXTRACTION + ("source_review",)
+    return select(p,META+fields+("card",))
+
+def card_fields(p):
+    mapping = {"pain":"problem_and_setting","mechanism":"method_summary","boundary":"limitations",
+               "assumption":"assumption","transferable":"takeaway_algo"}
+    fields = {k:clean(p.get(v)) for k,v in mapping.items() if p.get(v)}
+    if p["retention_tier"]=="full":
+        fields["repro"] = "\n".join(str(p[k]) for k in ("code","compute","data_and_splits","key_findings","code_inspection") if p.get(k))
+        fields["relation"] = clean(p.get("takeaway_med_data"))
+    return fields
+
+def sync_card(project,p):
+    tier = p["retention_tier"]
+    keep = p.get("make_cards",True) and (tier=="full" or (tier=="partial" and p["keep_focus"]=="algo_idea"))
+    slug = p.get("card") or p.get("previous_card")
+    if not keep:
+        if slug:
+            cards.detach(project,slug)
+        p.pop("card",None)
+        return
+    scope = "algo_full" if tier=="full" else "algo_idea"
+    source = "web "+p["packet"] if p.get("packet") else "lit add"
+    fields = card_fields(p)
+    old_card = slug
+    slug,path,_ = cards.add(p["title"],p.get("authors"),p.get("year"),p.get("venue"),p.get("doi"),
+                            p.get("arxiv_id"),p.get("url"),p.get("code") if str(p.get("code")).startswith("http") else None,
+                            fields=fields,source=source,verified=p.get("verify","verified"),
+                            scope=scope,project=Path(project).resolve())
+    if old_card and old_card.removeprefix("CARD:") != slug:
+        cards.detach(project, old_card)
+    meta,body = read_doc(path)
+    others = set(meta.get("projects",[]))-{str(Path(project).resolve())}
+    if not others and (meta.get("source","").startswith("web ") or meta.get("source")=="lit add"):
+        # Preserve user notes when replacing obsolete generated section text.
+        marker = "\n## 笔记\n"
+        notes = body.partition(marker)[2].split("\n[来源:",1)[0].strip()
+        body = cards.render_body(p["title"], fields, mechanism_only=scope == "algo_idea")
+        stamp = "[来源: %s · 阅读深度: %s · 依据: %s]" % (p.get("packet","手动投喂"),p["read_depth"],p.get("evidence_loc") or "书目元数据")
+        body += (notes+"\n" if notes else "")+"\n"+stamp+"\n"
+        meta.update(card_scope=scope,read_depth=p["read_depth"],evidence_loc=p.get("evidence_loc",""),
+                    depth_gap=p.get("depth_gap"),year=p.get("year"),venue=p.get("venue"),url=p.get("url"),
+                    status="draft" if cards.completeness(body) else "complete")
+        write_doc(path,meta,body)
+    p["card"] = "CARD:"+slug
+    p["previous_card"] = p["card"]
+    cards.link(slug,project,p.get("packet") or "文献分级入库")
+
+def render(project, library):
+    st = read_json(root(project)/"reading_state.json",{}) or {}
+    lines = ["# 文献阅读清单","", "出处查无此文或待核的条目可在各调研包的 SUSPECTS.md 中查看。",""]
+    domain = ["# 临床、数据与评测发现",""]
+    icons = {"read":"✅","reading":"📖","reproducing":"🔁","skip":"⏭"}
+    for tier,heading in (("full","完整保留"),("partial","部分保留"),("shallow","浅层备查")):
+        lines.extend(["## "+heading,""])
+        if tier=="shallow":
+            lines.extend(["<details><summary>展开备查标题</summary>",""])
+        for p in library:
+            if p["retention_tier"]!=tier:
+                continue
+            key = norm_title(p["title"])[:80]
+            state = icons.get(st.get(key,{}).get("state"),"⬜")
+            line = "- %s **%s**（%s %s）" % (state,p["title"],p.get("venue",""),p.get("year",""))
+            if p.get("route")=="cross-domain":
+                line+=" · 跨领域灵感"
+            if p.get("depth_gap"):
+                line+= " · "+p["depth_gap"]
+            lines.append(line)
+            if p.get("keep_focus")=="med_data":
+                domain.extend(["## "+p["title"],""]+[str(p[k])+"\n" for k in ("problem_and_setting","takeaway_med_data","key_findings","data_and_splits","limitations") if p.get(k)]+[p.get("url") or "",""])
+        if tier=="shallow":
+            lines.append("</details>")
+        lines.append("")
+    atomic_write(root(project)/"DOMAIN_TAKEAWAYS.md","\n".join(domain)+"\n")
+    atomic_write(root(project)/"READING_LIST.md","\n".join(lines)+"\n")
+
+def publish(project,store):
+    library,inbox,rejected=[],[],[]
+    for p in store.values():
+        gap_update(p)
+        stamp = sha256(json.dumps(select(p,META+EXTRACTION+("make_cards",)),sort_keys=True,
+                                  ensure_ascii=False).encode()).hexdigest()
+        if p.get("_rendered")!=stamp or (p.get("card") and not (cards.cards_dir()/(p["card"][5:]+".md")).exists()):
+            sync_card(project,p)
+            p["_rendered"]=stamp
+        tier=p["retention_tier"]
+        if tier=="inbox":
+            inbox.append(select(p,META+EXTRACTION))
+        elif tier=="reject":
+            rejected.append(select(p,("key","title","year","venue","doi","arxiv_id","rejected_at","by","via")))
+        else:
+            library.append(retained(p))
+    order={"solid_venue":0,"uncertain":1,"warn_low_rep":2,"tier_a":0}
+    inbox.sort(key=lambda p:(order[p["badge"]],p["title"].casefold()))
+    for name,rows in (("library",library),("inbox",inbox),("rejected",rejected)):
+        write_json(root(project)/(name+".json"),rows)
+    render(project,library)
+    cards.reindex()
+
+@contextmanager
+def transaction(project):
+    state=Path(project)/".research"/"lit-catalog.json"
+    pending=state.with_suffix(".pending.json")
+    with file_lock(Path(project)/".research/locks/literature.lock"), file_lock(cards.home()/".locks/literature.lock"):
+        # A durable intent makes interrupted multi-file moves retryable.
+        path=pending if pending.exists() else state
+        store=json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if pending.exists():
+            publish(project,store)
+            write_json(state,store)
+            pending.unlink()
+        yield store
+        write_json(pending,store)
+        publish(project,store)
+        write_json(state,store)
+        pending.unlink()
+
+def route(project,rows,make_cards=True):
+    with transaction(project) as store:
+        for raw in rows:
+            p=admission(project,normalize(raw))
+            key=locate(store,p)
+            old=store.get(key,{})
+            if p.get("verify")!="verified" and not old:
+                continue
+            if old.get("verify")=="verified" and p.get("verify")!="verified":
+                continue
+            p = dict(old,**p)
+            p["key"]=key
+            if raw.get("card"):
+                p["previous_card"]=raw["card"]
+            if old.get("decision_source") not in ("human","manual"):
+                p["retention_tier"]="inbox"
+                if p["gate"]=="auto_accept":
+                    p["retention_tier"]="partial" if p["paper_category"]=="med-domain" else "full"
+                p.update(keep_focus="med_data" if p["retention_tier"]=="partial" else None,
+                         by="pipeline",via="web",decision_source=p["gate"])
+            else:
+                p.update(select(old,("retention_tier","keep_focus","decision_source","decision_at","by","via","rejected_at")))
+            if old and "card" not in old:
+                p.pop("card",None)
+            for field in old.get("deepened_fields",[]):
+                p[field]=old[field]
+            p["make_cards"]=make_cards or bool(old.get("card") and p["retention_tier"] in TIERS)
+            store[key]=p
+    return store
+
+def hub(project):
+    with file_lock(Path(project)/".research/locks/literature.lock"):
+        pending=Path(project)/".research/lit-catalog.pending.json"
+        if pending.is_file():
+            # Never expose a mixture of old/new JSON projections after a crash.
+            store=json.loads(pending.read_text(encoding="utf-8"))
+            rows=[retained(gap_update(p)) for p in store.values() if p["retention_tier"] in TIERS]
+            inbox=[select(p,META+EXTRACTION) for p in store.values() if p["retention_tier"]=="inbox"]
+            rejected=[select(p,("key","title","venue","year","doi","arxiv_id","rejected_at","by","via")) for p in store.values() if p["retention_tier"]=="reject"]
+            inbox.sort(key=lambda p:({"solid_venue":0,"tier_a":0,"uncertain":1,"warn_low_rep":2}[p["badge"]],p["title"]))
+            return dict(inbox=inbox,library={t:[p for p in rows if p["retention_tier"]==t] for t in TIERS},
+                        rejected=rejected,rejected_count=len(rejected),n_inbox=len(inbox))
+        rows=read_json(root(project)/"library.json",[]) or []
+        inbox=read_json(root(project)/"inbox.json",[]) or []
+        rejected=read_json(root(project)/"rejected.json",[]) or []
+    return dict(inbox=inbox,library={t:[p for p in rows if p["retention_tier"]==t] for t in TIERS},
+                rejected=rejected,rejected_count=len(rejected),n_inbox=len(inbox))
+
+def set_tier(p,tier,focus,via):
+    if tier not in TIERS+("inbox","reject") or (tier=="partial" and focus not in FOCUSES):
+        raise RHError("无效档位或部分保留焦点")
+    if tier in TIERS and p.get("verify")!="verified":
+        raise RHError("文献出处尚未核实")
+    p.update(retention_tier=tier,keep_focus=focus if tier=="partial" else None,
+             by="human",via=via,decision_at=now_iso(),decision_source="human",make_cards=True)
+    if tier=="reject":
+        p["rejected_at"]=p["decision_at"]
+    return gap_update(p)
+
+def decide(project,key=None,tier=None,focus="med_data",op=None,via="cli"):
+    if via!="dashboard":
+        records.require_human("文献入库裁决")
+    with transaction(project) as store:
+        if op=="reject_all_warn":
+            targets=[p for p in store.values() if p["retention_tier"]=="inbox" and p["badge"]=="warn_low_rep"]
+            tier="reject"
+        else:
+            if key not in store:
+                raise RHError("找不到文献")
+            targets=[store[key]]
+            if op=="restore":
+                tier="inbox"
+            elif op:
+                raise RHError("未知操作")
+        for p in targets:
+            set_tier(p,tier,focus,via)
+    return {"count":len(targets),"keys":[p["key"] for p in targets]}
+
+def takeaways(project,focus=None):
+    result=[]
+    for tier,rows in hub(project)["library"].items():
+        if tier=="shallow":
+            continue
+        for p in rows:
+            fields={"algo_idea":"takeaway_algo","med_data":"takeaway_med_data"}
+            values={k:p[v] for k,v in fields.items() if (not focus or k==focus) and p.get(v)
+                    and not str(p[v]).lower().startswith("none")}
+            if values:
+                result.append(dict(key=p["key"],title=p["title"],**values))
+    return result

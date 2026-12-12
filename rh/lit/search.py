@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from ..util import RHError, as_list, file_lock, next_id, now_iso, read_doc, rel, slugify, write_doc
+from ..util import read_json
 from . import sources as S
 from . import venues
 
@@ -120,6 +121,12 @@ def run_search(project: Path, route: str, queries: List[str], sources: Optional[
         for s in srcs:
             results.append(S.search(s, q, limit=limit, year_from=year_from))
     papers = merge(results)
+    rejected = read_json(lit_dir(project)/"rejected.json", []) or []
+    blocked_titles = {S.norm_title(r["title"]) for r in rejected}
+    blocked_ids = {r["key"] for r in rejected}
+    papers = [p for p in papers if S.norm_title(p["title"]) not in blocked_titles and S.paper_key(p) not in blocked_ids]
+    for n,p in enumerate(papers,1):
+        p["n"]=n
     status: Dict[str, Dict[str, int]] = {}
     for r in results:
         st = status.setdefault(r["source"], {})

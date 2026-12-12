@@ -64,7 +64,7 @@ Idea 的 PURSUE/ABANDON；大方向 Pivot；单次预计 > 1 天 GPU 的实验�
 ## 8. 文献：网页 GPT、API 检索、顶会资产库
 - 广泛阅读交给网页版 GPT：`rh web build` 生成任务包 → 人类送去并带回 → `rh web ingest` 核验入库（`web-research` Skill）。
 - 跨领域借鉴先查顶会荣誉论文资产库：`rh atlas transfer|search|gaps`（`venue-atlas` Skill）；只存元数据与摘要，不下载 PDF、不把整库读进上下文。
-- 任何来源的论文，未经核验（`unverified`）不得引用；GPT 提炼的卡片标注“待精读确认”，关键机制要对照原文。
+- 任何来源的论文，未经核验（`unverified`）不得引用；已准入的提取档案记录实际阅读深度和章节、表号、代码依据；关键机制的证据缺口用 `rh lit deepen` 补齐。
 
 ## 9. 辩论止于实验
 Carbon/Neon 与 Astra 意见不一致时最多来回 2 轮；仍有事实性分歧，用 `rh referee` 生成最小可证伪 Probe，让实验裁判。

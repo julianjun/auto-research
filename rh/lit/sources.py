@@ -204,8 +204,10 @@ def parse_crossref(data: Any) -> List[Dict[str, Any]]:
         parts = ((it.get("issued") or {}).get("date-parts") or [[None]])[0]
         authors = ["%s %s" % (a.get("given", ""), a.get("family", "")) for a in it.get("author") or []]
         container = it.get("container-title") or []
+        venue = container[-1] if container else (it.get("event") or {}).get("name")
+        abstract = re.sub(r"<[^>]+>"," ",it.get("abstract") or "").strip() or None
         out.append(_paper(title=(it.get("title") or [""])[0], authors=[a.strip() for a in authors],
-                          year=parts[0] if parts else None, venue=container[0] if container else None,
+                          year=parts[0] if parts else None, venue=venue, abstract=abstract,
                           doi=it.get("DOI"), url=it.get("URL"), citations=it.get("is-referenced-by-count"),
                           sources=["crossref"]))
     return out

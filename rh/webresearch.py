@@ -29,7 +29,7 @@ from . import cards, notes, records
 from .util import (RHError, as_list, atomic_write, file_lock, find_project, next_id, now_iso, read_doc, read_json,
                    rel, slugify, write_json)
 
-PROVENANCE = "【GPT-web 提炼，待精读确认】"
+from .lit import library
 MAX_REPLY = 4 * 1024 * 1024
 
 MODES: Dict[str, Dict[str, str]] = {
@@ -51,20 +51,20 @@ PAPER_FIELDS: List[Tuple[str, str]] = [
     ("doi", "DOI；不确定就留空"),
     ("url", "论文页面链接（官方/OpenReview/CVF/arXiv）"),
     ("code", "官方代码链接；没有写 none"),
-    ("role", "baseline / sota / analysis / cross-domain / dataset / benchmark / survey / collision"),
-    ("route", "same-track（同赛道）/ failure（失败现象）/ cross-domain（跨域同构）"),
-    ("relevance", "high / medium / low（对本课题）"),
-    ("read_priority", "must-read / skim / later"),
-    ("problem", "用一句大白话说它解决什么问题（不用术语）"),
-    ("assumption", "它默认成立、但没有明说的假设"),
-    ("mechanism", "核心机制，去术语化，≤3 句"),
-    ("transferable", "能借给我们课题的东西（具体到模块/损失/训练策略/分析方法）"),
-    ("limitations", "作者承认的局限、失败案例、你看到的边界条件"),
-    ("datasets", "实验数据集"),
-    ("metrics_numbers", "关键数字：数据集 指标=值（照抄原文表格，标注表号）"),
-    ("compute", "训练/推理成本（GPU 型号×数量×时长、显存），原文没写就写 unknown"),
-    ("why_for_us", "和我们课题、约束（算力/数据/导师要求）的具体关系"),
-    ("evidence", "full-text / abstract-only / secondhand；再写原文依据（章节或句子）"),
+    ("venue_type","conference-main / workshop / journal / preprint；卫星会在 venue 中明确写 Workshop"),
+    ("journal_if_est","期刊 IF 区间，注明来源年份；未知填 unknown，仅供参考"),
+    ("paper_category","general-algo 通用算法 / med-algo 医学算法 / med-domain 临床或数据贡献"),
+    ("read_depth","full-text+code / full-text / abstract-only，按实际阅读记录"),
+    ("evidence_loc","原文章节、表号、附录、代码仓 README/配置/权重定位"),
+    ("problem_and_setting","具体任务、输入输出、域内/跨中心直测/适应/目标微调协议"),
+    ("method_summary","架构、训练机制及实现细节，列出开放的权重与脚本"),
+    ("key_findings","引用原表号、数据集、指标及数值，说明实验发现"),
+    ("data_and_splits","公开或私有、样本和病人数、划分单位与同源风险"),
+    ("compute","GPU 型号、数量、训练及推理耗时，未报告写 unknown"),
+    ("limitations","作者承认或实验直接揭示的局限"),
+    ("takeaway_algo","客观提取一个可复用机制；常规应用写 none（常规方法应用，无特殊算法机制价值）"),
+    ("takeaway_med_data","可复用的形态结论、公开资源或评测事实，纯通用算法写 none"),
+    ("exception_note","非首选来源仍入选的独有数据或同设定证据；其他留空"),
 ]
 
 
@@ -132,7 +132,7 @@ def _brief(project: Path) -> List[str]:
 
 def _known(project: Path, limit: int = 60) -> List[str]:
     out: List[str] = []
-    for row in _all_papers(project):
+    for row in read_json(library.root(project)/"library.json", []) or []:
         out.append("%s (%s)" % (row.get("title"), row.get("venue") or row.get("year") or ""))
     for c in read_json(Path(project) / "research" / "lit" / "cards.json", []) or []:
         out.append(str(c.get("title")))
@@ -149,63 +149,19 @@ def _known(project: Path, limit: int = 60) -> List[str]:
 
 def _task(mode: str, topic: str, papers: List[str], idea: Optional[Dict[str, Any]], venues: List[str],
           years: str) -> List[str]:
-    n = MODES[mode]["n"]
-    if mode == "survey":
-        return [
-            "请围绕“%s”做一次**方向摸底**，帮一个刚入门、需要发顶会的研究者看清这个方向的地形。" % topic,
-            "1. 先用 5–8 句话画出地图：这个方向有哪几条主要技术路线、各自在解决什么痛点、目前卡在哪里。",
-            "2. 列出 %s 篇最值得知道的论文：近 3 年的强 Baseline/SOTA（优先有官方代码、标注 Oral/Spotlight/Best Paper）、"
-            "1–3 篇高质量综述、指出领域普遍问题的分析型论文（例如揭示评测不公平、Baseline 被压低、数据泄漏的工作）。" % n,
-            "3. 至少 4 篇来自**其他领域**但在数学结构上同构的工作（见第 4 条规则），说明映射关系。",
-            "4. 指出这个方向里“大家默认成立但可能不成立”的假设、被忽视的评测问题、常见的复现坑。",
-            "5. 最后给出：建议精读的 3–5 篇（含 1–2 篇适合作为 Baseline 复现的）以及每篇为什么；"
-            "再给出 3 个值得深挖的具体问题（不是方法名，而是现象/痛点）。",
-        ]
-    if mode == "baselines":
-        return [
-            "请为“%s”找**强 Baseline 候选**（%s 篇），帮研究者决定复现哪 2–3 个。" % (topic, n),
-            "1. 只要：近 3 年在主流 benchmark 上有竞争力、**有官方代码**、在第 2 节算力约束下能复现（或有明确的缩小版设置）。",
-            "2. 每篇必须写清：官方代码链接与活跃度、论文报告的关键数字（数据集 指标=值，注明表号）、训练成本、"
-            "已知的复现难点（issue 区常见问题、论文没写清的细节、默认配置与论文不一致之处）。",
-            "3. 如果存在“把老方法调好就超过新方法”的工作（如 nnU-Net Revisited 一类），务必列出——它决定了什么才算“强 Baseline”。",
-            "4. 最后给出推荐的复现顺序和理由，以及每个 Baseline 最容易“复现不上”的 3 个地方。",
-        ]
-    if mode == "crossdomain":
-        return [
-            "请为“%s”做一次**跨领域借鉴检索**（%s 篇）。很多好工作是先从别的领域借来一个方法。" % (topic, n),
-            "1. 先把我们的问题改写成 3 种**不含本领域术语**的数学/结构描述（例如“强噪声下估计稀疏小目标的支撑集”、"
-            "“两个优化目标尺度不一致时的加权”、“局部统计先验替代学习”）。",
-            "2. 针对每种描述，到信号处理、统计、物理、遥感、天文、机器人、优化、NLP、推荐系统、生物等领域找解决过同构问题的工作，"
-            "优先顶会/顶刊与被大量引用的经典方法。",
-            "3. 每篇写清：原领域的问题、它的机制（去术语化）、**映射到我们问题时什么对应什么**、直接搬过来为什么可能失效、"
-            "需要怎样改才合理。",
-            "4. 最后挑 3 个“最不显然但最可能成立”的借鉴方向，说明最便宜的验证实验（1 天内能跑完）。",
-        ]
-    if mode == "deepread":
-        lst = papers or ["（研究者会随附 PDF 或在下方补充标题）"]
-        return [
-            "请**精读**以下论文（尽量读全文与附录，不要只读摘要），替研究者完成阅读笔记：",
-            *["   - %s" % p for p in lst],
-            "1. 每篇按输出格式填满所有字段；metrics_numbers 照抄原文表格并注明表号；compute 写清楚。",
-            "2. 额外写“复现清单”：论文没写清但复现必需的细节（预处理、分辨率、归一化、学习率策略、数据划分、评测口径、后处理），"
-            "以及官方代码默认配置与论文描述不一致的地方。",
-            "3. 写出每篇“作者没说但其实依赖的隐含假设”，以及在什么数据/场景下它会失效。",
-            "4. 若多篇论文之间有矛盾的结论或数字，明确指出。",
-        ]
-    if mode == "novelty":
-        it = idea or {}
-        return [
-            "请对下面这个候选 Idea 做**撞车检查**（%s 篇），目标是找出**完全等价**的已发表工作；"
-            "“方向相近”不算撞车，但需要说清关键差异。" % n,
-            "- Idea：%s" % (it.get("title") or topic),
-            "- 被打破的假设：%s" % (it.get("assumption") or "-"),
-            "- 核心机制：%s" % (it.get("mechanism") or "-"),
-            "- 去术语化抽象：%s" % (it.get("abstraction") or "-"),
-            "1. 用至少 6 种不同说法检索（同义词、上位概念、去术语化描述、反过来的描述），包括 arXiv 最近 6 个月的预印本和跨领域工作。",
-            "2. 给出“横向×纵向”覆盖矩阵：横向是可选的问题设定/策略，纵向是可选的机制/实现方式，标出哪些组合已被做过（附论文）。",
-            "3. 每篇相近工作：role 写 collision（若完全等价）或 related，并在 why_for_us 写“与本 Idea 的本质差异”。",
-            "4. 结论：完全等价工作是否存在？若不存在，最安全的差异化表述是什么？",
-        ]
+    tasks = {
+        "survey":"绘制客观事实版图。按技术路线整理已发表的任务设定、公开评测现象、局限与尚无证据的空白。",
+        "baselines":"对比原论文与官方代码的协议、数据、模型、公开权重、实测成本、报告指标及复现差异。",
+        "crossdomain":"按数学或统计结构检索其他领域，列出同构变量、原方法的适用前提与实证边界。",
+        "deepread":"通读指定论文的正文、核心表格、附录及官方代码说明，逐条提取复现所需信息和相互矛盾的证据。",
+        "novelty":"检索可能等价的已发表工作，逐项列出问题设定、机制、数据、评价协议的相同点和差异。",
+    }
+    if mode in tasks:
+        result = ["调研主题："+topic,tasks[mode]]
+        result += ["- "+p for p in papers]
+        if idea:
+            result += [str(idea.get(k) or "") for k in ("title","mechanism","abstraction")]
+        return result
     if mode == "honors":
         return [
             "请帮我整理 **%s** 在 **%s** 的荣誉论文清单：Best Paper / Best Paper Candidate(Award Candidate) / "
@@ -242,16 +198,17 @@ def _contract(mode: str) -> List[str]:
 
 
 RULES = [
-    "## 硬性规则",
-    "",
-    "1. **绝不编造论文**、作者、数字或链接。arXiv/DOI 不确定就留空；每篇都必须能被标题检索到。我们会逐篇自动核验，编造的条目会被标红并降低你整份报告的可信度。",
-    "2. 区分【原文写的】和【你推断的】；`evidence` 写明你读的是全文还是只读了摘要。只读摘要的论文不要给出细节性的结论。",
-    "3. 研究者需要发 CVPR/ICCV/ECCV/NeurIPS/ICLR/ICML/AAAI/MICCAI 这一级别的论文：平庸的增量（换个 backbone、加个注意力、A+B 拼接）帮不了他。"
-    "请多找“揭示被忽视因素/反直觉现象”的工作，以及能把一个现象讲清楚的分析型工作。",
-    "4. 跨领域优先：好方法常常先在别的领域出现。请主动把问题去术语化后跨领域检索。",
-    "5. 尊重第 2 节的约束：算力不够就不要推荐需要大规模预训练的路线，或说明缩小版怎么做。",
-    "6. 优先有官方代码、在公开 benchmark 上报告了可复现数字的论文；标注 Oral/Spotlight/Best Paper 等荣誉（只写官方页面能证实的）。",
-    "",
+    "## 全文精读与检索契约","",
+    "绝不编造论文、荣誉、实验或引用。你只负责文献检索与客观全文提取。严禁替研究者决定选题、提出主观 Idea 或撰写指挥实验的建议。",
+    "凡有公开全文必须通读方法、实验设置、核心表格、局限和附录。交叉查 arXiv、PMC、CVF OpenAccess、OpenReview、papers.miccai.org、出版社与作者主页。"
+    "有官方代码须查 README、实现配置、权重与许可，注明实际定位。只有确认硬付费墙且无公开预印本时才允许 abstract-only，只记录读到的事实。",
+    "开头给出《检索覆盖说明》，列出领域任务词与临床同义词、去术语化的方法/统计词、3–5 篇代表工作或数据集作为锚点。"
+    "滚雪球检索须覆盖近 2–3 年前向引用与后向参考文献，列出检索范围、日期与缺口。",
+    "优先通用 AI/CV/ML 核心主会（CVPR/ICCV/ECCV/NeurIPS/ICLR/ICML/AAAI/IJCAI/ACM MM/ACL/EMNLP/KDD）、MICCAI 主会、IPMI 和旗舰期刊"
+    "（Nature/Science/Cell/Lancet/NEJM 研究系列、TPAMI/IJCV/TMI/TIP/MedIA/JMLR/Radiology/Blood/Leukemia）。其次检索 MIDL/ISBI/WACV/BMVC/BIBM/ICASSP 和专业期刊。",
+    "宁缺毋滥，严禁用 MDPI、PLOS ONE、Scientific Reports、Frontiers、Hindawi、Cureus、地方小刊或短摘要凑数。"
+    "非优先来源仅当首发关键公开基准或提供无顶会替代的完全同设定证据时单列，填写 exception_note。高质量工作只有 12 篇就只列 12 篇。",
+    "旧字段 read_priority 仅兼容历史档案，本次无需提供。阅读优先级与研究决策由研究者判断。","",
 ]
 
 
@@ -268,19 +225,22 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     venues = venues or [str(v) for v in as_list(pm.get("target_venues"))]
     L = ["# 网页版 GPT 调研任务包：%s（%s）" % (topic, MODES[mode]["label"]), "",
          "> 你是一位严谨、读过大量论文的研究助理，正在帮一位研究者做文献工作。"
-         "请开启联网搜索（有“深度研究 / Deep research”就用它），尽量阅读论文全文，而不只是摘要。", ""]
+         "请开启联网搜索（有“深度研究 / Deep research”就用它），按契约核查全文与代码。", ""]
     if mode not in ("honors", "digest"):
         L += _brief(project) + [""]
         known = _known(project)
         if known:
             L += ["## 7. 我们已经掌握的论文（不要重复推荐；如发现我们误读了，请指出）", ""] + ["- %s" % k for k in known] + [""]
+        rejected = read_json(library.root(project)/"rejected.json", []) or []
+        L += ["## 已排除清单（切勿再次推荐）",""] + ["- "+r["title"] for r in rejected] + [""]
     L += ["## 任务", ""] + _task(mode, topic, list(papers or []), idea, venues, years) + [""]
     if extra:
         L += ["## 研究者的补充要求", "", extra.strip(), ""]
-    L += RULES + _contract(mode)
+    if mode not in ("honors","digest"):
+        L += RULES + _contract(mode)
     packet = "\n".join(L).rstrip() + "\n"
     prompt = ("请阅读我上传的附件 PACKET.md（研究课题、约束和任务说明都在里面），按其中“任务”和“输出格式”完成这次%s。"
-              "务必联网检索并尽量阅读论文全文；不确定的信息留空，绝不编造。所有分析用中文，论文标题保持英文原文。\n" % MODES[mode]["label"])
+              "务必联网检索并按任务契约精读原文；不确定的信息留空，绝不编造。所有分析用中文，论文标题保持英文原文。\n" % MODES[mode]["label"])
     d = web_root(project)
     d.mkdir(parents=True, exist_ok=True)
     with file_lock(project / ".research" / "locks" / "web.lock"):
@@ -313,7 +273,7 @@ ALIASES = {"arxiv_id": "arxiv", "honour": "honor", "award": "honor", "status": "
            "github": "code", "priority": "read_priority", "metrics": "metrics_numbers", "numbers": "metrics_numbers",
            "why": "why_for_us", "why_relevant": "why_for_us", "mechanism_abstraction": "mechanism",
            "assumption_challenged": "assumption", "limitation": "limitations"}
-KNOWN = {k for k, _ in PAPER_FIELDS} | {"atlas_id", "domain", "tier", "authors"}
+KNOWN = {k for k, _ in PAPER_FIELDS} | {"atlas_id", "domain", "tier", "authors","role","route","relevance","read_priority","problem","assumption","mechanism","transferable","datasets","metrics_numbers","why_for_us","evidence","abstract","code_inspection"}
 
 
 def _norm_key(k: str) -> str:
@@ -344,15 +304,18 @@ def parse_paper_block(block: str) -> List[Dict[str, Any]]:
             cur[last] = (cur[last] + "\n" + line.strip()).strip()
     if cur:
         out.append(cur)
-    return out
+    return [library.normalize(p) for p in out]
 
 
 def _clean(p: Dict[str, Any]) -> Dict[str, Any]:
     q: Dict[str, Any] = {}
     for k, v in p.items():
+        # Admission, card links and source-review stamps are local state.
+        if k not in KNOWN:
+            continue
         if isinstance(v, str):
             v = v.strip().strip("`").strip()
-            if v.lower() in ("", "unknown", "null", "none", "n/a", "na", "-", "无", "未知") and k != "code":
+            if v.lower() in ("", "unknown", "null", "none", "n/a", "na", "-", "无", "未知") and k not in ("code", "takeaway_algo", "takeaway_med_data", "compute", "journal_if_est", "honor"):
                 continue
         q[k] = v
     if "year" in q:
@@ -370,7 +333,7 @@ def _clean(p: Dict[str, Any]) -> Dict[str, Any]:
     for k in ("relevance", "read_priority", "honor", "role", "route"):
         if q.get(k):
             q[k] = str(q[k]).strip().lower()
-    return q
+    return library.normalize(q)
 
 
 def parse_reply(text: str) -> Dict[str, List[Dict[str, Any]]]:
@@ -427,24 +390,6 @@ def save_reply(project: Path, pid: str, text: str, via: str = "cli") -> Dict[str
     return meta
 
 
-def _card_fields(p: Dict[str, Any]) -> Dict[str, str]:
-    mp = {"pain": "problem", "assumption": "assumption", "mechanism": "mechanism", "boundary": "limitations",
-          "transferable": "transferable", "relation": "why_for_us"}
-    f = {k: PROVENANCE + str(p[v]) for k, v in mp.items() if p.get(v)}
-    repro = []
-    if p.get("code"):
-        repro.append("代码：%s" % p["code"])
-    if p.get("compute"):
-        repro.append("算力：%s" % p["compute"])
-    if p.get("metrics_numbers"):
-        repro.append("报告数字：%s" % p["metrics_numbers"])
-    if p.get("datasets"):
-        repro.append("数据集：%s" % p["datasets"])
-    if repro:
-        f["repro"] = PROVENANCE + "；".join(repro)
-    return f
-
-
 def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     from .lit.verify import verify_many
 
@@ -496,24 +441,36 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
         m = r.get("matched") or {}
         row = dict(p, verify=r["status"], verify_reason=r.get("reason"), warnings=r.get("warnings") or [],
                    matched_title=m.get("title"), matched_venue=m.get("venue"), packet=meta.get("id", pid))
-        if make_cards and r["status"] == "verified" and (p.get("relevance") in ("high", "medium") or
-                                                         p.get("read_priority") in ("must-read", "skim")):
-            slug, _, created = cards.add(m.get("title") or p["title"], m.get("authors") or [], m.get("year") or p.get("year"),
-                                         m.get("venue") or p.get("venue"), m.get("doi") or p.get("doi"),
-                                         m.get("arxiv_id") or p.get("arxiv_id"), m.get("url") or p.get("url"),
-                                         p.get("code") if str(p.get("code", "")).startswith("http") else None,
-                                         [x for x in [p.get("role"), p.get("route")] if x], [],
-                                         _card_fields(p), "web %s" % meta.get("id", pid), "verified",
-                                         {"honor": p.get("honor"), "evidence": p.get("evidence")})
-            cards.link(slug, project, "%s: %s" % (meta.get("id", pid), p.get("why_for_us") or p.get("role") or ""))
-            row["card"] = "CARD:%s" % slug
-            if created:
-                made.append(slug)
+        for field in ("authors","abstract","arxiv_id","doi","listed_in"):
+            if m.get(field):
+                row[field]=m[field]
+        from .lit.verify import _ratio
+        if r["status"]=="verified" and _ratio(p["title"],m.get("title"))<0.90:
+            row.update(verify="unverified",verify_reason="identifier_title_mismatch")
+        if m.get("venue"):
+            row["verified_url"]=m.get("url")
         rows.append(row)
-    atomic_write(pd / "papers.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    # Retain prior independent bibliographic checks for the same citation.
+    previous = {}
+    if (pd/"papers.jsonl").exists():
+        previous = {p["title"]:p for p in _packet_rows(pd)}
+    for row in rows:
+        old = previous.get(row["title"],{})
+        review = old.get("source_review")
+        if review and all(old.get(k)==row.get(k) for k in ("year","venue","url")) and all(
+                not pval or str(old.get(k) or "").casefold()==str(pval).casefold() for k,pval in (("doi",row.get("doi")),("arxiv_id",row.get("arxiv_id")))):
+            row.update({k:old[k] for k in ("doi","arxiv_id","paper_category","takeaway_algo","takeaway_med_data","exception_note") if old.get(k)})
+            row.update(source_review=review, matched_venue=review["venue"], verify="verified", warnings=[],verify_reason=None)
+        if old.get("card"):
+            row["card"]=old["card"]
+    made = _route_rows(project,pd,rows,make_cards)
+    counts = {k:sum(r["verify"]==k for r in rows) for k in ("verified","unverified","verify_pending")}
+    rep.update(counts)
+    rate=counts["unverified"]/max(1,len(rows))
+    rep["verdict"]=("BLOCKED" if rate>=0.2 else "WARN" if rate or counts["verify_pending"] or any(r["warnings"] for r in rows) else "PASS")
     _suspects(pd, rows)
     # an honor claim enters the shared atlas only if the paper exists AND its venue was confirmed
-    honored = [r for r in rows if r["verify"] == "verified" and not r.get("warnings") and r.get("honor")
+    honored = [r for r in rows if r["verify"] == "verified" and r.get("gate")=="auto_accept" and not r.get("warnings") and r.get("honor")
                and r.get("year") and r.get("honor") not in ("poster", "unknown")]
     if honored:
         try:
@@ -529,8 +486,40 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     meta.update({"status": "ingested", "ingested": now_iso(), "n_papers": rep["total"], "verified": rep["verified"],
                  "unverified": rep["unverified"], "verify_pending": rep["verify_pending"], "cards_created": made,
                  "atlas": stats["atlas"]})
+    meta["active_cards"] = sum(bool(row.get("card")) for row in rows)
     write_json(pd / "packet.json", meta)
     return dict(meta, verdict=rep["verdict"], dir=rel(pd, project), reading_list=reading)
+
+
+def _packet_rows(pd):
+    return [json.loads(line) for line in (pd/"papers.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _route_rows(project,pd,rows,make_cards=True):
+    before = {path.stem for path in cards.cards_dir().glob("*.md")}
+    store = library.route(project,rows,make_cards)
+    for row in rows:
+        key = library.locate(store,library.normalize(row))
+        p = store.get(key,{})
+        row.pop("card",None)
+        if p:
+            row.update(library.select(p,library.EXTRACTION+("key","gate","badge","badge_label","reason",
+                       "paper_category","read_depth","evidence_loc","card","retention_tier","keep_focus","depth_gap")))
+    atomic_write(pd/"papers.jsonl","".join(json.dumps(r,ensure_ascii=False,sort_keys=True)+"\n" for r in rows))
+    return sorted({r["card"][5:] for r in rows if r.get("card")} - before)
+
+
+def retriage(project,pid):
+    pd=find_packet(project,pid)
+    meta=read_json(pd/"packet.json",{})
+    if not (pd/"papers.jsonl").is_file() or meta.get("mode") in ("digest","honors"):
+        raise RHError("需要已经核验入库的文献调研包")
+    rows=_packet_rows(pd)
+    _route_rows(project,pd,rows)
+    counts={tier:sum(p.get("retention_tier")==tier for p in rows) for tier in ("full","partial","shallow","inbox","reject")}
+    meta.update(triage_counts=counts,active_cards=sum(bool(p.get("card")) for p in rows))
+    write_json(pd/"packet.json",meta)
+    return counts
 
 
 def _suspects(pd: Path, rows: List[Dict[str, Any]]) -> None:
@@ -580,7 +569,8 @@ def mark(project: Path, key_or_title: str, state: str, note: str = "") -> Dict[s
     from .lit.sources import norm_title
 
     want = norm_title(key_or_title)
-    hits = [p for p in _all_papers(project) if want and (paper_key(p) == want[:80] or want in paper_key(p))]
+    available = (read_json(library.root(project)/"library.json",[]) if (library.root(project)/"library.json").exists() else _all_papers(project))
+    hits = [p for p in available if want and (paper_key(p) == want[:80] or want in paper_key(p))]
     if not hits:
         raise RHError("reading list has no paper matching %r" % key_or_title)
     key = paper_key(hits[0])
@@ -596,7 +586,8 @@ def reading_list(project: Path) -> Dict[str, List[Dict[str, Any]]]:
     st = read_json(_state_path(project), {}) or {}
     best: Dict[str, Dict[str, Any]] = {}
     rank = {"must-read": 0, "skim": 1, "later": 2}
-    for p in _all_papers(project):
+    active = library.root(project)/"library.json"
+    for p in (read_json(active,[]) if active.exists() else _all_papers(project)):
         k = paper_key(p)
         if not k:
             continue
@@ -613,7 +604,7 @@ def reading_list(project: Path) -> Dict[str, List[Dict[str, Any]]]:
         p["read_state"] = (st.get(k) or {}).get("state", "unread")
         if p.get("verify") == "unverified":
             groups["suspect"].append(p)
-        elif p.get("role") in ("baseline", "sota") and p.get("read_priority") == "must-read":
+        elif p.get("retention_tier", "full") == "full" and p.get("role") in ("baseline", "sota") and p.get("read_priority") == "must-read":
             groups["baselines"].append(p)
         elif p.get("route") == "cross-domain" or p.get("role") == "cross-domain":
             groups["cross"].append(p)
@@ -625,11 +616,16 @@ def reading_list(project: Path) -> Dict[str, List[Dict[str, Any]]]:
 
 
 def write_reading_list(project: Path) -> str:
+    active = library.root(project)/"library.json"
+    if active.exists():
+        with file_lock(Path(project)/".research/locks/literature.lock"):
+            library.render(project,read_json(active,[]))
+        return rel(library.root(project)/"READING_LIST.md",project)
     g = reading_list(project)
     icon = {"unread": "⬜", "reading": "📖", "read": "✅", "reproducing": "🔁", "skip": "⏭"}
     L = ["# 阅读清单（自动生成；来自网页 GPT 调研 + 核验）", "",
          "> 状态：⬜未读 📖在读 ✅读完 🔁复现中 ⏭跳过。改状态：对 Agent 说“XX 那篇我读完了”，或在看板点选。",
-         "> 卡片里标【GPT-web 提炼，待精读确认】的内容是二手信息：精读后请修正卡片。", ""]
+         "> 历史档案，可用 rh web retriage 按新协议分流。", ""]
     sections = [("baselines", "🎯 必读 · Baseline 候选（人要亲自读，然后复现）"), ("must", "📌 必读 · 理解方向"),
                 ("cross", "🌉 跨领域灵感"), ("skim", "👀 略读 / 备查"), ("suspect", "❌ 查无此文（不得引用）")]
     for key, title in sections:
@@ -662,8 +658,10 @@ def followup(project: Path, pid: str) -> Dict[str, Any]:
         rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
     if not rows:
         raise RHError("%s 尚未入库（rh web ingest %s）" % (pid, pid))
+    rejected={r["key"] for r in library.hub(project)["rejected"]}
+    rows=[r for r in rows if r.get("key") not in rejected]
     bad = [r for r in rows if r.get("verify") != "verified"]
-    shallow = [r for r in rows if r.get("verify") == "verified" and r.get("read_priority") == "must-read"
+    shallow = [r for r in rows if r.get("verify") == "verified" and r.get("retention_tier") in ("partial","full") and r.get("read_priority") == "must-read"
                and "full" not in str(r.get("evidence") or "").lower()]
     if not bad and not shallow:
         raise RHError("%s 没有需要追问的条目（全部已核验，必读论文均为全文阅读）" % pid)
@@ -706,6 +704,7 @@ def build_parser() -> argparse.ArgumentParser:
     i = s.add_parser("ingest", help="核验并入库")
     i.add_argument("id")
     i.add_argument("--no-cards", action="store_true")
+    s.add_parser("retriage",help="按当前准入规则重分流存量档案").add_argument("id")
     s.add_parser("followup", help="对核验失败/只读摘要的条目生成追问包").add_argument("id")
     s.add_parser("list")
     sh = s.add_parser("show", help="打印要粘贴的提示词与步骤")
@@ -739,6 +738,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     a.id, r["n_papers"], r["verified"], r["unverified"], r["verify_pending"], r["verdict"],
                     len(r["cards_created"]), r["reading_list"]))
                 return 1 if r["verdict"] == "BLOCKED" else 0
+        elif a.cmd == "retriage":
+            print(json.dumps(retriage(project,a.id),ensure_ascii=False))
         elif a.cmd == "followup":
             r = followup(project, a.id)
             print("追问包 %s → %s" % (r["id"], r["full"]))

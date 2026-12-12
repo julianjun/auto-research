@@ -124,6 +124,7 @@ textarea { min-height: 70px; resize: vertical; }
 .cov td { text-align: center; font-size: 12px; white-space: nowrap; }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 50; display: none; }
 .tooltip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12); z-index: 20; display: none; max-width: 360px; }
+.lit-warn {border:1px solid #b84e50;border-radius:8px;padding:10px;margin-top:10px} #lit-retained summary,.lit-warn summary {cursor:pointer;padding:6px 0} #lit-inbox article {margin:8px 0;line-height:1.55} #lit-inbox article .row:last-child {margin-top:6px}
 </style>
 </head>
 <body>
@@ -138,7 +139,7 @@ textarea { min-height: 70px; resize: vertical; }
     <button role="tab" data-tab="journal">研究日志</button>
     <button role="tab" data-tab="exps">实验</button>
     <button role="tab" data-tab="trail">研究链路</button>
-    <button role="tab" data-tab="web">网页调研</button>
+    <button role="tab" data-tab="web">文献分拣与网页调研</button>
     <button role="tab" data-tab="agents">协作与交接</button>
     <button role="tab" data-tab="lit">文献与资产库</button>
   </nav>
@@ -221,6 +222,12 @@ textarea { min-height: 70px; resize: vertical; }
   </section>
 
   <section id="web" hidden>
+    <div class="card"><h2>投喂单篇文献</h2><form class="row" id="lit-add-form">
+      <input id="lit-target" aria-label="论文标识或标题" required style="flex:1;min-width:230px" placeholder="粘贴 arXiv 链接或编号、DOI、论文链接或英文标题…">
+      <select id="lit-tier" aria-label="保留程度"></select><button id="lit-submit" class="btn primary">投喂</button>
+    </form></div>
+    <div class="card"><h2 id="inbox-count">文献待选择区</h2><div id="lit-inbox"></div></div>
+    <div class="card"><h2>已入库文献</h2><div id="lit-retained"></div></div>
     <div class="grid2" style="grid-template-columns: minmax(280px, 2fr) 3fr">
       <div>
         <div class="card">
@@ -248,6 +255,7 @@ textarea { min-height: 70px; resize: vertical; }
   </section>
 
   <section id="lit" hidden>
+    <button class="btn" onclick="selectTab('web')">打开文献待选择区</button>
     <div class="card"><h2>顶会荣誉论文资产库（本机共享）</h2><div id="atlas"></div></div>
     <div class="card"><h2>检索覆盖</h2><div id="lit-cov"></div></div>
     <div class="card"><h2>检索日志</h2><div class="scroll"><table id="lit-table"><thead></thead><tbody></tbody></table></div></div>
@@ -402,6 +410,8 @@ function attnRow(a, KIND) {
     body.append(h("div", { class: "row", style: "margin-top:6px" }, (a.options || []).map((o) => h("button", { class: "btn small", disabled: !WRITABLE, onclick: () => decide(String(o)) }, String(o)))),
       h("div", { class: "row", style: "margin-top:6px" }, other, h("button", { class: "btn small primary", disabled: !WRITABLE, onclick: () => decide(other.value.trim()) }, "按我写的拍板")), note,
       a.path ? h("a", { class: "small", href: fileUrl(a.path), target: "_blank" }, "看完整背景与证据") : null);
+  } else if (a.kind === "lit_triage") {
+    body.append(h("button",{class:"btn",onclick:()=>selectTab("web")},"打开文献待选择区"));
   } else if (a.kind === "courier" || a.kind === "ingest") {
     body.append(h("div", { class: "row", style: "margin-top:4px" }, h("button", { class: "btn small", onclick: () => { selectTab("web"); openPacket(a.id); } }, "打开任务包"), h("code", { class: "muted small" }, a.action)));
   } else body.append(h("code", { class: "muted" }, a.action));
@@ -672,9 +682,88 @@ async function loadLit() {
 }
 
 /* ── web research courier ─────────────────────── */
+const retentionLabels = {full:"🔥 完整保留（全文＋代码）",med_data:"🧬 部分保留 · 临床与数据",
+  algo_idea:"🧩 部分保留 · 算法灵感",shallow:"🗂️ 浅层备查",reject:"🗑️ 丢弃并拉黑"};
+const depthLabels = {"full-text+code":"全文＋代码","full-text":"全文","abstract-only":"仅摘要"};
+const categoryLabels = {"general-algo":"通用算法","med-algo":"医学算法","med-domain":"临床与数据"};
+function choice(value) {
+  return ["med_data","algo_idea"].includes(value) ? {tier:"partial",focus:value} : {tier:value};
+}
+function options(select, values) {
+  for (const value of values) select.append(h("option",{value},retentionLabels[value] || "先放待选择区"));
+}
+options($("#lit-tier"), ["inbox","full","med_data","algo_idea","shallow"]);
+$("#lit-submit").disabled = !WRITABLE;
+$("#lit-add-form").onsubmit = async event => {
+  event.preventDefault();
+  const button = $("#lit-submit");
+  button.disabled = true;
+  try {
+    await post("/api/lit/add",{target:$("#lit-target").value.trim(),...choice($("#lit-tier").value)});
+    $("#lit-target").value=""; await loadWeb(); toast("文献已保存");
+  } catch(e) { alert(e.message); } finally { button.disabled=!WRITABLE; }
+};
+function actionButton(label,run) {
+  return h("button",{class:"btn small",disabled:!WRITABLE,onclick:async event=>{
+    const button=event.currentTarget; button.disabled=true;
+    try { await run(); } catch(e) { alert(e.message); } finally { button.disabled=!WRITABLE; }
+  }},label);
+}
+async function triagePaper(body,undo) {
+  await post("/api/lit/triage",body);
+  await loadWeb(); toast("文献分级已更新");
+  if (undo) {
+    $("#toast").append(" ",actionButton("撤销",()=>triagePaper(undo)));
+    clearTimeout(toast._t); toast._t=setTimeout(()=>$("#toast").style.display="none",8000);
+  }
+}
+function paperLink(url,label) {
+  return /^https?:\/\//i.test(url || "") ? h("a",{href:url,target:"_blank",rel:"noopener noreferrer"},label) : label;
+}
+function inboxCard(p) {
+  const line=(label,value)=>value ? h("div",{class:"small"},h("b",{},label+"　"),value) : null;
+  return h("article",{class:"note"},
+    h("div",{class:"row"},h("b",{},paperLink(p.url,p.title)),h("span",{class:"small muted"},p.venue+" "+(p.year || ""))),
+    h("div",{class:"row small"},h("span",{title:p.reason},p.badge_label),h("span",{title:p.evidence_loc || ""},/正文选读|未通读/.test(p.evidence_loc || "")?"正文选读":depthLabels[p.read_depth]),
+      categoryLabels[p.paper_category],paperLink(p.code,/^https?:/.test(p.code || "")?"💻 官方资源":"无代码")),
+    line("任务",p.problem_and_setting || p.abstract),line("方法",p.method_summary),line("发现",p.key_findings),
+    line("算法价值",p.takeaway_algo),line("临床与数据",p.takeaway_med_data),line("破例依据",p.exception_note),
+    h("div",{class:"row"},Object.entries(retentionLabels).map(([v,label])=>actionButton(label,
+      ()=>triagePaper({key:p.key,...choice(v)},{key:p.key,op:"restore"})))));
+}
+function retainedCard(p) {
+  const selected=p.retention_tier==="partial"?p.keep_focus:p.retention_tier;
+  const sel=h("select",{"aria-label":"修改保留档位",disabled:!WRITABLE});
+  options(sel,Object.keys(retentionLabels)); sel.value=selected;
+  sel.onchange=async()=>{try{await triagePaper({key:p.key,...choice(sel.value)},{key:p.key,...choice(selected)});}
+                        catch(e){sel.value=selected;alert(e.message);}};
+  const deep = p.depth_gap ? actionButton("生成精读包",async()=>{
+    const r=await post("/api/web/build",{mode:"deepread",topic:p.title,papers:[p.title]});
+    await loadWeb(); await openPacket(r.id);
+  }) : null;
+  return h("div",{class:"note row"},h("b",{},paperLink(p.url,p.title)),sel,
+    h("span",{class:"small muted"},p.decision_source==="auto_accept"?"自动直通":"人工保留"),
+    p.depth_gap ? h("span",{class:"small"}, p.depth_gap==="needs_code_check"?"⚡ 待补读代码":"⚡ 待补读全文") : null,deep);
+}
+function drawLibrary(d) {
+  $("#inbox-count").textContent="文献待选择区 · "+d.n_inbox;
+  const warn=d.inbox.filter(p=>p.badge==="warn_low_rep");
+  const other=d.inbox.filter(p=>p.badge!=="warn_low_rep");
+  const bulk=actionButton("扔掉全部红色预警项（"+warn.length+"）",async()=>{
+    if(confirm("将这 "+warn.length+" 篇移入已拉黑区？之后可逐篇撤销。")) await triagePaper({op:"reject_all_warn"});
+  });
+  put($("#lit-inbox"),warn.length?bulk:null,other.map(inboxCard),
+    warn.length?h("details",{class:"lit-warn"},h("summary",{},"🔴 水刊/低声誉预警 · "+warn.length),warn.map(inboxCard)):null,
+    d.n_inbox?null:h("div",{class:"empty"},"待选择区为空"));
+  put($("#lit-retained"),["full","partial","shallow"].map((tier,i)=>h("details",{},
+    h("summary",{},["完整保留","部分保留","浅层备查"][i]+" · "+d.library[tier].length),
+    d.library[tier].map(retainedCard))),h("details",{},h("summary",{},"已拉黑隔离 · "+d.rejected_count),
+    d.rejected.map(p=>h("div",{class:"note row"},p.title,actionButton("撤回待选择区",()=>triagePaper({op:"restore",key:p.key}))))));
+}
 let WEB = null;
 async function loadWeb() {
   WEB = await api("/api/web");
+  drawLibrary(WEB);
   const sel = $("#w-mode"), cur = sel.value;
   sel.replaceChildren(...Object.entries(WEB.modes).map(([k, v]) => h("option", { value: k }, v)));
   if (cur) sel.value = cur;
@@ -722,7 +811,7 @@ async function openPacket(id) {
       try { const r = await post(`/api/web/${encodeURIComponent(m.id)}/reply`, { text: ta.value }); msg.textContent = `已保存：识别到 ${r.parsed_papers} 个论文块、${r.parsed_rows} 行表格。下一步：对 Agent 说“把 ${m.id} 入库”。`; loadWeb(); }
       catch (e) { msg.textContent = "保存失败：" + e.message; }
     } }, "保存回复"), msg),
-    m.status === "ingested" ? h("div", { style: "margin-top:10px" }, h("p", {}, pill("done", "已入库"), ` 论文 ${m.n_papers ?? "-"} · 已核验 ${m.verified ?? "-"} · 查无此文 ${m.unverified ?? "-"} · 新卡片 ${(m.cards_created || []).length}`), d.suspects ? h("details", {}, h("summary", { class: "small" }, "可疑引用"), h("pre", {}, d.suspects)) : null) : null);
+    m.status === "ingested" ? h("div", { style: "margin-top:10px" }, h("p", {}, pill("done", "已入库"), ` 论文 ${m.n_papers ?? "-"} · 已核验 ${m.verified ?? "-"} · 查无此文 ${m.unverified ?? "-"} · ${m.active_cards != null ? "分流时活跃方法卡 " + m.active_cards : "当次新建方法卡 " + (m.cards_created || []).length}`), d.suspects ? h("details", {}, h("summary", { class: "small" }, "可疑引用"), h("pre", {}, d.suspects)) : null) : null);
   if (d.reply) ta.value = d.reply;
 }
 

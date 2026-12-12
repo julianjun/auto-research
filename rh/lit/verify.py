@@ -115,17 +115,17 @@ def _by_title(title: str, year: Optional[int]) -> Dict[str, Any]:
 
 def _resolve(p: Dict[str, Any]) -> Dict[str, Any]:
     tried: List[Dict[str, Any]] = []
-    if p.get("arxiv_id"):
-        r = _by_arxiv(p["arxiv_id"])
-        if r["status"] == "verified" and p.get("title") and _ratio(p["title"], r["matched"].get("title")) < 0.6:
-            r = {"status": "unverified", "reason": "arxiv_id_title_mismatch", "closest": r["matched"].get("title")}
+    # A published DOI supplies the venue for the published version. An
+    # identifier for a different title never vouches for the supplied paper.
+    for field, lookup in (("doi", _by_doi), ("arxiv_id", _by_arxiv)):
+        if not p.get(field):
+            continue
+        r = lookup(p[field])
         if r["status"] == "verified":
-            return r
-        tried.append(r)
-    if p.get("doi"):
-        r = _by_doi(p["doi"])
-        if r["status"] == "verified":
-            return r
+            if not p.get("title") or _ratio(p["title"], r["matched"].get("title")) >= TITLE_MATCH:
+                return r
+            r = {"status": "unverified", "reason": field + "_title_mismatch",
+                 "closest": r["matched"].get("title")}
         tried.append(r)
     if p.get("title"):
         r = _by_title(p["title"], p.get("year"))
@@ -135,7 +135,7 @@ def _resolve(p: Dict[str, Any]) -> Dict[str, Any]:
     if not tried:
         return {"status": "unverified", "reason": "no_identifier_or_title"}
     for r in tried:  # an id that resolves to a different paper is strong evidence of fabrication
-        if r.get("reason") == "arxiv_id_title_mismatch":
+        if r.get("reason") in ("doi_title_mismatch", "arxiv_id_title_mismatch"):
             return r
     for r in tried:
         if r["status"] == "verify_pending":
