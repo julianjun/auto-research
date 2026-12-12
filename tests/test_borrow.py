@@ -89,6 +89,8 @@ class BorrowTest(ProjectCase):
         self.assertIn(11,extra)
         self.assertFalse(set(main).intersection(extra))
         self.assertIn(40,bad)
+        self.assertEqual(borrow.method_order(seq, 3), [11, 21, 31])
+        self.assertEqual(borrow.method_order({"bm25":seq["bm25"]}, 3), [])
         self.assertEqual(borrow.fuse([[9,4],[4,8]])[0],4)
         self.assertIn("without", borrow.conditions("We evaluate without target data.")[0])
 

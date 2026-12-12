@@ -253,13 +253,22 @@ class Search:
         return dict(corpus=len(self.items), channels=list(channels), warning=self.warning,
                     constraints=brief["constraints"], preserve=brief["preserve"],
                     candidates=[describe(pid, range(3)) for pid in primary],
+                    method_order=[dict(ref="atlas:%s" % pid, title=self.items[pid][0])
+                                  for pid in method_order(channels, top)],
                     semantic_extras=[describe(pid, range(3)) for pid in supplement],
                     counter_search=[describe(pid, [3]) for pid in negative])
 
 
+def method_order(channels, top):
+    # The separately evaluated method-similarity order must not displace
+    # exact lexical matches. Counter-search results never vote here.
+    if "whole" not in channels:
+        return []
+    return interleave(Search.combine(channels)[:3])[:top]
+
+
 def select_candidates(channels, top):
-    # Preserve a slot for each lexical query. Dense fusion was less reliable
-    # than three lexical queries in the pilot. Keep its unique hits separate.
+    # Preserve a slot for each lexical query, irrespective of vector support.
     lexical_lanes = channels["bm25"]
     primary = interleave(lexical_lanes[:3])[:top]
     neg = [lexical_lanes[3]]
@@ -329,6 +338,10 @@ def run(at, args):
             for line in row["check_conditions"]:
                 if line not in row["evidence"][:560]:
                     print("  条件待核 · " + line[:350])
+    if result["method_order"]:
+        print("\n按操作相似性另排，完整条件请用 rh atlas show 核对")
+        for row in result["method_order"]:
+            print(row["ref"], row["title"])
     if result["project_candidates"]:
         print("\n项目中已保留的候选，按档案深度核查")
         for row in result["project_candidates"]:
