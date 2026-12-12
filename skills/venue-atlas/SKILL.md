@@ -1,6 +1,6 @@
 ---
 name: venue-atlas
-description: Query and grow the shared top-venue honored-paper atlas (CVPR, ICCV, ECCV, NeurIPS, ICLR, ICML, AAAI, IJCAI, ACM MM, MICCAI; awards, orals, spotlights and highlights of the last five years) to borrow proven mechanisms across fields (`rh atlas search|transfer|gaps|show|note|card|digest`). Use before or during ideation, when asked "别的领域有没有类似的 / 顶会都怎么做", to find borrowing candidates for a diagnosed failure, or when the human asks to build or fill the atlas (follow docs/ATLAS_PLAYBOOK.md). Stores metadata, abstracts and de-jargonised digests only, never PDFs, and complements rather than replaces broad search.
+description: Query and grow the shared top-venue honored-paper atlas (CVPR, ICCV, ECCV, NeurIPS, ICLR, ICML, AAAI, IJCAI, ACM MM, MICCAI; awards, orals, spotlights and highlights of the last five years) to borrow proven mechanisms across fields (`rh atlas borrow|borrow-index|search|transfer|gaps|show|note|card|digest`). Use before or during ideation, when asked "别的领域有没有类似的 / 顶会都怎么做", to find borrowing candidates for a diagnosed failure, or when the human asks to build or fill the atlas (follow docs/ATLAS_PLAYBOOK.md). Stores metadata, abstracts and de-jargonised digests only, never PDFs, and complements rather than replaces broad search.
 ---
 
 # venue-atlas：顶会荣誉论文资产库（跨领域借鉴池）
@@ -8,6 +8,10 @@ description: Query and grow the shared top-venue honored-paper atlas (CVPR, ICCV
 > 一台机器一个库（默认 `~/.research-atlas/atlas.db`，`RH_ATLAS_HOME` 可改），所有课题共用，越用越好用。
 > 只存标题、作者、会议年份、荣誉档位、摘要、去术语化摘要卡和人类笔记；**不下载 PDF，不把整库塞进上下文**：
 > 永远先检索出十几条，再按需展开一篇。
+
+## 入口
+
+人说“找论文借鉴”“设计 Methods”或“原方法又带来问题”，先读 `references/borrow.md` 并执行。由本地 Agent 识别痛点和当前证据，自己拟四问。优先 `rh atlas borrow --brief scratch/borrow/issue.json --json`，按本地覆盖修订缺口，默认交付可以手递给网页版 GPT 的 `crossdomain` 完整提示词。已知缺口可直接加 `--web`。无新增证据就复用上次记录。先给每个痛点一个可借操作和一个放弃条件，不替人拍板。下面是备查入口。
 
 ## 0. 库是否就绪
 
@@ -29,7 +33,7 @@ rh atlas search "uncertainty-aware label noise" --years 2023-2025 --tier oral,aw
 rh atlas gaps --domain medical --min-tier spotlight
 ```
 
-- `transfer`：默认只看荣誉论文、排除本领域，按相关度和荣誉档位排序。
+- `transfer` 默认按荣誉档位池查，需明确 `--not-domain` 才会排除指定领域。逐届核定的正式池用 `borrow`。
 - `gaps`：别的领域荣誉论文常用、本领域罕见的机制，附近两年的趋势：用来发现“还没人搬过来”的方向。
 - 领域名：medical、3d-vision、video、driving-robotics、remote-sensing、generation、low-level-vision、recognition、multimodal、nlp-llm 等（检索结果里每篇都带 `atlas:<编号>`，`show`、`note`、`card` 都用这个编号）。
 
@@ -51,8 +55,8 @@ rh atlas note atlas:123 "机制简单，但依赖大 batch；我们显存不够"
 rh atlas digest add atlas:123 --problem "…" --mechanism "…" --transferable "…" --assumption "…"
 ```
 
-- 笔记和评分（1–5）会影响以后的检索排序，并且跨课题共享：这就是人类的知识结晶。
-- 去术语化摘要卡（问题 / 机制 / 可迁移点 / 前提假设）让跨领域检索更准。缺卡的荣誉论文可以批量补：
+- 笔记和评分跨课题共享，影响 `search` 和 `transfer`。`borrow` 的前三席按查询相关性保留。
+- 去术语化摘要卡有助阅读，不预设能改善排序。只按需提炼高价值候选，批量补卡前先做同池对照。
 
 ```bash
 rh atlas digest packet --n 80 --tier oral,award
@@ -69,6 +73,6 @@ rh atlas digest packet --n 80 --tier oral,award
 
 ## 完成标准
 
-- [ ] 借鉴候选都来自去术语化的检索，并对应到具体的 OBS/H
+- [ ] 借鉴候选都来自去术语化的检索，并对应到具体的 OBS/H 或标为待验证场景
 - [ ] 每个推荐都回答了“同构问题 / 前提是否成立 / 要改什么”三问
-- [ ] 人类的判断已用 `rh atlas note` 留下
+- [ ] 经人类确认可跨课题共享的判断才用 `rh atlas note` 留下

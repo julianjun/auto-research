@@ -29,13 +29,13 @@ from . import cards, notes, records
 from .util import (RHError, as_list, atomic_write, file_lock, find_project, next_id, now_iso, read_doc, read_json,
                    rel, slugify, write_json)
 
-from .lit import library, survey
+from .lit import library, survey, transfer
 MAX_REPLY = 4 * 1024 * 1024
 
 MODES: Dict[str, Dict[str, str]] = {
     "survey": {"label": "首轮摸底 · 事实与惯例", "n": "不设配额"},
     "baselines": {"label": "强 Baseline 候选", "n": "8–15"},
-    "crossdomain": {"label": "跨领域可借鉴机制", "n": "12–25"},
+    "crossdomain": {"label": "跨领域可借鉴机制", "n": "不设配额"},
     "deepread": {"label": "指定论文精读提炼", "n": "按清单"},
     "novelty": {"label": "撞车检查（等价工作排查）", "n": "10–25"},
     "honors": {"label": "顶会荣誉论文清单（补全资产库）", "n": "尽量全"},
@@ -111,7 +111,6 @@ def _task(mode: str, topic: str, papers: List[str], idea: Optional[Dict[str, Any
           years: str) -> List[str]:
     tasks = {
         "baselines":"对比原论文与官方代码的协议、数据、模型、公开权重、实测成本、报告指标及复现差异。",
-        "crossdomain":"按数学或统计结构检索其他领域，列出同构变量、原方法的适用前提与实证边界。",
         "deepread":"通读指定论文的正文、核心表格、附录及官方代码说明，逐条提取复现所需信息和相互矛盾的证据。",
         "novelty":"检索可能等价的已发表工作，逐项列出问题设定、机制、数据、评价协议的相同点和差异。",
     }
@@ -172,7 +171,7 @@ RULES = [
 
 
 def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = None, idea_id: Optional[str] = None,
-          venues: Optional[List[str]] = None, years: str = "", extra: str = "", tracks=None) -> Dict[str, Any]:
+          venues: Optional[List[str]] = None, years: str = "", extra: str = "", tracks=None, brief=None) -> Dict[str, Any]:
     project = Path(project)
     if mode not in MODES:
         raise RHError("mode must be one of: %s" % ", ".join(MODES))
@@ -182,6 +181,10 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
         raise RHError("首轮摸底不预设 Idea，查重请用 novelty")
     if tracks and mode != "survey":
         raise RHError("--track 仅用于 survey")
+    if brief is not None and mode != "crossdomain":
+        raise RHError("公开痛点说明仅用于 crossdomain")
+    if mode == "crossdomain" and idea_id:
+        raise RHError("请在本地提炼公开问题，勿把内部 Idea 直接放入跨域包")
     scope = survey.plan(tracks)
     if not years and mode == "honors":
         from .atlas.store import DEFAULT_YEARS
@@ -196,7 +199,10 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     L = ["# 网页版 GPT 调研任务包：%s（%s）" % (topic, MODES[mode]["label"]), "",
          "> 你是一位严谨、读过大量论文的研究助理，正在帮一位研究者做文献工作。"
          "请开启联网搜索（有“深度研究 / Deep research”就用它），按契约核查全文与代码。", ""]
-    if mode == "survey":
+    if mode == "crossdomain":
+        L = transfer.packet(topic, years, brief, papers or [], extra)
+        venues = list(transfer.CONFERENCES + transfer.JOURNALS)
+    elif mode == "survey":
         excluded = [r["title"] for r in read_json(library.root(project) / "rejected.json", []) or []]
         L += survey.packet(topic, scope, years, papers or [], extra, excluded)
     else:
@@ -217,7 +223,12 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     if mode == "survey":
         prompt = ("请按附件 PACKET.md 的四路范围独立检索，只提交事实、惯例、反证与覆盖缺口。"
                   "请使用约定的 paper 块。不替我选题或设计方法。\n")
+    if mode == "crossdomain":
+        prompt = ("请按附件 PACKET.md 的要求联网寻找可跨任务复用的最小操作，核实正式出处和原文位置。"
+                  "只交顶会主会或顶刊候选，分开写原文事实、迁移推断与反例。中文报告加约定的 paper 块。\n")
     full = prompt.replace("我上传的附件 PACKET.md", "下方任务说明").replace("附件 PACKET.md", "下方任务说明")
+    if mode == "crossdomain":
+        full = full.replace("下方任务说明 的要求", "下方要求")
     d = web_root(project)
     d.mkdir(parents=True, exist_ok=True)
     with file_lock(project / ".research" / "locks" / "web.lock"):
@@ -235,11 +246,15 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
               "3. 等它写完，点回复下方的“复制”，把**整段回复**带回来：粘贴到看板「文献与调研 → 网页任务包」的回复框，"
               "或直接发给 Agent 说“这是 %s 的回复”。" % pid, "",
               "然后对 Agent 说：“把 %s 入库”。它会核对书目信息。首轮新论文进入待选区，由你选择保留范围。" % pid, ""]
+    if mode == "crossdomain":
+        readme += ["仅通过书目与来源筛查的候选进入待选，仍需核验官方详情页与原文。未通过项见 SUSPECTS.md。"]
     atomic_write(pd / "README.md", "\n".join(readme))
     meta = {"id": pid, "mode": mode, "title": topic, "created": now_iso(), "status": "ready", "idea": idea_id,
             "papers": list(papers or []), "venues": venues, "years": years, "by": notes._who()}
     if mode == "survey":
         meta.update(survey_version=2, scope=scope, admission="human")
+    if mode == "crossdomain":
+        meta.update(transfer_version=1, admission="human", brief=brief)
     write_json(pd / "packet.json", meta)
     return {"id": pid, "dir": rel(pd, project), "prompt": rel(pd / "PROMPT.md", project),
             "packet": rel(pd / "PACKET.md", project), "full": rel(pd / "FULL_PROMPT.md", project)}
@@ -252,7 +267,7 @@ ALIASES = {"arxiv_id": "arxiv", "honour": "honor", "award": "honor", "status": "
            "github": "code", "priority": "read_priority", "metrics": "metrics_numbers", "numbers": "metrics_numbers",
            "why": "why_for_us", "why_relevant": "why_for_us", "mechanism_abstraction": "mechanism",
            "assumption_challenged": "assumption", "limitation": "limitations"}
-KNOWN = set(survey.EXTRA) | {k for k, _ in PAPER_FIELDS} | {"atlas_id", "domain", "tier", "authors","role","route","relevance","read_priority","problem","assumption","mechanism","transferable","datasets","metrics_numbers","why_for_us","evidence","abstract","code_inspection"}
+KNOWN = set(transfer.FIELDS) | set(survey.EXTRA) | {k for k, _ in PAPER_FIELDS} | {"atlas_id", "domain", "tier", "authors","role","route","relevance","read_priority","problem","assumption","mechanism","transferable","datasets","metrics_numbers","why_for_us","evidence","abstract","code_inspection"}
 
 
 def _norm_key(k: str) -> str:
@@ -419,7 +434,7 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     for p, r in zip(papers, rep["papers"]):
         m = r.get("matched") or {}
         row = dict(p, verify=r["status"], verify_reason=r.get("reason"), warnings=r.get("warnings") or [],
-                   matched_title=m.get("title"), matched_venue=m.get("venue"), packet=meta.get("id", pid))
+                   matched_title=m.get("title"), matched_year=m.get("year"), matched_venue=m.get("venue"), packet=meta.get("id", pid))
         for field in ("authors","abstract","arxiv_id","doi","listed_in"):
             if m.get(field):
                 row[field]=m[field]
@@ -447,11 +462,16 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     rep.update(counts)
     rate=counts["unverified"]/max(1,len(rows))
     rep["verdict"]=("BLOCKED" if rate>=0.2 else "WARN" if rate or counts["verify_pending"] or any(r["warnings"] for r in rows) else "PASS")
+    if meta.get("mode") == "crossdomain":
+        meta.update(quarantined=sum(bool(row.get("quarantine")) for row in rows),
+                    inbox_at_ingest=sum(row.get("retention_tier") == "inbox" for row in rows))
+        if meta["quarantined"] and rep["verdict"] == "PASS":
+            rep["verdict"] = "WARN"
     _suspects(pd, rows)
     # an honor claim enters the shared atlas only if the paper exists AND its venue was confirmed
     honored = [r for r in rows if r["verify"] == "verified" and r.get("gate")=="auto_accept" and not r.get("warnings") and r.get("honor")
                and r.get("year") and r.get("honor") not in ("poster", "unknown")]
-    if honored and meta.get("admission") != "human":
+    if honored and meta.get("admission") != "human" and meta.get("mode") != "crossdomain":
         try:
             from .atlas import store as AS
 
@@ -479,9 +499,24 @@ def _packet_rows(pd):
 
 def _route_rows(project,pd,rows,make_cards=True):
     before = {path.stem for path in cards.cards_dir().glob("*.md")}
-    human = read_json(pd / "packet.json", {}).get("admission") == "human"
-    store = library.route(project, rows, make_cards, human_review=human)
+    meta = read_json(pd / "packet.json", {})
+    strict = meta.get("mode") == "crossdomain"
+    human = strict or meta.get("admission") == "human"
+    admitted = []
     for row in rows:
+        if strict:
+            for field in ("card", "retention_tier", "key", "gate", "quarantine"):
+                row.pop(field, None)
+            reason = transfer.screen(project, row)
+            if reason:
+                row["quarantine"] = reason
+                continue
+            row["paper_category"] = "general-algo"
+            if row.get("read_depth") == "abstract-only" and row.get("fit") not in ("partial", "counter"):
+                row["fit"] = "unknown"
+        admitted.append(row)
+    store = library.route(project, admitted, make_cards, human_review=human)
+    for row in admitted:
         key = library.locate(store,library.normalize(row))
         p = store.get(key,{})
         row.pop("card",None)
@@ -506,7 +541,7 @@ def retriage(project,pid):
 
 
 def _suspects(pd: Path, rows: List[Dict[str, Any]]) -> None:
-    sus = [r for r in rows if r["verify"] != "verified" or r.get("warnings")]
+    sus = [r for r in rows if r["verify"] != "verified" or r.get("warnings") or r.get("quarantine")]
     L = ["# 可疑引用（%s）" % pd.name, "",
          "- ❌ unverified：查无此文 → 极可能是幻觉，**不得引用、不得复现**。",
          "- ⏳ verify_pending：网络问题未核验 → `rh web ingest` 重跑或人工核对。",
@@ -514,7 +549,7 @@ def _suspects(pd: Path, rows: List[Dict[str, Any]]) -> None:
     for r in sus:
         icon = {"unverified": "❌", "verify_pending": "⏳"}.get(r["verify"], "⚠️")
         L.append("- %s %s（声称 %s %s）%s" % (icon, r.get("title"), r.get("venue") or "-", r.get("year") or "-",
-                                         "；".join(r.get("warnings") or []) or (r.get("verify_reason") or "")))
+                                         r.get("quarantine") or "；".join(r.get("warnings") or []) or (r.get("verify_reason") or "")))
     if not sus:
         L.append("（无）")
     atomic_write(pd / "SUSPECTS.md", "\n".join(L) + "\n")
@@ -589,7 +624,7 @@ def reading_list(project: Path) -> Dict[str, List[Dict[str, Any]]]:
             groups["suspect"].append(p)
         elif p.get("retention_tier", "full") == "full" and p.get("role") in ("baseline", "sota") and p.get("read_priority") == "must-read":
             groups["baselines"].append(p)
-        elif p.get("route") == "cross-domain" or p.get("role") == "cross-domain":
+        elif p.get("route") in ("cross-domain", "far", "operation") or p.get("role") == "cross-domain":
             groups["cross"].append(p)
         elif p.get("read_priority") == "must-read":
             groups["must"].append(p)
@@ -643,7 +678,7 @@ def followup(project: Path, pid: str) -> Dict[str, Any]:
         raise RHError("%s 尚未入库（rh web ingest %s）" % (pid, pid))
     rejected={r["key"] for r in library.hub(project)["rejected"]}
     rows=[r for r in rows if r.get("key") not in rejected]
-    bad = [r for r in rows if r.get("verify") != "verified"]
+    bad = [r for r in rows if r.get("verify") != "verified" or r.get("quarantine")]
     shallow = [r for r in rows if r.get("verify") == "verified" and r.get("retention_tier") in ("partial","full") and r.get("read_priority") == "must-read"
                and "full" not in str(r.get("evidence") or "").lower()]
     if not bad and not shallow:
@@ -651,6 +686,10 @@ def followup(project: Path, pid: str) -> Dict[str, Any]:
     titles = ["%s（核验失败：请给出正确的 arXiv/DOI，或承认不存在）" % r.get("title") for r in bad]
     titles += ["%s（之前只读了摘要：请读全文后重填所有字段）" % (r.get("matched_title") or r.get("title")) for r in shallow]
     meta = read_json(pd / "packet.json", {}) or {}
+    if meta.get("mode") == "crossdomain":
+        return build(project, "crossdomain", meta["title"], [r["title"] for r in bad + shallow],
+                     years=meta.get("years", ""), brief=meta.get("brief"),
+                     extra="请复核随附题名的主会或顶刊身份和机制证据，仍有疑问就明确报告缺口。")
     return build(project, "deepread", "追问 %s：%s" % (pid, meta.get("title", "")), titles,
                  extra="这是对上一轮（%s）回复的追问。对核验失败的条目，如果你确认论文不存在，请直接说明，不要换一篇凑数。" % pid)
 
@@ -673,7 +712,8 @@ def build_parser() -> argparse.ArgumentParser:
     s = p.add_subparsers(dest="cmd", required=True)
     b = s.add_parser("build", help="生成任务包")
     b.add_argument("--mode", required=True, choices=list(MODES))
-    b.add_argument("--topic", required=True)
+    b.add_argument("--topic", default="")
+    b.add_argument("--brief", help="crossdomain 的公开说明 JSON，可替代 --topic")
     b.add_argument("--paper", action="append", default=[], help="deepread/digest：论文标题或 arXiv 号（可多次）")
     b.add_argument("--idea", help="novelty：候选 Idea 编号（I00x）")
     b.add_argument("--venue", action="append", default=[], help="honors：会议（可多次）")
@@ -706,7 +746,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         project = find_project()
         if a.cmd == "build":
-            r = build(project, a.mode, a.topic, a.paper, a.idea, a.venue or None, a.years, a.extra, a.track)
+            brief = transfer.load_brief(a.brief) if a.brief else None
+            topic = a.topic or (brief or {}).get("pain", "")
+            r = build(project, a.mode, topic, a.paper, a.idea, a.venue or None, a.years, a.extra, a.track, brief)
             print("%s 已生成 → %s\n  给人类：上传 %s，粘贴 %s（或整段粘贴 %s）\n  回复带回后：rh web save-reply %s --file <回复.md> && rh web ingest %s"
                   % (r["id"], r["dir"], r["packet"], r["prompt"], r["full"], r["id"], r["id"]))
         elif a.cmd == "save-reply":
@@ -721,6 +763,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("%s：%d 篇，已核验 %d，查无此文 %d，待核验 %d → %s；新卡片 %d 张\n阅读清单：%s" % (
                     a.id, r["n_papers"], r["verified"], r["unverified"], r["verify_pending"], r["verdict"],
                     len(r["cards_created"]), r["reading_list"]))
+                if r.get("mode") == "crossdomain":
+                    print("跨领域待选 %d 条，隔离 %d 条。待核官方详情页与原文。" %
+                          (r["inbox_at_ingest"], r["quarantined"]))
                 if r.get("coverage"):
                     print("书目核验 / 返回条数（没有命中不等于不存在）：" + "、".join(
                         "%s %d/%d" % (t["label"], t["verified"], t["returned"]) for t in r["coverage"]))

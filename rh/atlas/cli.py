@@ -74,6 +74,14 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rh atlas", description="顶会荣誉论文资产库（~/.research-atlas/atlas.db；不存 PDF）")
     p.add_argument("--db", help="atlas.db 路径（默认 $RH_ATLAS_HOME/atlas.db）")
     s = p.add_subparsers(dest="cmd", required=True)
+    b = s.add_parser("borrow", help="从痛点出发，分路检索已筛选论文并可生成网页提示词")
+    b.add_argument("--brief", required=True, help="公开问题说明 JSON，见 venue-atlas")
+    b.add_argument("--top", type=int, default=9)
+    b.add_argument("--web", action="store_true", help="同步生成待手递的顶会顶刊检索包")
+    b.add_argument("--lexical", action="store_true", help="只用标题摘要 BM25")
+    b.add_argument("--json", action="store_true")
+    idx = s.add_parser("borrow-index", help="只读 methods_core，生成可重建的 CPU 语义索引")
+    idx.add_argument("--threads", type=int, default=8)
     st = s.add_parser("status", help="覆盖矩阵：会议 × 年份 × 荣誉档位")
     st.add_argument("--venue", action="append")
     st.add_argument("--years")
@@ -100,7 +108,7 @@ def build_parser() -> argparse.ArgumentParser:
     en.add_argument("--limit", type=int, default=200)
     en.add_argument("--tier")
     for name in ("search", "transfer"):
-        q = s.add_parser(name, help="检索（transfer=跨领域借鉴：默认排除本领域、只看荣誉论文）")
+        q = s.add_parser(name, help="检索（transfer 默认只看荣誉，排除领域请传 --not-domain）")
         if name == "search":
             q.add_argument("query")
         else:
@@ -160,6 +168,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("- %-8s %s" % (v, PLAN[v]))
             print("\n详细步骤见仓库 docs/ATLAS_PLAYBOOK.md；每一步之后跑 `rh atlas status` 看缺口。")
             return 0
+        if a.cmd in ("borrow-index", "borrow"):
+            from . import borrow
+            path = Path(a.db) if a.db else borrow.home() / "atlas.db"
+            if not path.is_file():
+                raise RHError("未找到资产库 " + str(path))
+            with Atlas(path, read_only=True) as at:
+                if a.cmd == "borrow-index":
+                    print(json.dumps(borrow.build_index(at, a.threads), ensure_ascii=False))
+                    return 0
+                return borrow.run(at, a)
         with Atlas(Path(a.db) if a.db else None) as at:
             return _run(at, a)
     except RHError as exc:

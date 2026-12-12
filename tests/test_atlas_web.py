@@ -279,7 +279,9 @@ class WebResearchTest(ProjectCase):
         self.assertEqual(csvr["rows"][0]["tier"], "oral")
 
     def test_full_loop_save_ingest_reading_list_followup(self):
-        r = webresearch.build(self.project, "crossdomain", "小目标与噪声")
+        # Automatic extraction remains available for an explicit deep read.
+        # New crossdomain packets have a separate, human-screened contract.
+        r = webresearch.build(self.project, "deepread", "小目标与噪声")
         meta = webresearch.save_reply(self.project, r["id"], REPLY, via="dashboard")
         self.assertEqual(meta["parsed_papers"], 2)
         webresearch.save_reply(self.project, r["id"], REPLY + "\n补充", via="cli")

@@ -71,7 +71,8 @@ Idea 的 PURSUE/ABANDON；大方向 Pivot；单次预计 > 1 天 GPU 的实验�
 
 ## 8. 文献：网页 GPT、API 检索、顶会资产库
 - 广泛阅读交给网页版 GPT：`rh web build` 生成任务包 → 人类送去并带回 → `rh web ingest` 核验书目，首轮待人选择（`web-research` Skill）。
-- 跨领域借鉴先查顶会荣誉论文资产库：`rh atlas transfer|search|gaps`（`venue-atlas` Skill）；只存元数据与摘要，不下载 PDF、不把整库读进上下文。
+- 人要求找方法借鉴、设计 Methods 或处理上一步的副作用时，按 `venue-atlas` 的 `references/borrow.md` 从证据提炼痛点、原收益、约束、竞争解释。未观察到的标假设。先用 `rh atlas borrow --brief <公开说明.json> --json` 分路查本地库与已保留档案，补远领域和反例。默认另给可复制的 `rh web build --mode crossdomain --brief <公开说明.json>` 网页提示词，除非只要本地。人手递，顶会主会和顶刊不要求获奖。回传核验后待选，不能直入荣誉库。
+- 检索只看小批结果和摘要，资产库不下载 PDF。逐项说明变量映射、可借操作、前提、冲突和最低成本的证伪办法。只问建议时按只读规则。
 - 任何来源的论文，未经核验（`unverified`）不得引用；已准入的提取档案记录实际阅读深度和章节、表号、代码依据；关键机制的证据缺口用 `rh lit deepen` 补齐。
 
 ## 9. 辩论止于实验

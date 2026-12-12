@@ -23,7 +23,7 @@ FOCUSES = ("med_data", "algo_idea")
 META = ("key","title","year","venue","url","doi","arxiv_id","authors","code","paper_category",
         "verify","gate","badge","badge_label","reason","read_depth","evidence_loc","depth_gap",
         "retention_tier","keep_focus","by","via","packet","decision_source","decision_at","note")
-EXTRACTION = EXTRA + ("problem_and_setting","method_summary","key_findings","data_and_splits","compute",
+EXTRACTION = EXTRA + ("fit","problem_and_setting","method_summary","key_findings","data_and_splits","compute",
               "limitations","takeaway_algo","takeaway_med_data","exception_note","assumption","abstract",
               "venue_type","journal_if_est","honor","role","route","read_priority","code_inspection")
 LEGACY = {"problem_and_setting":"problem","method_summary":"mechanism","key_findings":"metrics_numbers",
@@ -120,7 +120,7 @@ def retained(p):
     elif p["retention_tier"]=="partial" and p["keep_focus"]=="med_data":
         fields = ("problem_and_setting","takeaway_med_data","key_findings","data_and_splits","limitations")
     elif p["retention_tier"]=="partial":
-        fields = ("problem_and_setting","assumption","method_summary","takeaway_algo","limitations")
+        fields = ("problem_and_setting","assumption","method_summary","takeaway_algo","limitations","fit","route")
     else:
         fields = EXTRACTION + ("source_review",)
     return select(p,META+EXTRA+fields+("card",))

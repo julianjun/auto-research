@@ -15,6 +15,10 @@ description: Grow a method module by module from a PURSUE idea — each module t
 - `rh gate idea I00x` 通过且 verdict=PURSUE（人类拍板）。
 - 模板在 `references/method_templates.md`；损失函数检查在 `references/loss_properties.md`。
 
+## 从已知痛点寻找最小可借操作
+
+设计前和每次新副作用出现时，查当前分支已有检索。痛点变化或证据不足就按 `venue-atlas/references/borrow.md` 由本地 Agent 提炼公开问题，执行 `rh atlas borrow`，默认再给网页 GPT 的顶会顶刊补漏提示。分开列出直接可用、只借局部、反证、待核。记录原方法已解决什么、类比会在哪里断、最便宜的拆除对照。已有充分证据就复用，不重复建包。网页结果不是启动工作的前置条件。没有合适机制允许空缺。
+
 ## 1. 第一个模块：最小可行机制
 
 只实现 Idea 的核心机制，不加任何“顺手的改进”。Carbon 写 Spec，Sol 实现，Astra 只读审查 Spec：

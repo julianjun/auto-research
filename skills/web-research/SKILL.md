@@ -14,7 +14,7 @@ description: Let ChatGPT on the web do the heavy reading while the human acts as
 |---|---|---|
 | 刚拿到方向（常常是导师给的综述题目） | `survey` | 有全文依据的路线、实验事实和局限，篇数按证据覆盖决定 |
 | 要选复现对象 | `baselines` | 可比的强 Baseline：代码、数据集、指标数字、复现难度 |
-| 诊断出系统性失败之后 | `crossdomain` | 别的领域解决同构问题的机制（只手工提供脱敏后的公共问题） |
+| 有痛点、Idea、Methods 需求或上一步有副作用 | `crossdomain` | 按 `venue-atlas/references/borrow.md` 从证据写公开说明，搜顶会主会和顶刊的同构操作，无需获奖 |
 | 有几篇必须吃透、人来不及读 | `deepread` | 逐篇：问题、前提假设、机制、可迁移点、局限 |
 | 准备 PURSUE 一个 Idea 之前 | `novelty` | 最相近工作与差异，等价工作排查 |
 | 补顶会资产库 | `honors` / `digest` | 荣誉论文清单 / 去术语化摘要（见 `venue-atlas`） |
@@ -27,7 +27,7 @@ description: Let ChatGPT on the web do the heavy reading while the human acts as
 
 ```bash
 rh web build --mode baselines --topic "CT 小病灶分割" --years "2022–2025"
-rh web build --mode crossdomain --topic "下采样导致的小结构信息丢失"
+rh web build --mode crossdomain --brief scratch/borrow/issue.json
 rh web build --mode deepread --topic "两篇 Baseline 精读" --paper "nnU-Net" --paper "2312.00001"
 rh web build --mode novelty --topic "尺度感知的跳连门控" --idea I001
 ```
@@ -47,6 +47,8 @@ rh web build --mode novelty --topic "尺度感知的跳连门控" --idea I001
 ```
 
 ## 3. 回复带回后：保存 → 核验入库
+
+跨领域包只读取显式公开问题，无需人先挑论文。跨领域回复走 `rh web ingest`，存在性、来源、年份、主会或期刊身份、操作和可核验位置有缺口的只留包内。通过筛查仅进待选，仍需对照官网原文。回传的自报荣誉不得写入 Atlas。网页未搜到不等于不存在。追问保持同一来源要求。
 
 人类在看板保存过，直接入库；人类把回复发给你，先写进 `scratch/` 再保存（旧回复会自动保留为 `reply.v2.md` 等）：
 

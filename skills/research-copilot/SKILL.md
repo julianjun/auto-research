@@ -70,9 +70,10 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 | “结果不对 / 掉点了” | `baseline-audit` 的只读排查；不准先改代码 |
 | “Baseline 跑通了，然后呢” | `diagnose-failures`：切片、坏例子、一直问为什么 |
 | “我觉得是 Y 导致的” | `probe-loop`：写成假设 H，设计最便宜的证伪探针 |
-| “有什么 Idea / 别的领域有没有类似的” | `venue-atlas`（顶会借鉴）+ `lit-scout` → `idea-gate` |
+| “有什么 Idea / 别的领域有没有类似的” | `venue-atlas` + `lit-scout` → `idea-gate`，遵守建议与执行边界 |
+| “从痛点找可借的方法 / 给网页 GPT 出题 / 这一步有副作用” | 读 `venue-atlas/references/borrow.md`，本地 Agent 按现有证据写公开问题。三路候选、一路反证，手递顶会顶刊的跨领域 Prompt。无需研究员先列关键词 |
 | “这个 Idea 有人做过吗” | `web-research`（novelty 模式）+ `collision-rescue` |
-| “开始设计方法 / loss” | `method-design` |
+| “开始设计方法 / loss” | 先看对应的 `venue-atlas` 借鉴结果，缺失或痛点变化时按上述流程检索 → `method-design` |
 | “跑主实验 / 消融” | `exp-ledger` |
 | “回顾一下 / 当时为什么这么做” | `rh timeline`，并请人类打开看板「研究日志」 |
 | “记一下：…” | `rh note add "…" --type insight`（类型：idea / insight / todo / question / note） |

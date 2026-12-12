@@ -26,6 +26,8 @@ description: Build and query a cross-project library of method cards (`rh cards`
 
 此外：`--abstraction-tags`（如“低秩”“最优传输”“统计先验”“长尾重加权”）是跨课题检索的关键，务必填。
 
+跨领域检索先按 `venue-atlas/references/borrow.md` 查看小批摘要和已保留档案。网页补充、自动操作句和试点提炼仅供筛选，不能直接制成正式方法卡。选中后把原文操作、依赖前提、可迁移推断、失效条件和证据位置分开，保留负结果。
+
 ## 建卡
 
 ```bash
