@@ -1001,19 +1001,22 @@ async function openRecord(id) {
   for (const e of t.edges) (kids[e.from] = kids[e.from] || []).push(e);
   const node = (rid, field, seen) => {
     const n = by[rid] || { title: "?" };
-    const li = h("li", {}, field ? h("span", { class: "edge" }, field) : null, h("span", { class: "id" }, rid), " ", n.title || "", " ", (n.verdict || n.status) ? pill(n.verdict || n.status) : "");
+    const relation={probes:"检验实验",hypothesis:"检验假设",motivated_by:"源自",grounded_by:"支撑假设",pain:"现象",parent:"上一个问题",sources:"线索",source_exps:"证据",compare_to:"参照",related:"关联"};
+    const name=rid+" · "+(n.title||"");
+    const target=rid!==id&&n.kind&&!["card","missing"].includes(n.kind)?linkButton(name,()=>jump(rid)):name;
+    const li = h("li", {}, field ? h("span", { class: "edge" }, relation[field]||field) : null, target, " ", (n.verdict || n.status) ? pill(n.verdict || n.status) : "");
     if (!seen.has(rid) && (kids[rid] || []).length) li.append(h("ul", {}, kids[rid].map((e) => node(e.to, e.field, new Set([...seen, rid])))));
     return li;
   };
   const back = citedBy(id);
   const record=(RESEARCH[by[id]?.kind]||[]).find(r=>r.id===id);
-  put(box, h("h2", {}, `${id} 的证据链`), h("p", { class: "small muted" }, "向下展开 = 它依据的证据（来源）；CLI：rh trail " + id),
+  put(box, h("h2", {}, `${id} 的证据链`), h("p", { class: "small muted" }, "展开可看依据和检验实验，点编号查看原始记录。"),
     h("div", { class: "tree" }, h("ul", {}, node(id, "", new Set()))),
     by[id]?.kind==="why"?linkButton("展开追问与实验",()=>jump(id)):null,
     historyPanel(record?.history),
     h("h2", { style: "margin-top:12px" }, "引用它的记录"),
     back.length ? h("div", {}, back.map((r) => h("div", { class: "list-item", onclick: () => openRecord(r.id) }, h("span", { class: "id" }, r.id), r.title, pill(r.verdict || r.status)))) : h("div", { class: "empty" }, "无"),
-    by[id] && by[id].kind !== "exp" ? h("p", { class: "small" }, h("a", { href: fileUrl(((RESEARCH[by[id].kind] || []).find((r) => r.id === id) || {})._path || ""), target: "_blank" }, "打开原始记录")) : null);
+    record?._path ? h("p", { class: "small" }, h("a", { href: fileUrl(record._path), target: "_blank" }, "打开原始记录")) : null);
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 

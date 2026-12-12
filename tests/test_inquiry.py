@@ -51,6 +51,26 @@ class InquiryTest(ProjectCase):
         self.assertFalse([i for i in workspace.check(self.project) if "不存在" in i["msg"]])
         self.assertEqual(Views(self.project).summary()["advice"][0]["ref"], "Q002")
 
+    def test_probe_evidence_visible_from_hypothesis_and_idea(self):
+        self.run_cli(*self.args)
+        self.run_cli("hyp", "new", "--title", "背景捷径", "--motivated-by", "Q001")
+        self.run_cli("idea", "new", "--title", "重新加权", "--grounded-by", "H001")
+        ledger.new(self.project, "核对", "probe", "检验在移除背景后预测是否稳定", command="true", hypothesis="H001")
+        for start in ("I001", "H001", "EXP-001"):
+            graph = status.trail(self.project, start)
+            self.assertTrue({"H001", "EXP-001", "Q001"}.issubset(n["id"] for n in graph["nodes"]))
+            self.assertEqual(1, sum({e["from"], e["to"]} == {"H001", "EXP-001"} for e in graph["edges"]))
+        self.assertEqual([], status.trail(self.project, "I001", 0)["edges"])
+
+    def test_handoff_requires_current_scope(self):
+        task = records.create(self.project, "task", "测试委托", {"owner": "codex_coder", "write_scope": ["src/"]})[0]
+        self.approve(task)
+        with mock.patch("subprocess.Popen", side_effect=AssertionError("unexpected dispatch")):
+            self.assertIn("src/", inquiry.handoff(self.project, "codex", "实现", [self.n], task))
+            records.update(self.project, task, fields={"write_scope": ["src/", "configs/"]})
+            with self.assertRaises(RHError):
+                inquiry.handoff(self.project, "codex", "实现", [self.n], task)
+
     def test_no_dispatch_or_changes(self):
         self.run_cli(*self.args)
         self.run_cli("decide", "new", "--title", "选哪条", "--related", "Q001", "--option", "先停")

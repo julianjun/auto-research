@@ -13,13 +13,13 @@ description: Let ChatGPT on the web do the heavy reading while the human acts as
 | 时机 | 模式 | 产出 |
 |---|---|---|
 | 刚拿到方向（常常是导师给的综述题目） | `survey` | 有全文依据的路线、实验事实和局限，篇数按证据覆盖决定 |
-| 要选复现对象 | `baselines` | 8–15 个强 Baseline：代码、数据集、指标数字、复现难度 |
-| 诊断出系统性失败之后 | `crossdomain` | 别的领域解决同构问题的机制（包里会自动带上我们的 OBS/H） |
+| 要选复现对象 | `baselines` | 可比的强 Baseline：代码、数据集、指标数字、复现难度 |
+| 诊断出系统性失败之后 | `crossdomain` | 别的领域解决同构问题的机制（只手工提供脱敏后的公共问题） |
 | 有几篇必须吃透、人来不及读 | `deepread` | 逐篇：问题、前提假设、机制、可迁移点、局限 |
 | 准备 PURSUE 一个 Idea 之前 | `novelty` | 最相近工作与差异，等价工作排查 |
 | 补顶会资产库 | `honors` / `digest` | 荣誉论文清单 / 去术语化摘要（见 `venue-atlas`） |
 
-还没有任何实验时只用 `survey` 和 `baselines`；`crossdomain` 和 `novelty` 需要我们自己的证据才有价值。
+还没有任何实验时优先用 `survey`、`baselines` 和 `deepread`；`crossdomain` 和 `novelty` 需要我们自己的证据才有价值。
 
 ## 1. 生成任务包
 

@@ -21,7 +21,7 @@ description: Turn supported hypotheses into 1–3 grounded ideas and judge them 
 ## 1. Carbon 提出 1–3 个 Idea（不是 10 个）
 
 ```bash
-rh handoff agy --goal "查阅 research/observations research/hypotheses research/lit/cards.json。基于 supported 的假设提出 1–3 个 Idea。每个必须写：痛点(OBS)、被打破的前提、核心机制(≤3句)、去术语化抽象、为什么直接套用现有方法必然失效、可迁移洞察、最近工作(CARD)、最可能失败的3个原因及最便宜的证伪实验"
+rh handoff agy --goal "查阅 research/observations research/hypotheses research/lit/cards.json。基于 supported 的假设提出 1–3 个 Idea。每个必须写：痛点(OBS)、被打破的前提、核心机制(≤3句)、去术语化抽象、朴素方法在哪些条件下有效或失效，给证据、可迁移洞察、最近工作(CARD)、最可能失败的3个原因及最便宜的证伪实验"
 ```
 
 逐个登记（字段与门禁一一对应）：
@@ -56,7 +56,7 @@ rh web build --mode novelty --topic "尺度感知的高分辨率旁路" --idea I
 ## 3. Astra 按固定量表审稿（只读）
 
 ```bash
-rh handoff codex --about I001 --goal "依据 idea-gate 的 review_rubric.md 独立审阅 I001，列证据和待测分歧"
+rh handoff codex --about I001 --goal "依据 idea-gate 的 references/review_rubric.md 独立审阅 I001，列证据和待测分歧"
 ```
 
 `$SKILL_DIR` 指本 SKILL.md 所在目录。量表见 `references/review_rubric.md`；
@@ -82,7 +82,7 @@ rh handoff codex --about I001 --goal "依据 idea-gate 的 review_rubric.md 独�
 rh decide new --title "I001 是否进入方法设计" --question "Astra 建议 REFINE：…；Carbon 认为 …" \
   --option PURSUE --option REFINE --option PROBE --option ABANDON --recommend REFINE --related I001
 rh decide resolve D004 --option PURSUE --note "…"       # 人类在终端执行
-rh idea set I001 --verdict PURSUE --status pursuing --add reviews=<handoff-id> --log "D004：人类决定 PURSUE"
+rh idea set I001 --verdict PURSUE --status pursuing --log "D004 人类决定 PURSUE，附实际收到的评审来源或注明未经交叉审查"
 rh gate idea I001
 ```
 
@@ -96,7 +96,7 @@ ABANDON 用 `equivalent_work` 写本课题完整或部分保留档中的真实�
 2. **迁移测试**：洞察能否迁到另一个任务/模态？只能用在一个数据集上的技巧，难有影响力。
 3. **反常识测试**：结果是否会让同行惊讶？完全意料之中的提升，审稿人会觉得是增量。
 4. **减法测试**：删掉任何一个模块，故事还成立吗？成立说明那个模块是装饰。
-5. **证据测试**：预期在 ≥3 个数据集或设置上一致吗？增益会不会小于种子方差？
+5. **证据测试**：在哪些独立环境理应可复现，哪些环境不适用？增益与种子方差和实用门槛相比如何？
 
 给人类汇报前，用 `research-copilot` Skill 附带的研究品味清单（“提交前 10 问”）逐条自查，答不上的如实写出。
 

@@ -214,7 +214,7 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     if mode == "survey":
         prompt = ("请按附件 PACKET.md 的四路范围独立检索，只提交事实、惯例、反证与覆盖缺口。"
                   "请使用约定的 paper 块。不替我选题或设计方法。\n")
-    full = prompt.replace("附件 PACKET.md", "下方任务说明") if mode == "survey" else prompt
+    full = prompt.replace("我上传的附件 PACKET.md", "下方任务说明").replace("附件 PACKET.md", "下方任务说明")
     d = web_root(project)
     d.mkdir(parents=True, exist_ok=True)
     with file_lock(project / ".research" / "locks" / "web.lock"):
@@ -229,7 +229,7 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
               "2. 上传本目录的 `PACKET.md` 作为附件，再把 `PROMPT.md` 的内容粘贴进去发送。"
               "（不方便上传文件时，直接粘贴 `FULL_PROMPT.md` 的全部内容。看板里有一键复制按钮。）",
               "   - 精读模式（deepread）可以把论文 PDF 一起上传，效果更好。",
-              "3. 等它写完，点回复下方的“复制”，把**整段回复**带回来：粘贴到看板「网页调研」页的回复框，"
+              "3. 等它写完，点回复下方的“复制”，把**整段回复**带回来：粘贴到看板「文献与调研 → 网页任务包」的回复框，"
               "或直接发给 Agent 说“这是 %s 的回复”。" % pid, "",
               "然后对 Agent 说：“把 %s 入库”。它会核对书目信息。首轮新论文进入待选区，由你选择保留范围。" % pid, ""]
     atomic_write(pd / "README.md", "\n".join(readme))

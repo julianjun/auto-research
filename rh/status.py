@@ -56,7 +56,7 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         ("charter", "课题章程", charter.passed,
          "research-copilot：用大白话说清兴趣、导师/毕业要求、算力和模糊想法，写进 research/project.md"),
         ("reading", "已积累阅读材料", reading_ok,
-         "web-research：生成网页版 GPT 调研任务包 → 人类带回结果 → rh web ingest 生成必读清单（或 lit-scout 自动检索）"),
+         "web-research：生成网页版 GPT 调研任务包 → 人类带回结果 → rh web ingest 核验书目，再人工筛选（或 lit-scout 自动检索）"),
         ("baselines", "强 Baseline 复现", bool(good_baselines),
          "baseline-scout → baseline-audit：至少 1 个（建议 2–3 个）Baseline 通过 `rh gate baseline`"),
         ("diagnosis", "现象与边界诊断", any(o.get("systematic") or o.get("status") in ("confirmed","explained") for o in obs
@@ -180,7 +180,7 @@ def trail(project: Path, root_id: str, depth: int = 6) -> Dict[str, Any]:
         return {"id": rid, "title": m.get("title"), "kind": records.kind_of(rid), "status": m.get("status"),
                 "verdict": m.get("verdict"), "_refs": records.refs_in(m)}
 
-    def visit(rid: str, d: int) -> None:
+    def visit(rid: str, d: int, ancestors=()) -> None:
         if rid in nodes or d < 0:
             return
         try:
@@ -190,11 +190,14 @@ def trail(project: Path, root_id: str, depth: int = 6) -> Dict[str, Any]:
             return
         refs = m.pop("_refs", [])
         nodes[rid] = m
-        for field, ref in refs:
-            if ref == rid or (rid.startswith("H") and field == "probes"):
+        if d == 0:
+            return
+        path = ancestors + (rid,)
+        for field, ref in dict.fromkeys(refs):
+            if ref in path:
                 continue
             edges.append({"from": rid, "to": ref, "field": field.split(".")[0]})
-            visit(ref, d - 1)
+            visit(ref, d - 1, path)
 
     visit(root_id, depth)
     return {"root": root_id, "nodes": list(nodes.values()), "edges": edges}
