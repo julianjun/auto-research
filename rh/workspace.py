@@ -86,7 +86,7 @@ def _preexisting(project: Path) -> List[Path]:
 def init(project: Path, title: Optional[str] = None) -> Dict[str, Any]:
     project = Path(project).resolve()
     project.mkdir(parents=True, exist_ok=True)
-    existing = _preexisting(project)
+    existing = [] if (project / ".research/project.json").is_file() else _preexisting(project)
     report: Dict[str, Any] = {"project": str(project), "created": [], "blocks": {}, "adoption_needed": bool(existing)}
     for d in STD_DIRS:
         p = project / d

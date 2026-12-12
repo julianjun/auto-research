@@ -142,6 +142,11 @@ prune_stale() {  # manifest → drop our links whose skill was renamed/removed i
 
 want_agent() { [ "$WITH_AGENT" = 1 ] && { [ "$TARGET" = all ] || [ "$TARGET" = antigravity ] || command -v agy >/dev/null 2>&1; }; }
 
+# Codex may skip links outside the workspace. Keep the fallback in step on reinstall.
+if [ "$SCOPE" = project ] && { [ "$TARGET" = all ] || [ "$TARGET" = codex ]; }; then
+  run python3 -I -B "$REPO/rh/skillcopy.py" "$PROJECT" "$UNINSTALL" || CONFLICTS=$((CONFLICTS + 1))
+fi
+
 if [ "$UNINSTALL" = 1 ]; then
   say "Uninstalling research-harness links (scope=$SCOPE, target=$TARGET)"
   for d in "${DIRS[@]}"; do unlink_from_manifest "$d/$MANIFEST_NAME"; done
@@ -150,6 +155,7 @@ if [ "$UNINSTALL" = 1 ]; then
   else
     say "  (kept ~/.local/bin/rh and the agy agent profile: other projects may use them; remove with --scope global --uninstall)"
   fi
+  [ "$CONFLICTS" -gt 0 ] && exit 1
   say "Done. Your own skills and files were not touched."
   exit 0
 fi

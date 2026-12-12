@@ -148,6 +148,23 @@ class InstallTest(unittest.TestCase):
         self.assertFalse(rh_link.exists() or rh_link.is_symlink())
         self.assertFalse(agent.exists() or agent.is_symlink())
 
+    def test_codex_fallback_tracks_updates_and_preserves_user_changes(self):
+        from rh.skillcopy import inventory, sync
+        folder = self.proj / ".codex/skills/research-harness"
+        self.assertEqual(self.sh("--target", "codex").returncode, 0)
+        self.assertEqual(inventory(folder), inventory(ROOT / "skills"))
+        revised = self.tmp / "new-version"
+        shutil.copytree(ROOT / "skills", revised)
+        rel = "research-copilot/SKILL.md"
+        (revised / rel).write_text("new release")
+        sync(self.proj, source=revised)
+        self.assertEqual((folder / rel).read_text(), "new release")
+        self.assertEqual(self.sh("--target", "codex").returncode, 0)
+        (folder / rel).write_text("local change")
+        self.assertEqual(self.sh("--target", "codex").returncode, 1)
+        self.assertEqual(self.sh("--target", "codex","--uninstall").returncode, 1)
+        self.assertEqual((folder / rel).read_text(), "local change")
+
     def test_existing_user_skill_is_never_touched(self):
         d = self.proj / ".agents" / "skills"
         (d / "lit-scout").mkdir(parents=True)

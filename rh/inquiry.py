@@ -183,7 +183,7 @@ def handoff(project, to, goal, about, task=None):
         m = records.load(project, task)[0]
         name = to + "_coder"
         settings = config.load_models_config(project)["tiers"][name]
-        tier = dict(tier=name, write_forbidden=bool(settings.get("write_forbidden") or settings.get("access") == "read-only"))
+        tier = dict(tier=name, write_forbidden=bool(settings.get("write_forbidden")))
         access = bridges.decide_access(tier, True, "implement", m, task, records.approved_scope(project, task))
         if st["blocking_decisions"]:
             raise RHError("仍有阻塞决策，请只读交接")

@@ -60,6 +60,17 @@ def skill_locations(project: Optional[Path]) -> List[Dict[str, Any]]:
 def check_skill_links(doc: Doctor, project: Optional[Path]) -> None:
     names = skills_in_repo()
     doc.add("skills", PASS if len(names) >= 13 else WARN, "仓库内 Skill：%d 个" % len(names))
+    if project:
+        from .skillcopy import SOURCE, inventory
+        folder = project / ".codex/skills/research-harness"
+        if folder.exists() or (folder.parent / ".research-harness.json").exists():
+            try:
+                if inventory(folder) == inventory(SOURCE):
+                    doc.add("skills", PASS, "Codex 项目副本与源码一致")
+                else:
+                    doc.add("skills", WARN, "Codex 项目副本有差异。重跑项目安装并检查本地修改")
+            except (ValueError, OSError) as exc:
+                doc.add("skills", WARN, str(exc))
     seen: Dict[str, List[str]] = {}
     any_installed = False
     for loc in skill_locations(project):
