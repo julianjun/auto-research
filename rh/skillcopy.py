@@ -12,6 +12,17 @@ import tempfile
 SOURCE = Path(__file__).resolve().parents[1] / "skills"
 
 
+# Old installers copied the whole tree without a manifest. Accept only exact snapshots.
+LEGACY = {
+    "9586ea0283643a5b4f87f391b83bb310b43871defe326eb9037b56fc089f1867",  # d50819b
+    "ecd5b421cb579703df9a4ef0bc4d4da409975e90abc415c13f3fddfe04b5aa03",  # 49aaf6d
+}
+
+
+def digest_tree(files):
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
 def inventory(root):
     if root.is_symlink() or (root.exists() and not root.is_dir()):
         raise ValueError("技能目录类型不符 " + str(root))
@@ -41,6 +52,9 @@ def sync(project, uninstall=False, source=SOURCE):
         raise ValueError("清单格式未知，已保留原状")
     managed = (previous or {}).get("files", {})
     # Only ever act on paths found in the tree. The manifest alone cannot supply paths.
+    if previous is None and digest_tree(current) in LEGACY:
+        managed = current
+        print("  已核对旧版 Codex 副本，迁移到受管安装")
     if current != managed and (uninstall or current != wanted):
         conflicts = sorted(k for k in set(current) | set(managed) if current.get(k) != managed.get(k))
         raise ValueError("Codex 本地副本存在自定义内容，保留原状：" + ", ".join(conflicts[:4]))

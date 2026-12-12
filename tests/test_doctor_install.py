@@ -165,6 +165,22 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(self.sh("--target", "codex","--uninstall").returncode, 1)
         self.assertEqual((folder / rel).read_text(), "local change")
 
+    def test_unregistered_copy_requires_known_exact_snapshot(self):
+        from rh import skillcopy
+        folder = self.proj / ".codex/skills/research-harness"
+        folder.mkdir(parents=True)
+        local = folder / "custom.md"
+        local.write_text("untouched")
+        with self.assertRaises(ValueError):
+            skillcopy.sync(self.proj)
+        self.assertEqual(local.read_text(), "untouched")
+        fingerprint = skillcopy.digest_tree(skillcopy.inventory(folder))
+        with mock.patch.object(skillcopy, "LEGACY", {fingerprint}):
+            skillcopy.sync(self.proj, uninstall=True)
+            self.assertTrue(local.exists())
+            skillcopy.sync(self.proj)
+            self.assertEqual(skillcopy.inventory(folder), skillcopy.inventory(ROOT / "skills"))
+
     def test_existing_user_skill_is_never_touched(self):
         d = self.proj / ".agents" / "skills"
         (d / "lit-scout").mkdir(parents=True)
