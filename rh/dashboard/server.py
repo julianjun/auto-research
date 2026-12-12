@@ -322,7 +322,7 @@ class Writes:
         if parts == ["api", "web", "build"]:
             return webresearch.build(p, str(body.get("mode") or "survey"), str(body.get("topic") or "").strip() or "未命名",
                                      [str(x) for x in as_list(body.get("papers"))], body.get("idea") or None,
-                                     None, str(body.get("years") or "2021–2025"), str(body.get("extra") or ""))
+                                     None, str(body.get("years") or ""), str(body.get("extra") or ""), body.get("tracks"))
         if parts == ["api", "reading", "mark"]:
             return webresearch.mark(p, str(body.get("key") or body.get("title") or ""), str(body.get("state") or ""),
                                     str(body.get("note") or ""))

@@ -15,6 +15,7 @@ from .. import cards, records
 from ..util import RHError, atomic_write, file_lock, now_iso, read_doc, read_json, write_doc, write_json
 from .sources import norm_title, norm_doi, norm_arxiv, paper_key
 from .venues import evaluate_venue
+from .survey import EXTRA, TRACKS
 
 DEPTHS = ("abstract-only", "full-text", "full-text+code")
 TIERS = ("full", "partial", "shallow")
@@ -22,7 +23,7 @@ FOCUSES = ("med_data", "algo_idea")
 META = ("key","title","year","venue","url","doi","arxiv_id","authors","code","paper_category",
         "verify","gate","badge","badge_label","reason","read_depth","evidence_loc","depth_gap",
         "retention_tier","keep_focus","by","via","packet","decision_source","decision_at","note")
-EXTRACTION = ("problem_and_setting","method_summary","key_findings","data_and_splits","compute",
+EXTRACTION = EXTRA + ("problem_and_setting","method_summary","key_findings","data_and_splits","compute",
               "limitations","takeaway_algo","takeaway_med_data","exception_note","assumption","abstract",
               "venue_type","journal_if_est","honor","role","route","read_priority","code_inspection")
 LEGACY = {"problem_and_setting":"problem","method_summary":"mechanism","key_findings":"metrics_numbers",
@@ -122,7 +123,7 @@ def retained(p):
         fields = ("problem_and_setting","assumption","method_summary","takeaway_algo","limitations")
     else:
         fields = EXTRACTION + ("source_review",)
-    return select(p,META+fields+("card",))
+    return select(p,META+EXTRA+fields+("card",))
 
 def card_fields(p):
     mapping = {"pain":"problem_and_setting","mechanism":"method_summary","boundary":"limitations",
@@ -194,6 +195,15 @@ def render(project, library):
         if tier=="shallow":
             lines.append("</details>")
         lines.append("")
+    practices = ["# 惯例与反例", "", "只呈现已保留的提取。书目核验不保证内容正确，引用前核查原表与协议。", ""]
+    for p in library:
+        if p.get("retention_tier") == "shallow" or not (p.get("practice") or p.get("counterevidence")):
+            continue
+        practices += ["## " + p["title"], "", "- 来源 %s · %s · %s · %s" % (
+            p.get("packet"), TRACKS.get(p.get("track"), ("未分路",))[0], p.get("read_depth"), p.get("evidence_loc") or "定位待核"),
+            "- 惯例 " + str(p.get("practice") or "未知"), "- 反例与边界 " + str(p.get("counterevidence") or "未知"),
+            "- 可比性 " + str(p.get("relevance") or "待核"), p.get("url") or "", ""]
+    atomic_write(root(project)/"PRACTICES.md", "\n".join(practices)+"\n")
     atomic_write(root(project)/"DOMAIN_TAKEAWAYS.md","\n".join(domain)+"\n")
     atomic_write(root(project)/"READING_LIST.md","\n".join(lines)+"\n")
 
@@ -238,12 +248,15 @@ def transaction(project):
         write_json(state,store)
         pending.unlink()
 
-def route(project,rows,make_cards=True):
+def route(project,rows,make_cards=True,human_review=False):
     with transaction(project) as store:
         for raw in rows:
             p=admission(project,normalize(raw))
             key=locate(store,p)
             old=store.get(key,{})
+            # A new survey cannot overwrite accepted evidence or bypass a pending human choice.
+            if human_review and old:
+                continue
             if p.get("verify")!="verified" and not old:
                 continue
             if old.get("verify")=="verified" and p.get("verify")!="verified":
@@ -252,7 +265,9 @@ def route(project,rows,make_cards=True):
             p["key"]=key
             if raw.get("card"):
                 p["previous_card"]=raw["card"]
-            if old.get("decision_source") not in ("human","manual"):
+            if human_review:
+                p.update(retention_tier="inbox", keep_focus=None, by="pipeline", via="web", decision_source="awaiting_human")
+            elif old.get("decision_source") not in ("human","manual","awaiting_human"):
                 p["retention_tier"]="inbox"
                 if p["gate"]=="auto_accept":
                     p["retention_tier"]="partial" if p["paper_category"]=="med-domain" else "full"

@@ -29,11 +29,11 @@ from . import cards, notes, records
 from .util import (RHError, as_list, atomic_write, file_lock, find_project, next_id, now_iso, read_doc, read_json,
                    rel, slugify, write_json)
 
-from .lit import library
+from .lit import library, survey
 MAX_REPLY = 4 * 1024 * 1024
 
 MODES: Dict[str, Dict[str, str]] = {
-    "survey": {"label": "方向摸底（广泛阅读）", "n": "20–35"},
+    "survey": {"label": "首轮摸底 · 事实与惯例", "n": "不设配额"},
     "baselines": {"label": "强 Baseline 候选", "n": "8–15"},
     "crossdomain": {"label": "跨领域可借鉴机制", "n": "12–25"},
     "deepread": {"label": "指定论文精读提炼", "n": "按清单"},
@@ -90,46 +90,6 @@ def _pmeta(project: Path) -> Dict[str, Any]:
         return {}
 
 
-def _brief(project: Path) -> List[str]:
-    m = _pmeta(project)
-    s = lambda k: str(m.get(k) or "").strip()  # noqa: E731
-    lst = lambda k: ", ".join(str(x) for x in as_list(m.get(k)))  # noqa: E731
-    L = ["## 1. 课题与研究者", ""]
-    rows = [("课题名", s("title")), ("所处阶段", "探索期（方向还在收敛）" if s("stage_mode") == "exploring" else "已收敛"),
-            ("当前方向", s("current_direction") or s("task")), ("模糊想法/怀疑的痛点", s("rough_idea")),
-            ("个人兴趣", lst("interests")), ("领域", s("domain")), ("任务", s("task")),
-            ("目标会议", lst("target_venues")), ("底线会议", s("floor_venue")),
-            ("贡献类型", s("contribution_type")), ("研究问题", "；".join(str(x) for x in as_list(m.get("research_questions"))))]
-    L += ["- **%s**：%s" % (k, v) for k, v in rows if v]
-    L += ["", "## 2. 硬约束（推荐的论文/方法必须在这些约束下可行）", ""]
-    cons = [("导师要求", s("advisor_requirements")), ("毕业要求", s("graduation_requirements")), ("算力", s("compute")),
-            ("截止时间", s("deadline")), ("数据", s("data_access") or lst("datasets")), ("指标", lst("metrics")),
-            ("领域约束", lst("constraints"))]
-    L += ["- **%s**：%s" % (k, v) for k, v in cons if v] or ["- （未填写约束：请按“单卡/双卡 24G 可复现”假设）"]
-    dirs = notes.directions(project)
-    if len(dirs) > 1:
-        L += ["", "## 3. 方向是怎么演化到现在的（最近 3 次）", ""]
-        for n in dirs[-3:]:
-            L.append("- %s：%s%s" % (str(n.get("created"))[:10], n["text"].splitlines()[0],
-                                     ("（原因：%s）" % n["why"]) if n.get("why") else ""))
-    human = [n for n in notes.list_notes(project) if n["type"] in ("insight", "idea", "question") or n["pinned"]][:8]
-    if human:
-        L += ["", "## 4. 研究者自己的判断与疑问（请认真对待）", ""]
-        L += ["- [%s] %s" % (notes.TYPES[n["type"]], n["text"].replace("\n", " ")[:300]) for n in human]
-    obs = [o for o in records.list_records(project, "obs") if o.get("status") != "dismissed"][:8]
-    if obs:
-        L += ["", "## 5. 我们自己实验中观察到的现象", ""]
-        for o in obs:
-            L.append("- %s %s（切片=%s，指标=%s，幅度=%s%s）" % (o["id"], o.get("title"), o.get("slice") or "-",
-                                                        o.get("metric") or "-", o.get("effect") or "-",
-                                                        "，多个 Baseline 同向失效" if o.get("systematic") else ""))
-    hyps = [h for h in records.list_records(project, "hyp") if h.get("status") in ("open", "testing", "supported")][:6]
-    if hyps:
-        L += ["", "## 6. 当前假设", ""]
-        L += ["- %s（%s）：%s" % (h["id"], h.get("status"), h.get("statement") or h.get("title")) for h in hyps]
-    return L
-
-
 def _known(project: Path, limit: int = 60) -> List[str]:
     out: List[str] = []
     for row in read_json(library.root(project)/"library.json", []) or []:
@@ -150,7 +110,6 @@ def _known(project: Path, limit: int = 60) -> List[str]:
 def _task(mode: str, topic: str, papers: List[str], idea: Optional[Dict[str, Any]], venues: List[str],
           years: str) -> List[str]:
     tasks = {
-        "survey":"绘制客观事实版图。按技术路线整理已发表的任务设定、公开评测现象、局限与尚无证据的空白。",
         "baselines":"对比原论文与官方代码的协议、数据、模型、公开权重、实测成本、报告指标及复现差异。",
         "crossdomain":"按数学或统计结构检索其他领域，列出同构变量、原方法的适用前提与实证边界。",
         "deepread":"通读指定论文的正文、核心表格、附录及官方代码说明，逐条提取复现所需信息和相互矛盾的证据。",
@@ -213,10 +172,18 @@ RULES = [
 
 
 def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = None, idea_id: Optional[str] = None,
-          venues: Optional[List[str]] = None, years: str = "2021–2025", extra: str = "") -> Dict[str, Any]:
+          venues: Optional[List[str]] = None, years: str = "", extra: str = "", tracks=None) -> Dict[str, Any]:
     project = Path(project)
     if mode not in MODES:
         raise RHError("mode must be one of: %s" % ", ".join(MODES))
+    if not topic.strip():
+        raise RHError("调研主题不能为空")
+    if mode == "survey" and idea_id:
+        raise RHError("首轮摸底不预设 Idea，查重请用 novelty")
+    if tracks and mode != "survey":
+        raise RHError("--track 仅用于 survey")
+    scope = survey.plan(tracks)
+    years = years or ("2021–2025" if mode == "honors" else "截至检索当天")
     idea = None
     if idea_id:
         meta, _, _ = records.load(project, idea_id)
@@ -226,21 +193,28 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     L = ["# 网页版 GPT 调研任务包：%s（%s）" % (topic, MODES[mode]["label"]), "",
          "> 你是一位严谨、读过大量论文的研究助理，正在帮一位研究者做文献工作。"
          "请开启联网搜索（有“深度研究 / Deep research”就用它），按契约核查全文与代码。", ""]
-    if mode not in ("honors", "digest"):
-        L += _brief(project) + [""]
-        known = _known(project)
-        if known:
-            L += ["## 7. 我们已经掌握的论文（不要重复推荐；如发现我们误读了，请指出）", ""] + ["- %s" % k for k in known] + [""]
-        rejected = read_json(library.root(project)/"rejected.json", []) or []
-        L += ["## 已排除清单（切勿再次推荐）",""] + ["- "+r["title"] for r in rejected] + [""]
-    L += ["## 任务", ""] + _task(mode, topic, list(papers or []), idea, venues, years) + [""]
-    if extra:
-        L += ["## 研究者的补充要求", "", extra.strip(), ""]
-    if mode not in ("honors","digest"):
-        L += RULES + _contract(mode)
+    if mode == "survey":
+        excluded = [r["title"] for r in read_json(library.root(project) / "rejected.json", []) or []]
+        L += survey.packet(topic, scope, years, papers or [], extra, excluded)
+    else:
+        if mode not in ("honors", "digest"):
+            known = _known(project)
+            if known:
+                L += ["## 已有书目（如有新的原文依据可补充）"] + ["- " + k for k in known]
+            rejected = read_json(library.root(project)/"rejected.json", []) or []
+            L += ["## 已排除清单（切勿再次推荐）",""] + ["- "+r["title"] for r in rejected] + [""]
+        L += ["## 任务", ""] + _task(mode, topic, list(papers or []), idea, venues, years) + [""]
+        if extra:
+            L += ["## 研究者的补充要求", "", extra.strip(), ""]
+        if mode not in ("honors", "digest"):
+            L += ["检索年份范围 " + years] + RULES + _contract(mode)
     packet = "\n".join(L).rstrip() + "\n"
     prompt = ("请阅读我上传的附件 PACKET.md（研究课题、约束和任务说明都在里面），按其中“任务”和“输出格式”完成这次%s。"
               "务必联网检索并按任务契约精读原文；不确定的信息留空，绝不编造。所有分析用中文，论文标题保持英文原文。\n" % MODES[mode]["label"])
+    if mode == "survey":
+        prompt = ("请按附件 PACKET.md 的四路范围独立检索，只提交事实、惯例、反证与覆盖缺口。"
+                  "请使用约定的 paper 块。不替我选题或设计方法。\n")
+    full = prompt.replace("附件 PACKET.md", "下方任务说明") if mode == "survey" else prompt
     d = web_root(project)
     d.mkdir(parents=True, exist_ok=True)
     with file_lock(project / ".research" / "locks" / "web.lock"):
@@ -249,7 +223,7 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
         pd.mkdir()
     atomic_write(pd / "PACKET.md", packet)
     atomic_write(pd / "PROMPT.md", prompt)
-    atomic_write(pd / "FULL_PROMPT.md", prompt + "\n---\n\n" + packet)
+    atomic_write(pd / "FULL_PROMPT.md", full + "\n---\n\n" + packet)
     readme = ["# %s：怎么用（人类信使三步走）" % pid, "",
               "1. 打开 ChatGPT 网页版，新建对话；如果有“深度研究（Deep research）”就选它，否则至少打开“搜索”。",
               "2. 上传本目录的 `PACKET.md` 作为附件，再把 `PROMPT.md` 的内容粘贴进去发送。"
@@ -257,10 +231,12 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
               "   - 精读模式（deepread）可以把论文 PDF 一起上传，效果更好。",
               "3. 等它写完，点回复下方的“复制”，把**整段回复**带回来：粘贴到看板「网页调研」页的回复框，"
               "或直接发给 Agent 说“这是 %s 的回复”。" % pid, "",
-              "然后对 Agent 说：“把 %s 入库”。它会核验每篇论文是否真实存在、生成方法卡片和必读清单。" % pid, ""]
+              "然后对 Agent 说：“把 %s 入库”。它会核对书目信息。首轮新论文进入待选区，由你选择保留范围。" % pid, ""]
     atomic_write(pd / "README.md", "\n".join(readme))
     meta = {"id": pid, "mode": mode, "title": topic, "created": now_iso(), "status": "ready", "idea": idea_id,
             "papers": list(papers or []), "venues": venues, "years": years, "by": notes._who()}
+    if mode == "survey":
+        meta.update(survey_version=2, scope=scope, admission="human")
     write_json(pd / "packet.json", meta)
     return {"id": pid, "dir": rel(pd, project), "prompt": rel(pd / "PROMPT.md", project),
             "packet": rel(pd / "PACKET.md", project), "full": rel(pd / "FULL_PROMPT.md", project)}
@@ -273,7 +249,7 @@ ALIASES = {"arxiv_id": "arxiv", "honour": "honor", "award": "honor", "status": "
            "github": "code", "priority": "read_priority", "metrics": "metrics_numbers", "numbers": "metrics_numbers",
            "why": "why_for_us", "why_relevant": "why_for_us", "mechanism_abstraction": "mechanism",
            "assumption_challenged": "assumption", "limitation": "limitations"}
-KNOWN = {k for k, _ in PAPER_FIELDS} | {"atlas_id", "domain", "tier", "authors","role","route","relevance","read_priority","problem","assumption","mechanism","transferable","datasets","metrics_numbers","why_for_us","evidence","abstract","code_inspection"}
+KNOWN = set(survey.EXTRA) | {k for k, _ in PAPER_FIELDS} | {"atlas_id", "domain", "tier", "authors","role","route","relevance","read_priority","problem","assumption","mechanism","transferable","datasets","metrics_numbers","why_for_us","evidence","abstract","code_inspection"}
 
 
 def _norm_key(k: str) -> str:
@@ -330,7 +306,7 @@ def _clean(p: Dict[str, Any]) -> Dict[str, Any]:
         q["arxiv_id"] = m.group(0) if m else None
     if q.get("doi"):
         q["doi"] = str(q["doi"]).replace("https://doi.org/", "").strip()
-    for k in ("relevance", "read_priority", "honor", "role", "route"):
+    for k in ("track", "read_priority", "honor", "role", "route"):
         if q.get(k):
             q[k] = str(q[k]).strip().lower()
     return library.normalize(q)
@@ -472,7 +448,7 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     # an honor claim enters the shared atlas only if the paper exists AND its venue was confirmed
     honored = [r for r in rows if r["verify"] == "verified" and r.get("gate")=="auto_accept" and not r.get("warnings") and r.get("honor")
                and r.get("year") and r.get("honor") not in ("poster", "unknown")]
-    if honored:
+    if honored and meta.get("admission") != "human":
         try:
             from .atlas import store as AS
 
@@ -486,6 +462,9 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     meta.update({"status": "ingested", "ingested": now_iso(), "n_papers": rep["total"], "verified": rep["verified"],
                  "unverified": rep["unverified"], "verify_pending": rep["verify_pending"], "cards_created": made,
                  "atlas": stats["atlas"]})
+    if meta.get("survey_version"):
+        meta["coverage"] = survey.coverage(rows)
+        meta["inbox_at_ingest"] = sum(row.get("retention_tier") == "inbox" for row in rows)
     meta["active_cards"] = sum(bool(row.get("card")) for row in rows)
     write_json(pd / "packet.json", meta)
     return dict(meta, verdict=rep["verdict"], dir=rel(pd, project), reading_list=reading)
@@ -497,13 +476,14 @@ def _packet_rows(pd):
 
 def _route_rows(project,pd,rows,make_cards=True):
     before = {path.stem for path in cards.cards_dir().glob("*.md")}
-    store = library.route(project,rows,make_cards)
+    human = read_json(pd / "packet.json", {}).get("admission") == "human"
+    store = library.route(project, rows, make_cards, human_review=human)
     for row in rows:
         key = library.locate(store,library.normalize(row))
         p = store.get(key,{})
         row.pop("card",None)
-        if p:
-            row.update(library.select(p,library.EXTRACTION+("key","gate","badge","badge_label","reason",
+        if p and row.get("verify") == "verified":
+            row.update(library.select(p, (() if human else library.EXTRACTION) +("key","gate","badge","badge_label","reason",
                        "paper_category","read_depth","evidence_loc","card","retention_tier","keep_focus","depth_gap")))
     atomic_write(pd/"papers.jsonl","".join(json.dumps(r,ensure_ascii=False,sort_keys=True)+"\n" for r in rows))
     return sorted({r["card"][5:] for r in rows if r.get("card")} - before)
@@ -694,7 +674,8 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--paper", action="append", default=[], help="deepread/digest：论文标题或 arXiv 号（可多次）")
     b.add_argument("--idea", help="novelty：候选 Idea 编号（I00x）")
     b.add_argument("--venue", action="append", default=[], help="honors：会议（可多次）")
-    b.add_argument("--years", default="2021–2025")
+    b.add_argument("--years", default="")
+    b.add_argument("--track", action="append", help="首轮公开检索问题，field|protocol|neighbor|general=问题，可逐路传入")
     b.add_argument("--extra", default="", help="补充要求（大白话）")
     sr = s.add_parser("save-reply", help="保存 ChatGPT 回复")
     sr.add_argument("id")
@@ -722,7 +703,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         project = find_project()
         if a.cmd == "build":
-            r = build(project, a.mode, a.topic, a.paper, a.idea, a.venue or None, a.years, a.extra)
+            r = build(project, a.mode, a.topic, a.paper, a.idea, a.venue or None, a.years, a.extra, a.track)
             print("%s 已生成 → %s\n  给人类：上传 %s，粘贴 %s（或整段粘贴 %s）\n  回复带回后：rh web save-reply %s --file <回复.md> && rh web ingest %s"
                   % (r["id"], r["dir"], r["packet"], r["prompt"], r["full"], r["id"], r["id"]))
         elif a.cmd == "save-reply":
@@ -737,6 +718,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("%s：%d 篇，已核验 %d，查无此文 %d，待核验 %d → %s；新卡片 %d 张\n阅读清单：%s" % (
                     a.id, r["n_papers"], r["verified"], r["unverified"], r["verify_pending"], r["verdict"],
                     len(r["cards_created"]), r["reading_list"]))
+                if r.get("coverage"):
+                    print("书目核验 / 返回条数（没有命中不等于不存在）：" + "、".join(
+                        "%s %d/%d" % (t["label"], t["verified"], t["returned"]) for t in r["coverage"]))
+                    print("本包待选 %d 条。经人类筛选的惯例见 research/lit/PRACTICES.md" % r["inbox_at_ingest"])
                 return 1 if r["verdict"] == "BLOCKED" else 0
         elif a.cmd == "retriage":
             print(json.dumps(retriage(project,a.id),ensure_ascii=False))

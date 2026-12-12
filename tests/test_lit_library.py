@@ -98,6 +98,38 @@ class LiteratureLibraryTest(ProjectCase):
         library.decide(self.project,key=pc["key"],op="restore",via="dashboard")
         self.assertEqual(library.hub(self.project)["inbox"][0]["method_summary"],c["method_summary"])
 
+    def test_survey_is_neutral_and_requires_review(self):
+        from rh import status
+        for kw in ({"idea_id":"I001"}, {"extra":"/public/home/me/private"}, {"tracks":["xxx=bad"]}):
+            with self.assertRaises(RHError):
+                webresearch.build(self.project, "survey", "topic", **kw)
+        pack = webresearch.build(self.project, "survey", "tracking", tracks=["general=temporal consistency"])
+        prompt = (self.project / pack["full"]).read_text()
+        self.assertIn("temporal consistency", prompt)
+        self.assertNotIn("临床同义词", prompt)
+        reply = "\x60\x60\x60paper\ntitle: Independent title\nyear: 2025\nvenue: CVPR\ntrack: general\npractice: P\n" \
+                "counterevidence: exception\nevidence_loc: Table 3\nrelevance: CPU constraint\nhonor: oral\n\x60\x60\x60"
+        webresearch.save_reply(self.project, pack["id"], reply)
+        rep = {"total": 1, "papers": [{"matched":{"title":"Independent title", "venue":"CVPR"}, "status":"verified"}]}
+        with mock.patch("rh.lit.verify.verify_many", return_value=rep):
+            result = webresearch.ingest(self.project, pack["id"])
+        self.assertEqual(result["inbox_at_ingest"], 1)
+        self.assertEqual(sum(t["verified"] for t in result["coverage"]), 1)
+        self.assertFalse(result["atlas"])
+        self.assertFalse(status._reading_done(self.project))
+        webresearch.retriage(self.project, pack["id"])
+        library.route(self.project, [self.row("Independent title", "CVPR")])
+        self.assertEqual(cards.all_cards(), [])
+        p = library.hub(self.project)["inbox"][0]
+        self.assertEqual(p["relevance"], "CPU constraint")
+        self.pick(p, "full")
+        self.assertTrue(status._reading_done(self.project))
+        self.assertIn("exception", (self.folder / "PRACTICES.md").read_text())
+        library.route(self.project, [dict(p, practice="overwritten")], human_review=True)
+        self.assertNotIn("overwritten", (self.folder / "PRACTICES.md").read_text())
+        self.pick(p, "reject")
+        self.assertNotIn("exception", (self.folder / "PRACTICES.md").read_text())
+
     def test_interrupted_projection_replay_and_concurrent_updates(self):
         a=self.row("Independent title","MICCAI")
         with mock.patch.object(library,"render",side_effect=OSError("disk busy")):

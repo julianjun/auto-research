@@ -234,7 +234,7 @@ class WebResearchTest(ProjectCase):
         os.environ["RH_CARDS_HOME"] = str(self.tmp / "cards")
         os.environ["RH_LIT_CACHE"] = str(self.tmp / "litcache")
 
-    def test_build_contains_constraints_and_contract(self):
+    def test_build_excludes_private_context_and_keeps_contract(self):
         from rh.util import read_doc, write_doc
 
         pm = self.project / "research" / "project.md"
@@ -244,11 +244,13 @@ class WebResearchTest(ProjectCase):
         notes.add(self.project, "我怀疑是下采样把小病灶抹掉了", "question")
         r = webresearch.build(self.project, "survey", "肝脏小病灶分割")
         packet = (self.project / r["packet"]).read_text(encoding="utf-8")
-        for s in ("老师要做肝脏 CT", "2×4090", "小病灶总漏检", "下采样把小病灶抹掉", "```paper", "read_priority",
-                  "绝不编造论文"):
+        for s in ("老师要做肝脏 CT", "2×4090", "小病灶总漏检", "下采样把小病灶抹掉", "read_priority"):
+            self.assertNotIn(s, packet)
+        for s in ("肝脏小病灶分割", "```paper", "绝不编造论文", "检索范围", "practice", "反例"):
             self.assertIn(s, packet)
         full = (self.project / r["full"]).read_text(encoding="utf-8")
-        self.assertTrue(full.startswith("请阅读我上传的附件 PACKET.md"))
+        self.assertTrue(full.startswith("请按下方任务说明"))
+        self.assertNotIn("上传的附件", full)
         self.assertIn("人类信使", (self.project / r["dir"] / "README.md").read_text(encoding="utf-8"))
         r2 = webresearch.build(self.project, "honors", "补全", venues=["MICCAI"], years="2023")
         self.assertIn("venue,year,tier,title,url", (self.project / r2["packet"]).read_text(encoding="utf-8"))
