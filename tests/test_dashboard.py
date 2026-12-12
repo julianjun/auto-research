@@ -57,6 +57,11 @@ class DashboardTest(ProjectCase):
         self.assertIn(b"/api/summary", body)
         self.assertEqual(json.loads(self.get("/api/health")[1])["ok"], True)
 
+    def test_bundled_guide(self):
+        self.assertIn("## 今天就能用", json.loads(self.get("/api/guide")[1]))
+        self.assertEqual(self.get("/guide-preview.png")[2], "image/png")
+        self.assertEqual(self.get("/api/guide/../secret.txt")[0], 404)
+
     def test_summary_pins_human_attention_without_writing(self):
         before = ledger.load_meta(self.project, "EXP-002")
         code, body, _ = self.get("/api/summary")

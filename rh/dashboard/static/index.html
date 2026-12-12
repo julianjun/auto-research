@@ -244,6 +244,19 @@ td.id{white-space:nowrap}.kv{grid-template-columns:minmax(70px,120px) minmax(0,1
 #lit-cards .list-item .id{display:block}
 #mode-banner{border-radius:8px;border:none;margin-bottom:14px}
 @media(max-width:740px){.brand{font-size:14px}#webtabs{gap:4px}#webtabs .chip{padding:7px 9px;font-size:12px}}
+#guide{width:min(900px,95vw);max-height:92dvh;border:1px solid var(--border);padding:0;background:var(--surface-1);color:var(--text-primary);border-radius:18px}
+#guide::backdrop{background:#121a355f}
+#guide .row{border-bottom:1px solid var(--border);padding:14px 20px}
+#guide select{min-width:0;flex:1}
+#guide-text{height:70dvh;overflow:auto;overscroll-behavior:contain;padding:20px clamp(16px,3vw,32px);line-height:1.85}
+#guide-text h2{font-size:21px}#guide-text h3{margin-top:24px}
+#guide-text img{width:100%;border:1px solid var(--border);border-radius:9px}
+#guide-text :is(td,th){white-space:normal;vertical-align:top;padding:10px;line-height:1.7;overflow-wrap:anywhere}
+#guide-text td:first-child{min-width:85px;font-weight:600}
+#guide-text .panel{margin-block:8px}#guide-text .panel button{display:block;margin-top:9px;color:var(--accent)}
+#guide-text td .panel{margin:0;background:none;padding:0}
+#read-guide{white-space:nowrap}
+@media(max-width:740px){#read-guide{font-size:12px;padding:6px}.sidefoot{gap:4px}#guide .row{padding:12px}}
 </style>
 </head>
 <body>
@@ -261,7 +274,7 @@ td.id{white-space:nowrap}.kv{grid-template-columns:minmax(70px,120px) minmax(0,1
     <button role="tab" data-tab="lit">跨领域资产</button>
     <button role="tab" data-tab="agents">协作与交接</button>
   </nav>
-  <div class="sidefoot"><span id="version"></span><button class="btn" id="theme" title="切换明暗" aria-label="切换明暗">◐</button></div>
+  <div class="sidefoot"><span id="version"></span><button class="btn small" id="read-guide" title="打开使用指南">指南</button><button class="btn" id="theme" title="切换明暗" aria-label="切换明暗">◐</button></div>
 </header>
 <main>
   <div class="pagehead">
@@ -431,6 +444,10 @@ td.id{white-space:nowrap}.kv{grid-template-columns:minmax(70px,120px) minmax(0,1
   </section>
 </main>
 
+<dialog id="guide" aria-label="使用指南">
+  <div class="row"><select aria-label="选择章节" id="chapters"></select><button class="btn" id="close-guide">关闭</button></div>
+  <article id="guide-text">正在打开使用指南…</article>
+</dialog>
 <div class="modal" id="note-modal" role="dialog" aria-modal="true">
   <div class="card">
     <h2>记一条笔记</h2>
@@ -473,9 +490,61 @@ async function post(path, body) {
 }
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (t.style.display = "none"), 2600); }
 async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); toast("已复制到剪贴板"); }
-  catch (e) { const ta = h("textarea", {}); ta.value = text; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("已复制"); }
+  try { await navigator.clipboard.writeText(text); toast("已复制到剪贴板"); return true; }
+  catch (e) {
+    const ta=h("textarea",{});ta.value=text;(guide.open?guide:document.body).append(ta);ta.select();
+    let ok=false;
+    try {ok=document.execCommand("copy");}catch(e){}finally{ta.remove();}
+    toast(ok?"已复制":"请手动选择文字复制"); return ok;
+  }
 }
+/* The bundled guide uses headings, tables and copyable prompts. Only create text nodes. */
+const guide = $("#guide"), reader = $("#guide-text"), chapters = $("#chapters");
+let sections = [];
+const plain = s=>s.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\*\*|\x60/g,"");
+function guidePrompt(text) {
+  const btn=h("button",{class:"btn small",onclick:async()=>{
+    if(await copyText(text)) {btn.textContent="已复制";setTimeout(()=>btn.textContent="复制给助手",1800);}
+    else btn.textContent="请手动选择文字复制";
+  }},"复制给助手");
+  return h("div",{class:"panel"},text,btn);
+}
+function readGuide() {
+  const part=sections[chapters.selectedIndex], lines=part.split("\n");
+  put(reader,h("h2",{},lines[0]));
+  let table=null;
+  for(const line of lines.slice(1)) {
+    if(!line.trim()) continue;
+    if(line.startsWith("|")){
+      if(line.startsWith("|---")) continue;
+      const header=!table;
+      if(header){table=h("table",{});reader.append(h("div",{class:"scroll"},table));}
+      const cols=line.slice(1,-1).split("|").map(t=>plain(t.trim()));
+      table.append(h("tr",{},cols.map((t,i)=>h(header?"th":"td",{},
+        !header&&i===1&&chapters.selectedIndex===0?guidePrompt(t):t))));
+      continue;
+    }
+    table=null;
+    if(line.startsWith("### ")) reader.append(h("h3",{},line.slice(4)));
+    else if(line.startsWith("> ")) reader.append(guidePrompt(plain(line.slice(2))));
+    else if(line.startsWith("![")) reader.append(h("img",{src:"/guide-preview.png",alt:"模拟示例中的问题分支和实验"}));
+    else reader.append(h("p",{},plain(line).replace(/^- /,"• ")));
+  }
+  reader.scrollTop=0;
+}
+chapters.onchange=readGuide;
+$("#close-guide").onclick=()=>guide.close();
+$("#read-guide").onclick=async()=>{
+  guide.showModal();
+  if(sections.length) return;
+  try {
+    const md=await api("/api/guide");
+    sections=md.split(/^## /m).slice(1);
+    put(chapters,sections.map(s=>h("option",{},s.split("\n")[0])));
+    readGuide();
+  }catch(e){put(reader,"无法读取指南，请查看源码中的 docs/USER_GUIDE.md");}
+};
+
 const NOTE_TYPES = { idea: "💡 想法", insight: "🎯 收获", todo: "➡️ 下一步", question: "❓ 疑问", note: "📝 笔记" };
 const splitIds = (s) => (s || "").split(/[,，\s]+/).map((x) => x.trim()).filter(Boolean);
 function typeChips(el, initial, onChange) {
@@ -841,7 +910,7 @@ $("#m-cancel").addEventListener("click", closeNoteModal);
 $("#note-modal").addEventListener("click", (e) => { if (e.target.id === "note-modal") closeNoteModal(); });
 $("#m-save").addEventListener("click", async () => { if (await saveNote($("#m-text").value, mType(), splitIds($("#m-about").value), $("#m-msg"))) { $("#m-text").value = ""; closeNoteModal(); refreshNotes(); } });
 $("#m-text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#m-save").click(); if (e.key === "Escape") closeNoteModal(); });
-addEventListener("keydown", (e) => { if (e.key === "n" && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openNoteModal(); } });
+addEventListener("keydown", (e) => { if (!guide.open && e.key === "n" && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openNoteModal(); } });
 
 /* ── experiments ──────────────────────────────── */
 function metricOf(row, scope, k) {

@@ -35,6 +35,7 @@ from ..lit import library, intake
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
 STATIC = Path(__file__).resolve().parent / "static"
+DOCS = Path(__file__).resolve().parents[2] / "docs"
 READABLE_ROOTS = ("experiments", "research", ".research/handoffs")
 MAX_FILE = 2 * 1024 * 1024
 MAX_BODY = 5 * 1024 * 1024
@@ -371,6 +372,10 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     page = (STATIC / "index.html").read_text(encoding="utf-8")
                     page = page.replace('content="__RH_TOKEN__"', 'content="%s"' % (token if writes else ""), 1)
                     self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+                elif path == "/api/guide":
+                    self._json((DOCS / "USER_GUIDE.md").read_text(encoding="utf-8"))
+                elif path == "/guide-preview.png":
+                    self._send(200, (DOCS / "images/inquiry-demo.png").read_bytes(), "image/png")
                 elif path == "/api/brief":
                     to = q.get("to", ["codex"])[0]
                     if to not in ("agy", "codex"):

@@ -481,7 +481,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                     if rep.get("adoption_needed"):
                         print("\n检测到已有内容 → 已生成接管计划 %s（%s）" % (rep["adoption_plan"], rep["adoption_summary"]))
                         print("请人类审阅后执行：rh init --apply-plan（可 rh init --undo-adoption 撤销）")
-                    print("\n下一步：补全 research/project.md，然后 rh gate charter")
+                    if "research/project.md" in rep["created"]:
+                        print("\n下一步：补全 research/project.md，然后 rh gate charter")
+                    else:
+                        print("\n已保留原有课题资料。用 rh next 查看建议，重新打开助手会话以载入更新。")
             return 0
         if cmd in ("next", "handoff"):
             from . import inquiry
