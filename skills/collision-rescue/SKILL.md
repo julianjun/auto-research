@@ -8,6 +8,8 @@ description: Handle an idea collision (a published or arXiv paper looks like our
 > 多数“有人做过了”是错觉：标题像，前提、机制、设定或失败场景不同。
 > 少数是真的撞车——这时越早承认越好。本 Skill 让两种情况都有证据可查。
 
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
+
 ## 1. 先核验，再读原文
 
 ```bash
@@ -48,7 +50,7 @@ python3 "$SKILL_DIR/scripts/coverage_matrix.py" research/ideas/I001_collision.js
 | 🟢 低 | 存在独有主张 | 在论文中正面比较部分重叠的工作，继续推进 |
 
 `--strict` 下任何“没有证据的判断”都会报错：没证据的“已做过”最容易误杀好 Idea。
-请 Astra 只读核对矩阵（`rh call codex --tier codex_critic --purpose review --files research/ideas/I001_collision.md …`），
+请 Astra 只读核对矩阵（`rh handoff codex --about I001 --goal "复核对照矩阵，区分相似和等价"`），
 重点查：有没有把“相近”判成“相同”，或者漏掉了真正等价的工作。
 
 ## 3. 救援路线（按推荐顺序）

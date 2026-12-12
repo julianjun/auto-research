@@ -11,6 +11,14 @@
   人类口头交代的想法与待办用 `rh note add "…" --type todo|idea|insight|question` 记下，不要只留在对话里。
 - 人类可读输出（报告、记录、总结）默认用中文；代码、命令、标识符用英文。
 
+### 先分清人类要建议、交接还是执行
+
+- 问“下一步、你怎么看、还有什么值得问”时，先读 `rh next`、`rh why tree` 和关联证据。给 1–3 个选项，说清为什么、相反预测、最小检验、预算、停止条件与推荐。只建议，不改研究状态、不启动实验或模型。
+- 请你出主意给另一个助手时，默认 `rh handoff agy|codex --goal "…" --about Q001` 起草可复制的完整提示词，由人传递。双方角色可换。只有人明确要求直接调用才用 `rh call`。没有收到独立意见就标明未交叉审查。
+- 首次摸底用 `web-research`。由本地 Agent 把猜测改成中性问题，按领域版图、同协议不限模型、邻近任务、通用问题写四条具体检索线。只让网页端查原文、惯例、反证和缺口，勿导出笔记或预设原因。新 survey 先供人筛选。
+- 发现异常、意外成功、评测矛盾或值得直测的惯例时，先找匹配反例。候选用 `rh why new`，写清来源、预期、观察、两个可区分解释、成本与对照。等人选定才深化为 H。后续用 `--parent Q001 --from EXP-001` 保留分支和反证。研究阶段是提示，允许不同入口。
+- 记录时设置 `RH_AGENT` 为本轮实际执行角色。实验复盘将 `--observed` 的观测、`--attribution` 的推断、结论和下一问分开。不得以命令成功代替科学支持。
+
 ## 1. 五档角色边界与双向调度（既可 Agy 计划→Codex 执行，也可 Codex 计划→Agy 执行）
 | 档位 | CLI · 模型角色 | 你负责 | 你不做 |
 |---|---|---|---|
@@ -27,7 +35,7 @@
 ## 2. 目录边界（东西放哪里）
 - `baselines/<name>/`：外部 Baseline 代码，**只读**；必要的工程适配写成补丁并在 `research/baselines/<name>/config_alignment.md` 登记，由人类确认。
 - `src/` 方法代码；`configs/` 声明式配置；`scripts/` 训练/评测/诊断入口；`experiments/` 只由 `rh exp` 写入。
-- `research/`：研究记忆（任务、现象 OBS、假设 H、Idea I、决策 D、文献 L、方法设计）。用 `rh obs|hyp|idea|decide|task` 命令创建，不要手造编号。
+- `research/`：研究记忆（任务、现象 OBS、追问 Q、假设 H、Idea I、决策 D、文献 L、方法设计）。用 `rh obs|why|hyp|idea|decide|task` 命令创建，不要手造编号。
 - 临时脚本与草稿一律放 `scratch/`（不入库）。**禁止在仓库根目录新建文件**；文件名用小写短横线，避免超长命名。
 
 ## 3. 绝对禁止
@@ -62,7 +70,7 @@ Idea 的 PURSUE/ABANDON；大方向 Pivot；单次预计 > 1 天 GPU 的实验�
 原始数据（尤其医学数据）不得上传到任何网页服务。会改变结论的歧义 → `rh decide new` 给选项，不要默默替人选。
 
 ## 8. 文献：网页 GPT、API 检索、顶会资产库
-- 广泛阅读交给网页版 GPT：`rh web build` 生成任务包 → 人类送去并带回 → `rh web ingest` 核验入库（`web-research` Skill）。
+- 广泛阅读交给网页版 GPT：`rh web build` 生成任务包 → 人类送去并带回 → `rh web ingest` 核验书目，首轮待人选择（`web-research` Skill）。
 - 跨领域借鉴先查顶会荣誉论文资产库：`rh atlas transfer|search|gaps`（`venue-atlas` Skill）；只存元数据与摘要，不下载 PDF、不把整库读进上下文。
 - 任何来源的论文，未经核验（`unverified`）不得引用；已准入的提取档案记录实际阅读深度和章节、表号、代码依据；关键机制的证据缺口用 `rh lit deepen` 补齐。
 

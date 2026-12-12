@@ -8,6 +8,8 @@ description: Choose 2–3 strong, reproducible baselines for the project task an
 > 何恺明组的习惯：新方向先花大量时间把最强的方法复现到位；复现不出原文数字的设定宁可放弃。
 > 弱 Baseline 上的“提升”和在弱 Baseline 上诊断出的“痛点”，都会在审稿时塌掉。
 
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
+
 ## 1. 列候选（不少于 5 个，再收敛到 2–3 个）
 
 ```bash
@@ -35,8 +37,7 @@ rh lit search --route same-track -q "<任务> benchmark" -q "<数据集> leaderb
 代码健康度请 Astra 只读评估（不用下载到 baselines/ 之前就能看 README/issue 的，也可由人类提供链接）：
 
 ```bash
-rh call codex --tier codex_critic --purpose review --files research/baselines/SCOUT.md \
-  --prompt "逐个评估候选 Baseline 的代码健康度与协议可对齐性；指出哪些论文数字可能依赖额外技巧（TTA、集成、额外数据）"
+rh handoff codex --goal "查阅 research/baselines/SCOUT.md。逐个评估候选 Baseline 的代码健康度与协议可对齐性；指出哪些论文数字可能依赖额外技巧（TTA、集成、额外数据）"
 ```
 
 ## 3. 推荐与人类拍板

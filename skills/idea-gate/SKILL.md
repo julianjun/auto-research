@@ -8,9 +8,11 @@ description: Turn supported hypotheses into 1–3 grounded ideas and judge them 
 > 防两种失败：**华而不实**（术语漂亮、没有被打破的前提、换个数据集就失效）
 > 与**平庸无力**（A+B 缝合、“首次将 X 用于 Y”、增益可被调参解释）。
 
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
+
 ## 0. 入口条件
 
-- 有 `systematic` 的 OBS 和至少一个 `supported` 的 H（`rh status` 显示前四阶段）；
+- 来源可以是失败、意外成功、违反惯例、测量问题或数据边界。须有已复查的 OBS 或 EXP。声称系统性失效时才要求多个强基线。
   只有 OBS 没有 supported H 的 Idea 可以登记，但只能判 PROBE/REFINE，不能 PURSUE。
 - 三路文献检索已做（`lit-scout`）；相关论文已做成方法卡（`method-cards`）。
 
@@ -19,9 +21,7 @@ description: Turn supported hypotheses into 1–3 grounded ideas and judge them 
 ## 1. Carbon 提出 1–3 个 Idea（不是 10 个）
 
 ```bash
-rh call agy --tier agy_brain --purpose consult \
-  --files research/observations research/hypotheses research/lit/cards.json \
-  --prompt "基于 supported 的假设提出 1–3 个 Idea。每个必须写：痛点(OBS)、被打破的前提、核心机制(≤3句)、去术语化抽象、为什么直接套用现有方法必然失效、可迁移洞察、最近工作(CARD)、最可能失败的3个原因及最便宜的证伪实验"
+rh handoff agy --goal "查阅 research/observations research/hypotheses research/lit/cards.json。基于 supported 的假设提出 1–3 个 Idea。每个必须写：痛点(OBS)、被打破的前提、核心机制(≤3句)、去术语化抽象、为什么直接套用现有方法必然失效、可迁移洞察、最近工作(CARD)、最可能失败的3个原因及最便宜的证伪实验"
 ```
 
 逐个登记（字段与门禁一一对应）：
@@ -56,9 +56,7 @@ rh web build --mode novelty --topic "尺度感知的高分辨率旁路" --idea I
 ## 3. Astra 按固定量表审稿（只读）
 
 ```bash
-rh call codex --tier codex_critic --purpose review \
-  --files research/ideas/I001-*.md research/observations research/hypotheses research/lit \
-  --prompt-file "$SKILL_DIR/references/review_rubric.md"
+rh handoff codex --about I001 --goal "依据 idea-gate 的 review_rubric.md 独立审阅 I001，列证据和待测分歧"
 ```
 
 `$SKILL_DIR` 指本 SKILL.md 所在目录。量表见 `references/review_rubric.md`；
@@ -88,10 +86,11 @@ rh idea set I001 --verdict PURSUE --status pursuing --add reviews=<handoff-id> -
 rh gate idea I001
 ```
 
-ABANDON 时：`rh idea set I001 --verdict ABANDON --status abandoned --field equivalent_work="<标题, 会议 年>"`。
+PURSUE 需要已成功且复盘为 supports 的关联实验。PURSUE 和 ABANDON 都要有相关 D 中完全匹配的最近一次人类选项和批准日志。
+ABANDON 用 `equivalent_work` 写本课题完整或部分保留档中的真实标题、DOI 或卡号，带发表信息和原文定位。人类逐项核对等价性。弱证据或预算不足可先 parked。
 被放弃的 Idea 保留在记录里——它们说明了你排除过什么。
 
-## 让 Idea 更“令人兴奋”的三个检验
+## 五个检验
 
 1. **一句话测试**：能否一句话说清“大家都以为 A，其实在 B 情况下不成立，所以 C”？
 2. **迁移测试**：洞察能否迁到另一个任务/模态？只能用在一个数据集上的技巧，难有影响力。
@@ -103,6 +102,6 @@ ABANDON 时：`rh idea set I001 --verdict ABANDON --status abandoned --field equ
 
 ## 完成标准
 
-- [ ] 每个 Idea 都有 Astra 审稿 handoff 和人类决策 D
-- [ ] 至少一个 Idea 判 PURSUE，且 `rh gate idea I00x` 通过
+- [ ] 记录实际收到的审阅意见和人类决定。暂时没有合格候选也是有效结果，不强求 PURSUE。
+- [ ] 决定推进的 Idea 已通过 `rh gate idea I00x`
 - [ ] 判 ABANDON 的都写了 `equivalent_work`，且该工作经 `rh lit verify` 核验

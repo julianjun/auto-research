@@ -8,12 +8,14 @@ description: Test hypotheses with the cheapest falsifiable probes and log each r
 > 实验是唯一的裁判。一轮探针的价值不在于“成功”，而在于它让下一轮猜想更准。
 > 每轮固定四步：**假设 → 观察 → 归因 → 下一轮猜想**，并且全部落在账本里。
 
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
+
 ## 0. 开始前
 
 - 选一个 `open` 的假设：`rh hyp list --status open`；`rh trail H003` 看它从哪个 OBS 来。
 - 判据必须**先写死**（`criteria_support` / `criteria_refute`）。没有就先补：
   `rh hyp set H003 --field criteria_support="…" --field criteria_refute="…"`
-- 知道噪声水平：同配置不同 seed 的波动（来自 baseline 复现）。效应小于噪声的探针结论无效。
+- 先写出预算与退出条件、负对照、实用等效范围、独立样本单位和误差方向。用重复种子或区间估计噪声。区间过宽就报不确定，阴性结果不自动证明相反机制。
 
 ## 1. 选最便宜的探针（成本从低到高）
 
@@ -34,13 +36,12 @@ Oracle 上界尤其重要：**如果“完美解决 X”都只带来很小提升
 Carbon 起草 Spec（锁定数据、划分、指标、seed、对照实验），Astra 只读检查判据是否真的能区分候选解释：
 
 ```bash
-rh call agy --tier agy_brain --purpose plan --files research/hypotheses/H003-*.md \
-  --prompt "为 H003 设计最便宜的探针：写出对照组、唯一改动、指标、判据、预计成本；给出两种结果各意味着什么"
+rh handoff agy --goal "查阅 research/hypotheses/H003-*.md。为 H003 设计最便宜的探针：写出对照组、唯一改动、指标、判据、预计成本；给出两种结果各意味着什么"
 rh task new --title "H003 探针：病灶区 2× 分辨率推理" --owner codex_coder \
   --write-scope "scripts/probes/,configs/probes/" --related H003 \
   --accept "以 rh exp --kind probe --hypothesis H003 --compare-to EXP-006 登记并运行"
 rh task approve T004            # 人类在终端执行
-rh call codex --tier codex_coder --task T004 --write --purpose implement --prompt-file research/tasks/T004-*.md
+rh handoff codex --task T004 --about H003 --goal "依据已批准的 T004 实现最小探针，报告验证结果"
 ```
 
 ## 3. 运行并复盘（必须在同一天 close）
@@ -71,6 +72,14 @@ rh hyp set H003 --status supported --add probes=EXP-011 \
 | 意外发现 | 新现象比原假设更有意思时，记 OBS，与人类商量是否 Pivot |
 
 新假设用 `rh hyp new … --motivated-by H003,EXP-011` 串起来，证据链不断。
+
+## 追问的下一轮
+
+每轮先回看支持与推翻条件，复盘分别传 `--observed`、`--attribution`、`--conclusion`、`--next`。失败退出没有给科学假设反证。结果不能区分时说明是精度不足、干预无效还是两种解释本就给出同一预测。比较最简单的解释、最强替代解释和能推翻两者的反例。保留无效或相反的记录。
+
+- 能回答的部分用 `rh why set Q001 --status answered --field "answer=依据 EXP-011，结论及边界" --log "仍不能排除什么"`。一个 H 被推翻不代表 Q 已回答。
+- 用 `rh why new --parent Q001 --from EXP-011 …` 写有新证据的下一问，提出后等人选。支持时改变环境测适用边界，反驳时查看新的负例，意外成功时反查必要条件。
+- 需要回头走旧分支时，读 `rh why tree` 和关联人类笔记，记录是什么新证据改变了优先级。不要把有利结果自动升级为 Idea。
 
 ## 5. 分歧交给实验裁决
 

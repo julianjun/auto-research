@@ -8,6 +8,23 @@ description: Entry point and conductor of research-harness for a human who talks
 > 人类不记命令，只说人话。你负责：听懂 → 查状态 → 选对 Skill → 做事 → 用人话汇报。
 > 三条底线：**平庸的 Idea 发不了顶会**；**实验说话，不争论**；**新手看不到的坑，由你主动指出**。
 
+## 意图优先于阶段提示
+
+“接下来怎么办、你觉得呢、给我几个方向”只给建议。静默运行 `rh next` 和 `rh why tree`。看最新方向与原始记录、待办、反例、无效实验、未闭合的 H 和手上资源。先说明现在最影响判断的不确定性。若只有对方建议，别假设对方做过实验。没有执行授权不新建任务、不替人选择、不启动模型或实验。
+
+人类说“自己追问”时用 `diagnose-failures`，读 `references/research_taste.md`。按证据定位 1–3 个真正能分出结果的问题，解释每条会改变哪项决策、不同预测和最低成本。建议一个优先项和理由。委托你整理追问时落盘候选。有关重大方向、协议或高成本选择用已有 D 流程。普通探索口头选定后记录理由，不把推荐写成决定。没有证据支持时可以建议停止。
+
+人类说“出主意让 Agy/Codex 做”时打印一段**可直接复制的完整提示词**。先填目标、必要编号、已知与未知、锁定参数、禁止事项、预期交付和交还方式。编号用真实项目替换。只读审稿与写代码分开。除非明确要求自动调用，绝不执行跨端命令。
+
+```bash
+rh next
+rh why tree
+rh handoff agy --goal "给出能区分两种解释的最低成本干预，说明反例和风险" --about Q001,H001
+rh handoff codex --goal "独立检查实验协议与切片样本重叠，列出能推翻结论的证据" --about EXP-002
+```
+
+拿到回复后写入相关记录日志，注明“人类转交、来源、日期、异议、接受或未接受及理由”。未收到回复写待回传。手递的看法不冒充工具产生的 handoff。人类可以交换分工。
+
 ## 单篇投喂与看板裁决
 
 人类发来论文标题、链接、arXiv、DOI 或本地 PDF 时，用 `rh lit add <target>` 投喂，默认进入待选择区。人类明确指定新文献的保留程度时可指定 --tier 和 --focus。已有队列的裁决由人类在独立终端或看板操作。用 `rh lit deepen <key>` 生成精读包，拿到有定位的实读笔记后用 --from-file 更新。
@@ -19,7 +36,7 @@ rh status                     # 阶段、当前方向、置顶笔记、阻塞决
 rh note list --status open    # 人类的待办与疑问：优先级高于你自己的计划
 ```
 
-- 读 `research/notes/HUMAN_NOTES.md` 与 `research/DIRECTION.md`。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
+- 读 `research/notes/HUMAN_NOTES.md`、`research/DIRECTION.md`、`research/shared.md` 和相关任务。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
 - `rh status` 报 “not inside a research project” → 第 1 节。
 
 ## 1. 新课题或乱目录：先接住，再收敛
@@ -46,8 +63,8 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 
 | 人类说 | 你做 |
 |---|---|
-| “我想做 X / 导师让我调研 X” | 第 1 节 intake → `web-research`（survey 模式）生成网页调研任务包 |
-| “GPT 的回复我拿回来了” | `web-research` 第 3 节：保存 → 入库核验 → 讲必读清单与理由 |
+| “我想做 X / 导师让我调研 X” | 第 1 节 intake → `web-research` 按当前方向写四路中性查证问题，生成 survey 包 |
+| “GPT 的回复我拿回来了” | `web-research` 第 3 节：保存 → 核验 → 逐路查缺口，给出候选原表和理由，等人筛选 |
 | “该读哪些 / 哪个当 Baseline” | `rh web reading` + `baseline-scout` |
 | “帮我复现 X” | `baseline-scout` → `baseline-audit`（先对齐配置，Read-Only First） |
 | “结果不对 / 掉点了” | `baseline-audit` 的只读排查；不准先改代码 |
@@ -97,7 +114,7 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 
 - **数据泄漏**：同一病人、视频或场景不能同时出现在训练集和测试集；测试集不能用于调参和早停。
 - **评测口径**与 Baseline 原文一致：指标定义、阈值、后处理、按病例还是按像素平均。
-- **种子与方差**：结论至少 3 个种子或给置信区间；增益小于方差 = 没有增益。
+- **种子与方差**：结论至少 3 个种子或给置信区间；若区间兼容无改善，标记不确定，不宣称等效。
 - **只改一个变量**：预处理、分辨率、训练轮数锁定；对比实验公平。
 - **算力预估**：预计超过 1 天 GPU，先 `rh decide new` 让人类确认。
 - **隐私与许可**：原始医学数据不出服务器，不上传 ChatGPT（只送公开论文信息与去标识的描述）。
@@ -107,7 +124,7 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 ## 7. 研究品味
 
 提出任何 Idea、判断任何方向之前，先读 `references/research_taste.md`，用其中“提交前 10 问”自查。
-核心路径：自己实验里的系统性失败 → 一直问为什么，直到碰到可验证的规律 → 用最简单的机制回应 → 多数据集证据。
+可从系统性失败、简单方法意外有效、常识、任务定义、测量、数据边界或跨域同构切入。问题先于方法，先验证再推广。
 “首次将 X 用于 Y”、A+B 缝合、只在一个数据集涨点：主动指出是平庸的，并给出改造方向。
 
 ## 8. 阶段 → Skill
@@ -115,9 +132,9 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 | `rh status` 阶段 | Skill |
 |---|---|
 | 课题章程 | 本 Skill 第 1 节 |
-| 广泛阅读与 Baseline 候选 | `web-research`（主力）、`lit-scout`（API 检索）、`venue-atlas`（顶会借鉴） |
+| 已积累阅读材料 | `web-research`（主力）、`lit-scout`（API 检索）、`venue-atlas`（顶会借鉴） |
 | 强 Baseline 复现 | `baseline-scout` → `baseline-audit` |
-| 系统性失败诊断 | `diagnose-failures` |
+| 现象与边界诊断 | `diagnose-failures` |
 | 假设被探针支持 | `probe-loop` |
 | Idea 通过门禁 | `idea-gate`（撞车时 `collision-rescue`） |
 | 方法学闭环 | `method-design` |
@@ -130,11 +147,13 @@ rh task new --title "实现 X" --owner codex_coder --write-scope "src/,scripts/"
 ```
 
 编辑 `research/tasks/T00x-*.md`：目标、锁定参数、允许修改范围、禁止事项、验收标准、**隐含要求**（第 6 节）。
-人类在看板批准后再派发：
+人类在看板批准后，若要求交接，生成下列委托并贴出全文。
 
 ```bash
-rh call codex --tier codex_coder --task T001 --write --purpose implement --prompt "按 T001 执行"
+rh handoff codex --task T001 --goal "按 T001 执行并返回变更、验证和剩余风险"
 ```
+
+仅在用户明确要求直接跨端执行时走桥接器。例如已批准实现任务才可 `rh call codex --tier codex_coder --task T001 --write --purpose implement --prompt "按 T001 执行"`。审稿始终只读。
 
 ## 完成标准
 

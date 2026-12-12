@@ -3,11 +3,11 @@ name: diagnose-failures
 description: Find systematic failure modes of reproduced strong baselines by per-sample slicing (bootstrap CIs, multi-baseline agreement, worst-case overlap), visual review of bad cases, and interrogation of the implicit assumptions behind them. Use after at least one baseline passes `rh gate baseline`, when asked "where does the baseline fail / what is the pain point", or before proposing any idea. Produces OBS records (systematic only when ≥2 baselines fail the same way) and assumption-challenging hypotheses.
 ---
 
-# diagnose-failures：痛点不是想出来的，是从强 Baseline 的失败里挖出来的
+# diagnose-failures · 找到值得追问的差异
 
-> 好 Idea 的起点通常是一个具体而反常的观察：ResNet 起于“更深的普通网络连训练误差都更高”，
-> Focal Loss 起于“单阶段检测器训练时被海量简单负样本淹没”，暗通道先验起于对大量无雾图像的统计。
-> 本 Skill 的目标：用数据说出**“现有强方法在哪类样本上、为什么系统性地失败”**。
+人类问“自己再往下问、为什么、有哪些反常现象、怎么找坏例子”也用本技能。未做实验可从一条 N 笔记或 WR 已保留的惯例提出待测问题，先跳到第 5 节。没有观察就写“待测”，不要默认失败。只有在做模型对比时才检查复现门槛。
+
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
 
 ## 0. 前置
 
@@ -58,7 +58,15 @@ python3 "$SKILL_DIR/scripts/slice_report.py" \
 同一个指标至少换一种口径复核（例如 Dice 与 HD95/检出率），**排除指标本身的伪影**：
 极小目标上 Dice 天然不稳定，“小目标 Dice 低”可能部分是指标问题，而不全是方法问题。
 
-## 3. 看图（不可省略）
+## 3. 从对照样本走到最小解释
+
+1. 先看数据泄漏、近重复、标签映射、缺失率、预处理及指标分母。按患者、场景或视频等独立单位分析。相同病例多张图先按独立单位汇总，或另做分组重采样。锁住测试集，用验证或探索集找规律。
+2. 总体差异按“构成差异 / 同条件内差异”拆开。报告每格样本量、绝对差、相对风险和区间中适用的量。先单因素，再固定类别或采集条件做匹配对照，寻找总体与分组方向相反的情形。小格和事后多重比较只产生线索。
+3. 看脚本返回的 `warnings`、`review.shared`、`review.disagreement`、`review.controls`。这是本地复查清单。尾部并列不强拆，低分不自动等于预测错误。对二元指标用错误集合和类条件混淆率。共同输入、同源骨干、同一标签和同一评价器都可能产生共同失败。
+4. 先盲看随机锚点，再对照共同失败、模型间胜负反转、同条件成功、临界和反常好例。逐例记匿名编号、真值可信度、形态、可能混杂和一条反例。看图结论要回到全量统计。非视觉任务并排看输入、真值、输出和误差轨迹。
+5. 若仍有异常，按输入 → 中间表征 → 输出 → 评价逐段替换或冻结，先找首次分叉的位置。训练问题比较早中晚轨迹。梯度或注意力可定位线索，不直接证明因果。不要一次改多个条件。
+
+### 逐例核对
 
 - 对每个候选切片，取 5–10 个最差样本、2–3 个最好样本，**并排**看图像/标签/各 Baseline 预测。
 - 登记图和坏例：`rh exp metrics EXP-006 --figure research/diagnosis/fig_small.png --badcase case_017`。
@@ -66,8 +74,7 @@ python3 "$SKILL_DIR/scripts/slice_report.py" \
 - 请 Carbon 一起看（只读）：
 
 ```bash
-rh call agy --tier agy_brain --purpose diagnose --files research/diagnosis/slices_dice.md \
-  --prompt "根据切片报告与坏例描述，列出失败形态与 3 个候选解释；每个解释给出一个不训练就能检验的统计量"
+rh handoff agy --goal "查阅 research/diagnosis/slices_dice.md。根据切片报告与坏例描述，列出失败形态与 3 个候选解释；每个解释给出一个不训练就能检验的统计量"
 ```
 
 ## 4. 登记现象 OBS
@@ -83,31 +90,39 @@ rh obs new --title "<2ml 病灶上 Dice 系统性偏低" --baselines nnunet,swin
 - `--systematic` 只在 ≥2 个 Baseline 同向失效时使用（`rh status` 的“诊断”阶段以此为准）。
 - 单个 Baseline 的失败也记 OBS，但不加 `--systematic`。
 
-## 5. 追问隐含假设 → 可检验的假设 H
+## 5. 人类和 AI 一起追问
 
-对每个系统性 OBS，按 `references/assumption_interrogation.md` 追问：
-**现有方法默认了什么，而这个假设在失败切片上不成立？** 然后把它写成可证伪的假设：
+只要建议时在对话里展示。要求整理候选时，用 `rh why new`，优先从已有证据中找 1–3 条能改变判断的问题。先读 `rh why tree` 避免重复。按情形选择 anomaly（分歧）、practice（惯例）、success（意外成功）、boundary（边界）、measurement（评测）、transfer（类比）、curiosity（人类疑问）。`--from` 接受已有 N、WR、OBS、H、EXP、Q、I 等编号，用逗号分隔。文献注明文章和原文位置。每个问题能否给出不同预测，比问了多少层更重要。
+
+示例仅演示格式，编号、现象、预算一律替换。预期来自哪条依据、原表或谁的直觉要说清楚。
 
 ```bash
-rh hyp new --title "下采样导致 <2ml 病灶在瓶颈层特征中消失" --motivated-by OBS-002 \
-  --assumption "编码器多次 stride-2 下采样后，小结构仍有足够的有效感受野与响应" \
-  --stat "各层特征图中病灶区域响应能量 / 背景能量，按病灶体积分组" \
-  --support "<2ml 组在第 3 层后比值降至背景水平" --refute "各体积组比值无显著差异"
+rh why new --title "为何远帧增多时快速目标反而更难追踪？" --from OBS-002 --route anomaly \
+  --expected "按运动连续性，历史上下文有助定位" --observed "验证集快速组加帧后误差增大，见 OBS-002" \
+  --explain "过时信息干扰当前预测" --rival "输入长度改变了归一化" \
+  --test "帧数不变，替换远帧为匹配近帧。前者预期快速组改善，后者预期不变。慢速组作对照" --cost "离线推理约 15 分钟"
+rh why tree
 ```
 
-判据先写死，再做实验（`probe-loop` 负责验证）。一级假设被支持后继续追问下一级“为什么”，
-直到碰到一个可统计验证的规律（见参考文件里的“一直问为什么”阶梯）；停在第一级的解释通常只能做出平庸的方法。
+给研究者说明“为什么先查它、什么结果会让我们停”。有多条可选时可用 `rh decide new --title "先追哪条" --option Q001 --option Q002 --option 暂缓 --related Q001,Q002 --no-blocking`。普通选择允许人类口头确认，重大决策另走正式 D 流程。选定后记录依据，其他问题保留。下面仅在确有相应选择后使用。
+
+```bash
+rh why set Q001 --status exploring --log "记录选择来源和理由"
+rh hyp new --title "过时的历史信息使快速组定位偏移" --motivated-by Q001,OBS-002 \
+  --stat "快速与慢速组配对误差变化之差" --support "预定义置信区间超过实用阈值" --refute "区间落入预定义等效带"
+```
+
+跑之前把实用阈值、误差方向与不确定区域写具体，做不到就先查噪声量级。移交 `probe-loop`。
 
 ## 6. Astra 审诊断（防假痛点）
 
 ```bash
-rh call codex --tier codex_critic --purpose review --files research/diagnosis/slices_dice.md research/observations \
-  --prompt "审查这些 OBS 是否可能是配置漂移、评测口径、数据泄漏或指标伪影造成的假痛点；按 fatal/major/minor 列出"
+rh handoff codex --goal "查阅 research/diagnosis/slices_dice.md research/observations。审查这些 OBS 是否可能是配置漂移、评测口径、数据泄漏或指标伪影造成的假痛点；按 fatal/major/minor 列出"
 ```
 
 ## 完成标准
 
 - [ ] 逐样本结果与切片报告在 `research/diagnosis/`，导出实验已 `rh exp close`
-- [ ] 至少一个 `systematic` 的 OBS，且已人工看图确认、经 Astra 审查
-- [ ] 每个系统性 OBS 至少对应一个带判据的假设 H → 进入 `probe-loop`
-- [ ] 若没有系统性失败：如实记录（这本身是信息），回到 `slicing_guide` 增加属性，或与人类讨论换问题
+- [ ] 候选有证据编号、可复核的正反例、不同预测和成本。只有一个基线的现象也保留，不标系统性。
+- [ ] 未发现异常时如实报告探索范围和检测能力。不要反复切分直到偶然显著。
+- [ ] 分开说明已核实、候选和尚待审阅。等待人类选定要验证的分支。

@@ -8,6 +8,8 @@ description: Reproduce a chosen baseline faithfully and prove it with a config a
 > 配置漂移会制造**假痛点**：分辨率、归一化、评测口径差一点，你“诊断”出的失败模式就只是你自己的 bug。
 > 因此本 Skill 的产物不是一个数字，而是一张**三列对齐表**：论文声明 / 官方代码默认 / 我们实际生效。
 
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
+
 ## 0. 前置
 
 - 主 Baseline 已由人类决策选定（`baseline-scout`）；代码在 `baselines/<name>/`，**只读**。
@@ -16,8 +18,7 @@ description: Reproduce a chosen baseline faithfully and prove it with a config a
 ## 1. 只读审计（Astra，先不改任何代码）
 
 ```bash
-rh call codex --tier codex_critic --purpose audit --files baselines/<name> research/project.md \
-  --prompt "读论文实现细节与官方代码，按 references/alignment_checklist.md 逐项填写：论文声明 / 官方代码默认 / 我们计划生效；标出论文与代码不一致之处"
+rh handoff codex --goal "查阅 baselines/<name> research/project.md。读论文实现细节与官方代码，按 references/alignment_checklist.md 逐项填写：论文声明 / 官方代码默认 / 我们计划生效；标出论文与代码不一致之处"
 ```
 
 把结果整理成 `research/baselines/<name>/config_alignment.md`（模板见 `references/config_alignment_template.md`）。

@@ -8,6 +8,8 @@ description: Grow a method module by module from a PURSUE idea — each module t
 > 缝合怪的特征：模块平铺、每个都“有帮助”、却说不清它们之间的因果。
 > 递进式生长：**最小模块解决主痛点 → 跑实验 → 诊断它暴露的新短板 → 下一个模块只针对这个短板**。
 
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
+
 ## 0. 入口
 
 - `rh gate idea I00x` 通过且 verdict=PURSUE（人类拍板）。
@@ -18,8 +20,7 @@ description: Grow a method module by module from a PURSUE idea — each module t
 只实现 Idea 的核心机制，不加任何“顺手的改进”。Carbon 写 Spec，Sol 实现，Astra 只读审查 Spec：
 
 ```bash
-rh call agy --tier agy_brain --purpose plan --files research/ideas/I001-*.md research/baselines \
-  --prompt "为 I001 的核心机制写最小实现 Spec：在哪个 Baseline 上改、改哪里、锁定哪些配置、预期哪个切片改善多少"
+rh handoff agy --goal "查阅 research/ideas/I001-*.md research/baselines。为 I001 的核心机制写最小实现 Spec：在哪个 Baseline 上改、改哪里、锁定哪些配置、预期哪个切片改善多少"
 rh task new --title "M1 ScaleBypass 最小实现" --owner codex_coder --write-scope "src/,configs/method/" \
   --related I001,OBS-002 --accept "在 nnunet 对齐配置上只增加 M1；以 rh exp --kind main 登记"
 rh task approve T006   # 人类
@@ -82,8 +83,7 @@ reviews: []
 ## 7. Astra 审稿 → 门禁
 
 ```bash
-rh call codex --tier codex_critic --purpose review --files research/method research/ideas/I001-*.md \
-  --prompt "按审稿人视角审查方法：每个模块是否对应已证实的短板、是否有更简单的替代、消融能否证明机制、增益能否被容量/调参解释"
+rh handoff codex --goal "查阅 research/method research/ideas/I001-*.md。按审稿人视角审查方法：每个模块是否对应已证实的短板、是否有更简单的替代、消融能否证明机制、增益能否被容量/调参解释"
 ```
 
 把 handoff id 写进 `reviews`，处理 fatal/major 意见后：

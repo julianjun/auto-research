@@ -8,6 +8,8 @@ description: Register, run, compare and close experiments with the research-harn
 > 郭必扬的教训：每次实验前想清楚“要验证什么”，结束后马上记录“印证了什么”。
 > 账本把这条变成硬约束：`--purpose` 必填，跑完不 `close` 会形成“复盘债”并在看板置顶。
 
+需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
+
 ## 1. 登记（先写目的，再写命令）
 
 ```bash
@@ -59,10 +61,17 @@ rh exp compare EXP-007 EXP-012   # 先列“生效参数”差异，再列指标
 ```
 
 复现不上 / 掉点时按 Read-Only First：先让 Astra 只读排查
-`rh call codex --tier codex_critic --purpose debug --files experiments/EXP-007-*/meta.json experiments/EXP-012-*/meta.json --prompt "列出配置与假设差异清单"`，
+`rh handoff codex --about EXP-007,EXP-012 --goal "列出配置与假设差异清单"`，
 **不要**边猜边改代码。
 
-## 5. 复盘（结束 48h 内必须做）
+## 5. 复盘（结束后及时记录）
+
+把观察、归因、结论、下一步分开。执行状态与科学判定独立，失败进程优先记录故障。不要从命令退出码推断机制成立。更新复盘保留历史版本。关联追问时从 Q 经 `rh hyp new --motivated-by Q001` 到实验的 `--hypothesis H001`。
+
+```bash
+rh exp close EXP-012 --verdict inconclusive --observed "实测与对照的区间重叠，见切片表" \
+  --attribution "小组样本不足，尚不能排除来源构成差异" --conclusion "当前不能区分两个解释" --next "先查配对样本数"
+```
 
 ```bash
 rh exp close EXP-012 --verdict supports|refutes|inconclusive|n/a \
