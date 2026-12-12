@@ -97,12 +97,13 @@ class Views:
                               "title": d.get("question") or d.get("title"), "options": as_list(d.get("options")),
                               "recommendation": d.get("recommendation"), "path": d.get("_path"),
                               "action": "在下方选择选项拍板，或终端 rh decide resolve %s --option …" % d["id"]})
-        inbox = library.hub(self.project)["inbox"]
+        hub = library.hub(self.project)
+        inbox = hub["inbox"]
         if inbox:
             solid = sum(r["badge"]=="solid_venue" for r in inbox)
             warn = sum(r["badge"]=="warn_low_rep" for r in inbox)
             attention.append(dict(kind="lit_triage",level="warning",id="INBOX",
-                title="有 %d 篇文献等你点选（合格会议/期刊 %d 篇，水刊预警 %d 篇）" % (len(inbox),solid,warn),
+                title="有 %d 篇文献等你点选（合格会议/期刊 %d 篇，需细查出处 %d 篇）" % (len(inbox),solid,warn),
                 action="打开文献待选择区，选择保留深度或丢弃"))
         for w in webresearch.list_packets(self.project):
             if w.get("status") == "ready":
@@ -123,8 +124,8 @@ class Views:
         for h in handoffs:
             if h.get("scope_violations"):
                 attention.append({"kind": "violation", "level": "critical", "id": h["id"],
-                                  "title": "%s 越界改动：%s" % (h.get("tier"), ", ".join(h["scope_violations"][:5])),
-                                  "action": "git diff 检查；必要时 git checkout -- <文件>"})
+                                  "title": "%s 交接期间，范围外文件有变化：%s" % (h.get("tier"), ", ".join(h["scope_violations"][:5])),
+                                  "action": "快照包含同时工作的会话，需结合交接记录核对来源。"})
         for e in exps:
             if e.get("pid_state") == "probably-lost":
                 attention.append({"kind": "lost", "level": "serious", "id": e["id"], "title": e.get("title"),
@@ -139,7 +140,11 @@ class Views:
         for e in exps:
             by_status[e.get("status", "?")] = by_status.get(e.get("status", "?"), 0) + 1
         pm = self._project_meta()
-        return {"advice": inquiry.suggest(self.project, st), "questions": st["questions"],
+        recent = [e for e in timeline.events(self.project, 120) if e["kind"] in
+                  ("exp", "why", "decision", "obs", "hyp", "idea", "direction", "note")][:5]
+        return {"recent": recent, "n_inbox": len(inbox),
+                "n_papers": sum(len(v) for v in hub["library"].values()),
+                "advice": inquiry.suggest(self.project, st), "questions": st["questions"],
                 "version": __version__, "project": str(self.project), "title": st["title"],
                 "meta": {k: pm.get(k) for k in ("task", "domain", "target_venues", "research_questions", "metrics", "datasets",
                                                 "stage_mode", "current_direction", "rough_idea", "interests",
@@ -160,13 +165,16 @@ class Views:
             for k in (m.get("overall") or {}):
                 if k not in metrics:
                     metrics.append(k)
-            for s in (m.get("slices") or {}):
+            for s, vals in (m.get("slices") or {}).items():
+                for k in vals or {}:
+                    if k not in metrics:
+                        metrics.append(k)
                 if s not in slices:
                     slices.append(s)
             concl = e.get("conclusion") if isinstance(e.get("conclusion"), dict) else {}
             row = {k: e.get(k) for k in ("id", "title", "kind", "status", "hypothesis", "baseline", "compare_to",
                                          "created", "started", "ended", "owner", "tags", "pid_state", "purpose",
-                                         "legacy_path")}
+                                         "legacy_path", "dataset", "params")}
             row.update({"metrics": m, "verdict": concl.get("verdict"), "conclusion_text": concl.get("text")})
             rows.append(row)
         return {"metrics": metrics, "slices": slices,
@@ -243,7 +251,7 @@ class Views:
             return f.read_text(encoding="utf-8", errors="replace") if f.is_file() else ""
 
         return {"meta": meta, "dir": str(pd.relative_to(self.project)), "readme": txt("README.md"),
-                "prompt": txt("PROMPT.md"), "full": txt("FULL_PROMPT.md"), "reply": txt("reply.md")[:200000],
+                "prompt": txt("PROMPT.md"), "full": txt("FULL_PROMPT.md"), "reply": txt("reply.md"),
                 "suspects": txt("SUSPECTS.md")}
 
     def atlas(self) -> Dict[str, Any]:
@@ -363,6 +371,12 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     page = (STATIC / "index.html").read_text(encoding="utf-8")
                     page = page.replace('content="__RH_TOKEN__"', 'content="%s"' % (token if writes else ""), 1)
                     self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+                elif path == "/api/brief":
+                    to = q.get("to", ["codex"])[0]
+                    if to not in ("agy", "codex"):
+                        raise RHError("未知的交接对象")
+                    about = as_list(q.get("about", [""])[0])
+                    self._json({"text": inquiry.handoff(views.project, to, "【委托目标】", about)})
                 elif path == "/api/questions":
                     self._json(inquiry.threads(views.project))
                 elif path == "/api/notes":

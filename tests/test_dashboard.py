@@ -199,5 +199,16 @@ class DashboardTest(ProjectCase):
         finally:
             ro.server_close()
 
+    def test_question_and_prompt_read_views(self):
+        self.assertEqual(json.loads(self.get("/api/questions")[1]), [])
+        code, body, _ = self.get("/api/brief?to=agy&about=EXP-001")
+        self.assertEqual(code, 200)
+        self.assertIn("只读咨询", json.loads(body)["text"])
+        self.assertIn("EXP-001", json.loads(body)["text"])
+        self.assertNotEqual(self.get("/api/brief?to=other")[0], 200)
+        before = json.loads(self.get("/api/summary")[1])
+        self.assertEqual(before["advice"][0]["ref"], "D001")
+        self.assertEqual(before["questions"], [])
+
     def test_check_mode(self):
         self.assertEqual(server.main(["--project", str(self.project), "--port", "0", "--check"]), 0)
