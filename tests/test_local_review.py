@@ -126,3 +126,39 @@ class ResearchIntake(ProjectCase):
         state=playbook.applied(self.project)
         playbook.apply_pack(self.project,name)
         self.assertEqual(state,playbook.applied(self.project))
+
+class ReaderTest(ProjectCase):
+    def test_pack_materials_and_method_are_local_and_optional(self):
+        from rh.dashboard.server import Views
+        view = Views(self.project)
+        self.assertEqual(view.summary()["materials"], [])
+        mat = self.project/"research/packs/example/desk.json"
+        mat.parent.mkdir(parents=True)
+        write_json(mat, {"title":"问题", "sections":[{"title":"依据","rows":[{"title":"条件","text":"独立对照"}]}]})
+        self.assertFalse(view.summary()["materials"])
+        write_json(self.project/".research/packs.json",{"example":{}})
+        self.assertEqual(view.summary()["materials"][0]["title"], "问题")
+        write_doc(self.project/"research/method/METHOD.md",{"modules":[{"name":"模块","expected_effect":"预期效果","addresses":["F001"],"borrowed_from":{"title":"Paper"}}]}, "")
+        self.assertEqual(view.research()["method_chain"][0]["source"],"Paper")
+
+    def test_paper_count_distinguishes_questions(self):
+        from rh.dashboard.server import Views
+        store = library.route(self.project,[dict(title="A useful source",year=2024,verify="verified",venue="Other")],human_review=True)
+        view=Views(self.project)
+        self.assertEqual(view.summary()["n_asks"],0)
+        library.ai_triage(self.project,[dict(key=next(iter(store)),role="map",tier="ask_human",reason="是否与此前同一版本尚存疑")],apply=True)
+        self.assertEqual(view.summary()["n_asks"],1)
+
+    def test_malformed_lists_not_fatal(self):
+        from rh.dashboard.server import Views
+        records.create(self.project,"finding","发现",dict(exps="example",salience=[]))
+        records.create(self.project,"pain","痛点",dict(from_findings="F001"))
+        data=Views(self.project).findings_view()
+        self.assertEqual(data["findings"][0]["exps"], [])
+        self.assertEqual(data["pains"][0]["from_findings"], ["F001"])
+
+    def test_visible_controls_and_drafts(self):
+        from rh.dashboard.server import STATIC
+        src=(STATIC/"index.html").read_text()
+        for s in ("noteDrafts", "only-questions", "method-chain", "paper-doubts","n_asks","data-rid"):
+            self.assertIn(s,src)

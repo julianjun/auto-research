@@ -235,6 +235,9 @@ def board(project: Path) -> Dict[str, Any]:
                       "verdict": s.get("verdict") or "pending", "verdict_label": VERDICTS.get(s.get("verdict") or "pending"),
                       "starred": bool(s.get("starred")), "dismissed": bool(s.get("dismissed")), "notes": s.get("notes", []),
                       "criteria": criteria(project, p)})
+    for p in pains:
+        p["from_findings"] = [f for f in as_list(p["from_findings"]) if isinstance(f, str)
+                              and re.fullmatch(r"F\d{3,}", f) and not st.get(f, {}).get("dismissed")]
     pains.sort(key=lambda p: not p["starred"])
     return {"findings": shown, "folded": folded, "dismissed": dismissed,
             "pains": [p for p in pains if not p["dismissed"]], "dismissed_pains": [p for p in pains if p["dismissed"]]}

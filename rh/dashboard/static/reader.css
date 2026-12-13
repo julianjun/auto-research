@@ -267,3 +267,55 @@ header :focus-visible {outline-color:#acf5df}
  .dialog-bottom {gap:9px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Six stable targets for desktop and touch. */
+.viz-root .card.funnel {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:12px}
+.funnel .arrow {display:none}
+.funnel button {min-width:0;padding:6px 0;gap:0;align-self:stretch;justify-content:center}
+.funnel button:not(:first-child){box-shadow:-1px 0 var(--border)}
+.funnel button:hover,.funnel button:focus-visible {background:var(--good-bg);box-shadow:none}
+.funnel button:hover b,.funnel button:focus-visible b {color:var(--good)}
+.funnel b {font-family:var(--numeric);font-size:22px;line-height:1.5}
+.funnel .k {font-size:14px}
+.funnel .x {font-size:12px}
+.fcard.starred,#starred-card {border-left:4px solid var(--critical);background:var(--surface-1)}
+#starred-card h2,.starred h3,#starred-card .entry strong {color:var(--critical)}
+.fcard .human-note {padding:10px 14px;white-space:pre-line;color:var(--accent);background:var(--tint);font-size:15px}
+.fcard .ev > div,.crit,.hard-row .text {font-size:15px}
+.fcard textarea {flex:1 1 230px;min-height:72px}
+#hard-card .hard-row {line-height:1.63;gap:9px;padding:9px 0}
+#hard-card .hard-row .text {min-width:0}
+.hard-row .small {font-size:12px}
+#hard-card .hard-row .link {align-self:center;flex-shrink:0}
+.more-rules {margin-top:9px}
+.reading-item,.reading-section {border-top:1px solid var(--border);padding:13px 0;font-size:15px;overflow-wrap:anywhere}
+.reading-item .small {margin-top:4px}
+.reading-item:first-child {border:0}
+.reading-section summary {font-weight:600}
+.reading-section summary span {margin-left:10px;font-weight:400}
+.reading-section[open] summary {color:var(--good)}
+#materials p,#method-list p {margin:0 0 12px}
+#materials .reading-section:last-child {padding-bottom:0}
+#paper-doubts {max-height:55vh;overflow:auto}
+#method-chain,.fcard,#findings .card {scroll-margin-top:115px}
+#question-filter {display:flex;align-items:center;gap:5px}
+#question-filter input {accent-color:var(--action);height:17px;width:17px}
+@media(max-width:1060px) {
+ .homegrid #funnel {order:-3}
+ .homegrid #starred-card {order:-2}
+ .homegrid #hard-card {order:2}
+ .homegrid #materials {order:4}
+ .homegrid #inbox-panel {order:1}
+}
+@media(max-width:660px){
+ .viz-root .card.funnel {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px}
+ .funnel button:nth-child(7) {box-shadow:none}
+ .funnel b {font-size:19px}
+ .funnel .k {font-size:13px}
+ .funnel button {padding:3px}
+ .reading-section summary span {display:block;margin-left:17px}
+ .fcard .row h3 {flex-basis:100%}
+ .fcard {padding:12px}
+ .viz-root .fcard .btn,.hard-row button {min-height:38px}
+ .hard-row .text {font-size:14px}
+}

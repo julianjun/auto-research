@@ -100,6 +100,20 @@ function compactNote(n){
   return h("details",{class:"todo-line"},h("summary",{},marker(n.pinned?"置顶":"待办"),h("span",{class:"short-title"},n.text)),noteView(n));
 }
 
+function drawMaterials(box, packs){
+  const source = item => /^https:\/\//i.test(item.url || "") ?
+    h("a",{href:item.url,rel:"noopener noreferrer",target:"_blank",class:"small"},"查原文 ↗") : null;
+  const item = row => h("div",{class:"reading-item"}, h("b",{},row.title),
+    h("div",{},row.text),row.detail?h("div",{class:"small muted"},row.detail):null,source(row));
+  put(box,packs.map(pack=>h("div",{},
+    h("h2",{},pack.title),h("p",{class:"small muted"},pack.description),
+    pack.sections.filter(section=>Array.isArray(section?.rows)).map(section=>
+      h("details",{class:"reading-section"},h("summary",{},section.title,
+        h("span",{class:"small muted"},section.caption || "")),
+        section.description?h("p",{class:"small muted"},section.description):null,
+        section.rows.map(item))))));
+}
+
 function drawHome(s){
   const box=$("#feature"), e=s.featured;
   if(e){
@@ -116,10 +130,17 @@ function drawHome(s){
         WRITABLE?button("编辑摘要",()=>editDigest(e),"link push"):null,
         WRITABLE?button("移入回收站",()=>confirmItems([e],"experiments","archive"),"link remove"):null));
   } else {
-    put(box,marker("研究记录","teal"), h("h2",{class:"result-title"},"暂无研究结果"),
-      h("p",{class:"muted"},"已完成的实验会在这里显示主要结论和对照图表。"),
-      button("查看实验",()=>selectTab("exps")));
+    const topic=s.direction || s.meta?.task;
+    put(box,marker(topic?"当前研究方向":"研究记录","teal"),
+      h("h2",{class:"result-title"},s.meta?.task || (topic?"探索中的问题":"还没有研究结果")),
+      topic && topic!==s.meta?.task ? h("p",{class:"abstract"},topic) : null,
+      h("div",{class:"card-links"},
+        h("span",{class:"small muted"},"暂无主要结果，完成实验后在这里看结论和对照。"),
+        button("查看实验",()=>selectTab("exps"),"link push")));
   }
+  const materials=$("#materials");
+  materials.hidden=!s.materials?.length;
+  if(!materials.hidden) drawMaterials(materials,s.materials);
   const feed=$("#recent-exps"), entries=s.recent_exps||[];
   feed.parentElement.hidden=!entries.length;
   put(feed,entries.map(x=>h("article",{class:"result-row"},

@@ -82,6 +82,40 @@ class Views:
         except Exception:
             return {}
 
+    def _materials(self):
+        """Only explicit reading material installed by the project's selected packs."""
+        base = self.project / "research/packs"
+        out = []
+        for name in playbook.applied(self.project):
+            if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
+                continue
+            path = base / name / "desk.json"
+            if path.resolve() != path or not path.is_file() or path.stat().st_size > 512000:
+                continue
+            item = read_json(path)
+            if isinstance(item, dict) and isinstance(item.get("sections"), list):
+                out.append({k: item.get(k) for k in ("title", "description", "sections")})
+        return out
+
+    def _method_chain(self):
+        path = self.project / "research/method/METHOD.md"
+        if not path.is_file() or path.resolve() != path:
+            return []
+        try:
+            meta, _ = read_doc(path)
+        except (RHError, OSError, ValueError):
+            return []
+        chain = []
+        for m in as_list(meta.get("modules")):
+            if not isinstance(m, dict):
+                continue
+            src = m.get("borrowed_from") or ""
+            chain.append({"source": src.get("title") if isinstance(src,dict) else str(src),
+                          "addresses": [r for r in as_list(m.get("addresses")) if isinstance(r,str)],
+                          **{k:m.get(k) for k in ("name","expected_effect","builds_on","effect","side_effect")
+                             if isinstance(m.get(k), str)}})
+        return chain
+
     def _exps(self) -> List[Dict[str, Any]]:
         out = []
         for m in ledger.list_exps(self.project):
@@ -111,7 +145,8 @@ class Views:
             attention.append(dict(kind="lit_triage",level="info",id="INBOX",
                 title="%d 篇文献还没分级" % len(inbox),
                 action="对 Agent 说“给文献分级”，或自己在文献待选择区点选"))
-        for pain in self._board()["pains"]:
+        board = self._board()
+        for pain in board["pains"]:
             if pain["verdict"] == "pending" and all(c["state"] == "ok" for c in pain["criteria"]):
                 attention.append({"kind": "pain_verdict", "level": "warning", "id": pain["id"], "title": pain["title"],
                                   "action": "四条依据都齐了，到「发现与痛点」判断它是否立得住"})
@@ -204,7 +239,8 @@ class Views:
         others = [e for e in research_exps if e != featured]
         return {"featured":featured, "recent": recent, "recent_exps": others[:4], "active_tasks": active_tasks,
                 "n_open_dispatches": len(open_dispatches),
-                "n_inbox": len(inbox),
+                "n_inbox": len(inbox), "n_asks": len(asks), "materials": self._materials(),
+                "has_constraints": constraints.path(self.project).exists(),
                 "n_papers": sum(len(v) for v in hub["library"].values()),
                 "advice": inquiry.suggest(self.project, st) if requested_advice else [], "questions": st["questions"],
                 "version": __version__, "project": str(self.project), "title": st["title"],
@@ -215,7 +251,7 @@ class Views:
                 "stages": st["stages"], "attention": attention, "baselines": st["baselines"],
                 "funnel": st.get("funnel") or [], "hard_constraints": self._constraints(),
                 "starred_findings": [{k: r.get(k) for k in ("id", "title", "plain", "magnitude")}
-                                     for r in self._board()["findings"] if r.get("starred")][:5],
+                                     for r in board["findings"] + board["pains"] if r.get("starred")][:5],
                 "counts": dict(st["counts"], **{"exp_" + k: v for k, v in by_status.items()},
                                exp_research=len(exps)-infra_count, exp_infra=infra_count),
                 "running": [{"id": e["id"], "title": e.get("title"), "started": e.get("started"),
@@ -225,7 +261,7 @@ class Views:
     def _constraints(self) -> List[Dict[str, Any]]:
         try:
             rows = constraints.active(self.project)
-        except Exception:
+        except RHError:
             return []
         return [{k: c.get(k) for k in ("id", "text", "kind", "public", "source", "by", "created")} for c in rows]
 
@@ -358,6 +394,8 @@ class Views:
     def research(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
         for kind in records.KINDS:
+            if kind in ("finding", "pain"):
+                continue  # only the curated wall exposes these, never raw/dismissed records
             rows = []
             for r in records.list_records(self.project, kind):
                 rows.append({k: v for k, v in r.items() if not str(k).startswith("_") or k == "_path"})
@@ -372,6 +410,7 @@ class Views:
             cov = SR.coverage(self.project).as_dict()
         except Exception as exc:  # literature is optional for the dashboard
             cov = {"passed": False, "items": [{"level": "WARN", "msg": str(exc)}]}
+        out["method_chain"] = self._method_chain()
         out["lit"] = lit
         out["lit_coverage"] = cov
         out["cards"] = read_json(self.project / "research" / "lit" / "cards.json", []) or []

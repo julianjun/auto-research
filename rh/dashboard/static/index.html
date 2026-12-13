@@ -590,7 +590,12 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
     <div class="homegrid reading-layout">
       <div class="results-column">
         <div class="card funnel" id="funnel" role="navigation" aria-label="研究漏斗：硬约束到方法"></div>
+        <div class="card" id="starred-card" hidden>
+          <h2>你标红的发现与痛点 <button class="link" data-go="findings">全部 ↗</button></h2>
+          <div id="starred-list"></div>
+        </div>
         <article class="card spotlight" id="feature"></article>
+        <div id="materials" class="card" hidden></div>
         <section class="card updates">
           <h2>近期结论 <button class="link" data-go="exps">全部实验 ↗</button></h2>
           <div id="recent-exps"></div>
@@ -611,10 +616,6 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
               </div>
             </div>
           </details>
-        </div>
-        <div class="card" id="starred-card" hidden>
-          <h2>你标红的发现 <button class="link" data-go="findings">发现与痛点 ↗</button></h2>
-          <div id="starred-list"></div>
         </div>
         <div class="card" id="active-runs" hidden><h2>正在进行</h2><div id="running"></div></div>
         <div class="card" id="inbox-panel">
@@ -866,10 +867,11 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
         <option value="">全部路线</option><option value="field">领域版图</option>
         <option value="protocol">相同约束</option><option value="neighbor">近邻领域</option><option value="general">通用证据</option>
       </select>
+      <label id="question-filter" class="small"><input type="checkbox" id="only-questions" checked> 只看 AI 拿不准的</label>
       <select id="paper-badge" aria-label="筛选待选出处"></select>
       <select id="paper-source" aria-label="筛选保留方式" hidden></select>
     </div>
-    <p class="small muted" id="lit-policy" hidden>已开启自动保留：经核实的顶会主会和旗舰期刊论文直接保留，其余留给你把关。</p>
+    <p class="small muted" id="lit-policy" hidden>已启用自动保留。AI 按用途分级，你可以随时调整或否决。</p>
     <div class="card" data-panel="inbox">
       <h2>添加单篇文献</h2>
       <form class="row" id="lit-add-form">
@@ -879,6 +881,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
       </form>
     </div>
     <div class="card" data-panel="inbox"><h2 id="inbox-count">文献待选择区</h2><div id="lit-inbox"></div></div>
+    <details class="card" data-panel="retained" hidden><summary>论文有哪些前提还没验证？</summary><div id="paper-doubts"></div></details>
     <div class="card" data-panel="retained"><h2>已保留文献</h2><div id="lit-retained"></div></div>
     <div class="grid2" data-panel="packets" style="grid-template-columns: minmax(280px, 2fr) 3fr">
       <div>
@@ -909,6 +912,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
 
   <!-- 7. 证据链图谱 -->
   <section id="trail" hidden>
+    <section class="card" id="method-chain"><h2>方法从哪里来</h2><div id="method-list"></div></section>
     <div class="grid3">
       <div class="card"><h2>🔍 观察现象 OBS</h2><div id="l-obs"></div></div>
       <div class="card"><h2>🤔 科学假设 H</h2><div id="l-hyp"></div></div>
@@ -1411,9 +1415,11 @@ function jump(id) {
 }
 const linkButton = (label, onclick) => h("button", { class: "link", onclick }, label);
 
+const needsPerson = a => ["approval","decision","review","courier","pain_verdict"].includes(a.kind) ||
+  (a.kind === "lit_triage" && a.level !== "info");
 function updateNavBadges(s) {
   if (!s) return;
-  const humanAttn = (s.attention || []).filter((a) => a.kind !== "violation").length;
+  const humanAttn = (s.attention || []).filter(needsPerson).length;
   const bOv = $("#badge-overview");
   bOv.hidden = !humanAttn; bOv.textContent = humanAttn;
   const bDp = $("#badge-dispatch");
@@ -1422,7 +1428,9 @@ function updateNavBadges(s) {
   const nRes = s.counts?.exp_research ?? s.counts?.exp ?? 0;
   bEx.hidden = !nRes; bEx.textContent = nRes;
   const bWb = $("#badge-web");
-  bWb.hidden = !s.n_inbox; bWb.textContent = s.n_inbox;
+  bWb.hidden = !s.n_asks; bWb.textContent = s.n_asks || "";
+  const n = (s.attention||[]).filter(a=>a.kind==="pain_verdict").length;
+  $("#badge-findings").hidden = !n; $("#badge-findings").textContent = n;
 }
 
 function setProject(d) {
@@ -1527,8 +1535,10 @@ function attnRow(a, KIND) {
       h("div", { style: "margin-top:6px" }, note),
       a.path ? h("div", { style: "margin-top:4px" }, h("a", { class: "small", href: fileUrl(a.path), target: "_blank" }, "查看完整决策背景文档 ↗")) : null
     );
+  } else if (a.kind === "pain_verdict") {
+    body.append(linkButton("查看四条依据并判断", () => jump(a.id)));
   } else if (a.kind === "lit_triage") {
-    body.append(h("div", { style: "margin-top:6px" }, h("button", { class: "btn small primary", onclick: () => { webView = "inbox"; selectTab("web"); } }, "去筛选文献 →")));
+    body.append(h("div", { style: "margin-top:6px" }, h("button", { class: "btn small primary", onclick: () => { webView = "inbox"; $("#only-questions").checked=true; $("#paper-search").value=""; $("#paper-badge").value=""; $("#paper-track").value=""; selectTab("web"); } }, "查看疑问 →")));
   } else if (a.kind === "courier" || a.kind === "ingest") {
     body.append(h("div", { class: "row", style: "margin-top:6px" },
       h("button", { class: "btn small primary", onclick: () => jump(a.id) }, "打开调研任务包"),
@@ -1561,7 +1571,7 @@ async function loadOverview() {
     violation: "并发快照", lost: "进程中断", debt: "待补复盘",
     courier: "待送网页端", ingest: "待核验入库", lit_triage: "待选文献", pain_verdict: "痛点待判断",
   };
-  const tasks = active.filter((a) => a.kind !== "violation");
+  const tasks = active.filter(needsPerson);
   $("#pending").textContent = tasks.length;
   $("#inbox-panel").hidden=!tasks.length;
   put(at, tasks.length ? tasks.map((a) => compactAction(a,KIND)) :
@@ -2371,6 +2381,13 @@ addEventListener("keydown", (e) => {
 /* ── 7. Research Trail (证据链图谱) ─────────────────────────────── */
 async function loadTrail() {
   RESEARCH = await api("/api/research");
+  const chain = RESEARCH.method_chain || [];
+  put($("#method-list"), chain.length ? chain.map((m,i) =>
+    h("article",{class:"reading-item"}, h("b",{}, (i+1)+" · "+(m.name || "未命名模块")),
+      h("div",{class:"row"}, "要解决的问题", m.addresses.map(id=>linkButton(id,()=>jump(id)))),
+      labelled("借鉴来源", m.source || "尚未注明"), labelled("上一步留下的问题",m.builds_on),
+      labelled("预期变化",m.expected_effect), labelled("实测变化",m.effect), labelled("副作用",m.side_effect))) :
+    h("p",{class:"small muted"},"还没有方法记录。这里会并排说明每个模块解决的问题、借鉴来源、预期和实际影响。"));
   const item = (r, extra, editable = false) => h("div", { class: "list-item", onclick: () => openRecord(r.id) }, h("span", { class: "id" }, r.id),
     h("span", { style: "flex:1;min-width:0" }, r.title || "", editable ? h("div", { class: "row", style: "margin-top:5px" }, extra, removeButton(r)) : null),
     editable ? null : extra);
@@ -2477,12 +2494,12 @@ async function loadLit() {
   put($("#lit-cards"), ...(RESEARCH.cards.length ? RESEARCH.cards.map((c) => h("details", { class:"reveal" }, h("summary",{},c.title||c.id), h("div",{class:"small muted"},c.why||""),h("div",{class:"id"},c.id))) : [h("div", { class: "empty" }, "暂无关联方法卡片")]));
 }
 
-const retentionLabels = { full: "🔥 完整保留", med_data: "🧬 部分保留 · 临床与数据", algo_idea: "🧩 部分保留 · 算法灵感", shallow: "🗂️ 浅层备查", reject: "🗑️ 排除拉黑" };
+const retentionLabels = { full: "🔥 完整保留", domain_data: "部分保留 · 领域与数据", algo_idea: "🧩 部分保留 · 算法灵感", shallow: "🗂️ 浅层备查", reject: "🗑️ 排除拉黑" };
 const depthLabels = { "full-text+code": "全文＋代码", "full-text": "全文", "abstract-only": "仅摘要" };
 const categoryLabels = { "general-algo": "通用算法", "med-algo": "医学算法", "med-domain": "临床与数据" };
-function choice(value) { return ["med_data", "algo_idea"].includes(value) ? { tier: "partial", focus: value } : { tier: value }; }
+function choice(value) { return ["domain_data", "algo_idea"].includes(value) ? { tier: "partial", focus: value } : { tier: value }; }
 function options(select, values) { for (const value of values) select.append(h("option", { value }, retentionLabels[value] || "先放待选择区")); }
-options($("#lit-tier"), ["inbox", "full", "med_data", "algo_idea", "shallow"]);
+options($("#lit-tier"), ["inbox", "full", "domain_data", "algo_idea", "shallow"]);
 $("#lit-submit").disabled = !WRITABLE;
 $("#lit-add-form").onsubmit = async (event) => {
   event.preventDefault();
@@ -2518,7 +2535,7 @@ function inboxCard(p) {
       line("待选原因", p.decision_source === "human" ? "你已退回待选" : p.decision_source === "manual" ? "手动放入待选" : p.reason),
     line("可比性", p.relevance), line("惯例", p.practice), line("反例与边界", p.counterevidence), line("原文位置", p.evidence_loc),
     line("任务", p.problem_and_setting || p.abstract), line("方法", p.method_summary), line("发现", p.key_findings),
-    line("算法价值", p.takeaway_algo), line("临床与数据", p.takeaway_med_data), line("破例依据", p.exception_note),
+    line("算法价值", p.takeaway_algo), line("领域与数据", p.takeaway_domain_data ?? p.takeaway_med_data), line("破例依据", p.exception_note),
     h("div", { class: "row", style: "margin-top:6px" }, Object.entries(retentionLabels).map(([v, label]) => actionButton(label,
       () => triagePaper({ key: p.key, ...choice(v) }, { key: p.key, op: "restore" })))));
 }
@@ -2547,12 +2564,12 @@ function setWebView(key) {
   document.querySelectorAll("[data-panel]").forEach((el) => (el.hidden = el.dataset.panel !== key));
   document.querySelectorAll("#webtabs button[data-view]").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.view === key)));
   $("#library-tools").hidden = !["inbox", "retained"].includes(key);
-  $("#paper-badge").hidden = key !== "inbox";
+  $("#question-filter").hidden = $("#paper-badge").hidden = key !== "inbox";
   $("#paper-source").hidden = key !== "retained";
   $("#lit-policy").hidden = !WEB?.auto_keep_top || $("#library-tools").hidden;
 }
 document.querySelectorAll("#webtabs button[data-view]").forEach((el) => (el.onclick = () => setWebView(el.dataset.view)));
-$("#paper-search").oninput = $("#paper-track").onchange = $("#paper-badge").onchange = $("#paper-source").onchange = () => { if (WEB) drawLibrary(WEB); };
+$("#only-questions").onchange = $("#paper-search").oninput = $("#paper-track").onchange = $("#paper-badge").onchange = $("#paper-source").onchange = () => { if (WEB) drawLibrary(WEB); };
 $("#w-mode").onchange = () => { $("#w-scope").hidden = $("#w-mode").value !== "survey"; };
 
 function paperOptions(select, rows, labels, group) {
@@ -2570,20 +2587,26 @@ function drawLibrary(data) {
   const badge = $("#paper-badge"), by = $("#paper-source");
   paperOptions(badge, data.inbox, { "": "全部出处", solid_venue: "专业会议与期刊", uncertain: "其他待确认", warn_low_rep: "出处需复核", tier_a: "顶会与旗舰期刊" }, (p) => p.badge);
   paperOptions(by, all, { "": "全部保留方式", auto: "自动保留", ai: "AI 分级", manual: "手动保留" }, source);
-  const inbox = data.inbox.filter((p) => take(p) && (!badge.value || p.badge === badge.value)), rejected = data.rejected.filter(take);
+  const asks = data.inbox.filter(p=>p.ask_human), only = $("#only-questions").checked;
+  const inbox = (only ? asks : data.inbox).filter((p) => take(p) && (!badge.value || p.badge === badge.value)), rejected = data.rejected.filter(take);
   const d = { ...data, inbox, n_inbox: inbox.length, rejected, rejected_count: rejected.length,
     library: Object.fromEntries(Object.entries(data.library).map(([k, v]) => [k, v.filter((p) => take(p) && (!by.value || source(p) === by.value))])) };
-  $("#webtabs [data-view=inbox]").textContent = "待选文献 · " + data.n_inbox;
+  $("#webtabs [data-view=inbox]").textContent = "需要你看 · " + asks.length;
   $("#webtabs [data-view=retained]").textContent = "已保留 · " + all.length;
-  $("#inbox-count").textContent = "文献待选择区 · " + d.n_inbox;
+  $("#inbox-count").textContent = (only ? "AI 拿不准的文献" : "全部待分级文献") + " · " + d.n_inbox;
+  const doubts = Object.values(d.library).flat().filter(p=>p.untested_premise && !/^(unknown|none|n\/a|无|未知)$/i.test(p.untested_premise));
+  put($("#paper-doubts"),doubts.length ? doubts.map(p=>h("article",{class:"reading-item"},
+    h("b",{},p.untested_premise),h("div",{class:"small"},paperLink(p.url,p.title)),
+    labelled("作者主张",p.claims),labelled("反例与边界",p.counterevidence),labelled("依据",p.evidence_loc))) :
+    h("p",{class:"muted small"},"当前范围内还没有记录未验证的前提。"));
   const warn = d.inbox.filter((p) => p.badge === "warn_low_rep");
   const other = d.inbox.filter((p) => p.badge !== "warn_low_rep");
   const bulk = actionButton("一键排除全部预警项（" + warn.length + "）", async () => {
     if (confirm("将这 " + warn.length + " 篇移入已排除区？之后可随时撤销。")) await triagePaper({ op: "reject_all_warn" });
   });
-  put($("#lit-inbox"), warn.length && !filter && !route && !badge.value ? bulk : null, other.map(inboxCard),
-    warn.length ? h("details", { class: "lit-warn", open: !!(filter || route || badge.value) }, h("summary", {}, "🔴 出处需细查 · " + warn.length), warn.map(inboxCard)) : null,
-    d.n_inbox ? null : h("div", { class: "empty" }, data.n_inbox ? "没有符合筛选条件的文献" : "待选择区已清空"));
+  put($("#lit-inbox"), warn.length && !only && !filter && !route && !badge.value ? bulk : null, other.map(inboxCard),
+    warn.length ? h("details", { class: "lit-warn", open: !!(only || filter || route || badge.value) }, h("summary", {}, "🔴 出处需细查 · " + warn.length), warn.map(inboxCard)) : null,
+    d.n_inbox ? null : h("div", { class: "empty" }, only && !asks.length ? "目前没有需要你判断的文献。" : "没有符合筛选条件的文献"));
   put($("#lit-retained"), ["full", "partial", "shallow"].map((tier, i) => h("details", { open: i === 0 || !!(filter || route || by.value) },
     h("summary", {}, ["完整保留", "部分保留", "浅层备查"][i] + " · " + d.library[tier].length),
     d.library[tier].map(retainedCard))), h("details", {}, h("summary", {}, "已排除 · " + d.rejected_count),
@@ -2686,20 +2709,29 @@ const ROLE_LABELS = { pain: "痛点与场景依据", method: "方法与 motivati
 const ORIGIN_LABELS = { exp: "实验中看到", blind: "盲探中看到", lit: "文献里读到", human: "你提出的" };
 const KIND_LABELS = { topic: "课题", compute: "算力", data: "数据", venue: "投稿", method: "方法", time: "时间", ethics: "伦理", other: "其他" };
 const FUNNEL_TAB = { constraints: "overview", lit: "web", explore: "exps", findings: "findings", pains: "findings", method: "trail" };
+async function openStage(key) {
+  if (key === "constraints") return $("#hard-card").scrollIntoView({block:"center"});
+  if (key === "lit") webView="retained";
+  await selectTab(FUNNEL_TAB[key] || "overview");
+  const id = {method:"method-chain",pains:"pain-list",findings:"finding-list"}[key];
+  if (id) document.getElementById(id)?.closest(".card")?.scrollIntoView({block:"start"});
+}
 function drawFunnel(s) {
   const steps = s.funnel || [];
   put($("#funnel"), steps.flatMap((f, i) => [i ? h("span", { class: "arrow", "aria-hidden": "true" }, "→") : null,
-    h("button", { title: f.label, onclick: () => f.key === "constraints" ? $("#hard-card").scrollIntoView({ block: "center" }) : selectTab(FUNNEL_TAB[f.key] || "overview") },
+    h("button", { title: f.label, onclick: () => openStage(f.key) },
       h("b", {}, f.count), h("span", { class: "k" }, f.label), f.extra && f.count ? h("span", { class: "x" }, f.extra) : null)]));
   $("#funnel").hidden = !steps.length;
 }
 function drawHard(s) {
   const rows = s.hard_constraints || [];
-  const legacy = [["导师要求", s.meta?.advisor_requirements], ["可用算力", s.meta?.compute], ["目标节点", s.meta?.deadline]].filter(([, v]) => v);
-  put($("#hard-list"), rows.length ? rows.map((c) => h("div", { class: "hard-row" },
+  const legacy = s.has_constraints ? [] : [["导师要求", s.meta?.advisor_requirements], ["可用算力", s.meta?.compute], ["目标节点", s.meta?.deadline]].filter(([, v]) => v);
+  const hardRow = (c) => h("div", { class: "hard-row" },
       h("span", { class: "pill neutral" }, KIND_LABELS[c.kind] || c.kind), h("span", { class: "text" }, c.text,
         c.by === "ai" ? h("span", { class: "small muted" }, "（AI 代记）") : null, c.public ? null : h("span", { class: "small muted" }, " · 不外发")),
-      WRITABLE ? h("button", { class: "link small", onclick: () => retireHard(c) }, "撤销") : null)) :
+      WRITABLE ? h("button", { class: "link small", onclick: () => retireHard(c) }, "撤销") : null);
+  put($("#hard-list"), rows.length ? [rows.slice(0,3).map(hardRow),
+    rows.length>3 ? h("details",{class:"more-rules"},h("summary",{class:"small"},"其余 "+(rows.length-3)+" 条约束"),rows.slice(3).map(hardRow)) : null].flat() :
     legacy.length ? legacy.map(([k, v]) => h("div", { class: "hard-row" }, h("span", { class: "pill neutral" }, k), h("span", { class: "text" }, v))) :
     h("div", { class: "empty" }, "还没有硬约束。比如导师指定的课题范围、能用的显卡和时间。"));
   const kind = $("#hard-kind");
@@ -2719,13 +2751,17 @@ $("#hard-save").addEventListener("click", async () => {
   } catch (e) { alert(e.message); }
 });
 
+const noteDrafts = new Map();
 async function curate(id, op, text) {
   await post("/api/curate", { id, op, text: text || "" });
+  if (op === "note") noteDrafts.delete(id);
   await loadFindings();
 }
 function noteBox(id) {
-  const input = h("input", { type: "text", placeholder: "写给 AI 的批注，例如：这个现象我在临床上也见过" });
-  const box = h("div", { class: "row", style: "margin-top:6px", hidden: true }, input,
+  const input = h("textarea", { rows: 2, maxlength:2000, "aria-label":"你的批注", placeholder: "写下你的判断或疑问，AI 再进课题时会看到" });
+  input.value=noteDrafts.get(id)||"";
+  input.oninput=()=>input.value ? noteDrafts.set(id,input.value) : noteDrafts.delete(id);
+  const box = h("div", { class: "row", style: "margin-top:6px", hidden: !input.value }, input,
     actionButton("保存批注", async () => { if (!input.value.trim()) return; await curate(id, "note", input.value.trim()); toast("批注已保存，AI 下次开工会读到"); }));
   return box;
 }
@@ -2736,7 +2772,7 @@ function curateRow(r, kind) {
   const nb = noteBox(r.id);
   return [h("div", { class: "row", style: "margin-top:8px;gap:6px" },
     actionButton(r.starred ? "★ 取消标红" : "☆ 标红", () => curate(r.id, r.starred ? "unstar" : "star")),
-    h("button", { class: "btn small", disabled: !WRITABLE, onclick: () => { nb.hidden = !nb.hidden; nb.querySelector("input")?.focus(); } }, "📝 批注"),
+    h("button", { class: "btn small", disabled: !WRITABLE, onclick: () => { nb.hidden = !nb.hidden; nb.querySelector("textarea")?.focus(); } }, "📝 批注"),
     kind === "finding" ? (r.promoted_to ? h("button", { class: "btn small", onclick: () => jump(r.promoted_to) }, "已升为 " + r.promoted_to + " ↗") :
       actionButton("↑ 升为痛点", async () => { if (confirm("把这条发现升为痛点候选？之后要补齐四条依据，再由你判断。")) { await curate(r.id, "promote"); toast("已升为痛点候选"); } })) : null,
     actionButton("🗑 不关心", async () => { await curate(r.id, "dismiss"); toast("已移到“你删掉的”，可随时恢复；AI 不会再提相似的发现"); })), nb];
@@ -2750,6 +2786,7 @@ function findingCard(r) {
       h("div", {}, h("span", { class: "label" }, late ? "预期（跑完才写，仅供参考）" : "跑之前的预期"), r.expected || "—"),
       h("div", {}, h("span", { class: "label" }, "实际看到"), r.observed || "—")),
     h("div", { class: "row small muted", style: "gap:12px;flex-wrap:wrap" },
+      r.surprise ? h("span", {}, "与预期的差异：" + r.surprise) : null,
       r.magnitude ? h("span", {}, "有多大：" + r.magnitude) : null,
       h("span", {}, r.replicated ? "复现：" + r.replicated : "还没复现"),
       r.lens_name || r.lens ? h("span", { title: r.lens || "" }, "角度：" + (r.lens_name || String(r.lens).replace(/^lens\./, ""))) : null,
@@ -2771,10 +2808,11 @@ function painCard(p) {
     h("div", { class: "verdicts" }, h("span", { class: "small muted", style: "align-self:center" }, "你的判断："),
       Object.entries(FINDINGS?.verdicts || {}).map(([v, label]) => {
         const b = actionButton(label.replace(/（.*）/, ""), async () => {
-          if (v === "standing" && okN < 4 && !confirm("四条依据还没齐（" + okN + "/4），仍判为立得住？")) return;
+          if (v === "standing" && okN < 4) return;
           await curate(p.id, "judge", v); toast("已记录你的判断");
         });
-        b.setAttribute("aria-pressed", String(p.verdict === v)); b.title = label; return b;
+        b.setAttribute("aria-pressed", String(p.verdict === v)); b.title = label;
+        if(v==="standing" && okN<4){b.disabled=true; b.title="四条依据齐全后才能判定";} return b;
       })),
     curateRow(p, "pain"));
 }
@@ -2809,7 +2847,7 @@ const LOADERS = {
 };
 let current = "overview";
 addEventListener("beforeunload", (event) => {
-  if (["#j-text", "#m-text", "#d-prompt", "#dm-prompt", "#dir-text", "#dir-why", "#w-topic", "#w-extra", "#hard-text"].some((s) => $(s)?.value.trim()) ||
+  if (noteDrafts.size || ["#j-text", "#m-text", "#d-prompt", "#dm-prompt", "#dir-text", "#dir-why", "#w-topic", "#w-extra", "#hard-text"].some((s) => $(s)?.value.trim()) ||
       $("#w-detail textarea")?.dataset.edited === "yes") {
     event.preventDefault(); event.returnValue = true;
   }
@@ -2851,7 +2889,7 @@ setInterval(() => {
       ["overview", "dispatch"].includes(current) &&
       !document.querySelector(`#${current} details[open]`) &&
       !document.querySelector(`#${current} :focus`) &&
-      ![...document.querySelectorAll(`#${current} input, #${current} textarea`)].some((i) => i.value)) {
+      ![...document.querySelectorAll(`#${current} input, #${current} textarea`)].some((i) => i.type==="checkbox" ? i.checked : i.value)) {
     load(current);
   }
 }, 15000);
