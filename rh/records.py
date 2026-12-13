@@ -263,9 +263,9 @@ def create(project: Path, kind: str, title: str, fields: Optional[Dict[str, Any]
         rid = next_id(d, spec["prefix"], 3, spec["sep"])
         meta: Dict[str, Any] = {"id": rid, "title": title}
         meta.update(spec["defaults"])
-        if kind in NO_NEXT_KINDS and set(NO_NEXT_FIELDS) & set(fields or {}):
+        if kind in NO_NEXT_KINDS and set(NO_NEXT_FIELDS) & _protected(fields):
             raise RHError("发现和痛点不写下一步，下一步由研究员决定（docs/DESIGN_SOUL.md ⑧）")
-        if kind == "pain" and (fields or {}).get("verdict", "pending") != "pending":
+        if kind == "pain" and "verdict" in _protected(fields) and (fields or {}).get("verdict") != "pending":
             raise RHError("新痛点的裁决只能是 pending，由研究员之后裁决")
         for k, v in (fields or {}).items():
             if v is not None:
@@ -295,7 +295,11 @@ def load(project: Path, record_id: str) -> Tuple[Dict[str, Any], str, Path]:
 
 
 NO_NEXT_KINDS = ("finding", "pain")
-NO_NEXT_FIELDS = ("next", "next_step", "next_steps", "suggestion", "suggestions", "todo", "recommendation")
+NO_NEXT_FIELDS = ("next", "next_step", "next_steps", "suggestion", "suggestions", "todo", "recommendation", "建议", "下一步", "推荐")
+
+
+def _protected(fields):
+    return {re.sub(r"[\s-]+", "_", str(k).strip().casefold()) for k in fields or {}}
 
 
 def update(project: Path, record_id: str, fields: Optional[Dict[str, Any]] = None,
@@ -303,9 +307,9 @@ def update(project: Path, record_id: str, fields: Optional[Dict[str, Any]] = Non
            expected_task: Optional[Dict[str, Any]] = None, human_verdict: bool = False) -> Path:
     """human_verdict is set only by findings.curate after the human check (CLI or dashboard)."""
     kind = kind_of(record_id)
-    if kind in NO_NEXT_KINDS and set(NO_NEXT_FIELDS) & (set(fields or {}) | set(add or {})):
+    if kind in NO_NEXT_KINDS and set(NO_NEXT_FIELDS) & (_protected(fields) | _protected(add)):
         raise RHError("发现和痛点不写下一步，下一步由研究员决定（docs/DESIGN_SOUL.md ⑧）")
-    if kind == "pain" and "verdict" in (fields or {}) and not human_verdict:
+    if kind == "pain" and "verdict" in (_protected(fields) | _protected(add)) and not human_verdict:
         raise RHError("痛点裁决只能由研究员在看板或 `rh pain judge` 给出")
     with file_lock(Path(project) / ".research" / "locks" / ("%s.lock" % kind)):
         meta, body, p = load(project, record_id)
@@ -490,15 +494,12 @@ AGENT_ENV_MARKERS = (
 
 
 def require_human(action: str) -> None:
-    """Approvals/decisions must come from a person at a terminal (or explicit policy)."""
-    if os.environ.get("RH_ALLOW_AGENT_APPROVAL") == "1":
-        return
+    """Approvals and decisions require a separate human terminal."""
     active_markers = [k for k in AGENT_ENV_MARKERS if os.environ.get(k)]
     if active_markers or not sys.stdin.isatty():
         why = ("检测到 AI Agent 会话环境：%s" % ", ".join(active_markers)) if active_markers else "检测到非交互环境"
         raise RHError(
-            "%s 需要人类在独立终端中执行（%s）。如确需由 Agent 执行，"
-            "请人类显式设置 RH_ALLOW_AGENT_APPROVAL=1。" % (action, why)
+            "%s 需要研究员在看板或独立终端中执行（%s）。" % (action, why)
         )
 
 

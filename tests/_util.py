@@ -72,5 +72,6 @@ class ProjectCase(unittest.TestCase):
         """Simulate a human approval at a terminal."""
         from rh import cli
 
-        with mock.patch.dict(os.environ, {"RH_ALLOW_AGENT_APPROVAL": "1"}):
+        with mock.patch("rh.records.require_human") as terminal:
             self.assertEqual(cli.main(["task", "approve", task_id]), 0)
+            terminal.assert_called_once()

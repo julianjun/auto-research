@@ -188,14 +188,14 @@ class WorkspaceTest(ProjectCase):
         self.assertEqual(ops["model.ckpt"], "register")
         self.assertIn(ops["outputs"], ("import", "register"))
         self.assertTrue((self.project / "notes.md").is_file())  # dry-run: nothing moved yet
-        with mock.patch.dict(os.environ, {"RH_ALLOW_AGENT_APPROVAL": "1"}):
+        with mock.patch("rh.records.require_human"):
             workspace.apply_plan(self.project)
         self.assertFalse((self.project / "notes.md").exists())
         self.assertTrue((self.project / "train.py").exists())  # code is never moved automatically
         self.assertTrue((self.project / "model.ckpt").exists())  # checkpoints are only registered
         issues = workspace.check(self.project)
         self.assertFalse([i for i in issues if i["level"] == "warn" and "train.py" in i["msg"]])
-        with mock.patch.dict(os.environ, {"RH_ALLOW_AGENT_APPROVAL": "1"}):
+        with mock.patch("rh.records.require_human"):
             workspace.undo_adoption(self.project)
         self.assertTrue((self.project / "notes.md").is_file())
 

@@ -564,14 +564,16 @@ class Writes:
             return notes.add(p, str(body.get("text") or ""), "direction", about, str(body.get("why") or ""),
                              via="dashboard", by="human")
         if path == "/api/curate":
-            return findings.curate(p, str(body.get("id") or ""), str(body.get("op") or ""), str(body.get("text") or ""),
+            return findings.curate(p, body.get("id"), body.get("op"), body.get("text", ""),
                                    via="dashboard", client=client)
         if path == "/api/constraints":
-            return constraints.add(p, str(body.get("text") or ""), str(body.get("kind") or "other"),
-                                   public=body.get("public") is not False, source=str(body.get("source") or ""),
+            return constraints.add(p, body.get("text"), body.get("kind", "other"),
+                                   public=body.get("public", True), source=body.get("source", ""),
                                    by="human", via="dashboard")
-        if len(parts) == 4 and parts[1] == "constraints" and parts[3] == "retire":
-            return constraints.retire(p, parts[2], str(body.get("reason") or ""), via="dashboard")
+        if path.startswith("/api/constraints/") and path.endswith("/retire"):
+            if not re.fullmatch(r"/api/constraints/C[1-9]\d*/retire", path):
+                raise RHError("约束编号无效")
+            return constraints.retire(p, parts[2], body.get("reason"), via="dashboard")
         if path == "/api/dispatch":
             return records.create_dispatch(
                 p, str(body.get("prompt") or ""),
@@ -721,7 +723,7 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
             except RHError as exc:
                 self._json({"error": str(exc)}, 404)
             except Exception as exc:  # never crash the server on one bad record
-                self._json({"error": "%s: %s" % (type(exc).__name__, exc)}, 500)
+                self._json({"error": "处理失败，请核查记录或联系维护者"}, 500)
 
         def _refuse(self) -> None:
             self._json({"error": "method not allowed"}, HTTPStatus.METHOD_NOT_ALLOWED)
@@ -775,7 +777,7 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
             except RHError as exc:
                 self._json({"error": str(exc)}, 400)
             except Exception as exc:
-                self._json({"error": "%s: %s" % (type(exc).__name__, exc)}, 500)
+                self._json({"error": "处理失败，请核查记录或联系维护者"}, 500)
 
     return Handler
 
