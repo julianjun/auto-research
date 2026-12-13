@@ -499,7 +499,7 @@ def require_human(action: str) -> None:
     if active_markers or not sys.stdin.isatty():
         why = ("检测到 AI Agent 会话环境：%s" % ", ".join(active_markers)) if active_markers else "检测到非交互环境"
         raise RHError(
-            "%s 需要研究员在看板或独立终端中执行（%s）。" % (action, why)
+            "%s 需要人类研究员在看板或独立终端中执行（%s）。" % (action, why)
         )
 
 

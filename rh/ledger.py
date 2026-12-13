@@ -229,6 +229,10 @@ def run(project: Path, exp_id: str, detach: bool = False) -> Dict[str, Any]:
 def _start_process(project, exp_id):
     meta = load_meta(project, exp_id)
     records.check_dispatch_approval(project, meta.get("task"))
+    if meta.get("kind") == "explore":
+        expected = meta.get("expectation")
+        if not isinstance(expected, dict) or not expected.get("at") or len(str(expected.get("text") or "").strip()) < 6:
+            raise RHError("探索实验必须先登记预期")
     if meta["status"] not in ("planned", "failed", "lost", "cancelled"):
         raise RHError("%s is %s; only planned/failed/lost/cancelled runs can be (re)started" % (meta["id"], meta["status"]))
     if not meta.get("command"):

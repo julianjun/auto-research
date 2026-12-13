@@ -87,6 +87,8 @@ def _target_ok(project: Path, rid: str) -> str:
 
 def curate(project: Path, rid: str, op: str, text: str = "", *, via: str = "cli", client: str = "") -> Dict[str, Any]:
     """Human-only. The dashboard has already proven a human is acting (token + same origin)."""
+    if not all(isinstance(v, str) for v in (rid, op, text)) or len(text) > 2000 or len(rid) > 40:
+        raise RHError("请核对编号、操作和批注，批注最多 2000 字")
     if op not in OPS:
         raise RHError("未知整理操作：%s" % op)
     if via != "dashboard":
@@ -102,10 +104,18 @@ def curate(project: Path, rid: str, op: str, text: str = "", *, via: str = "cli"
             raise RHError("裁决可选：" + ", ".join(v for v in VERDICTS if v != "pending"))
     with file_lock(Path(project) / ".research" / "locks" / "curation.lock"):
         cur = state(project).get(rid, {})
+        if cur.get("dismissed") and op != "restore":
+            raise RHError("已移至不关心，恢复后才能整理")
+        if op == "judge" and text == "standing":
+            if not all(c["state"] == "ok" for c in criteria(project, records.load(project, rid)[0])):
+                raise RHError("这条痛点还有依据没齐，可选“还需补证据”")
         if op == "promote":
             if cur.get("promoted_to"):
                 raise RHError("%s 已升为 %s" % (rid, cur["promoted_to"]))
-            text = _promote(project, rid)
+            # A process interrupted between creating the pain and logging the link can retry.
+            linked = [p["id"] for p in records.list_records(project, "pain")
+                      if p.get("from_findings") == [rid] and p.get("proposed_by") == "human"]
+            text = linked[0] if linked else _promote(project, rid)
         if op == "restore" and not cur.get("dismissed"):
             raise RHError("%s 不在“不关心”列表中" % rid)
         entry = {"at": now_iso(), "id": rid, "op": op, "text": text, "via": via,
@@ -118,10 +128,12 @@ def curate(project: Path, rid: str, op: str, text: str = "", *, via: str = "cli"
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
             fh.flush()
             os.fsync(fh.fileno())
-        if op == "judge":
-            records.update(project, rid, fields={"verdict": text}, log="研究员裁决：%s" % VERDICTS[text],
-                           human_verdict=True)
-    render_focus(project)
+        try:
+            if op == "judge":
+                records.update(project, rid, fields={"verdict": text}, log="研究员裁决：%s" % VERDICTS[text],
+                               human_verdict=True)
+        finally:
+            _render_focus(project)
     return entry
 
 
@@ -167,10 +179,18 @@ def new_finding(project: Path, title: str, fields: Dict[str, Any], *, despite: s
     exps = as_list(fields.get("exps"))
     for e in exps:
         ledger.find_exp(project, e)
-    if exps and not fields.get("expected"):
-        exp_meta = ledger.load_meta(project, exps[0])
-        expect = (exp_meta.get("expectation") or {}).get("text") if isinstance(exp_meta.get("expectation"), dict) else None
-        fields["expected"] = expect or "（跑前未登记预期，事后补写的预期不可信）"
+    if exps:
+        first = ledger.load_meta(project, exps[0])
+        reg = first.get("expectation")
+        if isinstance(reg, dict) and reg.get("at") and reg.get("text") and (
+                not first.get("started") or str(reg["at"]) <= first["started"]):
+            fields["expected"] = reg["text"]
+        else:
+            fields["expected"] = "（跑前未登记，事后补写仅供参考）" + str(fields.get("expected") or "")
+        fields.setdefault("lens", first.get("lens") or "")
+        fields["exps"] = exps
+    elif fields.get("expected"):
+        fields["expected"] = "（未关联实验，事后补写仅供参考）" + str(fields["expected"])
     dup = _similar_dismissed(project, title)
     if dup and dup["id"] != despite:
         raise RHError("研究员已把相似发现 %s「%s」标为不关心。确有新证据时加 --despite-dismissed %s 并在正文写明新在哪里"
@@ -193,6 +213,9 @@ def board(project: Path) -> Dict[str, Any]:
         row = {k: r.get(k) for k in ("id", "title", "plain", "status", "exps", "expected", "observed", "surprise",
                                      "lens", "magnitude", "replicated", "origin", "confidence", "salience",
                                      "salience_reason", "created", "author", "_path")}
+        row["exps"] = [e for e in as_list(row["exps"]) if isinstance(e, str) and re.fullmatch(r"EXP-\d{3,}", e)]
+        if row.get("salience") not in SALIENCE:
+            row["salience"] = "normal"
         row.update(starred=bool(s.get("starred")), notes=s.get("notes", []), promoted_to=s.get("promoted_to"))
         if s.get("dismissed"):
             dismissed.append(dict(row, dismissed_at=s.get("dismissed_at")))
@@ -212,6 +235,7 @@ def board(project: Path) -> Dict[str, Any]:
                       "verdict": s.get("verdict") or "pending", "verdict_label": VERDICTS.get(s.get("verdict") or "pending"),
                       "starred": bool(s.get("starred")), "dismissed": bool(s.get("dismissed")), "notes": s.get("notes", []),
                       "criteria": criteria(project, p)})
+    pains.sort(key=lambda p: not p["starred"])
     return {"findings": shown, "folded": folded, "dismissed": dismissed,
             "pains": [p for p in pains if not p["dismissed"]], "dismissed_pains": [p for p in pains if p["dismissed"]]}
 
@@ -220,7 +244,10 @@ def board(project: Path) -> Dict[str, Any]:
 
 def _exp_ok(project: Path, eid: str) -> bool:
     try:
-        return ledger.load_meta(project, eid).get("status") == "succeeded"
+        if not isinstance(eid, str) or not re.fullmatch(r"EXP-\d{3,}", eid):
+            return False
+        m = ledger.load_meta(project, eid)
+        return m.get("status") == "succeeded" and ledger.human_view(project, m)["category"] != "infra"
     except RHError:
         return False
 
@@ -237,6 +264,7 @@ def criteria(project: Path, p: Dict[str, Any]) -> List[Dict[str, str]]:
     else:
         out.append(("missing", "还没有跑通的对照实验"))
     scen, mag, src = str(p.get("scenario") or "").strip(), str(p.get("magnitude") or "").strip(), as_list(p.get("harm_sources"))
+    src = [s for s in src if isinstance(s, dict) and str(s.get("ref") or "").strip() and str(s.get("says") or "").strip()]
     if scen and mag and src:
         out.append(("ok", "%s；%s（依据 %d 条）" % (scen, mag, len(src))))
     elif scen or mag:
@@ -244,7 +272,12 @@ def criteria(project: Path, p: Dict[str, Any]) -> List[Dict[str, str]]:
     else:
         out.append(("missing", "没写在什么真实场景下出问题、坏到什么程度"))
     fixes = [f for f in as_list(p.get("naive_fixes")) if isinstance(f, dict)]
-    tested = [f for f in fixes if f.get("exp") and f.get("result")]
+    tested, seen = [], set()
+    for f in fixes:
+        key = re.sub(r"\W+", "", str(f.get("fix") or "").casefold())
+        if key and key not in seen and str(f.get("result") or "").strip() and _exp_ok(project, f.get("exp")):
+            tested.append(f)
+            seen.add(key)
     if len(tested) >= 2:
         out.append(("ok", "已真跑 %d 种简单修复：%s" % (len(tested), "；".join("%s→%s" % (f.get("fix"), f.get("result")) for f in tested[:4]))))
     elif fixes:
@@ -262,15 +295,19 @@ def criteria(project: Path, p: Dict[str, Any]) -> List[Dict[str, str]]:
 def add_item(project: Path, pid: str, field: str, item: Dict[str, Any]) -> None:
     if records.kind_of(pid) != "pain":
         raise RHError("需要痛点编号 PAIN-xxx")
-    meta, _, _ = records.load(project, pid)
-    rows = [x for x in as_list(meta.get(field)) if isinstance(x, (dict, str))]
-    rows.append(item)
-    records.update(project, pid, fields={field: rows}, log="补充 %s：%s" % (field, json.dumps(item, ensure_ascii=False)))
+    if field not in ("naive_fixes", "harm_sources", "prior_work"):
+        raise RHError("未知的痛点依据")
+    records.update(project, pid, add={field: [item]}, log="补充 %s：%s" % (field, json.dumps(item, ensure_ascii=False)))
 
 
 # ─── HUMAN_FOCUS.md ────────────────────────────────────────────────────────
 
 def render_focus(project: Path) -> str:
+    with file_lock(Path(project) / ".research" / "locks" / "curation.lock"):
+        return _render_focus(project)
+
+
+def _render_focus(project: Path) -> str:
     st = state(project)
     titles = {}
     for kind in ("finding", "pain"):
@@ -282,7 +319,7 @@ def render_focus(project: Path) -> str:
     star = [i for i, s in st.items() if s.get("starred") and not s.get("dismissed") and i in titles]
     noted = [i for i, s in st.items() if s.get("notes") and not s.get("starred") and not s.get("dismissed") and i in titles]
     gone = [i for i, s in st.items() if s.get("dismissed") and i in titles]
-    judged = [i for i, s in st.items() if s.get("verdict") and i in titles]
+    judged = [i for i, s in st.items() if s.get("verdict") and not s.get("dismissed") and i in titles]
 
     def notes(i: str) -> str:
         ns = st[i].get("notes") or []

@@ -337,18 +337,21 @@ def gate_method(project: Path) -> Report:
 # ─── pain ──────────────────────────────────────────────────────────────────
 
 def gate_pain(project: Path, pid: str) -> Report:
-    """Four criteria (docs/DESIGN_SOUL.md ⑥). Partial evidence warns, missing evidence fails."""
+    """Four criteria (docs/DESIGN_SOUL.md ⑥). All four criteria must be complete."""
     from . import findings
     r = Report("pain")
     if records.kind_of(pid) != "pain":
         raise RHError("需要痛点编号 PAIN-xxx")
     meta, _, _ = records.load(project, pid)
     for c in findings.criteria(project, meta):
-        level = {"ok": PASS, "partial": WARN, "missing": FAIL}[c["state"]]
+        level = {"ok": PASS, "partial": FAIL, "missing": FAIL}[c["state"]]
         r.add(level, "%s：%s" % (c["label"], c["detail"]))
     r.ok(bool(str(meta.get("abstraction") or "").strip()), "已抽象到数学/理论层面",
          "还没把痛点抽象成数学或理论问题（方法设计要靠它检索可借的方法）", WARN)
-    verdict = (findings.state(project).get(pid) or {}).get("verdict")
+    view = findings.state(project).get(pid) or {}
+    if view.get("dismissed"):
+        r.add(FAIL, "这条痛点已由研究员移出当前研究")
+    verdict = view.get("verdict")
     if meta.get("verdict") not in (None, "pending") and meta.get("verdict") != verdict:
         r.add(FAIL, "文件里的裁决 %s 没有研究员操作记录，不予承认" % meta.get("verdict"))
     r.ok(verdict == "standing", "研究员裁决：立得住",
