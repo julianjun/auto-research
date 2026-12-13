@@ -569,7 +569,6 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
   </nav>
   <div class="sidefoot">
     <span id="version"></span>
-    <select id="mobile-jump" aria-label="跳到其他页面"><option value="">导航</option></select>
     <button class="btn small" id="read-guide" title="打开使用指南">指南</button>
     <button class="btn small" id="theme" title="切换明暗主题" aria-label="切换明暗">◐</button>
   </div>
@@ -1230,15 +1229,7 @@ function icon(key) {
   for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: 18, height: 18, stroke: "currentColor", "stroke-width": 1.8, "stroke-linejoin": "round", "stroke-linecap": "round", fill: "none", "aria-hidden": "true" })) svg.setAttribute(k, v);
   path.setAttribute("d", icons[key] || icons.overview); svg.append(path); return svg;
 }
-for (const b of document.querySelectorAll("#tabs button")) {
-  b.prepend(icon(b.dataset.tab));
-  $("#mobile-jump").append(h("option",{value:b.dataset.tab},b.querySelector("span").textContent));
-}
-$("#mobile-jump").onchange=event=>{
-  const tab=event.target.value;
-  event.target.value="";
-  if(tab) selectTab(tab);
-};
+for (const b of document.querySelectorAll("#tabs button")) b.prepend(icon(b.dataset.tab));
 
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 function selectTab(t) {

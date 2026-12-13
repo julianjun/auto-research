@@ -268,7 +268,7 @@ header :focus-visible {outline-color:#acf5df}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-/* Six stable targets for desktop and touch. */
+/* Research stages and evidence */
 .viz-root .card.funnel {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:12px}
 .funnel .arrow {display:none}
 .funnel button {min-width:0;padding:6px 0;gap:0;align-self:stretch;justify-content:center}
@@ -311,11 +311,6 @@ header :focus-visible {outline-color:#acf5df}
 #materials .reading-section:last-child {padding-bottom:0}
 #paper-doubts {max-height:55vh;overflow:auto}
 #method-chain,.fcard,#findings .card {scroll-margin-top:115px}
-#mobile-jump {display:none}
-@media(max-width:1060px){
- .viz-root #mobile-jump {display:block;width:70px;height:34px;min-width:0;color:#e1edf2;border:1px solid #ffffff25;border-radius:8px;background:#102b39;font-size:14px;padding:3px 5px}
- #mobile-jump option {background:#102b39;color:#f2f8fa}
-}
 #question-filter {display:flex;align-items:center;gap:5px}
 #question-filter input {accent-color:var(--action);height:17px;width:17px}
 @media(max-width:1060px) {
@@ -325,16 +320,4 @@ header :focus-visible {outline-color:#acf5df}
  .homegrid #feature {order:-1}
  .homegrid #materials {order:0}
  .homegrid #inbox-panel {order:1}
-}
-@media(max-width:660px){
- .viz-root .card.funnel {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px}
- .funnel button:nth-child(7) {box-shadow:none}
- .funnel b {font-size:19px}
- .funnel .k {font-size:13px}
- .funnel button {padding:3px}
- .reading-section summary span {display:block;margin-left:17px}
- .fcard .row h3 {flex-basis:100%}
- .fcard {padding:12px}
- .viz-root .fcard .btn,.hard-row button {min-height:38px}
- .hard-row .text {font-size:14px}
 }

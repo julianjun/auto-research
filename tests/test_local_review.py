@@ -260,4 +260,3 @@ class FollowupPrivacy(ProjectCase):
             for field in ("full","packet","prompt"):
                 self.assertNotIn(hidden, (self.project/again[field]).read_text())
             self.assertIn(hidden,json.loads((self.project/again["dir"]/"packet.json").read_text())["known_items"])
-
