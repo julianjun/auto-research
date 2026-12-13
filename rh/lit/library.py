@@ -343,7 +343,8 @@ def publish(project,store):
     library,inbox,rejected=[],[],[]
     for p in store.values():
         gap_update(p)
-        stamp = sha256(json.dumps(select(p,META+EXTRACTION+("make_cards",)),sort_keys=True,
+        # Keep the original digest on unchanged pre-0.3 records, including legacy extractions.
+        stamp = sha256(json.dumps(select(p,META+EXTRACTION+("make_cards","takeaway_med_data")),sort_keys=True,
                                   ensure_ascii=False).encode()).hexdigest()
         if p.get("_rendered")!=stamp or (p.get("card") and not (cards.cards_dir()/(p["card"][5:]+".md")).exists()):
             sync_card(project,p)

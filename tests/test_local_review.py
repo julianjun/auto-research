@@ -180,3 +180,16 @@ class PackInstall(ProjectCase):
         with self.assertRaises(RHError):
             playbook.add(self.project,"检查来源字段的专用名称","lens",[],src,scope="general",
                          sources=[{"title":playbook.leak_terms()[0]}])
+
+class LegacyRendering(ProjectCase):
+    def test_legacy_entry_does_not_rewrite_card(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        row=dict(title="Old card", retention_tier="shallow", takeaway_med_data="先前的记录",read_depth="abstract-only")
+        row["_rendered"]=sha256(json.dumps(row,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+        with patch.object(library, "sync_card") as update:
+            library.publish(self.project,{"test":row})
+            update.assert_not_called()
+            row['takeaway_domain_data']="更新后的记录"
+            library.publish(self.project,{"test":row})
+            update.assert_called_once()
