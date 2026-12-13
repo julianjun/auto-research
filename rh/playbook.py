@@ -12,6 +12,7 @@ general and deleting packs/ never breaks a project. See docs/DESIGN_SOUL.md ⑩.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -95,7 +96,7 @@ def get(project: Optional[Path], eid: str) -> Dict[str, Any]:
 _TOKEN = re.compile(r"[a-z0-9][a-z0-9+-]*|[一-鿿]{2,}")
 
 
-def search(project: Optional[Path], query: str, kind: Optional[str] = None, limit: int = 12) -> List[Dict[str, Any]]:
+def search(project: Optional[Path], query: str, kind: Optional[str] = None, limit: int = 12, *, diverse: bool = False) -> List[Dict[str, Any]]:
     q = query.lower()
     toks = set(_TOKEN.findall(q))
     for chunk in re.findall(r"[一-鿿]+", q):  # Chinese: also score 2-char shingles
@@ -111,6 +112,14 @@ def search(project: Optional[Path], query: str, kind: Optional[str] = None, limi
         if score:
             scored.append((score, e))
     scored.sort(key=lambda x: -x[0])
+    if diverse:
+        seen, first, rest = set(), [], []
+        for pair in scored:
+            row = pair[1]
+            group = row.get("family") or row["kind"]
+            (rest if group in seen else first).append(pair)
+            seen.add(group)
+        scored = first + rest
     return [e for _, e in scored[:limit]]
 
 
@@ -171,7 +180,9 @@ def add(project: Path, title: str, kind: str, tags: List[str], body: str, *, sco
         raise RHError("正文需要这些小节：" + "、".join("## " + s for s in missing))
     eid = eid or "%s.%s" % (kind, slugify(title, 40).lower().strip("-") or "entry")
     if not ID_RE.match(eid):
-        eid = "%s.%s" % (kind, re.sub(r"[^a-z0-9-]+", "-", eid.lower()).strip("-")[:50] or "entry")
+        # ASCII-only ids need a stable discriminator even for entirely non-Latin titles.
+        stem = re.sub(r"[^a-z0-9-]+", "-", eid.split(".", 1)[-1].lower()).strip("-")[:45]
+        eid = "%s.%s-%s" % (kind, stem or "entry", hashlib.sha256(title.encode("utf-8")).hexdigest()[:12])
     if scope == "general":
         payload = json.dumps([eid, title, tags, applies_to, sources, cost, body], ensure_ascii=False)
         hits = find_leaks(payload, leak_terms(project))
@@ -179,8 +190,9 @@ def add(project: Path, title: str, kind: str, tags: List[str], body: str, *, sco
             raise RHError("通用库不能含领域专有词：%s。去掉领域名仍成立就改写后再放通用库，否则放本课题库" % "、".join(hits))
     d = general_dir() if scope == "general" else project_dir(project)
     d.mkdir(parents=True, exist_ok=True)
-    with file_lock(Path(project) / ".research" / "locks" / "playbook.lock"):
-        if any(e["id"] == eid for e in entries(project, include_retired=True)):
+    lock = d.parent/"playbook.lock" if scope == "general" else Path(project)/".research/locks/playbook.lock"
+    with file_lock(lock):
+        if (d/(eid+".md")).exists() or any(e["id"] == eid for e in entries(project, include_retired=True)):
             raise RHError("已有条目 %s：请用 rh playbook show 查看，补充经验请改原条目或换标题" % eid)
         meta = {"id": eid, "title": title, "kind": kind, "tags": [str(t) for t in tags], "applies_to": applies_to or [],
                 "cost": cost, "sources": sources or [], "status": "needs_check", "scope": scope,
@@ -191,9 +203,17 @@ def add(project: Path, title: str, kind: str, tags: List[str], body: str, *, sco
 
 
 def promote(project: Path, eid: str) -> Dict[str, Any]:
+    with file_lock(Path(project)/".research/locks/playbook.lock"), file_lock(general_dir().parent/"playbook.lock"):
+        return _promote(project, eid)
+
+
+def _promote(project: Path, eid: str) -> Dict[str, Any]:
     e = get(project, eid)
     if e["_layer"] != "project":
         raise RHError("%s 不在本课题库（当前在 %s）" % (eid, e["_layer"]))
+    src = Path(e["_path"])
+    if not ID_RE.fullmatch(eid) or src.stem != eid or src.is_symlink() or src.parent.resolve() != project_dir(project).resolve():
+        raise RHError("经验条目名称或路径异常，保留原件")
     if str(e.get("scope", "")).startswith("pack:"):
         raise RHError("领域包条目属于领域，不进通用库")
     text = json.dumps({k: v for k, v in e.items() if not k.startswith("_")}, ensure_ascii=False) + e["_body"]
@@ -378,6 +398,7 @@ def build_parser() -> argparse.ArgumentParser:
     sr.add_argument("query")
     sr.add_argument("--kind", choices=list(KINDS))
     sr.add_argument("--json", action="store_true")
+    sr.add_argument("--diverse", action="store_true", help="相关条目中先展示各家族最匹配的一条")
     s.add_parser("show").add_argument("id")
     s.add_parser("lenses", help="按家族列出体检镜头（探索时逐族检查覆盖）")
     s.add_parser("coverage", help="本课题已用和未用的镜头家族")
@@ -411,7 +432,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 _print_entries(rows)
                 print("\n共 %d 条（· 种子  ◆ 本机通用  ★ 本课题）" % len(rows))
         elif a == "search":
-            rows = search(project, args.query, args.kind)
+            rows = search(project, args.query, args.kind, diverse=args.diverse)
             if args.json:
                 print(json.dumps([{k: v for k, v in e.items() if k != "_body"} for e in rows], ensure_ascii=False, indent=2, default=str))
             else:

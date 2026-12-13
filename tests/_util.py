@@ -36,6 +36,8 @@ class ProjectCase(unittest.TestCase):
         self.bindir.mkdir()
         self.env = mock.patch.dict(os.environ, {"RH_PROJECT": str(self.project), "RH_AGENT": "test",
                                                 "RH_AGY_AGENTS_DIR": str(self.tmp / "agy-agents"),
+                                                "RH_PLAYBOOK_HOME": str(self.tmp / "playbook"),
+                                                "RH_CARDS_HOME": str(self.tmp / "cards"),
                                                 "MOCK_LOG": str(self.tmp / "mock.log")})
         self.env.start()
         for k in [k for k in os.environ if k.startswith("RH_TIER_") or k.startswith("MOCK_") and k != "MOCK_LOG"]:

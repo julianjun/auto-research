@@ -23,7 +23,7 @@ rh playbook coverage
 ## 一轮探索：五步
 
 ### 1. 先盲想（不看文献结论）
-只看任务定义、数据、两个 baseline 的结果，写 15 个以上候选实验，标 `origin: blind`，存到本轮草稿
+只看任务定义、数据和已有基线的活动结果，写 15 个以上候选实验。确实未看文献结论时标 `origin: blind`，已读过就注明上下文影响并区分任务发散与论文启发，存到本轮草稿
 `scratch/explore/round-N.md`。问自己：数据是怎么产生的？测量过程哪里会引入与标签无关的信号？
 真实使用时和评测时有什么不同？两代 baseline 共享了哪些没人质疑的设定？
 
@@ -32,7 +32,7 @@ rh playbook coverage
 
 ```bash
 rh playbook lenses
-rh playbook search "来源 表征 捷径"
+rh playbook search "来源 表征 捷径" --kind lens --diverse
 rh playbook show lens.site-signature
 ```
 
@@ -51,7 +51,7 @@ rh web build --mode crossdomain --topic "用于量化表征中混杂来源信号
 两个 baseline（如前一年与后一年的代表模型）都要跑，才能区分“某个实现的问题”和“领域没解决的问题”。
 
 ### 4. 写预期，送审，再跑
-每个实验跑前写预期（数值大概多少），这是发现“意外”的唯一参照：
+跑前记录参照来源、预期范围和相反预测。没有数值依据时先写可证伪的排序或置换参照，不编造精确数字。锁定发现集与独立复核集，同一实体的所有派生样本不跨组。候选较多时记录全部比较，用未参与发现的样本复验，避免把偶然的极值当成结论。示例如下。
 
 ```bash
 rh exp new --title "来源指纹：线性探针预测数据来源" --kind explore --purpose "检验冻结表征里是否含可读出的来源信号" --expect "来源预测准确率接近随机，最多高 10 个点" --lens lens.site-signature --why-human "看模型是不是记住了数据来自哪里" --how-brief "冻结两个 baseline，用线性探针分别预测来源和类别" -- python scripts/probe_source.py
