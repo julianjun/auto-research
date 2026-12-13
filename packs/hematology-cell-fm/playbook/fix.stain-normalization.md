@@ -34,3 +34,6 @@ scope: seed
 
 ## 相关条目
 fix.input-normalization、protocol.naive-fix-battery
+
+## 来源限制
+已核对两篇题名。两者发表渠道不在当前借鉴方法的名单中，只作历史比较线索。保留待核状态，不能凭这一条选定新方法。颜色操作也可能改变类别语义，实验须单独说明适用范围。
