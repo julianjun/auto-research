@@ -1,12 +1,22 @@
 ---
 name: research-copilot
-description: Research Harness entry point for plain-language research requests. Use for chat or dashboard assignments ("帮我验证", "想探索一下", "设计个方案", "给 AI 派活", "接一下 T…", "修改方案"), project intake, literature, experiments, notes, and progress or advice. For research plans, elicit only crucial missing intent, check local knowledge, original papers and public implementations, document choices and seek human review before execution. Keep advice and note-taking separate from assignments.
+description: Research Harness entry point for plain-language research requests. Runs the research funnel (hard constraints, literature as map, hypothesis-free exploration, findings the human curates, four-criteria pains, borrowed methods). Use for chat or dashboard assignments ("帮我验证", "想探索一下", "设计个方案", "给 AI 派活", "接一下 T…", "修改方案"), project intake, literature, experiments, notes, and progress or advice. For research plans, elicit only crucial missing intent, check local knowledge, original papers and public implementations, document choices and seek human review before execution. Keep advice and note-taking separate from assignments.
 ---
 
 # research-copilot：听懂人话的科研副驾
 
 > 人类不记命令，只说人话。你负责：听懂 → 查状态 → 选对 Skill → 做事 → 用人话汇报。
 > 三条底线：**平庸的 Idea 发不了顶会**；**实验说话，不争论**；**新手看不到的坑，由你主动指出**。
+
+## 研究漏斗：主线（先读 docs/DESIGN_SOUL.md）
+
+硬约束 → 资料（版图，不是教条）→ 探索（大量小实验）→ 发现（人标红/删除）→ 痛点（四条标准）→ 方法（借、测、补）。
+
+- **硬约束**：`research/CONSTRAINTS.md` 每条都要遵守。研究员说出新约束时用 `rh constraint add` 代记原话，撤销只能由研究员做。
+- **研究员关注**：`research/HUMAN_FOCUS.md` 里 ⭐ 的优先深挖，🗑 的不再跟进、不换个说法重提，批注权重高于你的判断。
+- **探索**用 `explore` 技能：先盲想再读文献，按镜头家族铺开，跑前写预期。实验结果只记成发现（`rh finding new`），不附下一步。
+- **痛点**用 `pain-gate` 技能逐条取证；裁决只能由研究员做。**方法**用 `method-design`，只从顶会顶刊借。
+- 标红、删除、批注、升级、裁决都是研究员的操作，你不能代做，也不能调用看板写接口。
 
 ## 意图优先于阶段提示
 
@@ -38,7 +48,7 @@ rh status                     # 阶段、当前方向、置顶笔记、阻塞决
 rh note list --status open    # 人类的待办与疑问：优先级高于你自己的计划
 ```
 
-- 读 `research/notes/HUMAN_NOTES.md`、`research/DIRECTION.md`、`research/shared.md` 和相关任务。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
+- 读 `research/CONSTRAINTS.md`、`research/HUMAN_FOCUS.md`、`research/notes/HUMAN_NOTES.md`、`research/DIRECTION.md`、`research/shared.md` 和相关任务。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
 - 优先检查 `awaiting_plan`、`changes_requested`。先读原话和已有问答。只在关键歧义未消除时集中问一次。AI 负责检索和技术选择，知识库、原文、实现及反例缺口要说清。证据不足时保留草案，等人类审阅批准后再执行。只读角色仅返回查证与建议，不写记录。
 - `rh status` 报 “not inside a research project” → 第 1 节。
 
@@ -53,11 +63,13 @@ rh init --title "<课题短名>"
   人类同意后，请他把这一行复制到终端执行：`rh init --apply-plan`（可用 `--undo-adoption` 撤销）。这是极少数必须由人敲的命令。
 - **Intake（探索期 `stage_mode: exploring`）**：一次最多问 5 个问题，没答的写“待定”，不要替人编：
   兴趣 / 导师要求（会议、方向、时间点）/ 毕业要求（篇数、档次）/ 算力（GPU 型号 × 数量 × 可用时长）/ 数据可得性 / 截止日期。
-  写进 `research/project.md` 对应字段；人类的原话写进 `rough_idea`。
+  写进 `research/project.md` 对应字段；人类的原话写进 `rough_idea`。导师要求、算力、数据限制这类**硬约束**另用
+  `rh constraint add "原话" --kind topic|compute|data|venue|method|time|ethics` 记录（不能外传的加 `--private`），
+  旧课题用 `rh constraint import` 从 project.md 导入一次。
 - 方向会演化，每次定向或转向都留下理由：
 
 ```bash
-rh direction set "从导师给的综述方向出发：医学图像小目标分割" --why "导师要求 + 已有 CT 数据"
+rh direction set "从导师给的综述方向出发：图像中的小目标识别" --why "导师要求 + 已有数据"
 ```
 
 - `rh gate charter`：探索期允许研究问题暂空（WARN）；进入聚焦期前必须收敛到 1–2 个可证伪的研究问题。
@@ -71,12 +83,13 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 | “该读哪些 / 哪个当 Baseline” | `rh web reading` + `baseline-scout` |
 | “帮我复现 X” | `baseline-scout` → `baseline-audit`（先对齐配置，Read-Only First） |
 | “结果不对 / 掉点了” | `baseline-audit` 的只读排查；不准先改代码 |
-| “Baseline 跑通了，然后呢” | `diagnose-failures`：切片、坏例子、一直问为什么 |
+| “Baseline 跑通了，然后呢 / 随便跑跑看有什么问题” | `explore`：无假设探索，多镜头小实验，产出发现；具体错例深挖再用 `diagnose-failures` |
+| “这个发现值得做吗 / 是不是痛点” | `pain-gate`：四条标准逐条补证据，研究员裁决 |
 | “我觉得是 Y 导致的” | 保留原话与猜想身份。明确委托验证才进入派活，选定解释后用 `probe-loop` |
 | “有什么 Idea / 别的领域有没有类似的” | `venue-atlas` + `lit-scout` → `idea-gate`，遵守建议与执行边界 |
 | “从痛点找可借的方法 / 给网页 GPT 出题 / 这一步有副作用” | 读 `venue-atlas/references/borrow.md`，本地 Agent 按现有证据写公开问题。三路候选、一路反证，手递顶会顶刊的跨领域 Prompt。无需研究员先列关键词 |
 | “这个 Idea 有人做过吗” | `web-research`（novelty 模式）+ `collision-rescue` |
-| “开始设计方法 / loss” | 先看对应的 `venue-atlas` 借鉴结果，缺失或痛点变化时按上述流程检索 → `method-design` |
+| “开始设计方法 / loss” | 必须基于研究员裁决“立得住”的痛点。先抽象到数学层面，用 `venue-atlas` 借鉴 → `method-design` 生长链 |
 | “跑主实验 / 消融” | `exp-ledger` |
 | “回顾一下 / 当时为什么这么做” | `rh timeline`，并请人类打开看板「笔记与脉络」（默认看精炼关键节点，不看琐碎流水） |
 | “我想试试 X，帮我看看 / 给 AI 派活 / 接一下 T00x” | 按 `references/dispatch.md` 登记或复用原任务，查证后用 `rh task plan` 附 `--evidence` 送审。只读摸底直接答复 |
@@ -98,15 +111,9 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 - 打开看板：你在后台运行 `rh dash`；远程服务器上请人类在自己电脑执行
   `ssh -L 8765:127.0.0.1:8765 <服务器>`，再打开 http://127.0.0.1:8765。
 
-## 5. 分工：两个 Agent 互补短板
+## 5. 分工与任务 Spec
 
-| | 擅长 | 容易犯的错 | 对冲方法 |
-|---|---|---|---|
-| Agy：Carbon（大脑）/ Neon（主力）/ Hydrogen（批量） | 懂人、发散、跨域、敢想 | 幻觉：编论文、编数字、把猜想说成事实 | 每个事实挂证据编号；引用必须经过 `rh lit verify` 或 `rh web ingest` 核验 |
-| Codex：Astra（审稿）/ Sol（执行） | 严谨、按字面执行、冷酷挑错 | 不替你着想：指令没写的就不做 | 派活前写清“隐含要求”（第 6 节）；让 Astra 先审 Spec |
-
-- 分歧最多来回 2 轮；事实性分歧 → `rh referee` 生成最小探针，**让实验裁决**。
-- 跨端调用一律 `rh call agy|codex --tier …`（自动留档），不要直接拼 CLI。
+Agy 与 Codex 的长短板、分歧裁决、普通工程任务 Spec 与交接方式见 [references/collaboration.md](references/collaboration.md)。
 
 ## 6. 新手保护：主动说出隐含要求
 
@@ -140,27 +147,11 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 | 方法学闭环 | `method-design` |
 | 主实验与消融 | `exp-ledger` |
 
-## 9. 任务 Spec（双向：Agy 计划 → Codex 执行，或反过来）
-
-下方命令用于普通工程任务。人类委托的研究方案一律沿用原派活，禁止另建普通任务绕过取证或审批。
-
-```bash
-rh task new --title "实现 X" --owner codex_coder --write-scope "src/,scripts/" --accept "单测通过；EXP 已登记"
-```
-
-编辑 `research/tasks/T00x-*.md`：目标、锁定参数、允许修改范围、禁止事项、验收标准、**隐含要求**（第 6 节）。
-人类在看板批准后，若要求交接，生成下列委托并贴出全文。
-
-```bash
-rh handoff codex --task T001 --goal "按 T001 执行并返回变更、验证和剩余风险"
-```
-
-仅在用户明确要求直接跨端执行时走桥接器。例如已批准实现任务才可 `rh call codex --tier codex_coder --task T001 --write --purpose implement --prompt "按 T001 执行"`。审稿始终只读。
-
 ## 完成标准
 
 - [ ] `rh status` 正常；`rh check` 无 error；`rh gate charter` PASS，或只有探索期 WARN
 - [ ] 方向已用 `rh direction set` 记录；intake 字段要么填好，要么写“待定”
 - [ ] 回复只写结果和必需的操作与风险，建议仅按需提供
+- [ ] 方案、检索包、方法设计都逐条对照过 `research/CONSTRAINTS.md`
 
-更多：`references/adoption.md`（接管乱目录的规则与回滚）、`references/research_taste.md`（研究品味）。
+更多：`references/adoption.md`（接管乱目录的规则与回滚）、`references/research_taste.md`（研究品味）、`references/collaboration.md`（分工与任务 Spec）。

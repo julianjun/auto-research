@@ -12,14 +12,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rh import bridges, cards, cli, drpack, notes, timeline, webresearch
+from rh import bridges, cards, cli, constraints, drpack, findings, notes, playbook, timeline, webresearch
 from rh.atlas import cli as atlas_cli
 from rh.lit import cli as lit_cli
 from rh.yamlish import load as yaml_loads
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
-EXPECTED = {"research-copilot", "web-research", "venue-atlas", "baseline-scout", "baseline-audit", "diagnose-failures",
+EXPECTED = {"explore", "pain-gate", "research-copilot", "web-research", "venue-atlas", "baseline-scout", "baseline-audit", "diagnose-failures",
             "probe-loop", "lit-scout", "method-cards", "idea-gate", "collision-rescue", "method-design", "exp-ledger"}
 
 
@@ -55,9 +55,13 @@ def parse_rh(line: str) -> str:
     parsers = {"lit": lit_cli.build_parser, "cards": cards.build_parser, "drpack": drpack.build_parser,
                "call": bridges.build_parser, "web": webresearch.build_parser, "atlas": atlas_cli.build_parser,
                "note": notes.build_parser, "direction": lambda: notes.build_parser(True),
-               "timeline": timeline.build_parser}
+               "timeline": timeline.build_parser, "constraint": constraints.build_parser,
+               "finding": lambda: findings.build_parser("finding"), "pain": lambda: findings.build_parser("pain"),
+               "playbook": playbook.build_parser}
     if cmd in ("dash", "doctor"):
         return ""
+    if cmd == "pack":
+        return "" if rest and rest[0] in ("list", "show", "apply", "applied") else "bad pack action"
     err = io.StringIO()
     try:
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):

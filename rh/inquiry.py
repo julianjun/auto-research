@@ -189,8 +189,13 @@ def handoff(project, to, goal, about, task=None):
     if not goal.strip():
         raise RHError("请说明委托目标")
     lines = ["给 %s，使用同一课题目录 %s。" % (to, project.name), "本轮目标：" + goal.strip(),
-             "先运行 rh status，读 AGENTS.md、research/notes/HUMAN_NOTES.md、research/DIRECTION.md 和 research/shared.md。",
+             "先运行 rh status，读 AGENTS.md、research/CONSTRAINTS.md、research/HUMAN_FOCUS.md、"
+             "research/notes/HUMAN_NOTES.md、research/DIRECTION.md 和 research/shared.md。",
              "方向（仅作背景）：" + (st["direction"] or "尚在探索")]
+    from . import constraints
+    hard = constraints.brief(project)
+    if hard:
+        lines.append("硬约束（逐条遵守，方案里写明是否触及）：" + "；".join(hard))
     for ref in about:
         node = status.trail(project, ref, 0)["nodes"][0]
         if node["kind"] == "deleted":

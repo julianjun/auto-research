@@ -24,7 +24,8 @@ TIERS = ("full", "partial", "shallow")
 FOCUSES = ("med_data", "algo_idea")
 META = ("key","title","year","venue","url","doi","arxiv_id","authors","code","paper_category",
         "verify","gate","badge","badge_label","reason","read_depth","evidence_loc","depth_gap",
-        "retention_tier","keep_focus","by","via","packet","decision_source","decision_at","note")
+        "retention_tier","keep_focus","by","via","packet","decision_source","decision_at","note",
+        "ai_reason","ai_role","ask_human")
 EXTRACTION = EXTRA + ("fit","problem_and_setting","method_summary","key_findings","data_and_splits","compute",
               "limitations","takeaway_algo","takeaway_med_data","exception_note","assumption","abstract",
               "venue_type","journal_if_est","honor","role","route","read_priority","code_inspection")
@@ -92,7 +93,7 @@ def verification_fields(supplied, result):
                 claimed_venue=supplied.get("venue"), claimed_doi=norm_doi(supplied.get("doi")))
 
 
-def _publication(name):
+def _publication(name, project=None):
     """Match a whole booktitle or journal. A badge or a substring alone is insufficient."""
     text = re.sub(r"\b(?:19|20)\d{2}\b", "", str(name or "")).strip(" ,.-")
     text = re.sub(r"^(?:the |proceedings of (?:the )?)", "", text, flags=re.I)
@@ -106,14 +107,14 @@ def _publication(name):
     text = re.sub(r"\s+\((CVPR|ICCV|ECCV|ICML|MICCAI|ICLR)\)$", "", text, flags=re.I)
     canonical = transfer.canonical(text) or text
     key = canonical.casefold().removeprefix("the ")
-    if key in venues.FLAGSHIP:
+    if key in venues.admitted_journals(project):
         return "journal", key
     if canonical in transfer.CONFERENCES or canonical in ("RECOMB", "ISMB"):
         return "conference-main", key
     return None
 
 
-def _top_issue(p):
+def _top_issue(p, project=None):
     checked = p.get("source_review") or {}
     if p.get("warnings") or p.get("verify_reason") or p.get("quarantine"):
         return "书目核验存在未解决的疑点"
@@ -123,7 +124,7 @@ def _top_issue(p):
     year = checked.get("year") or p.get("matched_year")
     if not year or str(year) != str(p.get("year")) or str(p.get("claimed_year") or year) != str(year):
         return "正式发表年份待核"
-    publication = _publication(checked.get("venue") or p.get("matched_venue"))
+    publication = _publication(checked.get("venue") or p.get("matched_venue"), project)
     if not publication:
         return "正式出处未精确匹配顶会主会或旗舰期刊名单"
     kind, _ = publication
@@ -136,7 +137,7 @@ def _top_issue(p):
     if claimed and not checked:
         # A supplied journal name can include volume, issue and page numbers.
         claimed = re.sub(r"\s+\d+(?:\(\d+\))?,\s*[\d–-]+$", "", claimed)
-        if _publication(claimed) != publication:
+        if _publication(claimed, project) != publication:
             return "所报出处与正式发表记录不一致"
     link = checked.get("url") or p.get("verified_url") or ""
     try:
@@ -145,7 +146,7 @@ def _top_issue(p):
     except ValueError:
         return "正式出版链接待核"
     if (parsed.scheme != "https" or not parsed.path.strip("/") or parsed.username or
-            not any(host == s or host.endswith("." + s) for s in transfer.OFFICIAL)):
+            not any(host == s or host.endswith("." + s) for s in venues.official_hosts(transfer.OFFICIAL, project))):
         return "缺少独立核实的正式出版链接"
     if re.search(r"findings|workshop|satellite|withdrawn|retract|preprint|cvprw|eccvw|iccvw|demo\b|"
                  r"extended.abstract|supplement|non.archival|arxiv\.org", link, re.I):
@@ -166,7 +167,7 @@ def admission(project, p):
     if auto and not p.get("venue_type") and p.get("matched_venue"):
         # A single DOI usually supplies no track label. Only derive it from the
         # exact indexed journal or an explicit proceedings record.
-        publication = _publication(p["matched_venue"])
+        publication = _publication(p["matched_venue"], project)
         if publication and (publication[0] == "journal" or p.get("matched_type") == "proceedings-article"):
             p = dict(p, venue_type=publication[0])
     signals = " ".join(str(p.get(k) or "") for k in ("venue_type","publication_status"))
@@ -180,7 +181,7 @@ def admission(project, p):
     if p.get("verify")!="verified":
         badge.update(gate="inbox",badge="uncertain",badge_label="🟡 出处待核",reason="论文出处尚未核实")
     elif badge["gate"] == "auto_accept" and auto:
-        issue = _top_issue(p)
+        issue = _top_issue(p, project)
         if issue:
             badge.update(gate="inbox", badge="uncertain", badge_label="🟡 等你确认", reason=issue)
     return dict(p,venue=venue,url=url,**badge)
@@ -294,8 +295,37 @@ def render(project, library):
             "- 惯例 " + str(p.get("practice") or "未知"), "- 反例与边界 " + str(p.get("counterevidence") or "未知"),
             "- 可比性 " + str(p.get("relevance") or "待核"), p.get("url") or "", ""]
     atomic_write(root(project)/"PRACTICES.md", "\n".join(practices)+"\n")
+    atomic_write(root(project)/"DOUBTS.md", "\n".join(doubts(library))+"\n")
     atomic_write(root(project)/"DOMAIN_TAKEAWAYS.md","\n".join(domain)+"\n")
     atomic_write(root(project)/"READING_LIST.md","\n".join(lines)+"\n")
+
+def _real(v):
+    text = clean(v)
+    return text if text and text.lower() not in ("none", "unknown", "n/a", "无", "未知") else ""
+
+
+def doubts(library):
+    """Literature as a target, not a teacher (DESIGN_SOUL ③): untested premises, claims and counter-evidence."""
+    lines = ["# 可质疑清单（文献是地图，不是教条）", "",
+             "> 每条都是“前人默认成立、但可能没测过”的前提，或带条件的主张。探索时把它们当靶子做小实验，"
+             "而不是当结论照搬。很多好 idea 来自发现前人的默认前提在新条件下不成立。", "",
+             "| 来源 | 默认前提（未检验） | 作者主张（条件与证据） | 已知反例 |", "|---|---|---|---|"]
+    n = 0
+    for p in library:
+        if p.get("retention_tier") == "shallow":
+            continue
+        premise = _real(p.get("untested_premise")) or _real(p.get("assumption"))
+        claim, counter = _real(p.get("claims")), _real(p.get("counterevidence"))
+        if not (premise or claim or counter):
+            continue
+        n += 1
+        cell = lambda t: re.sub(r"\s+", " ", t).replace("|", "/")[:300] or "—"
+        lines.append("| %s（%s %s） | %s | %s | %s |" % (cell(p["title"])[:90], p.get("venue", ""), p.get("year", ""),
+                                                      cell(premise), cell(claim), cell(counter)))
+    if not n:
+        lines.append("| （入库文献尚未提取前提与主张） | | | |")
+    return lines
+
 
 def publish(project,store):
     library,inbox,rejected=[],[],[]
@@ -406,10 +436,11 @@ def route(project,rows,make_cards=True,human_review=False):
                 apply_gate(p, via="web", make_cards=not p["no_cards"])
             elif human_review:
                 p.update(retention_tier="inbox", keep_focus=None, by="pipeline", via="web", decision_source="awaiting_human")
-            elif old.get("decision_source") not in ("human","manual","awaiting_human"):
+            elif old.get("decision_source") not in ("human","manual","awaiting_human","ai_triage"):
                 apply_gate(p, via="web", make_cards=make_cards)
             else:
-                p.update(select(old,("retention_tier","keep_focus","decision_source","decision_at","by","via","rejected_at")))
+                p.update(select(old,("retention_tier","keep_focus","decision_source","decision_at","by","via","rejected_at",
+                                     "ai_reason","ai_role","ask_human")))
             if old and "card" not in old:
                 p.pop("card",None)
             for field in old.get("deepened_fields",[]):
@@ -466,6 +497,63 @@ def decide(project,key=None,tier=None,focus="med_data",op=None,via="cli"):
         for p in targets:
             set_tier(p,tier,focus,via)
     return {"count":len(targets),"keys":[p["key"] for p in targets]}
+
+ROLES = {"pain": "痛点与场景（领域/临床资料：只取事实，不借算法）",
+         "method": "方法与 motivation（顶会顶刊：看怎样从现象抓到问题、怎样设计）",
+         "baseline": "同类 baseline（做了什么、怎么评测、没测什么）",
+         "map": "版图（谁从什么角度做过）"}
+
+
+def ai_triage(project, decisions, *, apply=False):
+    """AI grades the inbox itself (the human has not read these papers, so a venue-only human gate is a formality).
+
+    Only undecided papers are touched; a human decision is never overridden. "ask_human" keeps a paper in the
+    inbox with the AI's question, and must stay rare: the researcher does not want a pile to sort.
+    """
+    if not isinstance(decisions, list) or not decisions:
+        raise RHError("decisions 应为非空列表")
+    asks = [d for d in decisions if isinstance(d, dict) and d.get("tier") == "ask_human"]
+    if len(asks) > max(3, len(decisions) // 10):
+        raise RHError("拿不准的有 %d 篇，太多了。请先自己核实原文、按用途分级，只把真正需要研究员判断的留下（≤10%%，至少可留 3 篇）" % len(asks))
+    done, skipped = [], []
+    with transaction(project, preview=not apply) as store:
+        by_title = {norm_title(p.get("title", "")): k for k, p in store.items()}
+        for d in decisions:
+            if not isinstance(d, dict):
+                raise RHError("每条决定应为对象：{key|title, tier, focus, role, reason}")
+            key = d.get("key") if d.get("key") in store else by_title.get(norm_title(d.get("title", "")))
+            if not key:
+                skipped.append({"title": d.get("title") or d.get("key"), "why": "找不到这篇"})
+                continue
+            p = store[key]
+            if p.get("decision_source") == "human" or p.get("by") == "human":
+                skipped.append({"title": p["title"], "why": "研究员已决定，AI 不覆盖"})
+                continue
+            tier, reason, role = d.get("tier"), str(d.get("reason") or "").strip(), d.get("role")
+            if len(reason) < 8:
+                raise RHError("《%s》缺少分级理由（≥8 字）" % p["title"][:40])
+            if role not in ROLES:
+                raise RHError("role 可选：" + ", ".join(ROLES))
+            if tier == "ask_human":
+                p.update(retention_tier="inbox", keep_focus=None, ask_human=True, ai_reason=reason, ai_role=role,
+                         decision_source="awaiting_human", by="ai", via="ai_triage")
+            else:
+                focus = d.get("focus") or ("med_data" if role == "pain" else "algo_idea")
+                if tier not in TIERS + ("reject",) or (tier == "partial" and focus not in FOCUSES):
+                    raise RHError("tier 可选 full / partial / shallow / reject / ask_human；partial 需 focus")
+                if tier in TIERS and p.get("verify") != "verified":
+                    skipped.append({"title": p["title"], "why": "书目未核实，不能保留"})
+                    continue
+                p.update(retention_tier=tier, keep_focus=focus if tier == "partial" else None, by="ai", via="ai_triage",
+                         decision_source="ai_triage", decision_at=now_iso(), ai_reason=reason, ai_role=role,
+                         ask_human=False, make_cards=tier in ("full", "partial"))
+                if tier == "reject":
+                    p["rejected_at"] = p["decision_at"]
+                gap_update(p)
+            done.append({"key": key, "title": p["title"], "tier": tier, "role": role})
+    return {"applied": apply, "count": len(done), "papers": done, "skipped": skipped,
+            "ask_human": [x for x in done if x["tier"] == "ask_human"]}
+
 
 def takeaways(project,focus=None):
     result=[]

@@ -9,6 +9,10 @@ description: Find systematic failure modes of reproduced strong baselines by per
 
 需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
 
+> 和漏斗的关系：还没有明确失败、只想“在 baseline 上到处看看”时用 `explore`（无假设探索）。本技能是它的深挖工具：
+> 切片与坏例确认后，除了登记 OBS，还要把值得研究员看的现象记成 `rh finding new --exp EXP-xxx …`
+> （只写预期 vs 观察与量级，不写下一步）。研究员标红或升为痛点后，才进入 `pain-gate`。
+
 ## 0. 前置
 
 - 至少 1 个（强烈建议 ≥2 个不同家族的）Baseline 通过 `rh gate baseline <name>`。

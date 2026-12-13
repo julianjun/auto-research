@@ -23,6 +23,7 @@ STD_DIRS = [
     "baselines", "src", "configs", "scripts", "experiments", "scratch",
     "research/tasks", "research/questions", "research/observations", "research/hypotheses", "research/ideas",
     "research/decisions", "research/baselines", "research/method", "research/lit", "research/notes",
+    "research/findings", "research/pains", "research/playbook",
     ".research/handoffs", ".research/locks", ".research/cache",
 ]
 ROOT_ALLOW = {
@@ -105,6 +106,13 @@ def init(project: Path, title: Optional[str] = None) -> Dict[str, Any]:
     if not sh.exists():
         shutil.copyfile(TEMPLATES / "shared.md", sh)
         report["created"].append("research/shared.md")
+    from . import constraints, findings
+    if not (project / "research" / "CONSTRAINTS.md").exists():
+        constraints.render(project)
+        report["created"].append("research/CONSTRAINTS.md")
+    if not (project / "research" / "HUMAN_FOCUS.md").exists():
+        findings.render_focus(project)
+        report["created"].append("research/HUMAN_FOCUS.md")
     rules = (TEMPLATES / "agents_block.md").read_text(encoding="utf-8")
     report["blocks"]["AGENTS.md"] = upsert_block(project / "AGENTS.md", rules)
     report["blocks"]["GEMINI.md"] = upsert_block(project / "GEMINI.md", rules)

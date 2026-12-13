@@ -65,6 +65,18 @@ PAPER_FIELDS: List[Tuple[str, str]] = [
     ("takeaway_algo","客观提取一个可复用机制；常规应用写 none（常规方法应用，无特殊算法机制价值）"),
     ("takeaway_med_data","可复用的形态结论、公开资源或评测事实，纯通用算法写 none"),
     ("exception_note","非首选来源仍入选的独有数据或同设定证据；其他留空"),
+    ("inclusion","满足下文哪条纳入标准（写编号）及一句理由；说不出就不要列这篇"),
+    ("claims","作者的核心主张：在什么条件下声称什么，证据在哪个表/图"),
+    ("untested_premise","作者默认成立、但没有直接检验的前提；没有写 none"),
+]
+
+INCLUSION = [
+    "## 纳入标准（防过检：每篇必须写明满足哪一条）", "",
+    "- **R1** 与检索主题同任务或同设定的代表工作、强 baseline 或公开基准。",
+    "- **R2** 对研究者的问题提供直接证据：现象、反例、失败分析、对照实验。",
+    "- **R3** 提供领域事实：真实场景的痛点、后果、数据特点、评测惯例（含权威指南与报告）。",
+    "- **R4** 提供可借鉴的机制或分析工具，且出自顶会主会、顶刊或知名 AI 机构技术报告。",
+    "只沾关键词、说不出满足哪条的不要列。宁缺毋滥。", "",
 ]
 
 
@@ -88,6 +100,29 @@ def _pmeta(project: Path) -> Dict[str, Any]:
         return read_doc(pm)[0] if pm.is_file() else {}
     except Exception:
         return {}
+
+
+def _domain_sources(project: Path) -> List[str]:
+    """Domain venues and authoritative sources come from the project's packs, never from this file."""
+    policy = venues.project_policy(project)
+    names = [str(x) for x in policy.get("whitelist", [])]
+    sources = [str(x) for x in policy.get("pain_evidence", [])]
+    if not names and not sources:
+        return []
+    L = ["## 本课题领域出处（只用于痛点、场景与数据事实，不借方法）", ""]
+    if names:
+        L.append("- 领域旗舰期刊：" + " / ".join(names))
+    if sources:
+        L.append("- 权威指南与报告：" + " / ".join(sources))
+    return L + [""]
+
+
+def _constraints(project: Path) -> List[str]:
+    from . import constraints
+    hard = constraints.brief(project, public_only=True)
+    if not hard:
+        return []
+    return ["## 研究者的硬约束（检索与筛选时必须考虑）", ""] + ["- " + h for h in hard] + [""]
 
 
 def _known(project: Path, limit: int = 60) -> List[str]:
@@ -163,7 +198,11 @@ RULES = [
     "开头给出《检索覆盖说明》，列出领域任务词与临床同义词、去术语化的方法/统计词、3–5 篇代表工作或数据集作为锚点。"
     "滚雪球检索须覆盖近 2–3 年前向引用与后向参考文献，列出检索范围、日期与缺口。",
     "优先通用 AI/CV/ML 核心主会（CVPR/ICCV/ECCV/NeurIPS/ICLR/ICML/AAAI/IJCAI/ACM MM/ACL/EMNLP/KDD）、MICCAI 主会、IPMI 和旗舰期刊"
-    "（Nature/Science/Cell/Lancet/NEJM 研究系列、TPAMI/IJCV/TMI/TIP/MedIA/JMLR/Radiology/Blood/Leukemia）。其次检索 MIDL/ISBI/WACV/BMVC/BIBM/ICASSP 和专业期刊。",
+    "（Nature/Science/Cell/Lancet/NEJM 研究系列、TPAMI/IJCV/TMI/TIP/MedIA/JMLR），以及下文“本课题领域出处”列出的领域旗舰期刊。其次检索 MIDL/ISBI/WACV/BMVC/BIBM/ICASSP 和专业期刊。",
+    "按用途读：领域期刊、临床研究、权威指南与报告只提取真实痛点、场景、后果和数据特点，不借算法；"
+    "顶会顶刊重点提取 motivation 怎样从现象抓到问题、方法怎样设计；同类 baseline 提取做了什么、怎么评测、没测什么。",
+    "每篇写 claims（作者的核心主张、成立条件、证据位置）和 untested_premise（作者默认成立但没有直接检验的前提）。"
+    "研究者会把这些前提当作待检验的靶子，请如实写，不要替作者圆。",
     "宁缺毋滥，严禁用 MDPI、PLOS ONE、Scientific Reports、Frontiers、Hindawi、Cureus、地方小刊或短摘要凑数。"
     "非优先来源仅当首发关键公开基准或提供无顶会替代的完全同设定证据时单列，填写 exception_note。高质量工作只有 12 篇就只列 12 篇。",
     "旧字段 read_priority 仅兼容历史档案，本次无需提供。阅读优先级与研究决策由研究者判断。","",
@@ -171,7 +210,10 @@ RULES = [
 
 
 def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = None, idea_id: Optional[str] = None,
-          venues: Optional[List[str]] = None, years: str = "", extra: str = "", tracks=None, brief=None) -> Dict[str, Any]:
+          venues: Optional[List[str]] = None, years: str = "", extra: str = "", tracks=None, brief=None,
+          known_items: Optional[List[str]] = None) -> Dict[str, Any]:
+    """known_items: titles the AI is sure a good search must find. They are NOT written to the packet;
+    ingest measures recall against them (a standard systematic-review check against under-retrieval)."""
     project = Path(project)
     if mode not in MODES:
         raise RHError("mode must be one of: %s" % ", ".join(MODES))
@@ -200,11 +242,12 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
          "> 你是一位严谨、读过大量论文的研究助理，正在帮一位研究者做文献工作。"
          "请开启联网搜索（有“深度研究 / Deep research”就用它），按契约核查全文与代码。", ""]
     if mode == "crossdomain":
-        L = transfer.packet(topic, years, brief, papers or [], extra)
+        L = transfer.packet(topic, years, brief, papers or [], extra) + _constraints(project)
         venues = list(transfer.CONFERENCES + transfer.JOURNALS)
     elif mode == "survey":
         excluded = [r["title"] for r in read_json(library.root(project) / "rejected.json", []) or []]
-        L += survey.packet(topic, scope, years, papers or [], extra, excluded)
+        L += _constraints(project) + survey.packet(topic, scope, years, papers or [], extra, excluded)
+        L += _domain_sources(project) + INCLUSION
     else:
         if mode not in ("honors", "digest"):
             known = _known(project)
@@ -213,10 +256,12 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
             rejected = read_json(library.root(project)/"rejected.json", []) or []
             L += ["## 已排除清单（切勿再次推荐）",""] + ["- "+r["title"] for r in rejected] + [""]
         L += ["## 任务", ""] + _task(mode, topic, list(papers or []), idea, venues, years) + [""]
+        if mode not in ("honors", "digest"):
+            L += _constraints(project)
         if extra:
             L += ["## 研究者的补充要求", "", extra.strip(), ""]
         if mode not in ("honors", "digest"):
-            L += ["检索年份范围 " + years] + RULES + _contract(mode)
+            L += ["检索年份范围 " + years] + RULES + _domain_sources(project) + INCLUSION + _contract(mode)
     packet = "\n".join(L).rstrip() + "\n"
     prompt = ("请阅读我上传的附件 PACKET.md（研究课题、约束和任务说明都在里面），按其中“任务”和“输出格式”完成这次%s。"
               "务必联网检索并按任务契约精读原文；不确定的信息留空，绝不编造。所有分析用中文，论文标题保持英文原文。\n" % MODES[mode]["label"])
@@ -255,6 +300,9 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
         meta.update(survey_version=2, scope=scope, admission="human")
     if mode == "crossdomain":
         meta.update(transfer_version=1, admission="human", brief=brief)
+    known_items = [str(k).strip() for k in (known_items or []) if str(k).strip()]
+    if known_items:
+        meta["known_items"] = known_items  # hidden from the web side on purpose
     write_json(pd / "packet.json", meta)
     return {"id": pid, "dir": rel(pd, project), "prompt": rel(pd / "PROMPT.md", project),
             "packet": rel(pd / "PACKET.md", project), "full": rel(pd / "FULL_PROMPT.md", project)}
@@ -487,8 +535,27 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
         meta["coverage"] = survey.coverage(rows)
         meta["inbox_at_ingest"] = sum(row.get("retention_tier") == "inbox" for row in rows)
     meta["active_cards"] = sum(bool(row.get("card")) for row in rows)
+    if meta.get("known_items"):
+        meta["known_recall"] = known_recall(meta["known_items"], papers)
+    meta["no_inclusion"] = sum(1 for p in papers if str(p.get("inclusion") or "unknown").strip().lower() in ("", "unknown", "none"))
     write_json(pd / "packet.json", meta)
-    return dict(meta, verdict=rep["verdict"], dir=rel(pd, project), reading_list=reading)
+    out = dict(meta, verdict=rep["verdict"], dir=rel(pd, project), reading_list=reading)
+    if meta.get("known_recall") and meta["known_recall"]["recall"] < 0.7 and out["verdict"] == "PASS":
+        out["verdict"] = "WARN"
+    return out
+
+
+def known_recall(known: List[str], papers: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Share of the AI's hidden must-find list that the web reply actually found."""
+    from .lit.sources import norm_title
+    from .lit.verify import _ratio
+    titles = [str(p.get("title") or "") for p in papers]
+    found, missing = [], []
+    for k in known:
+        hit = any(norm_title(k) == norm_title(t) or _ratio(k, t) >= 0.9 for t in titles)
+        (found if hit else missing).append(k)
+    return {"total": len(known), "found": len(found), "recall": round(len(found) / max(1, len(known)), 2),
+            "missing": missing}
 
 
 def _packet_rows(pd):
@@ -679,11 +746,13 @@ def followup(project: Path, pid: str) -> Dict[str, Any]:
     bad = [r for r in rows if r.get("verify") != "verified" or r.get("quarantine")]
     shallow = [r for r in rows if r.get("verify") == "verified" and r.get("retention_tier") in ("partial","full") and r.get("read_priority") == "must-read"
                and "full" not in str(r.get("evidence") or "").lower()]
-    if not bad and not shallow:
-        raise RHError("%s 没有需要追问的条目（全部已核验，必读论文均为全文阅读）" % pid)
+    meta = read_json(pd / "packet.json", {}) or {}
+    missed = (meta.get("known_recall") or {}).get("missing") or []
+    if not bad and not shallow and not missed:
+        raise RHError("%s 没有需要追问的条目（全部已核验，必读论文均为全文阅读，预埋必中论文均已找到）" % pid)
     titles = ["%s（核验失败：请给出正确的 arXiv/DOI，或承认不存在）" % r.get("title") for r in bad]
     titles += ["%s（之前只读了摘要：请读全文后重填所有字段）" % (r.get("matched_title") or r.get("title")) for r in shallow]
-    meta = read_json(pd / "packet.json", {}) or {}
+    titles += ["%s（上一轮漏检的代表作：说明为何漏掉，并据此扩展同义词与引用追踪）" % t for t in missed]
     if meta.get("mode") == "crossdomain":
         return build(project, "crossdomain", meta["title"], [r["title"] for r in bad + shallow],
                      years=meta.get("years", ""), brief=meta.get("brief"),
@@ -720,6 +789,8 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--years", default="")
     b.add_argument("--track", action="append", help="首轮公开检索问题，field|protocol|neighbor|general=问题，可逐路传入")
     b.add_argument("--extra", default="", help="补充要求（大白话）")
+    b.add_argument("--known", action="append", default=[],
+                   help="防漏检：你确信好的检索必须找到的论文题名（可重复）。不写进任务包，回传后自动算召回率")
     sr = s.add_parser("save-reply", help="保存 ChatGPT 回复")
     sr.add_argument("id")
     g = sr.add_mutually_exclusive_group(required=True)
@@ -748,7 +819,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.cmd == "build":
             brief = transfer.load_brief(a.brief) if a.brief else None
             topic = a.topic or (brief or {}).get("pain", "")
-            r = build(project, a.mode, topic, a.paper, a.idea, a.venue or None, a.years, a.extra, a.track, brief)
+            r = build(project, a.mode, topic, a.paper, a.idea, a.venue or None, a.years, a.extra, a.track, brief,
+                      known_items=a.known)
             print("%s 已生成 → %s\n  给人类：上传 %s，粘贴 %s（或整段粘贴 %s）\n  回复带回后：rh web save-reply %s --file <回复.md> && rh web ingest %s"
                   % (r["id"], r["dir"], r["packet"], r["prompt"], r["full"], r["id"], r["id"]))
         elif a.cmd == "save-reply":
@@ -763,6 +835,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("%s：%d 篇，已核验 %d，查无此文 %d，待核验 %d → %s；新卡片 %d 张\n阅读清单：%s" % (
                     a.id, r["n_papers"], r["verified"], r["unverified"], r["verify_pending"], r["verdict"],
                     len(r["cards_created"]), r["reading_list"]))
+                kr = r.get("known_recall")
+                if kr:
+                    print("防漏检：预埋的 %d 篇必中论文找到 %d 篇（召回 %.0f%%）%s" % (
+                        kr["total"], kr["found"], 100 * kr["recall"],
+                        "。漏检较多，可用 rh web followup %s 生成补查包" % a.id if kr["recall"] < 0.7 else ""))
+                if r.get("no_inclusion"):
+                    print("防过检：%d 篇没写满足哪条纳入标准，AI 分级时按低相关处理" % r["no_inclusion"])
                 if r.get("mode") == "crossdomain":
                     print("跨领域待选 %d 条，隔离 %d 条。待核官方详情页与原文。" %
                           (r["inbox_at_ingest"], r["quarantined"]))

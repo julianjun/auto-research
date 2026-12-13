@@ -3,7 +3,7 @@
 本课题由人类研究员 + Antigravity（Carbon / Neon / Hydrogen）+ Codex（Astra / Sol）双向协同。所有 Agent 必须遵守以下规则。
 
 ## 0. 开工 / 收工仪式
-- 开工：先运行 `rh status`，再读 `research/notes/HUMAN_NOTES.md`（人类笔记：置顶、看板派活与待办优先于你的计划）、
+- 开工：先运行 `rh status`，再读 `research/CONSTRAINTS.md`（硬约束，任何阶段都不能违反）、`research/HUMAN_FOCUS.md`（研究员标红 ⭐ 的优先、🗑 不关心的不再提）、`research/notes/HUMAN_NOTES.md`（人类笔记：置顶、看板派活与待办优先于你的计划）、
   `research/DIRECTION.md`（方向演化）、`research/shared.md` 和你负责的 `research/tasks/T*.md`。不要凭记忆假设项目状态。
 - **聊天和看板派活优先**。任何阶段均可接新探索。见到“帮我验证/探索/设计方案”、`awaiting_plan` 或 `changes_requested`，必读 `research-copilot` 的 `references/dispatch.md`。已有任务沿用。聊天新委托由 AI 用 `rh task dispatch --prompt "原话"` 代记，自动关联笔记。只问建议、记想法、只读摸底和普通维护不转成实验。
 - **先取证再出方案**。先读上下文，已明确的免问，只集中追问会改变结论、范围或成本的少量关键问题，分开记录原话、回答、AI 假设。每次设计或实质修订必须实查本地知识库、外部论文原文、公开代码或官方实现文档及反例，据此选指标、对照、错例和必要的可视化。证据不足只交待核草案。按上述技能用 `rh task plan T00x --evidence <取证JSON> --summary "…" --design "…" --guardrail "…" --cost "…"` 送审。可以另请 AI 只读复核，必须等人类批准当前版本后才执行。
@@ -12,6 +12,16 @@
 - 收工：把本次进展追加到任务日志（`rh task log T00x "…"`）；新共识（经人类认可）才写进 `research/shared.md`；
   人类口头交代的想法与待办用 `rh note add "…" --type todo|idea|insight|question` 记下，不要只留在对话里。
 - 人类可读输出（报告、记录、总结）默认用中文；代码、命令、标识符用英文。
+
+## 0.5 研究漏斗（灵魂见仓库 `docs/DESIGN_SOUL.md`）
+硬约束 → 资料 → 探索 → 发现 → 痛点 → 方法。每一步的产物是下一步的唯一合法输入。
+- **硬约束**：研究员说的“必须/不能”用 `rh constraint add "…" --kind topic|compute|data|…` 记下；只有人能撤销。方案、检索、实验都先对照它。
+- **资料是地图不是教条**：文献只告诉你别人做过什么、从哪些角度做过。领域/临床资料只取痛点与数据事实，顶会顶刊才取方法与 motivation。论文分级由你用 `rh lit triage ai` 做，只把真拿不准的少数留给研究员。
+- **探索不预设假设**：`rh exp new --kind explore --expect "跑前写下的预期" --lens <透镜>`；先盲探再翻地图；每轮 ≥4 个不同透镜家族（`rh playbook lenses`），并检索领域外知识，不靠自己记忆。
+- **发现不带下一步**：`rh finding new` 只写预期 vs 观察、量级、是否复现；系统会拒绝“下一步/建议”字段。标红 ⭐、删除 🗑、批注 📝、升为痛点 ↑、对痛点下判断都**只能由研究员在看板做**；你不能代做，也不能绕过。被研究员删掉的相似发现不得换个说法重提。
+- **痛点四条**：实验验证（≥2 次）、真实/临床场景有害（引权威来源）、简单工程修不好（领域内外各试过）、领域内方法忽视或没解决好。`rh pain check` 看进度，`rh gate pain` 需研究员判 standing 才能进方法。
+- **方法只借顶会顶刊**（白名单见仓库 `config/venues.json`，大厂技术报告例外）：先把痛点抽象到数学层，再借；借一块、测一块，用下一块修上一块的副作用。METHOD.md 每个模块写 `borrowed_from`，`rh gate method` 会查。
+- **经验库**：`rh playbook search "…"` 先查再做；新经验通用的进 general，与本课题领域绑定的进 project（`rh playbook add --scope …`）。领域内容（疾病、数据集、具体模型名）只能放在领域包 `packs/` 或本课题，不能写进通用层。
 
 ## 看板阅读约定
 
@@ -25,7 +35,7 @@
 
 - 问“下一步、你怎么看、还有什么值得问”时，先读 `rh next`、`rh why tree` 和关联证据。给 1–3 个选项，说清为什么、相反预测、最小检验、预算、停止条件与推荐。只建议，不改研究状态、不启动实验或模型。
 - 请你出主意给另一个助手时，默认 `rh handoff agy|codex --goal "…" --about Q001` 起草可复制的完整提示词，由人传递。双方角色可换。只有人明确要求直接调用才用 `rh call`。没有收到独立意见就标明未交叉审查。
-- 首次摸底用 `web-research`。由本地 Agent 把猜测改成中性问题，按领域版图、同协议不限模型、邻近任务、通用问题写四条具体检索线。只让网页端查原文、惯例、反证和缺口，勿导出笔记或预设原因。新 survey 先供人筛选。
+- 首次摸底用 `web-research`。由本地 Agent 把猜测改成中性问题，按领域版图、同协议不限模型、邻近任务、通用问题写四条具体检索线，并用 `--known` 埋入你确信会被搜到的代表作检验召回。只让网页端查原文、惯例、反证和缺口，勿导出笔记或预设原因。回传后由你按用途分级，只把拿不准的少数推给研究员。
 - 发现异常、意外成功、评测矛盾或值得直测的惯例时，先找匹配反例。候选用 `rh why new`，写清来源、预期、观察、两个可区分解释、成本与对照。等人选定才深化为 H。后续用 `--parent Q001 --from EXP-001` 保留分支和反证。研究阶段是提示，允许不同入口。
 - 记录时设置 `RH_AGENT` 为本轮实际执行角色。实验复盘将 `--observed` 的观测、`--attribution` 的推断、结论和下一问分开。不得以命令成功代替科学支持。
 
@@ -86,7 +96,7 @@ Idea 的 PURSUE/ABANDON；大方向 Pivot；单次预计 > 1 天 GPU 的实验�
 原始数据（尤其医学数据）不得上传到任何网页服务。会改变结论的歧义 → `rh decide new` 给选项，不要默默替人选。
 
 ## 8. 文献：网页 GPT、API 检索、顶会资产库
-- 广泛阅读交给网页版 GPT：`rh web build` 生成任务包 → 人类送去并带回 → `rh web ingest` 核验书目，首轮待人选择（`web-research` Skill）。
+- 广泛阅读交给网页版 GPT：`rh web build` 生成任务包 → 人类送去并带回 → `rh web ingest` 核验书目 → `rh lit triage ai` 由你分级（`web-research` Skill）。
 - 人要求找方法借鉴、设计 Methods 或处理上一步的副作用时，按 `venue-atlas` 的 `references/borrow.md` 从证据提炼痛点、原收益、约束、竞争解释。未观察到的标假设。先用 `rh atlas borrow --brief <公开说明.json> --json` 分路查本地库与已保留档案，补远领域和反例。默认另给可复制的 `rh web build --mode crossdomain --brief <公开说明.json>` 网页提示词，除非只要本地。人手递，顶会主会和顶刊不要求获奖。回传核验后待选，不能直入荣誉库。
 - 检索只看小批结果和摘要，资产库不下载 PDF。逐项说明变量映射、可借操作、前提、冲突和最低成本的证伪办法。只问建议时按只读规则。
 - 任何来源的论文，未经核验（`unverified`）不得引用；已准入的提取档案记录实际阅读深度和章节、表号、代码依据；关键机制的证据缺口用 `rh lit deepen` 补齐。

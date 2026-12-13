@@ -303,8 +303,10 @@ class GatesTest(ProjectCase):
         records.resolve_decision(self.project, did, "PURSUE")
         d = self.project / "research" / "method"
         d.mkdir(parents=True, exist_ok=True)
-        mods = [{"name": "ScaleHead", "addresses": [oid], "expected_effect": "小病灶 +0.1"},
-                {"name": "EdgeLoss", "addresses": [hid], "builds_on": "ScaleHead 暴露边界模糊", "expected_effect": "HD95 -1"}]
+        mods = [{"name": "ScaleHead", "addresses": [oid], "expected_effect": "小病灶 +0.1",
+                 "borrowed_from": {"title": "Feature Pyramid Networks for Object Detection", "venue": "CVPR", "year": 2017}},
+                {"name": "EdgeLoss", "addresses": [hid], "builds_on": "ScaleHead 暴露边界模糊", "expected_effect": "HD95 -1",
+                 "borrowed_from": {"title": "Boundary loss for highly unbalanced segmentation", "venue": "MedIA", "year": 2021}}]
         write_doc(d / "METHOD.md", {"idea": iid, "modules": mods, "framework": "framework.mmd", "reviews": ["h1"]}, "\n# 方法\n")
         (d / "framework.mmd").write_text("graph TD\nScaleHead-->EdgeLoss\n")
         (d / "EXPERIMENT_PLAN.md").write_text("| 实验 |\n| w/o ScaleHead |\n")

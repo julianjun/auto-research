@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
-from .. import inquiry, collection
+from .. import inquiry, collection, constraints, findings, playbook
 from ..lit import library, intake, venues
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
@@ -102,12 +102,19 @@ class Views:
                               "action": "在下方选择选项拍板，或终端 rh decide resolve %s --option …" % d["id"]})
         hub = library.hub(self.project)
         inbox = hub["inbox"]
-        if inbox:
-            solid = sum(r["badge"]=="solid_venue" for r in inbox)
-            warn = sum(r["badge"]=="warn_low_rep" for r in inbox)
+        asks = [r for r in inbox if r.get("ask_human")]
+        if asks:
             attention.append(dict(kind="lit_triage",level="warning",id="INBOX",
-                title="有 %d 篇文献等你点选（合格会议/期刊 %d 篇，需细查出处 %d 篇）" % (len(inbox),solid,warn),
-                action="打开文献待选择区，选择保留深度或丢弃"))
+                title="AI 拿不准的文献 %d 篇，等你看一眼" % len(asks),
+                action="打开文献待选择区：每篇附有 AI 拿不准的原因"))
+        elif inbox:
+            attention.append(dict(kind="lit_triage",level="info",id="INBOX",
+                title="%d 篇文献还没分级" % len(inbox),
+                action="对 Agent 说“给文献分级”，或自己在文献待选择区点选"))
+        for pain in self._board()["pains"]:
+            if pain["verdict"] == "pending" and all(c["state"] == "ok" for c in pain["criteria"]):
+                attention.append({"kind": "pain_verdict", "level": "warning", "id": pain["id"], "title": pain["title"],
+                                  "action": "四条依据都齐了，到「发现与痛点」判断它是否立得住"})
         for w in webresearch.list_packets(self.project):
             if w.get("status") == "ready":
                 attention.append({"kind": "courier", "level": "warning", "id": w["id"], "title": w.get("title"),
@@ -144,7 +151,7 @@ class Views:
             attention.append({"kind": "debt", "level": "serious", "id": d["id"],
                               "title": "%s（结束 %sh 未复盘）" % (d.get("title"), d["age_hours"]),
                               "action": "rh exp close %s --verdict … --conclusion …" % d["id"]})
-        order = {"critical": 0, "serious": 1, "warning": 2}
+        order = {"critical": 0, "serious": 1, "warning": 2, "info": 4}
         attention.sort(key=lambda a: order.get(a["level"], 3))
         by_status: Dict[str, int] = {}
         for e in exps:
@@ -206,10 +213,57 @@ class Views:
                                                 "advisor_requirements", "graduation_requirements", "compute", "deadline")},
                 "direction": st.get("direction"), "stage_mode": st.get("stage_mode"), "notes": st.get("notes"),
                 "stages": st["stages"], "attention": attention, "baselines": st["baselines"],
+                "funnel": st.get("funnel") or [], "hard_constraints": self._constraints(),
                 "counts": dict(st["counts"], **{"exp_" + k: v for k, v in by_status.items()},
                                exp_research=len(exps)-infra_count, exp_infra=infra_count),
                 "running": [{"id": e["id"], "title": e.get("title"), "started": e.get("started"),
                              "pid_state": e.get("pid_state")} for e in exps if e.get("status") == "running"]}
+
+    # ─── research funnel: constraints, findings, pains (docs/DESIGN_SOUL.md) ──────────
+    def _constraints(self) -> List[Dict[str, Any]]:
+        try:
+            rows = constraints.active(self.project)
+        except Exception:
+            return []
+        return [{k: c.get(k) for k in ("id", "text", "kind", "public", "source", "by", "created")} for c in rows]
+
+    def _board(self) -> Dict[str, Any]:
+        try:
+            return findings.board(self.project)
+        except Exception:
+            return {"findings": [], "folded": [], "dismissed": [], "pains": [], "dismissed_pains": []}
+
+    def constraints_view(self) -> Dict[str, Any]:
+        rows = constraints.load(self.project)
+        return {"active": self._constraints(), "kinds": constraints.KINDS,
+                "retired": [{k: c.get(k) for k in ("id", "text", "kind", "retired_at", "retired_reason")}
+                            for c in rows if c.get("status") == "retired"]}
+
+    def findings_view(self) -> Dict[str, Any]:
+        """The findings wall. Rows carry what was expected, what was seen and how big it is; never a next step."""
+        b = self._board()
+
+        def clean(r: Dict[str, Any]) -> Dict[str, Any]:
+            out = {k: v for k, v in r.items() if not k.startswith("_") and k not in findings.NO_NEXT}
+            out["file"] = r.get("_path")
+            return out
+
+        try:
+            cov = playbook.coverage(self.project)
+            families = [{"family": f["family"], "used": len(f["used"])} for f in cov["families"]]
+        except Exception:
+            families = []
+        try:
+            lens_names = {e["id"]: e.get("title") for rows in playbook.lenses(self.project).values() for e in rows}
+        except Exception:
+            lens_names = {}
+        for r in b["findings"] + b["folded"] + b["dismissed"]:
+            r["lens_name"] = lens_names.get(str(r.get("lens") or ""))
+        return {"findings": [clean(r) for r in b["findings"]], "folded": [clean(r) for r in b["folded"]],
+                "dismissed": [clean(r) for r in b["dismissed"]],
+                "pains": [clean(p) for p in b["pains"]], "dismissed_pains": [clean(p) for p in b["dismissed_pains"]],
+                "verdicts": {k: v for k, v in findings.VERDICTS.items() if k != "pending"},
+                "coverage": families}
 
     def experiments(self) -> Dict[str, Any]:
         exps = self._exps()
@@ -507,6 +561,15 @@ class Writes:
             about = [str(x) for x in as_list(body.get("about"))]
             return notes.add(p, str(body.get("text") or ""), "direction", about, str(body.get("why") or ""),
                              via="dashboard", by="human")
+        if path == "/api/curate":
+            return findings.curate(p, str(body.get("id") or ""), str(body.get("op") or ""), str(body.get("text") or ""),
+                                   via="dashboard", client=client)
+        if path == "/api/constraints":
+            return constraints.add(p, str(body.get("text") or ""), str(body.get("kind") or "other"),
+                                   public=body.get("public") is not False, source=str(body.get("source") or ""),
+                                   by="human", via="dashboard")
+        if len(parts) == 4 and parts[1] == "constraints" and parts[3] == "retire":
+            return constraints.retire(p, parts[2], str(body.get("reason") or ""), via="dashboard")
         if path == "/api/dispatch":
             return records.create_dispatch(
                 p, str(body.get("prompt") or ""),
@@ -640,6 +703,10 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     self._json(views.trail(path.rsplit("/", 1)[-1]))
                 elif path == "/api/handoffs":
                     self._json(views.handoffs())
+                elif path == "/api/findings":
+                    self._json(views.findings_view())
+                elif path == "/api/constraints":
+                    self._json(views.constraints_view())
                 elif path == "/api/file":
                     body, ctype = views.file((q.get("path") or [""])[0])
                     self._send(200, body, ctype)

@@ -12,7 +12,8 @@ description: Turn supported hypotheses into 1–3 grounded ideas and judge them 
 
 ## 0. 入口条件
 
-- 来源可以是失败、意外成功、违反惯例、测量问题或数据边界。须有已复查的 OBS 或 EXP。声称系统性失效时才要求多个强基线。
+- 优先从研究员判为成立的痛点出发（`rh gate pain PAIN-001` 通过）；Idea 的 `--pain`/正文写明它解的是哪条痛点。
+  来源也可以是失败、意外成功、违反惯例、测量问题或数据边界。须有已复查的 OBS 或 EXP。声称系统性失效时才要求多个强基线。
   只有 OBS 没有 supported H 的 Idea 可以登记，但只能判 PROBE/REFINE，不能 PURSUE。
 - 三路文献检索已做（`lit-scout`）；相关论文已做成方法卡（`method-cards`）。
 

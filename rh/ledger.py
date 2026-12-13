@@ -20,7 +20,7 @@ from . import records, yamlish, collection
 from .util import (RH_HOME, RHError, atomic_write, file_lock, next_id, now_iso, parse_iso,
                    read_json, rel, slugify, write_json)
 
-KINDS = ["repro", "diagnosis", "probe", "main", "ablation", "legacy", "other"]
+KINDS = ["repro", "diagnosis", "explore", "probe", "main", "ablation", "legacy", "other"]
 STATUSES = ["planned", "running", "succeeded", "failed", "lost", "cancelled", "imported"]
 VERDICTS = ["supports", "refutes", "inconclusive", "n/a"]
 FINISHED = ("succeeded", "failed", "lost", "cancelled", "imported")
@@ -132,9 +132,13 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         metrics_file: Optional[str] = None, *, task: Optional[str] = None,
         question_ref: Optional[str] = None, why_human: Optional[str] = None,
         how_brief: Optional[str] = None, guardrails: Optional[List[str]] = None,
-        headline_metrics: Optional[List[str]] = None, category: Optional[str] = None) -> Dict[str, Any]:
+        headline_metrics: Optional[List[str]] = None, category: Optional[str] = None,
+        expectation: Optional[str] = None, lens: Optional[str] = None) -> Dict[str, Any]:
     if kind not in KINDS:
         raise RHError("kind must be one of %s" % ", ".join(KINDS))
+    expectation = (expectation or "").strip()
+    if kind == "explore" and len(expectation) < 6:
+        raise RHError("探索实验必须先写 --expect：跑之前你预计会看到什么（没有预期就没有“意外”，见 docs/DESIGN_SOUL.md ①）")
     if not purpose or len(purpose.strip()) < 8:
         raise RHError("--purpose 必填且要具体：这次实验要验证什么？预期看到什么？")
     if hypothesis:
@@ -178,6 +182,8 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         "owner": os.environ.get("RH_AGENT", "human"),
         "task": (task or "").strip() or None,
         "question_ref": (question_ref or "").strip() or None,
+        "expectation": ({"text": expectation, "at": now_iso()} if expectation else None),
+        "lens": (lens or "").strip() or None,
         "tags": tags or [], "metrics_file": metrics_file, "created": now_iso(), "started": None, "ended": None,
         "pid": None, "exit_code": None, "error_summary": None,
         "metrics": {"overall": {}, "slices": {}},

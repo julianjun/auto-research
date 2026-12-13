@@ -1,6 +1,6 @@
 ---
 name: method-design
-description: Grow a method module by module from a PURSUE idea — each module tied to a diagnosed weakness and built on what the previous one exposed — with a closed-loop framework diagram, loss-property analysis, a subtraction-ablation and mechanism-verification experiment plan, and an Astra review; enforced by `rh gate method`. Use after idea-gate returns PURSUE, when a method is turning into a pile of modules (A+B+C), or when planning main experiments and ablations.
+description: Grow a method module by module from a researcher-approved pain point (or a PURSUE idea) — abstract the pain to math, borrow each module or loss only from top venues, top journals or famous AI-lab reports, test, then patch the side effect it exposes with the next borrowed piece — with a closed-loop framework diagram, loss-property analysis, a subtraction-ablation and mechanism-verification experiment plan, and an Astra review; enforced by `rh gate method`. Use after idea-gate returns PURSUE, when a method is turning into a pile of modules (A+B+C), or when planning main experiments and ablations.
 ---
 
 # method-design：方法是“长”出来的，不是“拼”出来的
@@ -12,8 +12,21 @@ description: Grow a method module by module from a PURSUE idea — each module t
 
 ## 0. 入口
 
-- `rh gate idea I00x` 通过且 verdict=PURSUE（人类拍板）。
+- 主线：`rh gate pain PAIN-00x` 通过，即四条标准齐全且研究员裁决“立得住”（docs/DESIGN_SOUL.md ⑥）。
+  旧流程 `rh gate idea I00x` 通过且 verdict=PURSUE 也可以。
+- 先读 `research/CONSTRAINTS.md`：算力、数据、方法禁区都是硬边界，每个模块都要对照。
 - 模板在 `references/method_templates.md`；损失函数检查在 `references/loss_properties.md`。
+
+## 借鉴纪律：只从顶会顶刊借，每块都说得出来历
+
+1. **先抽象**：读痛点的 `abstraction`（`rh pain show PAIN-00x`），用去掉领域词的数学语言重述：变量、目标、约束、被破坏的关系。
+2. **再检索**：本地荣誉论文库 + 网页 GPT（下一节），按数学结构找，不按领域关键词找。
+3. **只认白名单**：方法、模块、损失只能借自 `config/venues.json` 的 borrow 段（CVPR / ICCV / ECCV / NeurIPS / ICLR /
+   ICML / AAAI / IJCAI / ACM MM / MICCAI 等主会，TPAMI / IJCV / TIP / TMI / MedIA / JMLR / TNNLS 等期刊，
+   NMI / Nature BME / Nature Computational Science 等子刊），或知名 AI 机构自己发布的技术报告。
+   低质量出处一律不借，临床或领域期刊只用于证明痛点，不借方法。`rh gate method` 会逐个模块检查。
+4. **生长链**：M1 借自哪篇 → 解决哪个痛点 → 实验结果 → 暴露什么新问题 → M2 借自哪篇专门补它 → …
+   每个模块、每个损失都必须说得出“为什么存在”。确实没有可借的才写原创（`borrowed_from: "original: 理由"`），门禁会提醒复核。
 
 ## 从已知痛点寻找最小可借操作
 
@@ -24,9 +37,9 @@ description: Grow a method module by module from a PURSUE idea — each module t
 只实现 Idea 的核心机制，不加任何“顺手的改进”。Carbon 写 Spec，Sol 实现，Astra 只读审查 Spec：
 
 ```bash
-rh handoff agy --goal "查阅 research/ideas/I001-*.md research/baselines。为 I001 的核心机制写最小实现 Spec：在哪个 Baseline 上改、改哪里、锁定哪些配置、预期哪个切片改善多少"
+rh handoff agy --goal "查阅 research/pains research/baselines。为 PAIN-001 的第一个借来的模块写最小实现 Spec：借自哪篇、在哪个 Baseline 上改、锁定哪些配置、预期哪个切片改善多少"
 rh task new --title "M1 ScaleBypass 最小实现" --owner codex_coder --write-scope "src/,configs/method/" \
-  --related I001,OBS-002 --accept "在 nnunet 对齐配置上只增加 M1；以 rh exp --kind main 登记"
+  --related PAIN-001,F003 --accept "在对齐配置上只增加 M1；以 rh exp --kind main 登记"
 rh task approve T006   # 人类
 ```
 
@@ -34,8 +47,8 @@ rh task approve T006   # 人类
 
 ## 2. 诊断 M1 暴露的新短板 → 决定是否需要 M2
 
-用 `diagnose-failures` 的切片脚本对比 Baseline 与 M1：哪些切片仍失败？出现了什么新失败？
-只有当新短板**被证据确认**（新的 OBS 或 H），才加下一个模块，并在 `builds_on` 写清承接关系。
+用 `diagnose-failures` 的切片脚本对比 Baseline 与 M1：哪些切片仍失败？出现了什么新失败（副作用）？
+只有当新短板**被证据确认**（记成新的发现 F，或 OBS / H），才去借下一个模块或损失专门补它，并在 `builds_on` 写清承接关系。
 **不需要 M2 是好消息**——一个模块讲清楚一个机制，是最好的论文结构。
 
 ## 3. 写 METHOD.md（门禁按 frontmatter 检查）
@@ -44,21 +57,24 @@ rh task approve T006   # 人类
 
 ```yaml
 ---
-idea: I001
+pain: PAIN-001
 modules:
   - name: ScaleBypass
-    addresses: [OBS-002, H003]
-    expected_effect: "<2ml 病灶 Dice +0.10，其余切片不下降"
+    addresses: [PAIN-001, F003]
+    borrowed_from: {title: "Feature Pyramid Networks for Object Detection", venue: CVPR, year: 2017}
+    expected_effect: "小目标切片 Dice +0.10，其余切片不下降"
   - name: BoundaryRefine
-    addresses: [OBS-005]
-    builds_on: "ScaleBypass 找回了小病灶但边界碎片化（OBS-005，EXP-015 切片报告）"
-    expected_effect: "小病灶 HD95 -2mm"
+    addresses: [F007]
+    borrowed_from: {title: "Boundary loss for highly unbalanced segmentation", venue: MedIA, year: 2021}
+    builds_on: "ScaleBypass 找回了小目标但边界碎片化（F007，EXP-015 切片报告）"
+    expected_effect: "小目标 HD95 -2mm"
 framework: framework.mmd
 reviews: []
 ---
 ```
 
-- 模块 1–4 个；每个必须 `addresses` 已存在的 OBS/H/EXP；第 2 个起必须 `builds_on`。
+- 模块 1–4 个；每个必须 `addresses` 已存在的 PAIN/F/OBS/H/EXP；第 2 个起必须 `builds_on`；每个必须有 `borrowed_from`
+  （题名 + venue + 年份；大厂技术报告写 `lab` 代替 venue）。
 - 正文写：动机（引用证据）、机制、为什么直接套用现有方法不行、损失函数性质、复杂度/显存开销。
 
 ## 4. 逻辑闭环图 `research/method/framework.mmd`

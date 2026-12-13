@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from .util import (RHError, as_list, file_lock, next_id, now_iso, read_doc, rel, slugify,
                    write_doc, write_json)
 
-ID_RE = re.compile(r"(?<![a-zA-Z0-9_])(Q\d{3,}|OBS-\d{3,}|EXP-\d{3,}|H\d{3,}|I\d{3,}|D\d{3,}|T\d{3,}|CARD:[A-Za-z0-9._-]+)(?![a-zA-Z0-9_])")
+ID_RE = re.compile(r"(?<![a-zA-Z0-9_])(Q\d{3,}|OBS-\d{3,}|EXP-\d{3,}|PAIN-\d{3,}|F\d{3,}|H\d{3,}|I\d{3,}|D\d{3,}|T\d{3,}|CARD:[A-Za-z0-9._-]+)(?![a-zA-Z0-9_])")
 
 KINDS: Dict[str, Dict[str, Any]] = {
     "why": {
@@ -47,6 +47,22 @@ KINDS: Dict[str, Dict[str, Any]] = {
         "statuses": ["open", "decided", "withdrawn"],
         "defaults": {"status": "open", "question": "", "blocking": True, "options": [],
                      "recommendation": "", "decided_option": "", "decided_by": "", "related": []},
+    },
+    # Research funnel (docs/DESIGN_SOUL.md): a finding is what an experiment showed that we did not
+    # expect; it never carries a next step. A pain is a finding promoted for the four-criteria test.
+    "finding": {
+        "dir": "findings", "prefix": "F", "sep": "", "label": "发现",
+        "statuses": ["open", "confirmed", "refuted", "superseded"],
+        "defaults": {"status": "open", "plain": "", "exps": [], "expected": "", "observed": "", "surprise": "",
+                     "lens": "", "magnitude": "", "replicated": "", "origin": "exp", "confidence": "medium",
+                     "salience": "normal", "salience_reason": "", "related": []},
+    },
+    "pain": {
+        "dir": "pains", "prefix": "PAIN", "sep": "-", "label": "痛点",
+        "statuses": ["collecting", "ready", "dropped"],
+        "defaults": {"status": "collecting", "verdict": "pending", "plain": "", "from_findings": [],
+                     "verified_by": [], "replicated": "", "scenario": "", "magnitude": "", "harm_sources": [],
+                     "naive_fixes": [], "prior_work": [], "abstraction": "", "origin": "exp"},
     },
     "task": {
         "dir": "tasks", "prefix": "T", "sep": "", "label": "任务",
@@ -134,6 +150,41 @@ _TEMPLATES = {
 
 ## 日志
 """,
+    "finding": """
+## 一句话（给研究员看的人话）
+{title}
+
+## 预期 vs 实际
+- 跑之前的预期、实际观察、偏差大小见文首字段（expected / observed / surprise / magnitude）。
+
+## 证据
+- 实验、切片、数值、图表位置。是否在第二个 baseline 或数据集上复现。
+
+## 还不能排除的解释
+- 只列解释，不写下一步。下一步由研究员决定。
+
+## 日志
+""",
+    "pain": """
+## 痛点（人话）
+{title}
+
+## ① 实验验证
+- 对照实验与复现情况见 verified_by / replicated。
+
+## ② 后果：在什么真实场景下、坏到什么程度
+- 见 scenario / magnitude / harm_sources（领域权威资料或临床报告）。
+
+## ③ 简单修复是否不够（必须真跑）
+- 见 naive_fixes：每条写修复办法、实验编号、结果。
+
+## ④ 领域内是否没解决好
+- 见 prior_work：每条写出处与它没解决的地方。
+
+## 数学 / 理论抽象（给方法设计用）
+
+## 日志
+""",
     "decision": """
 ## 需要拍板的问题
 {title}
@@ -182,10 +233,8 @@ _TEMPLATES = {
 
 
 def kind_of(record_id: str) -> str:
-    if re.fullmatch(r"OBS-\d{3,}", record_id):
-        return "obs"
     for k, spec in KINDS.items():
-        if k != "obs" and re.match(r"^%s\d{3,}$" % spec["prefix"], record_id):
+        if re.fullmatch(r"%s%s\d{3,}" % (spec["prefix"], re.escape(spec["sep"])), str(record_id)):
             return k
     raise RHError("not a record id: %r" % record_id)
 
@@ -214,6 +263,10 @@ def create(project: Path, kind: str, title: str, fields: Optional[Dict[str, Any]
         rid = next_id(d, spec["prefix"], 3, spec["sep"])
         meta: Dict[str, Any] = {"id": rid, "title": title}
         meta.update(spec["defaults"])
+        if kind in NO_NEXT_KINDS and set(NO_NEXT_FIELDS) & set(fields or {}):
+            raise RHError("发现和痛点不写下一步，下一步由研究员决定（docs/DESIGN_SOUL.md ⑧）")
+        if kind == "pain" and (fields or {}).get("verdict", "pending") != "pending":
+            raise RHError("新痛点的裁决只能是 pending，由研究员之后裁决")
         for k, v in (fields or {}).items():
             if v is not None:
                 meta[k] = v
@@ -241,10 +294,19 @@ def load(project: Path, record_id: str) -> Tuple[Dict[str, Any], str, Path]:
     return meta, body, p
 
 
+NO_NEXT_KINDS = ("finding", "pain")
+NO_NEXT_FIELDS = ("next", "next_step", "next_steps", "suggestion", "suggestions", "todo", "recommendation")
+
+
 def update(project: Path, record_id: str, fields: Optional[Dict[str, Any]] = None,
            log: Optional[str] = None, add: Optional[Dict[str, List[Any]]] = None, *,
-           expected_task: Optional[Dict[str, Any]] = None) -> Path:
+           expected_task: Optional[Dict[str, Any]] = None, human_verdict: bool = False) -> Path:
+    """human_verdict is set only by findings.curate after the human check (CLI or dashboard)."""
     kind = kind_of(record_id)
+    if kind in NO_NEXT_KINDS and set(NO_NEXT_FIELDS) & (set(fields or {}) | set(add or {})):
+        raise RHError("发现和痛点不写下一步，下一步由研究员决定（docs/DESIGN_SOUL.md ⑧）")
+    if kind == "pain" and "verdict" in (fields or {}) and not human_verdict:
+        raise RHError("痛点裁决只能由研究员在看板或 `rh pain judge` 给出")
     with file_lock(Path(project) / ".research" / "locks" / ("%s.lock" % kind)):
         meta, body, p = load(project, record_id)
         if kind == "task" and expected_task is not None:

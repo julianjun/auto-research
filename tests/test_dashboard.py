@@ -223,7 +223,7 @@ class DashboardTest(ProjectCase):
     def test_human_dispatch_plan_feedback_and_digest_flow(self):
         # 1. Human dispatches an experiment idea in plain language from the dashboard
         code, res = self.post("/api/dispatch", {
-            "prompt": "探索血液基础大模型与小专家模型跨数据集零微调直接 PK，看看谁泛化更稳",
+            "prompt": "探索预训练基础模型与小专家模型跨数据集零微调直接 PK，看看谁泛化更稳",
             "mode": "plan_first",
             "assignee": "auto",
             "budget_hint": "2张卡1小时内",
@@ -244,7 +244,7 @@ class DashboardTest(ProjectCase):
         records.submit_task_plan(
             self.project, tid, evidence="scratch/sources.json",
             summary="在 PBC 训练冻结分类头，零微调直测三大外库对比大模型与小专家模型",
-            design="DinoBloom-S / DINOv2-S vs ConvNeXt-Tiny，主看五类宏 F1",
+            design="FoundationNet-S / DINOv2-S vs ConvNeXt-Tiny，主看五类宏 F1",
             guardrails=["按患者隔离测试集防泄漏", "长短边比>1.02等比补边到224"],
             cost="2×3090 约 25 分钟",
             write_scope=["src/", "scripts/"],
@@ -254,12 +254,12 @@ class DashboardTest(ProjectCase):
         self.assertIn("按患者隔离测试集防泄漏", ap["human_plan"]["guardrails"])
 
         # 3. Human requests a small revision, then approves, then completes
-        self.assertEqual(self.post(f"/api/tasks/{tid}/feedback", {"text": "加上 RedDino 一起比"})[0], 200)
-        evidence.update(feedback_count=1,response="新增 RedDino")
+        self.assertEqual(self.post(f"/api/tasks/{tid}/feedback", {"text": "加上 OtherNet 一起比"})[0], 200)
+        evidence.update(feedback_count=1,response="新增 OtherNet")
         write_json(self.project/"scratch/sources.json",evidence)
         records.submit_task_plan(
             self.project, tid, evidence="scratch/sources.json", design="按患者隔离比较五类宏 F1", cost="一小时内",
-            summary="补充 RedDino 后五模型零微调三外库对比",
+            summary="补充 OtherNet 后五模型零微调三外库对比",
             guardrails=["按患者隔离测试集防泄漏"],
             write_scope=["src/", "scripts/"],
         )
@@ -276,7 +276,7 @@ class DashboardTest(ProjectCase):
             headline_metrics=["macro_f1"],
         )
         exp_dir = self.project / e_res["_dir"]
-        (exp_dir / "summary_table.csv").write_text("model,macro_f1\nDinoBloom,0.81\nConvNeXt,0.74\n", encoding="utf-8")
+        (exp_dir / "summary_table.csv").write_text("model,macro_f1\nFoundationNet,0.81\nConvNeXt,0.74\n", encoding="utf-8")
         (exp_dir / "confusion.png").write_bytes(b"\x89PNG\r\n\x1a\n")
         meta = ledger.load_meta(self.project, e_res["id"])
         meta["status"] = "succeeded"
@@ -310,3 +310,59 @@ class DashboardTest(ProjectCase):
 
         self.assertEqual(self.post(f"/api/tasks/{tid}/complete", {"note": "满意归档"})[0], 200)
         self.assertEqual(records.load(self.project, tid)[0]["status"], "done")
+
+    def test_findings_wall_and_constraints_are_human_curated(self):
+        """docs/UI_RULES.md: AI records what it saw, never a next step; only the person curates."""
+        from rh import constraints, findings
+        fid = findings.new_finding(self.project, "小目标在下采样后被漏掉", {
+            "plain": "很小的目标常被模型漏掉", "exps": ["EXP-001"], "expected": "召回与目标大小无关",
+            "observed": "小目标召回只有 0.4", "magnitude": "比大目标低 0.4", "salience": "high"})
+        low = findings.new_finding(self.project, "日志里出现一条无害的警告", {"observed": "一条警告", "salience": "low"})
+        with self.assertRaises(Exception):
+            findings.new_finding(self.project, "带了建议的发现条目", {"observed": "x", "下一步": "换模型"})
+        v = json.loads(self.get("/api/findings")[1])
+        self.assertEqual([r["id"] for r in v["findings"]], [fid])
+        self.assertEqual([r["id"] for r in v["folded"]], [low])
+        for r in v["findings"] + v["folded"]:
+            self.assertFalse(set(r) & set(findings.NO_NEXT))
+            self.assertFalse([k for k in r if k.startswith("_")])
+        self.assertEqual(self.post("/api/curate", {"id": fid, "op": "star"}, token="bad")[0], 403)
+        self.assertEqual(self.post("/api/curate", {"id": fid, "op": "star"})[0], 200)
+        self.assertEqual(self.post("/api/curate", {"id": "EXP-001", "op": "star"})[0], 400)
+        code, res = self.post("/api/curate", {"id": fid, "op": "promote"})
+        self.assertEqual(code, 200, res)
+        pid = res["result"]["text"]
+        self.assertTrue(pid.startswith("PAIN-"))
+        self.assertEqual(self.post("/api/curate", {"id": fid, "op": "promote"})[0], 400)  # only once
+        self.assertEqual(self.post("/api/curate", {"id": pid, "op": "judge", "text": "pending"})[0], 400)
+        self.assertEqual(self.post("/api/curate", {"id": low, "op": "dismiss"})[0], 200)
+        with self.assertRaises(Exception):  # the AI may not re-raise what the person dismissed
+            findings.new_finding(self.project, "日志里出现一条无害警告", {"observed": "同一条警告"})
+        v = json.loads(self.get("/api/findings")[1])
+        self.assertTrue(v["findings"][0]["starred"])
+        self.assertEqual([r["id"] for r in v["dismissed"]], [low])
+        self.assertEqual((v["pains"][0]["id"], len(v["pains"][0]["criteria"])), (pid, 4))
+        self.assertIn("standing", v["verdicts"])
+        self.assertNotIn("pending", v["verdicts"])
+        self.assertEqual(self.post("/api/curate", {"id": pid, "op": "judge", "text": "needs_evidence"})[0], 200)
+        self.assertEqual(records.load(self.project, pid)[0]["verdict"], "needs_evidence")
+        focus = (self.project / "research" / "HUMAN_FOCUS.md").read_text(encoding="utf-8")
+        self.assertIn(fid, focus)
+        with mock.patch.dict(os.environ, {"RH_AGENT": "codex_coder"}):
+            with self.assertRaises(Exception):
+                findings.curate(self.project, fid, "unstar")
+            with self.assertRaises(Exception):
+                constraints.retire(self.project, "C1", "AI 想撤销")
+
+        code, res = self.post("/api/constraints", {"text": "单次实验不超过一张卡一天", "kind": "compute"})
+        self.assertEqual((code, res["result"]["by"], res["result"]["via"]), (200, "human", "dashboard"))
+        cid = res["result"]["id"]
+        s = json.loads(self.get("/api/summary")[1])
+        self.assertEqual(s["hard_constraints"][0]["text"], "单次实验不超过一张卡一天")
+        self.assertEqual([f["key"] for f in s["funnel"]], ["constraints", "lit", "explore", "findings", "pains", "method"])
+        self.assertEqual(self.post("/api/constraints/%s/retire" % cid, {})[0], 400)  # a reason is required
+        self.assertEqual(self.post("/api/constraints/%s/retire" % cid, {"reason": "导师放宽了"})[0], 200)
+        self.assertFalse(json.loads(self.get("/api/constraints")[1])["active"])
+        page = self.get("/")[1].decode("utf-8")
+        for needle in ('data-tab="findings"', "/api/curate", "/api/constraints"):
+            self.assertIn(needle, page)

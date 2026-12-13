@@ -268,6 +268,20 @@ def gate_idea(project: Path, idea_id: str) -> Report:
 
 # ─── method ────────────────────────────────────────────────────────────────
 
+def _check_borrow(project: Path, r: Report, name: str, src: Any) -> None:
+    """Every module or loss says where it was borrowed from; only whitelisted venues count (DESIGN_SOUL ⑦)."""
+    from .lit import venues
+    if isinstance(src, str) and src.strip().lower().startswith(("original", "原创")):
+        r.add(WARN, "%s 标为原创：%s。请确认外部检索后确实没有可借的成熟做法" % (name, src))
+        return
+    if not isinstance(src, dict) or not str(src.get("title") or "").strip():
+        r.add(FAIL, "%s 缺少 borrowed_from（题名 + venue 年份，或 lab）：每个模块和损失都要说清借自哪篇" % name)
+        return
+    verdict = venues.borrow_check(str(src.get("venue") or ""), str(src.get("lab") or ""), project=project)
+    r.ok(verdict["ok"], "%s 借自 %s（%s %s）" % (name, src.get("title"), verdict["name"], src.get("year") or ""),
+         "%s 的来源不合格：%s。方法只从顶会顶刊或知名 AI 机构技术报告借" % (name, verdict["reason"]))
+
+
 def gate_method(project: Path) -> Report:
     r = Report("method")
     d = Path(project) / "research" / "method"
@@ -275,8 +289,15 @@ def gate_method(project: Path) -> Report:
     if not r.ok(p.is_file(), "METHOD.md 存在", "缺少 research/method/METHOD.md"):
         return r
     m, _ = read_doc(p)
-    idea = m.get("idea")
-    if r.ok(bool(idea) and _exists(project, str(idea)), "基于 Idea %s" % idea, "frontmatter.idea 必须指向已存在的 I 记录"):
+    idea, pain = m.get("idea"), m.get("pain")
+    if pain:
+        # Funnel route: a pain the researcher judged "standing" (docs/DESIGN_SOUL.md ⑥⑦)
+        if r.ok(_exists(project, str(pain)), "基于痛点 %s" % pain, "frontmatter.pain 必须指向已存在的 PAIN 记录"):
+            pg = gate_pain(project, str(pain))
+            r.ok(pg.passed, "痛点 %s 四条标准齐全且研究员裁决为立得住" % pain,
+                 "痛点 %s 未通过 rh gate pain（四条标准或研究员裁决）" % pain)
+    elif r.ok(bool(idea) and _exists(project, str(idea)), "基于 Idea %s" % idea,
+              "frontmatter.pain（痛点）或 idea 必须指向已存在的记录"):
         im, _, _ = records.load(project, str(idea))
         r.ok(im.get("verdict") == "PURSUE" and gate_idea(project, str(idea)).passed, "Idea 判定为 PURSUE", "Idea %s 判定为 %s，未通过 idea-gate" % (idea, im.get("verdict")))
     mods = m.get("modules") or []
@@ -296,6 +317,7 @@ def gate_method(project: Path) -> Report:
             r.ok(bool(str(mod.get("builds_on") or "").strip()), "%s 承接：%s" % (n, mod.get("builds_on")),
                  "%s 缺少 builds_on：说明它针对前一步暴露的哪个短板（禁止平铺缝合）" % n)
         r.ok(bool(str(mod.get("expected_effect") or "").strip()), "%s 预期效果已写" % n, "%s 缺少 expected_effect" % n, WARN)
+        _check_borrow(project, r, n, mod.get("borrowed_from"))
     fw = d / str(m.get("framework") or "framework.mmd")
     if r.ok(fw.is_file(), "逻辑闭环图 %s 存在" % fw.name, "缺少逻辑闭环图（research/method/framework.mmd）"):
         t = fw.read_text(encoding="utf-8")
@@ -309,6 +331,28 @@ def gate_method(project: Path) -> Report:
                  "包含移除 %s 的消融" % n, "缺少“去掉 %s”的减法消融" % n)
     rev = as_list(m.get("reviews"))
     r.ok(bool(rev), "已有审稿记录：%s" % ", ".join(rev), "缺少 codex_critic 审稿 handoff（reviews 字段）", WARN)
+    return r
+
+
+# ─── pain ──────────────────────────────────────────────────────────────────
+
+def gate_pain(project: Path, pid: str) -> Report:
+    """Four criteria (docs/DESIGN_SOUL.md ⑥). Partial evidence warns, missing evidence fails."""
+    from . import findings
+    r = Report("pain")
+    if records.kind_of(pid) != "pain":
+        raise RHError("需要痛点编号 PAIN-xxx")
+    meta, _, _ = records.load(project, pid)
+    for c in findings.criteria(project, meta):
+        level = {"ok": PASS, "partial": WARN, "missing": FAIL}[c["state"]]
+        r.add(level, "%s：%s" % (c["label"], c["detail"]))
+    r.ok(bool(str(meta.get("abstraction") or "").strip()), "已抽象到数学/理论层面",
+         "还没把痛点抽象成数学或理论问题（方法设计要靠它检索可借的方法）", WARN)
+    verdict = (findings.state(project).get(pid) or {}).get("verdict")
+    if meta.get("verdict") not in (None, "pending") and meta.get("verdict") != verdict:
+        r.add(FAIL, "文件里的裁决 %s 没有研究员操作记录，不予承认" % meta.get("verdict"))
+    r.ok(verdict == "standing", "研究员裁决：立得住",
+         "研究员尚未裁决为“立得住”（当前：%s）。AI 只能补证据，不能代判" % findings.VERDICTS.get(verdict or "pending", verdict))
     return r
 
 
@@ -355,8 +399,12 @@ def run_gate(project: Path, name: str, arg: Optional[str] = None) -> Report:
         if not arg:
             raise RHError("usage: rh gate idea <I00x>")
         return gate_idea(project, arg)
+    if name == "pain":
+        if not arg:
+            raise RHError("usage: rh gate pain <PAIN-00x>")
+        return gate_pain(project, arg)
     if name not in GATES:
-        raise RHError("unknown gate %r (charter, baseline, idea, method, ledger)" % name)
+        raise RHError("unknown gate %r (charter, baseline, idea, pain, method, ledger)" % name)
     return GATES[name](project)
 
 

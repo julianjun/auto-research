@@ -12,7 +12,22 @@ description: Systematic three-route literature search (same-track, failure-pheno
 
 ## 检索后的保留程度
 
-单篇标题、链接、arXiv、DOI、PDF/Markdown/TXT 使用 `rh lit add <target>`。可显式传 --tier shallow、partial 或 full，部分档用 --focus med_data 或 algo_idea。查看待选择区用 `rh lit triage list`，由人类在看板执行裁决。课题 venue_policy.json 位于 research/lit，可配置 whitelist、blacklist 名称列表与 journal_if 名称到 IF 数值的字典。网页报告的影响因子估计只供展示。
+单篇标题、链接、arXiv、DOI、PDF/Markdown/TXT 使用 `rh lit add <target>`。可显式传 --tier shallow、partial 或 full，部分档用 --focus med_data 或 algo_idea。
+
+**分级由你来做**，人类只看你真拿不准的少数（研究员没读过论文，只凭出处让人分级是形式审核）：
+
+```bash
+rh lit triage list --json
+rh lit triage ai --decisions scratch/triage.json --apply
+```
+
+`scratch/triage.json` 是列表：`[{"key" 或 "title": "…", "tier": "full|partial|shallow|reject|ask_human", "role": "pain|method|baseline|map", "focus": "partial 时填", "reason": "一句话理由"}]`。不加 `--apply` 只预览。
+按用途读：领域/临床资料只取痛点与数据事实（role=pain）；顶会顶刊取 motivation 与方法（role=method）。
+`ask_human` 不超过 10%（至少可留 3 篇）。研究员已裁决的条目你不覆盖。课题 venue_policy.json 位于 research/lit，
+可配置 whitelist、blacklist 名称列表与 journal_if 名称到 IF 数值的字典（领域期刊由 `rh pack apply` 写入）。网页报告的影响因子估计只供展示。
+
+**文献是地图，不是教条**：检索的目的是知道“别人做过什么、从哪些角度做过”，不是让论文替你出主意。
+探索阶段先做盲探（`explore` 技能），再翻地图；论文里没被检验过的前提记进 `research/lit/DOUBTS.md`，当作靶子。
 
 ## 三个文献来源，各司其职
 

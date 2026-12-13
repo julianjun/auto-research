@@ -286,6 +286,8 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
         n.add_argument("--guardrail", action="append", default=[], help="AI 替人类默认把关的关键防误解设定（可重复 1-4 条）")
         n.add_argument("--headline-metric", action="append", default=[], help="看板首页优先展示的核心指标名（可重复 1-4 个）")
         n.add_argument("--category", choices=("research", "infra"), help="research=课题实验，infra=框架/工具测试")
+        n.add_argument("--expect", help="跑之前写下预期（explore 实验必填；结果出来后对照找“意外”）")
+        n.add_argument("--lens", help="本实验用的体检镜头（rh playbook lenses），便于统计探索覆盖面")
         if name == "start":
             n.add_argument("--detach", action="store_true")
         n.add_argument("--json", action="store_true")
@@ -365,7 +367,8 @@ def handle_exp(args: argparse.Namespace) -> int:
                           args.baseline, args.compare_to, args.config, parse_kv(args.param), args.dataset,
                           args.tag, args.cwd, args.metrics_file, task=args.task, question_ref=args.question,
                           why_human=args.why_human, how_brief=args.how_brief, guardrails=args.guardrail,
-                          headline_metrics=args.headline_metric, category=args.category)
+                          headline_metrics=args.headline_metric, category=args.category,
+                          expectation=args.expect, lens=args.lens)
         if a == "start":
             meta = ledger.run(project, meta["id"], detach=args.detach)
         _emit(meta, args.json, "%s %s（%s）" % (meta["id"], meta["status"], meta["_dir"]))
@@ -470,7 +473,7 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("status", help="当前阶段、阻塞决策、下一步")
     st.add_argument("--json", action="store_true")
     sub.add_parser("check", help="目录卫生与记录一致性检查").add_argument("--json", action="store_true")
-    g = sub.add_parser("gate", help="门禁：charter | baseline NAME | idea ID | method | ledger")
+    g = sub.add_parser("gate", help="门禁：charter | baseline NAME | idea ID | pain PAIN-xxx | method | ledger")
     g.add_argument("name")
     g.add_argument("arg", nargs="?")
     g.add_argument("--json", action="store_true")
@@ -505,13 +508,19 @@ def build_parser() -> argparse.ArgumentParser:
                       ("web", "网页版 GPT 调研任务包（人类当信使）"), ("atlas", "顶会荣誉论文资产库"),
                       ("note", "人类笔记（持久、Agent 会读）"), ("direction", "研究方向演化"),
                       ("timeline", "研究时间线（想了什么→做了什么→学到什么）"),
-                      ("dash", "Web 看板"), ("doctor", "环境自检")):
+                      ("dash", "Web 看板"), ("doctor", "环境自检"),
+                      ("constraint", "硬约束：每一步都必须遵守"),
+                      ("finding", "发现：实验里和预期不一样的东西（研究员标红/删除/批注）"),
+                      ("pain", "痛点：四条标准逐条取证，研究员裁决"),
+                      ("playbook", "探索与分析套路库（种子 · 本机通用 · 本课题）"),
+                      ("pack", "领域包：领域专属内容装进本课题")):
         q = sub.add_parser(name, help=hlp, add_help=False)
         q.add_argument("rest", nargs=argparse.REMAINDER)
     return p
 
 
-PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "atlas", "note", "direction", "timeline", "dash", "doctor")
+PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "atlas", "note", "direction", "timeline", "dash", "doctor",
+               "constraint", "finding", "pain", "playbook", "pack")
 
 
 def _passthrough(cmd: str, rest: List[str]) -> int:
@@ -551,6 +560,22 @@ def _passthrough(cmd: str, rest: List[str]) -> int:
         from .dashboard import server
 
         return server.main(rest)
+    if cmd == "constraint":
+        from . import constraints
+
+        return constraints.main(rest)
+    if cmd in ("finding", "pain"):
+        from . import findings
+
+        return findings.main(rest, kind=cmd)
+    if cmd == "playbook":
+        from . import playbook
+
+        return playbook.main(rest)
+    if cmd == "pack":
+        from . import playbook
+
+        return playbook.pack_main(rest)
     from . import doctor
 
     return doctor.main(rest)

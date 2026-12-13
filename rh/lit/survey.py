@@ -11,7 +11,7 @@ TRACKS = {
     "general": ("通用证据", "去掉领域词，按学习设定、统计问题和评测原则检索通用工作。写明变量对应和不可比之处。"),
 }
 
-EXTRA = ("track", "relevance", "practice", "counterevidence")
+EXTRA = ("track", "relevance", "practice", "counterevidence", "claims", "untested_premise", "inclusion")
 FIELDS = {
     "title": "英文原题", "year": "年份", "venue": "正式出处或预印本平台",
     "venue_type": "conference-main / workshop / journal / preprint",
@@ -28,6 +28,9 @@ FIELDS = {
     "read_depth": "abstract-only / full-text / full-text+code，按真实阅读深度",
     "evidence_loc": "章节、表图、附录、配置或代码位置",
     "limitations": "已证实的限制，区分没有测过与测了没有效果",
+    "claims": "作者的核心主张：在什么条件下声称什么，证据在哪个表图",
+    "untested_premise": "作者默认成立、但没有直接检验的前提；没有写 none",
+    "inclusion": "满足纳入标准 R1–R4 的哪一条及一句理由",
 }
 
 

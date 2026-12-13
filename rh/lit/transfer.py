@@ -9,14 +9,10 @@ from urllib.parse import urlsplit
 from ..util import RHError
 from . import survey, venues
 
-CONFERENCES = ("CVPR", "ICCV", "ECCV", "ICML", "ICLR", "NeurIPS", "AAAI", "IJCAI", "ACM MM",
-               "MICCAI", "IPMI", "ACL", "EMNLP", "NAACL", "KDD", "SIGIR", "WWW", "SIGGRAPH",
-               "SIGMOD", "VLDB", "OSDI", "SOSP", "NSDI", "CoRL", "RSS", "COLT", "UAI")
-JOURNALS = ("TPAMI", "IJCV", "TMI", "TIP", "MedIA", "JMLR", "TMLR", "Nature", "Science", "Cell",
-            "Nature Methods", "Nature Machine Intelligence", "Nature Computational Science",
-            "Nature Biomedical Engineering", "Nature Medicine", "Nature Neuroscience", "Nature Biotechnology",
-            "Nature Communications", "Science Robotics", "Science Advances", "Science Translational Medicine",
-            "Radiology", "Blood", "Leukemia", "NEJM", "The Lancet", "JAMA", "JASA", "JRSS B", "Annals of Statistics")
+_BORROW = venues.borrow_policy(None)  # config/venues.json borrow 段；领域期刊不在此列
+CONFERENCES = tuple(_BORROW["conferences"])
+JOURNALS = tuple(_BORROW["journals"] + _BORROW["math_journals"])
+LABS = tuple(_BORROW["labs"])
 ALIASES = {
     "ACM-MM": "ACM MM", "NIPS": "NeurIPS", "Medical Image Analysis": "MedIA",
     "IEEE Transactions on Pattern Analysis and Machine Intelligence": "TPAMI",
@@ -29,7 +25,7 @@ ALIASES = {
 OFFICIAL = ("thecvf.com", "ecva.net", "neurips.cc", "nips.cc", "mlr.press", "icml.cc", "openreview.net",
             "iclr.cc", "aaai.org", "ijcai.org", "acm.org", "miccai.org", "springer.com", "aclanthology.org",
             "usenix.org", "vldb.org", "roboticsproceedings.org", "ieee.org", "sciencedirect.com", "jmlr.org",
-            "nature.com", "science.org", "cell.com", "rsna.org", "ashpublications.org", "nejm.org",
+            "nature.com", "science.org", "cell.com", "rsna.org", "nejm.org",
             "thelancet.com", "jamanetwork.com", "tandfonline.com", "oup.com", "projecteuclid.org", "doi.org")
 ROUTES = {
     "near": "同设定。保留目标任务，用同一信息预算找最简单的有效做法",
@@ -39,7 +35,8 @@ ROUTES = {
 }
 FIELDS = {
     "title": "论文英文原题", "year": "正式发表年份", "venue": "清单中的标准名称",
-    "venue_type": "conference-main 或 journal", "url": "能确认正式发表与主会身份的官方详情页",
+    "venue_type": "conference-main / journal / lab-report（仅限白名单大厂的技术报告）",
+    "lab": "仅 lab-report 填写发布机构，其余写 none", "url": "能确认正式发表与主会身份的官方详情页",
     "doi": "正式版 DOI", "arxiv": "只作补充定位", "code": "官方仓库",
     "route": "near / far / operation / counter", "problem_and_setting": "原任务、训练和推理所用信息、对照",
     "method_summary": "可拆出的最小操作，输入→变换→输出与训练信号，省掉包装名",
@@ -115,6 +112,7 @@ def packet(topic, years, brief, papers, extra):
         "保留能说明变量映射且关键关系相同的类比。合并同一机制的重复包装，写明最强替代解释和类比断点。",
         "", "## 出处限制", "仅收以下顶会正式主会研究论文、顶刊正式研究论文。普通正式录用同样可选，无需获奖。不得因名气替代机制证据。",
         "主会包括 " + " / ".join(CONFERENCES), "期刊包括 " + " / ".join(JOURNALS),
+        "例外：以下知名 AI 机构自己发布的技术报告或预印本可收，venue_type 写 lab-report 并在 lab 写机构名：" + " / ".join(LABS) + "。",
         "逐篇核对官方论文集、主会录用记录或出版社页面，确认题名、年份和轨道。排除仅预印本、投稿、撤稿、Workshop、"
         "Findings、短摘要、演示、非正式轨道及清单外载体。不确定只报检索缺口，不交候选。绝不编造论文、荣誉或数字。",
         "阅读原文方法、实验、附录、局限及可用代码。明确作者证据与迁移推断。区分训练、推理、标签、外部资源和计算开销。"
@@ -147,19 +145,30 @@ def screen(project, row):
         return "书目未确认或存在冲突"
     if not row.get("year") or str(row.get("matched_year")) != str(row["year"]):
         return "正式发表年份待核"
+    url = str(row.get("url") or "")
+    if row.get("venue_type") == "lab-report":
+        verdict = venues.borrow_check("", lab=row.get("lab"), project=project)
+        if not verdict["ok"]:
+            return verdict["reason"]
+        if not url.startswith("https://") or not re.search(r"arxiv\.org/abs/|\.(?:google|deepmind|openai|meta|microsoft|nvidia|apple|"
+                                                          r"amazon|tencent|alibaba|alibabacloud|bytedance|baidu|huawei|"
+                                                          r"anthropic|deepseek|allenai|mistral|qwenlm)\.", url):
+            return "缺技术报告的 arXiv 或机构官方页面"
+        if not all(row.get(k) for k in ("method_summary", "relevance", "evidence_loc")):
+            return "缺操作、变量映射或原文定位"
+        return ""
     venue = canonical(row.get("matched_venue"))
-    if not venue or venue != canonical(row.get("venue")):
+    if not venue or venue != canonical(row.get("venue")) or not venues.borrow_check(venue, project=project)["ok"]:
         return "索引出处与顶会顶刊清单或回传不符"
     if row.get("venue_type") != ("conference-main" if venue in CONFERENCES else "journal"):
         return "主会或期刊轨道不符"
-    url = str(row.get("url") or "")
     try:
         split = urlsplit(url)
         host = split.hostname or ""
     except ValueError:
         return "无效出处链接"
     if (split.scheme != "https" or not split.path.strip("/") or split.username or
-            not any(host == site or host.endswith("." + site) for site in OFFICIAL)):
+            not any(host == site or host.endswith("." + site) for site in venues.official_hosts(OFFICIAL, project))):
         return "缺官方论文详情页"
     if re.search(r"findings|workshop|satellite|withdrawn|retracted|preprint|arxiv|cvprw|eccvw|iccvw|demo\b",
                  url + " " + str(row.get("venue")), re.I):

@@ -97,6 +97,9 @@ def build_parser() -> argparse.ArgumentParser:
     tr.add_parser("list").add_argument("--json",action="store_true")
     ta=tr.add_parser("auto",help="预览可自动保留的顶会主会与旗舰期刊论文")
     ta.add_argument("--apply",action="store_true",help="应用课题已开启的自动保留规则")
+    tai=tr.add_parser("ai",help="AI 直接按用途分级入库；只把真拿不准的留给研究员（ask_human）")
+    tai.add_argument("--decisions",required=True,help="JSON 列表：[{key|title, tier(full/partial/shallow/reject/ask_human), role(pain/method/baseline/map), focus, reason}]")
+    tai.add_argument("--apply",action="store_true",help="不加则只预览")
     td=tr.add_parser("decide")
     td.add_argument("key")
     td.add_argument("--tier",required=True,choices=L.TIERS+("reject",))
@@ -135,6 +138,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 result=library.hub(project)["inbox"]
             elif args.op=="auto":
                 result=library.auto_triage(project,apply=args.apply)
+            elif args.op=="ai":
+                result=library.ai_triage(project,json.loads(Path(args.decisions).read_text(encoding="utf-8")),apply=args.apply)
             else:
                 result=library.decide(project,args.key,args.tier,args.focus)
             if args.cmd=="triage" and args.op=="list" and not args.json:

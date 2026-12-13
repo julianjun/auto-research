@@ -39,7 +39,7 @@ class LiteratureLibraryTest(ProjectCase):
 
     def test_top_policy_rechecks_undecided_only(self):
         records=[self.top_row(name) for name in ("Retain", "Return", "Decline", "Shallow")]
-        records.append(self.top_row("Cohort", "Blood", "journal", category="med-domain"))
+        records.append(self.top_row("Cohort", "Nature Medicine", "journal", category="med-domain"))
         store=library.route(self.project, records, human_review=True, make_cards=False)
         for row,tier in zip(list(store.values())[1:], ("inbox","reject","shallow")):
             self.pick(row,tier)
@@ -145,11 +145,11 @@ class LiteratureLibraryTest(ProjectCase):
             ("PLOS Digital Health","10.1371/journal.pdig.1",None,"warn_low_rep"),
             ("Frontiers in Imaging",None,None,"warn_low_rep"),
             ("ISBI",None,None,"solid_venue"),("IEEE BIBM",None,None,"solid_venue"),
-            ("Scientific Data",None,None,"solid_venue"),("Blood Advances",None,None,"solid_venue"),
-            ("Blood",None,None,"tier_a"),("IEEE TMI",None,None,"tier_a"),
+            ("Scientific Data",None,None,"solid_venue"),("Bioinformatics",None,None,"solid_venue"),
+            ("Nature Medicine",None,None,"tier_a"),("IEEE TMI",None,None,"tier_a"),
             ("Nature Methods",None,None,"tier_a"),("medRxiv","10.64898/test",None,"uncertain"),
             ("ICML withdrawn",None,None,"warn_low_rep"),("Image and Vision Computing",None,None,"uncertain"),
-            ("MICCAI HemaRAI Workshop",None,None,"uncertain")]
+            ("MICCAI Data Curation Workshop",None,None,"uncertain")]
         for venue,doi,url,badge in cases:
             with self.subTest(venue=venue,doi=doi):
                 r=venues.evaluate_venue(venue,doi,url,project=self.project)
@@ -163,7 +163,7 @@ class LiteratureLibraryTest(ProjectCase):
 
     def test_tiers_retriage_reject_restore_and_card_isolation(self):
         a=self.row("Core source model","CVPR",code="https://github.com/test/model")
-        b=self.row("Domain cohort","Blood","med-domain")
+        b=self.row("Domain cohort","Nature Medicine","med-domain")
         c=self.row("Warning-only study","Diagnostics")
         store=library.route(self.project,[a,b,c])
         pa,pb,pc=store.values()

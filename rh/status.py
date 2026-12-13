@@ -92,7 +92,9 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     except Exception:  # notes are optional; never break status
         nsum = {"open_todos": [], "pinned": [], "recent": [], "total": 0}
     questions = records.list_records(project, "why")
+    funnel = _funnel(project, exps, method_ok)
     return {
+        "funnel": funnel,
         "questions": [{"id": q["id"], "title": q.get("title"), "status": q.get("status")} for q in questions
                       if q.get("status") in ("candidate", "exploring")],
         "title": title,
@@ -113,6 +115,33 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     }
 
 
+def _funnel(project: Path, exps: List[Dict[str, Any]], method_ok: bool) -> List[Dict[str, Any]]:
+    """The research funnel of docs/DESIGN_SOUL.md, as counts a human can read at a glance."""
+    from . import constraints, findings
+    from .util import read_json
+    try:
+        hard = constraints.active(project)
+    except Exception:
+        hard = []
+    lib = read_json(project / "research" / "lit" / "library.json", []) or []
+    try:
+        board = findings.board(project)
+    except Exception:
+        board = {"findings": [], "folded": [], "pains": []}
+    shown = board["findings"] + board["folded"]
+    explore = [e for e in exps if e.get("kind") in ("explore", "probe", "diagnosis")]
+    return [
+        {"key": "constraints", "label": "硬约束", "count": len(hard), "hint": "rh constraint add"},
+        {"key": "lit", "label": "资料", "count": len(lib), "hint": "web-research"},
+        {"key": "explore", "label": "探索实验", "count": len(explore), "hint": "explore"},
+        {"key": "findings", "label": "发现", "count": len(shown),
+         "extra": "%d 条标红" % sum(1 for f in shown if f.get("starred"))},
+        {"key": "pains", "label": "痛点", "count": len(board["pains"]),
+         "extra": "%d 条立得住" % sum(1 for x in board["pains"] if x.get("verdict") == "standing")},
+        {"key": "method", "label": "方法", "count": 1 if method_ok else 0, "hint": "method-design"},
+    ]
+
+
 def _reading_done(project: Path) -> bool:
     lit = Path(project) / "research" / "lit"
     if (lit / "library.json").is_file():
@@ -131,6 +160,9 @@ def _reading_done(project: Path) -> bool:
 
 def render(st: Dict[str, Any]) -> str:
     L = ["# 课题：%s" % (st["title"] or "(未命名)")]
+    if st.get("funnel"):
+        L.append("研究漏斗：" + " → ".join("%s %d" % (f["label"], f["count"]) for f in st["funnel"]))
+        L.append("开工必读：research/CONSTRAINTS.md（硬约束）、research/HUMAN_FOCUS.md（研究员标红与不关心）")
     if st.get("direction"):
         L.append("🧭 当前方向（%s）：%s" % ("探索期" if st.get("stage_mode") == "exploring" else "已收敛", st["direction"]))
     L.append("")

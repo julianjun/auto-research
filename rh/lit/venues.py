@@ -101,7 +101,9 @@ def classify(venue: Optional[str], source: str = "", extra_text: str = "",
 
 
 # Admission is independent of atlas ranking. Exact journal names avoid promoting
-# a different journal merely because its title mentions Blood, Cell or Nature.
+# a different journal merely because its title mentions Cell or Nature.
+# Domain-specific journals (one disease, one organ, one cell type) do NOT belong here:
+# a domain pack adds them to the project's venue_policy.json whitelist (see packs/).
 
 def _names(names):
     return {s.strip().casefold() for s in names.split("|")}
@@ -114,29 +116,28 @@ FLAGSHIP = _names(
     "Nature Electronics|Nature Communications|Nature Chemical Biology|Nature Structural & Molecular Biology|"
     "npj Digital Medicine|npj Precision Oncology|npj Genomic Medicine|Science|Science Advances|"
     "Science Translational Medicine|Science Robotics|Science Immunology|Cell|Cancer Cell|Cell Systems|"
-    "Cell Reports Medicine|Immunity|Med|Lancet|Lancet Digital Health|Lancet Oncology|Lancet Haematology|"
+    "Cell Reports Medicine|Immunity|Med|Lancet|Lancet Digital Health|Lancet Oncology|"
     "Lancet Respiratory Medicine|eBioMedicine|NEJM|New England Journal of Medicine|NEJM AI|IEEE TPAMI|"
     "IEEE TMI|TMI|IEEE TIP|TIP|IJCV|JMLR|Information Fusion|IEEE Transactions on Cybernetics|Radiology|"
-    "Radiology: Artificial Intelligence|Blood|Leukemia|Journal of Hematology & Oncology|Haematologica|"
-    "American Journal of Hematology|Journal of Clinical Oncology|Annals of Oncology|JAMA|JAMA Oncology|"
+    "Radiology: Artificial Intelligence|Journal of Clinical Oncology|Annals of Oncology|JAMA|JAMA Oncology|"
     "JAMA Network Open|BMJ|Medical Image Analysis|MedIA|TPAMI|PAMI")
 SOLID = _names("Scientific Data|IEEE JBHI|IEEE TBME|IEEE Journal of Biomedical and Health Informatics|"
                "IEEE Transactions on Biomedical Engineering|Pattern Recognition|Computers in Biology and Medicine|"
                "Computerized Medical Imaging and Graphics|Artificial Intelligence in Medicine|Bioinformatics|"
-               "Briefings in Bioinformatics|Blood Advances|British Journal of Haematology|PLOS Medicine|PLOS Biology")
+               "Briefings in Bioinformatics|PLOS Medicine|PLOS Biology")
 MDPI = _names("Diagnostics|Applied Sciences|Journal of Imaging|Sensors|Cancers|Cells|Bioengineering|IJMS|"
               "International Journal of Molecular Sciences|Electronics|Mathematics|Healthcare|Tomography|Biomedicines")
 WARN = _names("Scientific Reports|Sci. Rep.|Sci Rep|PLOS ONE|PLOS Digital Health|IEEE Access|Cureus|Heliyon|"
               "PeerJ|CMC|Computers, Materials & Continua|Machine Learning with Applications|"
               "Multimedia Tools and Applications|Egyptian Journal of Internal Medicine")
 # Approximate historical bands (lower bounds, not current JCR measurements).
-JOURNAL_IF_TABLE = {"Nature": 10.0, "Science": 10.0, "Cell": 10.0, "Blood": 10.0}
+JOURNAL_IF_TABLE = {"Nature": 10.0, "Science": 10.0, "Cell": 10.0}
 BADGES = {"tier_a":"🟢 顶会主会 / 旗舰期刊", "solid_venue":"🟢 合格会议/期刊（按需保留）",
           "uncertain":"🟡 普通刊 / 待确认", "warn_low_rep":"🔴 水刊/低声誉预警（默认建议丢弃）"}
 SPECIALTY = re.compile(r"\b(MIDL|ISBI|WACV|BMVC|BIBM|ICASSP|ICIP|EMBC)\b|International Symposium on Biomedical Imaging|"
                        r"Medical Imaging with Deep Learning|Winter Conference on Applications of Computer Vision|"
                        r"International Conference on Acoustics, Speech and Signal Processing|British Machine Vision Conference", re.I)
-SATELLITE = re.compile(r"workshops?|satellite|hemarai|工作坊|卫星会|\b(?:cvpr|iccv|eccv|neurips|icml)w\b|"
+SATELLITE = re.compile(r"workshops?|satellite|工作坊|卫星会|\b(?:cvpr|iccv|eccv|neurips|icml)w\b|"
                        r"miccai-\d+-sat|\b(?:challenges?|demo|tutorial)s?\b", re.I)
 
 
@@ -200,7 +201,7 @@ def evaluate_venue(venue, doi=None, url=None, extra_text="", listed_in=None, jou
     configured_if = next((v for k,v in estimates.items() if k.casefold()==canonical), None)
     if listed("whitelist") or (configured_if is not None and float(configured_if)>=10):
         return result("tier_a","课题白名单或本地配置的期刊 IF: "+name)
-    if SPECIALTY.search(name) or canonical in SOLID:
+    if SPECIALTY.search(name) or canonical in SOLID or listed("solid"):
         return result("solid_venue","合格专业会议或期刊: "+name)
     if name and any(str(rank).casefold() in ("ccf-a", "ccf-b") for rank in listed_in or []):
         return result("tier_a", "索引核实的 CCF A/B 载体: " + name)
@@ -210,3 +211,88 @@ def evaluate_venue(venue, doi=None, url=None, extra_text="", listed_in=None, jou
     if (top and top not in {"Nature family","BIBM","MedIA"}) or re.search(r"\b(NAACL|WWW|SIGIR|CoRL|RSS|RECOMB|ISMB)\b",short,re.I) or canonical=="media":
         return result("tier_a","核心顶会主会或旗舰期刊: "+name)
     return result("uncertain","未命中本地直通名单: "+name)
+
+
+# ─── project extensions and the method-borrowing whitelist ─────────────────
+
+def admitted_journals(project=None):
+    """Flagship names plus the project whitelist (where domain packs put their journals)."""
+    if project is None:
+        try:
+            project = find_project()
+        except RHError:
+            project = None
+    extra = {str(v).strip().casefold().removeprefix("the ") for v in project_policy(project).get("whitelist", [])} if project else set()
+    return FLAGSHIP | extra
+
+
+def official_hosts(base, project=None):
+    """Publisher hosts trusted as official landing pages, plus hosts a domain pack declares."""
+    if project is None:
+        try:
+            project = find_project()
+        except RHError:
+            project = None
+    extra = tuple(str(h).strip().lower() for h in project_policy(project).get("official_hosts", []) if str(h).strip()) if project else ()
+    return tuple(base) + extra
+
+
+def _config():
+    from ..util import RH_HOME
+    path = RH_HOME / "config" / "venues.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RHError("无法读取 config/venues.json：%s" % exc)
+
+
+def borrow_policy(project=None):
+    """Venues a method, module or loss may be borrowed from (DESIGN_SOUL ⑦)."""
+    cfg = _config().get("borrow", {})
+    policy = project_policy(project) if project else {}
+    remove = {str(x).casefold() for x in policy.get("borrow_remove", [])}
+    add = policy.get("borrow_add", {}) if isinstance(policy.get("borrow_add"), dict) else {}
+    out = {}
+    for key in ("conferences", "journals", "math_journals", "labs"):
+        names = [str(x) for x in cfg.get(key, [])] + [str(x) for x in add.get(key, [])]
+        out[key] = [n for i, n in enumerate(names) if n.casefold() not in remove and n.casefold() not in {m.casefold() for m in names[:i]}]
+    return out
+
+
+_BORROW_ALIASES = {
+    "nips": "NeurIPS", "acm-mm": "ACM MM", "acm multimedia": "ACM MM", "medical image analysis": "MedIA",
+    "ieee transactions on pattern analysis and machine intelligence": "TPAMI", "ieee tpami": "TPAMI", "pami": "TPAMI",
+    "international journal of computer vision": "IJCV", "journal of machine learning research": "JMLR",
+    "ieee transactions on image processing": "TIP", "ieee tip": "TIP",
+    "ieee transactions on medical imaging": "TMI", "ieee tmi": "TMI",
+    "ieee transactions on neural networks and learning systems": "TNNLS",
+    "ieee transactions on knowledge and data engineering": "TKDE",
+    "ieee transactions on visualization and computer graphics": "TVCG",
+    "journal of the american statistical association": "JASA", "the annals of statistics": "Annals of Statistics",
+    "journal of the royal statistical society series b": "JRSS B", "the web conference": "WWW",
+}
+
+
+def borrow_check(venue="", lab="", project=None):
+    """Is this an acceptable source to borrow a method from? Returns {ok, via, name, reason}."""
+    text = re.sub(r"\b(?:19|20)\d{2}\b", "", str(venue or "")).strip(" ,.-")
+    text = re.sub(r"^(?:the |proceedings of (?:the )?)", "", text, flags=re.I)
+    pol = borrow_policy(project)
+    if text and (WORKSHOP.search(text) or SATELLITE.search(text) or re.search(r"findings|demo|short paper|extended abstract", text, re.I)):
+        return dict(ok=False, via="", name=text, reason="Workshop、Findings、短文或演示轨道不可借方法")
+    if text:
+        key = _BORROW_ALIASES.get(text.casefold(), text)
+        for group in ("conferences", "journals", "math_journals"):
+            for name in pol[group]:
+                if key.casefold() == name.casefold():
+                    return dict(ok=True, via=group, name=name, reason="白名单载体")
+            if group == "conferences":
+                for name in pol[group]:
+                    if name in TOP and re.fullmatch(TOP[name], text, re.I):
+                        return dict(ok=True, via=group, name=name, reason="白名单载体")
+    if lab:
+        for name in pol["labs"]:
+            if str(lab).strip().casefold() == name.casefold():
+                return dict(ok=True, via="labs", name=name, reason="知名 AI 机构技术报告（例外）")
+        return dict(ok=False, via="", name=str(lab), reason="机构不在大厂例外名单：%s" % lab)
+    return dict(ok=False, via="", name=text, reason="不在方法借鉴白名单（config/venues.json borrow 段）" if text else "未写出处")
