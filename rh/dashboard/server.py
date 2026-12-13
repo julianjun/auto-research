@@ -172,6 +172,7 @@ class Views:
             if t.get("status") == "review":
                 attention.append({"kind": "review", "level": "warning", "id": t["id"], "title": t.get("title"),
                                   "owner": t.get("owner"), "human_plan": hplan,
+                                  "delivery": t["delivery"] if isinstance(t.get("delivery"),str) else "",
                                   "action": "确认结果无误后点「验收归档」"})
         for h in handoffs:
             if h.get("scope_violations"):
@@ -516,6 +517,7 @@ class Views:
                 "dispatch": disp,
                 "human_plan": plan,
                 "review_version": records.review_version(t),
+                "delivery": t["delivery"] if isinstance(t.get("delivery"),str) and t.get("status") in ("review","done") else "",
                 "experiments": exp_by_task.get(t["id"], []),
                 "_path": t.get("_path"),
             }

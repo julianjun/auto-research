@@ -1495,7 +1495,9 @@ function attnRow(a, KIND) {
       linkButton("审阅方案与依据", () => jump(a.id))
     ));
   } else if (a.kind === "review") {
-    body.append(h("div", { class: "small muted", style: "margin-top:4px" }, "AI 已完成交付，确认结果满意即可归档。"));
+    if (a.delivery) body.append(briefText(a.delivery, "short-result", 190));
+    else body.append(h("div", { class:"small muted" }, "这项任务还没有单独的交付摘要。"));
+    body.append(linkButton("查看任务和关联结果", () => jump(a.id)));
     body.append(h("div", { class: "row", style: "margin-top:8px" },
       h("button", { class: "btn good small", disabled: !WRITABLE, onclick: async () => {
         try {
@@ -1749,6 +1751,7 @@ function renderTaskCard(t, isDispatch = true) {
       briefText(disp.prompt,"short-result"),
       disp.budget_hint ? h("div", { class: "small muted", style: "margin-top:4px" }, "⏱️ 预算提醒：" + disp.budget_hint) : null
     ) : null,
+    t.delivery ? h("div",{class:"panel"},marker("交付结果","teal"),briefText(t.delivery,"short-result",240)) : null,
     plan ? h("div", { class: "plan-box" },
       h("div", {}, h("strong", {}, stage==="changes_requested"?"上一版方案（待修订）　":"方案　"), plan.summary || ""),
       plan.design ? h("div", { class: "small" }, plan.design) : null,

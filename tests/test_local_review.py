@@ -260,3 +260,11 @@ class FollowupPrivacy(ProjectCase):
             for field in ("full","packet","prompt"):
                 self.assertNotIn(hidden, (self.project/again[field]).read_text())
             self.assertIn(hidden,json.loads((self.project/again["dir"]/"packet.json").read_text())["known_items"])
+
+class ReviewDelivery(ProjectCase):
+    def test_review_shows_explicit_delivery_in_both_places(self):
+        from rh.dashboard.server import Views
+        tid=records.create(self.project, "task","校对两项记录",{"status":"review","delivery":"缺少原始标尺，暂时只能核对像素。"})[0]
+        v=Views(self.project)
+        for rows in [v.dispatches()["tasks"], v.summary()["attention"]]:
+            self.assertEqual(next(x for x in rows if x["id"]==tid)["delivery"],"缺少原始标尺，暂时只能核对像素。")

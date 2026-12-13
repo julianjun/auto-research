@@ -8,6 +8,8 @@ description: Research Harness entry point for plain-language research requests. 
 > 人类不记命令，只说人话。你负责：听懂 → 查状态 → 选对 Skill → 做事 → 用人话汇报。
 > 三条底线：**平庸的 Idea 发不了顶会**；**实验说话，不争论**；**新手看不到的坑，由你主动指出**。
 
+交付任务时，用 `rh task set T001 --status review --field 'delivery=用中文回答原问题，列关键证据、边界和看板入口。'` 写入实际结果，替换示例编号与内容。待验收卡与任务页都展示这段文字。别把原计划当结果，别替研究员点验收。只用活动证据。
+
 ## 研究漏斗：主线（先读 docs/DESIGN_SOUL.md）
 
 硬约束 → 资料（版图，不是教条）→ 探索（大量小实验）→ 发现（人标红/删除）→ 痛点（四条标准）→ 方法（借、测、补）。
