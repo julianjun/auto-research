@@ -757,13 +757,28 @@ def followup(project: Path, pid: str) -> Dict[str, Any]:
     missed = (meta.get("known_recall") or {}).get("missing") or []
     if not bad and not shallow and not missed:
         raise RHError("%s 没有需要追问的条目（全部已核验，必读论文均为全文阅读，预埋必中论文均已找到）" % pid)
+    # A follow-up must remain blind even if an answer copied a hidden title
+    # into a failed citation or a paper later acquired a new canonical title.
+    from .lit.sources import norm_title
+    hidden_items = list(dict.fromkeys((meta.get("known_items") or []) + missed))
+    hidden = {norm_title(t) for t in hidden_items} - {""}
+    def visible(row):
+        return not any(t in norm_title(str(row.get(field) or "")) for field in ("title","matched_title") for t in hidden)
+    bad = [row for row in bad if visible(row)]
+    shallow = [row for row in shallow if visible(row)]
+    expansion = "换用问题定义、评价协议、不同术语及前后向引用独立补查。说明仍未覆盖的部分和反例。" if hidden else ""
     titles = ["%s（核验失败：请给出正确的 arXiv/DOI，或承认不存在）" % r.get("title") for r in bad]
     titles += ["%s（之前只读了摘要：请读全文后重填所有字段）" % (r.get("matched_title") or r.get("title")) for r in shallow]
-    titles += ["%s（上一轮漏检的代表作：说明为何漏掉，并据此扩展同义词与引用追踪）" % t for t in missed]
     if meta.get("mode") == "crossdomain":
-        return build(project, "crossdomain", meta["title"], [r["title"] for r in bad + shallow] + missed,
+        return build(project, "crossdomain", meta["title"], [r["title"] for r in bad + shallow], known_items=hidden_items,
                      years=meta.get("years", ""), brief=meta.get("brief"),
-                     extra="请复核随附题名的主会或顶刊身份和机制证据，仍有疑问就明确报告缺口。")
+                     extra="请复核主会或顶刊身份和机制证据，仍有疑问就明确报告缺口。"+expansion)
+    if hidden:
+        mode = meta.get("mode")
+        mode = mode if mode in ("survey","baselines","novelty") else "survey"
+        tracks = [k+"="+v for k,v in (meta.get("scope") or {}).items()] if mode == "survey" else None
+        return build(project, mode, "补查 %s：%s" % (pid,meta.get("title","")), titles, tracks=tracks,
+                     years=meta.get("years",""), known_items=hidden_items, extra=expansion)
     return build(project, "deepread", "追问 %s：%s" % (pid, meta.get("title", "")), titles,
                  extra="这是对上一轮（%s）回复的追问。对核验失败的条目，如果你确认论文不存在，请直接说明，不要换一篇凑数。" % pid)
 

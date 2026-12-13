@@ -39,7 +39,7 @@ rh handoff codex --goal "独立检查实验协议与切片样本重叠，列出�
 
 ## 单篇投喂与看板裁决
 
-人类发来论文标题、链接、arXiv、DOI 或本地 PDF 时，用 `rh lit add <target>` 投喂，默认进入待选择区。人类明确指定新文献的保留程度时可指定 --tier 和 --focus。已有队列的裁决由人类在独立终端或看板操作。用 `rh lit deepen <key>` 生成精读包，拿到有定位的实读笔记后用 --from-file 更新。
+人类发来论文标题、链接、arXiv、DOI 或本地 PDF 时，用 `rh lit add <target>` 投喂，默认进入待选择区。人类明确指定新文献的保留程度时可指定 --tier 和 --focus。对未裁决条目核对来源与用途，再用 `rh lit triage ai` 预览和应用分级。人类决定及主动退回项不得覆盖。用 `rh lit deepen <key>` 生成精读包，拿到有定位的实读笔记后用 --from-file 更新。
 
 ## 0. 每次开口前（静默完成）
 
@@ -79,7 +79,7 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 | 人类说 | 你做 |
 |---|---|
 | “开个新课题 / 导师让我广泛调研 X” | 新课题才做第 1 节 intake。广泛调研用 `web-research` 写四路中性问题，生成一份 survey 包 |
-| “GPT 的回复我拿回来了” | `web-research` 第 3 节：保存 → 核验 → 逐路查缺口，给出候选原表和理由，等人筛选 |
+| “GPT 的回复我拿回来了” | `web-research` 第 3 节：保存 → 核验 → 逐路查缺口，AI 按用途分级并说明依据，只把真拿不准的交给人 |
 | “该读哪些 / 哪个当 Baseline” | `rh web reading` + `baseline-scout` |
 | “帮我复现 X” | `baseline-scout` → `baseline-audit`（先对齐配置，Read-Only First） |
 | “结果不对 / 掉点了” | `baseline-audit` 的只读排查；不准先改代码 |

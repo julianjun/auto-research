@@ -25,7 +25,7 @@ description: Let ChatGPT on the web do the heavy reading while the human acts as
 ## 1. 生成任务包
 
 **防漏检**：写包前先列出你确信好的检索必定会找到的 3–6 篇代表作（经典 baseline、该方向奠基工作），用 `--known`
-传入。它们**不会写进任务包**，回传后自动计算召回率；召回低于 70% 说明检索式覆盖不足，用 `rh web followup` 补查。
+传入。它们**不会写进任务包**，回传后自动计算召回率；召回低于 70% 说明检索式覆盖不足，先在本地核查缺口。补查时用 `rh web followup` 保留隐藏对照。研究员要求单次检索时不自动追加网页会话，优先自己核对公开来源。
 **防过检**：任务包自带纳入标准 R1–R4，每篇必须写满足哪条，说不出的你在分级时按低相关处理。
 硬约束中可公开的条目、领域包提供的权威出处会自动写进任务包。
 
@@ -66,7 +66,7 @@ rh web ingest WR-002
 `ingest` 会：
 - 解析回复里的论文块（```paper 键值块、```jsonl 或 CSV 表格）；
 - 用真实元数据逐条核验：标题、年份、会议对不上的标为 `unverified`，写进 `SUSPECTS.md`，**不得引用**；
-- 新 survey 即使主会也先进入待选区。已保留和已排除的决定不被首轮覆盖。其他模式沿用分级准入。首轮 `packet.json` 的 coverage 记录各路数量，核对缺路、协议混用和重复版本。人工保留后查看 `research/lit/PRACTICES.md`，检查惯例的独立来源、反例与边界。
+- 新 survey 即使主会也先进入待选区。已保留和已排除的决定不被首轮覆盖。其他模式沿用分级准入。首轮 `packet.json` 的 coverage 记录各路数量，核对缺路、协议混用和重复版本。按用途分级后查看 `research/lit/PRACTICES.md`，检查惯例的独立来源、反例与边界。
 - **入库后由你直接分级**（研究员没读过这些论文，只凭出处让人分级是形式审核）。逐篇按用途判断：
   `role` = pain（领域资料：只取痛点与数据事实）/ method（顶会顶刊：motivation 与方法）/ baseline / map（版图），
   再定 full / partial / shallow / reject，写一句理由。只有真拿不准的把 tier 设为 `ask_human`（不超过 10%，至少可留 3 篇），

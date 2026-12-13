@@ -245,3 +245,19 @@ class EvidenceForReaders(ProjectCase):
         collection.change_experiments(self.project,[exp],"archive")
         self.assertFalse(Views(self.project).findings_view()["pains"])
 
+
+class FollowupPrivacy(ProjectCase):
+    def test_followup_keeps_hidden_items_in_local_metadata_only(self):
+        hidden="The Secret Test For Coverage"
+        for mode in ["survey", "baselines", "crossdomain"]:
+            first=webresearch.build(self.project,mode,"预测不确定性",known_items=[hidden])
+            pd=self.project/first["dir"]
+            meta=json.loads((pd/"packet.json").read_text())
+            meta["known_recall"]={"missing":[hidden]}
+            write_json(pd/"packet.json",meta)
+            (pd/"papers.jsonl").write_text(json.dumps(dict(title=hidden,verify="unverified"))+"\n")
+            again=webresearch.followup(self.project,first["id"])
+            for field in ("full","packet","prompt"):
+                self.assertNotIn(hidden, (self.project/again[field]).read_text())
+            self.assertIn(hidden,json.loads((self.project/again["dir"]/"packet.json").read_text())["known_items"])
+
