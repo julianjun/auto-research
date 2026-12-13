@@ -146,7 +146,21 @@ def change_experiments(project, ids, op, *, confirm='', source='active'):
         with notes._lock(project):
             if notes.journal_path(project).is_file():
                 notes._render(project, notes.read_events(project))
+    if (project / "research/HUMAN_FOCUS.md").is_file():
+        from .findings import render_focus
+        render_focus(project)
     return {'ids': ids, 'op': op}
+
+
+def inactive_evidence(project, refs):
+    """Check only allocated numbers and live directories, never inspect discarded material."""
+    ids = [r for r in refs if isinstance(r, str) and EID.fullmatch(r)]
+    if not ids:
+        return False
+    root = Path(project) / "experiments"
+    high = sequence(Path(project))
+    return all(int(eid[4:]) <= high and not (root/eid).is_dir()
+               and not any(root.glob(eid + "-*")) for eid in ids)
 
 
 def active_links(project, note, hidden):

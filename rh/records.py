@@ -423,7 +423,8 @@ def list_records(project: Path, kind: str, status: Optional[str] = None, *,
     out = []
     if not d.is_dir():
         return out
-    from .collection import filed
+    from .collection import filed, inactive_evidence
+    source_field = {"obs":"source_exps", "why":"sources", "finding":"exps", "pain":"verified_by"}.get(kind)
     settings = thought_settings(project) if kind in THOUGHT_KINDS else {}
     if kind in ("obs","task","decision"):
         settings = {k: {"deleted_at":v} for k,v in filed(project).items()}
@@ -433,6 +434,8 @@ def list_records(project: Path, kind: str, status: Optional[str] = None, *,
         except Exception as exc:  # keep listing even if one file is malformed
             meta = {"id": p.stem.split("-")[0], "title": p.stem, "status": "malformed", "error": str(exc)}
         if not isinstance(meta.get("id"), str) or not meta.get("id"):
+            continue
+        if not include_deleted and source_field and inactive_evidence(project, as_list(meta.get(source_field))):
             continue
         flags = settings.get(meta["id"], {})
         if flags.get("deleted_at"):

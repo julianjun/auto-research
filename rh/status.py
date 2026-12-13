@@ -17,7 +17,9 @@ def _baseline_verdicts(project: Path) -> Dict[str, str]:
             if f.is_file():
                 try:
                     m, _ = read_doc(f)
-                    out[sub.name] = str(m.get("verdict") or "PENDING")
+                    from .collection import inactive_evidence
+                    if not inactive_evidence(project, as_list(m.get("repro_exps"))):
+                        out[sub.name] = str(m.get("verdict") or "PENDING")
                 except Exception:
                     out[sub.name] = "MALFORMED"
     return out
@@ -129,7 +131,8 @@ def _funnel(project: Path, exps: List[Dict[str, Any]], method_ok: bool) -> List[
     except Exception:
         board = {"findings": [], "folded": [], "pains": []}
     shown = board["findings"] + board["folded"]
-    explore = [e for e in exps if e.get("kind") in ("explore", "probe", "diagnosis")]
+    explore = [e for e in exps if e.get("kind") in ("explore", "probe", "diagnosis")
+               and ledger.human_view(project, e)["category"] != "infra"]
     return [
         {"key": "constraints", "label": "硬约束", "count": len(hard), "hint": "rh constraint add"},
         {"key": "lit", "label": "资料", "count": len(lib), "hint": "web-research"},
