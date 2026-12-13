@@ -66,7 +66,7 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         ("charter", "课题章程", charter.passed,
          "research-copilot：用大白话说清兴趣、导师/毕业要求、算力和模糊想法，写进 research/project.md"),
         ("reading", "已积累阅读材料", reading_ok,
-         "web-research：生成网页版 GPT 调研任务包 → 人类带回结果 → rh web ingest 核验书目，再人工筛选（或 lit-scout 自动检索）"),
+         "web-research：生成网页版 GPT 调研任务包 → 人类带回结果 → rh web ingest 核验书目，AI 按用途分级，只把疑问交给研究员"),
         ("baselines", "强 Baseline 复现", bool(good_baselines),
          "baseline-scout → baseline-audit：至少 1 个（建议 2–3 个）Baseline 通过 `rh gate baseline`"),
         ("diagnosis", "现象与边界诊断", any(o.get("systematic") or o.get("status") in ("confirmed","explained") for o in obs
@@ -123,8 +123,8 @@ def _funnel(project: Path, exps: List[Dict[str, Any]], method_ok: bool) -> List[
     from .util import read_json
     try:
         hard = constraints.active(project)
-    except Exception:
-        hard = []
+    except RHError:
+        hard = None
     lib = read_json(project / "research" / "lit" / "library.json", []) or []
     try:
         board = findings.board(project)
@@ -134,7 +134,7 @@ def _funnel(project: Path, exps: List[Dict[str, Any]], method_ok: bool) -> List[
     explore = [e for e in exps if e.get("kind") in ("explore", "probe", "diagnosis")
                and ledger.human_view(project, e)["category"] != "infra"]
     return [
-        {"key": "constraints", "label": "硬约束", "count": len(hard), "hint": "rh constraint add"},
+        {"key": "constraints", "label": "硬约束", "count": len(hard) if hard is not None else None, "hint": "rh constraint add"},
         {"key": "lit", "label": "资料", "count": len(lib), "hint": "web-research"},
         {"key": "explore", "label": "探索实验", "count": len(explore), "hint": "explore"},
         {"key": "findings", "label": "发现", "count": len(shown),
@@ -164,7 +164,7 @@ def _reading_done(project: Path) -> bool:
 def render(st: Dict[str, Any]) -> str:
     L = ["# 课题：%s" % (st["title"] or "(未命名)")]
     if st.get("funnel"):
-        L.append("研究漏斗：" + " → ".join("%s %d" % (f["label"], f["count"]) for f in st["funnel"]))
+        L.append("研究漏斗：" + " → ".join("%s %s" % (f["label"], f["count"] if f["count"] is not None else "读取失败") for f in st["funnel"]))
         L.append("开工必读：research/CONSTRAINTS.md（硬约束）、research/HUMAN_FOCUS.md（研究员标红与不关心）")
     if st.get("direction"):
         L.append("🧭 当前方向（%s）：%s" % ("探索期" if st.get("stage_mode") == "exploring" else "已收敛", st["direction"]))

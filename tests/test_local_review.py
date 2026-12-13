@@ -193,3 +193,38 @@ class LegacyRendering(ProjectCase):
             row['takeaway_domain_data']="更新后的记录"
             library.publish(self.project,{"test":row})
             update.assert_called_once()
+
+class GrowingLibrary(ProjectCase):
+    def test_add_two_non_latin_titles(self):
+        b="## 什么时候用\n甲\n## 最小做法\n乙\n## 看什么信号\n丙"
+        x=playbook.add(self.project,"根据观察提出假设","lens",[],b)
+        y=playbook.add(self.project,"对照组的选取依据","lens",[],b)
+        self.assertNotEqual(x['id'], y['id'])
+        self.assertRegex(y['id'],playbook.ID_RE)
+
+    def test_seed_task_and_family_coverage(self):
+        from collections import Counter
+        items=[e for e in playbook.entries() if e["_layer"]=="seed"]
+        families=Counter(e["family"] for e in items if e["kind"]=="lens")
+        self.assertGreaterEqual(len(families),15)
+        self.assertGreaterEqual(min(families.values()),6)
+        for task in "classification detection segmentation generation representation retrieval video pointcloud multimodal fewshot longtail noise domain continual compression explain llm".split():
+            group=[e["kind"] for e in items if task in e.get("applies_to",[])]
+            self.assertGreaterEqual(len(group),8,task)
+            self.assertEqual(set(group),set(playbook.KINDS),task)
+        hits=playbook.search(self.project,"标注",kind="lens", diverse=True, limit=4)
+        self.assertEqual(len({e["family"] for e in hits}),4)
+
+class ProvenanceGuards(ProjectCase):
+    def test_method_does_not_use_hidden_or_non_evidence_refs(self):
+        f=findings.new_finding(self.project,"测试期间可观察的差异",{"origin":"lit"})
+        findings.curate(self.project,f,"dismiss",via="dashboard")
+        for ref in (f, {"id":"OBS-001"}, None, ["OBS-123"], records.create(self.project,"task","普通任务")[0]):
+            write_doc(self.project/"research/method/METHOD.md",{"modules":[{"name":"Test","addresses":[ref]}]},"")
+            self.assertTrue(any("addresses" in m["msg"] and m["level"]=="FAIL" for m in gates.gate_method(self.project).items),ref)
+
+    def test_corrupt_constraints_get_a_visible_warning(self):
+        from rh.dashboard.server import Views
+        constraints.path(self.project).write_text("{")
+        self.assertTrue(Views(self.project).summary().get("constraint_error"))
+

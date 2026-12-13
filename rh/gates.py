@@ -282,6 +282,27 @@ def _check_borrow(project: Path, r: Report, name: str, src: Any) -> None:
          "%s 的来源不合格：%s。方法只从顶会顶刊或知名 AI 机构技术报告借" % (name, verdict["reason"]))
 
 
+def _method_evidence(project: Path, ref: Any, expected: str = "") -> bool:
+    """Methods cite active research evidence, including the human's latest curation."""
+    from . import findings
+    if not isinstance(ref, str):
+        return False
+    if ref.startswith("EXP-"):
+        return not expected and findings._exp_ok(project, ref)
+    try:
+        kind = records.kind_of(ref)
+    except RHError:
+        return False
+    if expected and kind != expected:
+        return False
+    if kind not in ("obs", "hyp", "pain", "finding", "idea") or (kind == "idea" and not expected):
+        return False
+    if kind in ("finding", "pain") and findings.state(project).get(ref, {}).get("dismissed"):
+        return False
+    return any(row["id"] == ref and row.get("status") not in ("malformed", "dismissed")
+               for row in records.list_records(project, kind))
+
+
 def gate_method(project: Path) -> Report:
     r = Report("method")
     d = Path(project) / "research" / "method"
@@ -292,11 +313,11 @@ def gate_method(project: Path) -> Report:
     idea, pain = m.get("idea"), m.get("pain")
     if pain:
         # Funnel route: a pain the researcher judged "standing" (docs/DESIGN_SOUL.md ⑥⑦)
-        if r.ok(_exists(project, str(pain)), "基于痛点 %s" % pain, "frontmatter.pain 必须指向已存在的 PAIN 记录"):
+        if r.ok(_method_evidence(project, pain, "pain"), "基于痛点 %s" % pain, "frontmatter.pain 必须指向已存在的 PAIN 记录"):
             pg = gate_pain(project, str(pain))
             r.ok(pg.passed, "痛点 %s 四条标准齐全且研究员裁决为立得住" % pain,
                  "痛点 %s 未通过 rh gate pain（四条标准或研究员裁决）" % pain)
-    elif r.ok(bool(idea) and _exists(project, str(idea)), "基于 Idea %s" % idea,
+    elif r.ok(_method_evidence(project, idea, "idea"), "基于 Idea %s" % idea,
               "frontmatter.pain（痛点）或 idea 必须指向已存在的记录"):
         im, _, _ = records.load(project, str(idea))
         r.ok(im.get("verdict") == "PURSUE" and gate_idea(project, str(idea)).passed, "Idea 判定为 PURSUE", "Idea %s 判定为 %s，未通过 idea-gate" % (idea, im.get("verdict")))
@@ -309,9 +330,12 @@ def gate_method(project: Path) -> Report:
             r.add(FAIL, "modules[%d] 格式错误" % i)
             continue
         n = mod.get("name", "modules[%d]" % i)
+        if not isinstance(n, str) or not n.strip():
+            r.add(FAIL, "modules[%d] 名称无效" % i)
+            continue
         names.append(n)
         addr = as_list(mod.get("addresses"))
-        r.ok(bool(addr) and all(_exists(project, a) for a in addr), "%s → 针对 %s" % (n, ", ".join(addr)),
+        r.ok(bool(addr) and all(_method_evidence(project, a) for a in addr), "%s → 针对 %s" % (n, ", ".join(map(str, addr))),
              "%s 没有对应已存在的痛点/发现/OBS/H/EXP（addresses）" % n)
         if i > 0:
             r.ok(bool(str(mod.get("builds_on") or "").strip()), "%s 承接：%s" % (n, mod.get("builds_on")),
@@ -330,7 +354,7 @@ def gate_method(project: Path) -> Report:
             r.ok(re.search(r"(w/o|without|去掉|移除)\s*`?%s" % re.escape(n), t, re.I) is not None,
                  "包含移除 %s 的消融" % n, "缺少“去掉 %s”的减法消融" % n)
     rev = as_list(m.get("reviews"))
-    r.ok(bool(rev), "已有审稿记录：%s" % ", ".join(rev), "缺少 codex_critic 审稿 handoff（reviews 字段）", WARN)
+    r.ok(bool(rev), "已有审稿记录：%s" % ", ".join(map(str, rev)), "缺少 codex_critic 审稿 handoff（reviews 字段）", WARN)
     return r
 
 

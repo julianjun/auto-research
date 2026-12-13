@@ -237,6 +237,12 @@ class Views:
         if not featured and research_exps:
             featured = research_exps[0]
         others = [e for e in research_exps if e != featured]
+        constraint_error = ""
+        try:
+            hard = self._constraints()
+        except RHError:
+            hard = []
+            constraint_error = "硬约束暂时无法读取。已保留原记录，请让助手核对后再开始研究。"
         return {"featured":featured, "recent": recent, "recent_exps": others[:4], "active_tasks": active_tasks,
                 "n_open_dispatches": len(open_dispatches),
                 "n_inbox": len(inbox), "n_asks": len(asks), "materials": self._materials(),
@@ -249,7 +255,7 @@ class Views:
                                                 "advisor_requirements", "graduation_requirements", "compute", "deadline")},
                 "direction": st.get("direction"), "stage_mode": st.get("stage_mode"), "notes": st.get("notes"),
                 "stages": st["stages"], "attention": attention, "baselines": st["baselines"],
-                "funnel": st.get("funnel") or [], "hard_constraints": self._constraints(),
+                "funnel": st.get("funnel") or [], "hard_constraints": hard, "constraint_error": constraint_error,
                 "starred_findings": [{k: r.get(k) for k in ("id", "title", "plain", "magnitude")}
                                      for r in board["findings"] + board["pains"] if r.get("starred")][:5],
                 "counts": dict(st["counts"], **{"exp_" + k: v for k, v in by_status.items()},
@@ -259,10 +265,7 @@ class Views:
 
     # ─── research funnel: constraints, findings, pains (docs/DESIGN_SOUL.md) ──────────
     def _constraints(self) -> List[Dict[str, Any]]:
-        try:
-            rows = constraints.active(self.project)
-        except RHError:
-            return []
+        rows = constraints.active(self.project)
         return [{k: c.get(k) for k in ("id", "text", "kind", "public", "source", "by", "created")} for c in rows]
 
     def _board(self) -> Dict[str, Any]:

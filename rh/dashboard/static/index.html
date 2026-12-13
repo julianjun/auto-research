@@ -2720,10 +2720,12 @@ function drawFunnel(s) {
   const steps = s.funnel || [];
   put($("#funnel"), steps.flatMap((f, i) => [i ? h("span", { class: "arrow", "aria-hidden": "true" }, "→") : null,
     h("button", { title: f.label, onclick: () => openStage(f.key) },
-      h("b", {}, f.count), h("span", { class: "k" }, f.label), f.extra && f.count ? h("span", { class: "x" }, f.extra) : null)]));
+      h("b", {}, f.count ?? "—"), h("span", { class: "k" }, f.label), f.extra && f.count ? h("span", { class: "x" }, f.extra) : null)]));
   $("#funnel").hidden = !steps.length;
 }
 function drawHard(s) {
+  $("#hard-form").hidden = !WRITABLE || !!s.constraint_error;
+  if (s.constraint_error) return put($("#hard-list"), h("p",{role:"alert"},s.constraint_error));
   const rows = s.hard_constraints || [];
   const legacy = s.has_constraints ? [] : [["导师要求", s.meta?.advisor_requirements], ["可用算力", s.meta?.compute], ["目标节点", s.meta?.deadline]].filter(([, v]) => v);
   const hardRow = (c) => h("div", { class: "hard-row" },
