@@ -32,16 +32,16 @@ description: Let ChatGPT on the web do the heavy reading while the human acts as
 首轮先读 `references/survey.md`。基于具体任务写中性主题和四路 `--track`，可复用该文档的结构，必须改成当前课题的术语与约束。首轮不为假设找支持、不问选题、不要求凑篇数。网页任务包本身不会调用大模型，逐句检查后才给人类。
 
 ```bash
-rh web build --mode baselines --topic "小目标分割的强基线" --years "2022–2025" --known "nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation"
+rh web build --mode baselines --topic "小目标分割的强基线" --years "2022–2025" --known "Segment Anything"
 rh web build --mode crossdomain --brief scratch/borrow/issue.json
-rh web build --mode deepread --topic "两篇 Baseline 精读" --paper "nnU-Net" --paper "2312.00001"
+rh web build --mode deepread --topic "两篇 Baseline 精读" --paper "Segment Anything" --paper "Masked Autoencoders Are Scalable Vision Learners"
 rh web build --mode novelty --topic "尺度感知的跳连门控" --idea I001
 ```
 
 生成 `research/lit/web/WR-00x-<模式>-<主题>/`：`PACKET.md`（背景、约束、已读论文、任务、输出格式）、
 `PROMPT.md`（短提示词）、`FULL_PROMPT.md`（不能上传附件时整段粘贴）、`README.md`（给人的三步走）。
 首轮只带你明确写入的公开检索范围和去重用的已排除标题。其余模式显式提供所需公开信息。
-**不要放入**原始数据、病人信息、未公开的代码或结果数字（只用文字描述现象）。
+**不要放入**原始数据、主体信息、未公开的代码或结果数字（只用文字描述现象）。
 
 ## 2. 交给人类（用这段话告诉他，不要让他记命令）
 
@@ -68,7 +68,7 @@ rh web ingest WR-002
 - 用真实元数据逐条核验：标题、年份、会议对不上的标为 `unverified`，写进 `SUSPECTS.md`，**不得引用**；
 - 新 survey 即使主会也先进入待选区。已保留和已排除的决定不被首轮覆盖。其他模式沿用分级准入。首轮 `packet.json` 的 coverage 记录各路数量，核对缺路、协议混用和重复版本。人工保留后查看 `research/lit/PRACTICES.md`，检查惯例的独立来源、反例与边界。
 - **入库后由你直接分级**（研究员没读过这些论文，只凭出处让人分级是形式审核）。逐篇按用途判断：
-  `role` = pain（领域/临床资料：只取痛点与数据事实）/ method（顶会顶刊：motivation 与方法）/ baseline / map（版图），
+  `role` = pain（领域资料：只取痛点与数据事实）/ method（顶会顶刊：motivation 与方法）/ baseline / map（版图），
   再定 full / partial / shallow / reject，写一句理由。只有真拿不准的把 tier 设为 `ask_human`（不超过 10%，至少可留 3 篇），
   看板只把这些推给研究员。研究员的决定你永远不覆盖。
 
@@ -79,7 +79,7 @@ rh lit triage ai --decisions scratch/triage_wr002.json --apply
 ```
 
 - 每篇的 claims 与 untested_premise 会汇成 `research/lit/DOUBTS.md`（可质疑清单），探索时把它们当靶子，不当结论。
-- 正式档案按实际阅读深度与章节、表号或仓库定位标注来源。全文/代码缺口用 `rh lit deepen` 补齐，临床与数据结论见 `rh lit takeaways --focus med_data`。历史调研包用 `rh web retriage WR-001` 重分流。原始回复保留作溯源。
+- 正式档案按实际阅读深度与章节、表号或仓库定位标注来源。全文/代码缺口用 `rh lit deepen` 补齐，领域与数据结论见 `rh lit takeaways --focus domain_data`。历史调研包用 `rh web retriage WR-001` 重分流。原始回复保留作溯源。
 - 网页端负责通读与客观提取。检索说明列领域词、去术语化方法词、锚点论文的前向引用与后向参考。优先高可信主会与研究期刊，例外文献填写独有价值；篇数随证据决定。
 
 返回码 1（BLOCKED）表示可疑引用比例过高：告诉人类，并用追问包让 GPT 自己更正：
@@ -98,7 +98,7 @@ rh web followup WR-002
 阅读进度由人类在看板勾选，或者你代为记录：
 
 ```bash
-rh web mark "nnU-Net" --state reproducing --note "选作主 Baseline"
+rh web mark "U-Net" --state reproducing --note "选作主 Baseline"
 rh web reading
 ```
 

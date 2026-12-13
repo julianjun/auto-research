@@ -11,12 +11,12 @@
   "repository": "https://github.com/julianjun/auto-research",
   "license": "MIT",
   "logo": "assets/logo.svg",
-  "keywords": ["research", "baseline", "diagnosis", "medical-imaging", "skills", "antigravity", "codex"],
+  "keywords": ["research", "baseline", "diagnosis", "exploration", "skills", "antigravity", "codex"],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Research Harness",
-        "shortDescription": "Baseline-first AI research",
+        "shortDescription": "Evidence-led AI research",
         "longDescription": "Baseline-first, diagnosis-driven research workflow with bidirectional Antigravity x Codex collaboration, human decision gates, and an auditable experiment ledger.",
         "developerName": "julianjun",
         "category": "Research",

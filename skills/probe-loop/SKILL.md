@@ -1,6 +1,6 @@
 ---
 name: probe-loop
-description: Test hypotheses with the cheapest falsifiable probes and log each round as hypothesis → observation → attribution → next guess, letting experiments (not model debate) referee disagreements between Carbon and Astra. Use after diagnose-failures produced hypotheses, whenever an idea rests on an untested claim, or when two agents disagree on a fact. Updates H status (supported/refuted/inconclusive) through `rh exp --kind probe` and `rh hyp`.
+description: Test hypotheses with the cheapest falsifiable probes and log each round as hypothesis → observation → attribution → next guess, letting experiments (not model debate) referee disagreements between Carbon and Astra. Use after diagnose-failures produced hypotheses, whenever an idea rests on an untested claim, or when two agents disagree on a fact. Updates H status (supported/refuted/inconclusive) through `rh exp new --kind probe` and `rh hyp`.
 ---
 
 # probe-loop：用最便宜的实验，最快地知道自己错在哪
@@ -28,7 +28,7 @@ description: Test hypotheses with the cheapest falsifiable probes and log each r
 | 4 | **合成数据控制变量** | 需要精确控制单个因素 | 小时–天 |
 | 5 | **小规模训练**（子集、少轮数、单一改动） | 前面都无法回答时 | 天 |
 
-具体模式与医学影像例子见 `references/probe_patterns.md`。能用 0–3 级回答的，不要训练。
+具体模式与密集预测例子见 `references/probe_patterns.md`。能用 0–3 级回答的，不要训练。
 Oracle 上界尤其重要：**如果“完美解决 X”都只带来很小提升，就不要围绕 X 做方法**。
 
 ## 2. 写 Spec → 人类批准 → Sol 实现
@@ -37,9 +37,9 @@ Carbon 起草 Spec（锁定数据、划分、指标、seed、对照实验），A
 
 ```bash
 rh handoff agy --goal "查阅 research/hypotheses/H003-*.md。为 H003 设计最便宜的探针：写出对照组、唯一改动、指标、判据、预计成本；给出两种结果各意味着什么"
-rh task new --title "H003 探针：病灶区 2× 分辨率推理" --owner codex_coder \
+rh task new --title "H003 探针：目标区 2× 分辨率推理" --owner codex_coder \
   --write-scope "scripts/probes/,configs/probes/" --related H003 \
-  --accept "以 rh exp --kind probe --hypothesis H003 --compare-to EXP-006 登记并运行"
+  --accept "以 rh exp new --kind probe --hypothesis H003 --compare-to EXP-006 登记并运行"
 rh task approve T004            # 人类在终端执行
 rh handoff codex --task T004 --about H003 --goal "依据已批准的 T004 实现最小探针，报告验证结果"
 ```
@@ -48,10 +48,10 @@ rh handoff codex --task T004 --about H003 --goal "依据已批准的 T004 实现
 
 ```bash
 rh exp new --title "H003 探针：2× 分辨率推理" --kind probe --hypothesis H003 --compare-to EXP-006 \
-  --purpose "支持：<2ml 组 Dice +0.1 以上；推翻：<+0.02" -- python scripts/probes/hr_infer.py
+  --purpose "支持：<32像素 组 Dice +0.1 以上；推翻：<+0.02" -- python scripts/probes/hr_infer.py
 rh exp run EXP-011
 rh exp compare EXP-006 EXP-011            # 确认只有预期的那一个变量不同
-rh exp close EXP-011 --verdict supports --conclusion "<2ml 组 +0.13，其余组 +0.01：分辨率是主因之一" \
+rh exp close EXP-011 --verdict supports --conclusion "<32像素 组 +0.13，其余组 +0.01：分辨率是主因之一" \
   --next "深化：区分是编码器下采样还是输入分辨率"
 ```
 
@@ -59,7 +59,7 @@ rh exp close EXP-011 --verdict supports --conclusion "<2ml 组 +0.13，其余组
 
 ```bash
 rh hyp set H003 --status supported --add probes=EXP-011 \
-  --log "轮1｜假设：下采样丢失小病灶｜观察：<2ml +0.13，其他 +0.01｜归因：输入分辨率限制成立；尚不能区分编码器下采样｜下一轮：保持输入分辨率，只减少一次下采样"
+  --log "轮1｜假设：下采样丢失小目标｜观察：<32像素 +0.13，其他 +0.01｜归因：输入分辨率限制成立；尚不能区分编码器下采样｜下一轮：保持输入分辨率，只减少一次下采样"
 ```
 
 下一轮四选一：
@@ -86,7 +86,7 @@ rh hyp set H003 --status supported --add probes=EXP-011 \
 Carbon 和 Astra 对**事实**有分歧时，不要让它们继续辩论：
 
 ```bash
-rh referee --question "小病灶失败是否主要来自标注噪声？" \
+rh referee --question "小目标失败是否主要来自标注噪声？" \
   --claim-a "Carbon：主要是下采样" --claim-b "Astra：主要是边界标注不一致" \
   --support "在高一致性标注子集上失败依旧" --refute "高一致性子集上 gap 缩小一半以上" \
   --related OBS-002,H003

@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 from . import ledger, records
-from .util import RH_HOME, RHError, atomic_write, file_lock, find_project, now_iso, read_doc, read_json, slugify, today, write_doc, write_json
+from .util import RH_HOME, RHError, as_list, atomic_write, file_lock, find_project, now_iso, read_doc, read_json, slugify, today, write_doc, write_json
 
 KINDS = {
     "lens": "体检镜头：从哪个角度给数据、模型、评测做体检",
@@ -105,7 +105,7 @@ def search(project: Optional[Path], query: str, kind: Optional[str] = None, limi
         if kind and e.get("kind") != kind:
             continue
         title = str(e.get("title", "")).lower()
-        tags = " ".join(str(t) for t in e.get("tags") or []).lower()
+        tags = " ".join(str(t) for t in as_list(e.get("tags")) + as_list(e.get("applies_to")) + [e.get("family", "")]).lower()
         body = e["_body"].lower()
         score = sum(3 * (t in title) + 2 * (t in tags) + (t in body) for t in toks)
         if score:
@@ -173,7 +173,8 @@ def add(project: Path, title: str, kind: str, tags: List[str], body: str, *, sco
     if not ID_RE.match(eid):
         eid = "%s.%s" % (kind, re.sub(r"[^a-z0-9-]+", "-", eid.lower()).strip("-")[:50] or "entry")
     if scope == "general":
-        hits = find_leaks(title + "\n" + body + "\n" + " ".join(tags), leak_terms(project))
+        payload = json.dumps([eid, title, tags, applies_to, sources, cost, body], ensure_ascii=False)
+        hits = find_leaks(payload, leak_terms(project))
         if hits:
             raise RHError("通用库不能含领域专有词：%s。去掉领域名仍成立就改写后再放通用库，否则放本课题库" % "、".join(hits))
     d = general_dir() if scope == "general" else project_dir(project)
@@ -201,7 +202,7 @@ def promote(project: Path, eid: str) -> Dict[str, Any]:
         raise RHError("含领域专有词：%s。改写为通用说法（去掉具体疾病、器官、细胞、数据集、模型名）后再升级" % "、".join(hits))
     general_dir().mkdir(parents=True, exist_ok=True)
     meta = {k: v for k, v in e.items() if not k.startswith("_")}
-    meta.update(scope="general", promoted_from=str(Path(project).name), promoted=today())
+    meta.update(scope="general", promoted=today())
     dst = general_dir() / Path(e["_path"]).name
     if dst.exists():
         raise RHError("通用库已有同名条目 %s" % dst.name)
@@ -293,6 +294,13 @@ def applied(project: Path) -> Dict[str, Any]:
 def apply_pack(project: Path, name: str, _chain: tuple = ()) -> Dict[str, Any]:
     m = pack(name)
     src = Path(m["_dir"])
+    if not re.fullmatch("[a-z0-9][a-z0-9_-]*", name) or m.get("name") != src.name:
+        raise RHError("领域包名称与目录不一致")
+    for rel in m.get("docs", []):
+        if not isinstance(rel, str) or Path(rel).is_absolute() or ".." in Path(rel).parts or not (src/rel).is_file():
+            raise RHError("请核对领域包资料的相对路径")
+        if (src/rel).resolve() != src/rel or (Path(project).resolve()/"research/packs"/name/rel).resolve() != Path(project).resolve()/"research/packs"/name/rel:
+            raise RHError("领域资料不得经过链接")
     report: Dict[str, Any] = {"pack": name, "playbook": [], "docs": [], "venues": {}, "dependencies": []}
     for dep in m.get("depends_on", []):
         if dep == name or dep in _chain:
@@ -322,7 +330,9 @@ def apply_pack(project: Path, name: str, _chain: tuple = ()) -> Dict[str, Any]:
         v = m.get("venues") or {}
         if v:
             path = Path(project) / "research" / "lit" / "venue_policy.json"
-            policy = read_json(path, {}) or {}
+            policy = read_json(path) if path.exists() else {}
+            if not isinstance(policy,dict):
+                raise RHError("课题文献准入设置损坏，已保留原文件")
             for key in ("whitelist", "solid", "official_hosts", "pain_evidence"):
                 cur = [str(x) for x in policy.get(key, [])]
                 add = [str(x) for x in v.get(key, []) if str(x) not in cur]

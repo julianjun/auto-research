@@ -2,7 +2,7 @@
 # Research Harness installer — flat skill symlinks + a managed manifest. Never deletes user files.
 #
 #   bash tools/install.sh [--target codex|claude|antigravity|all] [--scope project|global]
-#                         [--project DIR] [--uninstall] [--dry-run] [--no-bin] [--no-agent]
+#                         [--project DIR] [--pack NAME] [--uninstall] [--dry-run] [--no-bin] [--no-agent]
 #
 # Skill directories (one symlink per skill: <dir>/<skill> -> <repo>/skills/<skill>):
 #   project scope: codex + antigravity → <project>/.agents/skills     claude → <project>/.claude/skills
@@ -19,6 +19,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 TARGET="all"
 SCOPE="project"
+PACKS=()
 PROJECT="$PWD"
 UNINSTALL=0
 DRY=0
@@ -37,6 +38,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --target) TARGET="${2:-}"; shift 2 ;;
     --scope) SCOPE="${2:-}"; shift 2 ;;
+    --pack) PACKS+=("${2:-}"); shift 2 ;;
     --project) PROJECT="${2:-}"; shift 2 ;;
     --uninstall) UNINSTALL=1; shift ;;
     --dry-run) DRY=1; shift ;;
@@ -50,6 +52,12 @@ case "$TARGET" in codex|claude|antigravity|all) ;; *) die "--target must be code
 case "$SCOPE" in project|global) ;; *) die "--scope must be project|global" ;; esac
 [ -d "$PROJECT" ] || die "project directory not found: $PROJECT"
 PROJECT="$(cd "$PROJECT" && pwd)"
+if (( ${#PACKS[@]} )); then
+  [[ "$SCOPE" == project && "$UNINSTALL" == 0 ]] || die "--pack requires project installation"
+  for name in "${PACKS[@]}"; do
+    [[ "$name" =~ ^[a-z0-9][a-z0-9_-]*$ && -f "$REPO/packs/$name/pack.json" ]] || die "unknown pack: $name"
+  done
+fi
 
 if [ "$UNINSTALL" = 0 ]; then
   command -v python3 >/dev/null 2>&1 || die "python3 not found (need Python >= 3.9)"
@@ -187,6 +195,12 @@ fi
 say ""
 if [ "$CONFLICTS" -gt 0 ]; then
   say "Finished with $CONFLICTS conflict(s): existing files with the same names were kept. Rename or remove them yourself, then re-run."
+fi
+if (( ${#PACKS[@]} && !CONFLICTS )); then
+  run python3 "$REPO/bin/rh" --project "$PROJECT" init
+  for name in "${PACKS[@]}"; do
+    run python3 "$REPO/bin/rh" --project "$PROJECT" pack apply "$name"
+  done
 fi
 say "Next: rh doctor            (offline checks)"
 say "      rh doctor --live     (one real read-only call per model tier)"

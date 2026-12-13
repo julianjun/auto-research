@@ -28,7 +28,7 @@ rh handoff agy --goal "查阅 research/observations research/hypotheses research
 逐个登记（字段与门禁一一对应）：
 
 ```bash
-rh idea new --title "尺度感知的高分辨率旁路：让小病灶绕开瓶颈下采样" \
+rh idea new --title "尺度感知的高分辨率旁路：让小目标绕开瓶颈下采样" \
   --pain OBS-002 --grounded-by H003 \
   --assumption "编码器下采样后小结构仍可分辨" \
   --mechanism "仅对候选小目标区域保留高分辨率特征通路，并在解码端按尺度融合" \
@@ -61,7 +61,7 @@ rh handoff codex --about I001 --goal "依据 idea-gate 的 references/review_rub
 ```
 
 `$SKILL_DIR` 指本 SKILL.md 所在目录。量表见 `references/review_rubric.md`；
-医学 AI 课题再加 `references/medical_novelty.md` 的检查项。
+已安装领域包时，结合其中的新颖性量表补查领域前提。
 审稿意见按 fatal/major/minor 分级、每条带依据；它会给出建议判定：
 
 | 判定 | 含义 | 必须满足 |

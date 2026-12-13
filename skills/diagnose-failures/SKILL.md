@@ -29,10 +29,10 @@ case_001,0.91,3.2,12.4,GE,5.0,1
 ```
 
 ```bash
-rh task new --title "导出逐病例指标与属性" --owner codex_coder --write-scope "scripts/eval_export.py" \
+rh task new --title "导出逐样本指标与属性" --owner codex_coder --write-scope "scripts/eval_export.py" \
   --accept "每个 Baseline 一份 CSV：id+指标+属性；属性从图像/标签/元数据计算，不手填"
-rh exp new --title "nnunet 逐病例导出" --kind diagnosis --baseline nnunet \
-  --purpose "得到逐病例 dice/hd95 与属性，用于切片诊断" -- python scripts/eval_export.py --model nnunet
+rh exp new --title "unet 逐样本导出" --kind diagnosis --baseline unet \
+  --purpose "得到逐样本 dice/hd95 与属性，用于切片诊断" -- python scripts/eval_export.py --model unet
 ```
 
 属性选什么（这一步决定能不能发现痛点）见 `references/slicing_guide.md`。
@@ -44,9 +44,9 @@ rh exp new --title "nnunet 逐病例导出" --kind diagnosis --baseline nnunet \
 
 ```bash
 python3 "$SKILL_DIR/scripts/slice_report.py" \
-  --input nnunet=experiments/EXP-006-nnunet/per_case.csv --input swinunetr=experiments/EXP-007-swinunetr/per_case.csv \
+  --input unet=experiments/EXP-006-unet/per_case.csv --input segformer=experiments/EXP-007-segformer/per_case.csv \
   --metric dice --by lesion_volume_ml:bins=0.5,2,10 --by vendor --by spacing_z:q=3 \
-  --exp nnunet=EXP-006 --exp swinunetr=EXP-007 \
+  --exp unet=EXP-006 --exp segformer=EXP-007 \
   --out research/diagnosis/slices_dice.md --json research/diagnosis/slices_dice.json
 ```
 
@@ -66,7 +66,7 @@ python3 "$SKILL_DIR/scripts/slice_report.py" \
 
 ## 3. 从对照样本走到最小解释
 
-1. 先看数据泄漏、近重复、标签映射、缺失率、预处理及指标分母。按患者、场景或视频等独立单位分析。相同病例多张图先按独立单位汇总，或另做分组重采样。锁住测试集，用验证或探索集找规律。
+1. 先看数据泄漏、近重复、标签映射、缺失率、预处理及指标分母。按主体、场景或视频等独立单位分析。相同样本多张图先按独立单位汇总，或另做分组重采样。锁住测试集，用验证或探索集找规律。
 2. 总体差异按“构成差异 / 同条件内差异”拆开。报告每格样本量、绝对差、相对风险和区间中适用的量。先单因素，再固定类别或采集条件做匹配对照，寻找总体与分组方向相反的情形。小格和事后多重比较只产生线索。
 3. 看脚本返回的 `warnings`、`review.shared`、`review.disagreement`、`review.controls`。这是本地复查清单。尾部并列不强拆，低分不自动等于预测错误。对二元指标用错误集合和类条件混淆率。共同输入、同源骨干、同一标签和同一评价器都可能产生共同失败。
 4. 先盲看随机锚点，再对照共同失败、模型间胜负反转、同条件成功、临界和反常好例。逐例记匿名编号、真值可信度、形态、可能混杂和一条反例。看图结论要回到全量统计。非视觉任务并排看输入、真值、输出和误差轨迹。
@@ -88,7 +88,7 @@ rh handoff agy --goal "查阅 research/diagnosis/slices_dice.md。根据切片�
 报告末尾会给出建议命令；**人工看图确认后**再执行，例如：
 
 ```bash
-rh obs new --title "<2ml 病灶上 Dice 系统性偏低" --baselines nnunet,swinunetr --exps EXP-006,EXP-007 \
+rh obs new --title "<32像素 目标上 Dice 系统性偏低" --baselines unet,segformer --exps EXP-006,EXP-007 \
   --slice "lesion_volume_ml<2" --metric dice --effect "gap -0.26 [-0.28,-0.24] / -0.20 [-0.21,-0.18]" \
   --systematic --confidence medium
 ```

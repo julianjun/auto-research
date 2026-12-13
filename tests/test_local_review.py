@@ -162,3 +162,21 @@ class ReaderTest(ProjectCase):
         src=(STATIC/"index.html").read_text()
         for s in ("noteDrafts", "only-questions", "method-chain", "paper-doubts","n_asks","data-rid"):
             self.assertIn(s,src)
+
+class PackInstall(ProjectCase):
+    def test_opt_in_pack_and_dry_run(self):
+        import os, subprocess
+        from tests._util import ROOT
+        name=next(m["name"] for m in playbook.pack_manifests() if m.get("depends_on"))
+        cmd=["bash",str(ROOT/"tools/install.sh"),"--scope","project","--no-bin","--no-agent","--pack",name]
+        for dry in (True,False,False):
+            run=subprocess.run(cmd+ (["--dry-run"] if dry else []), cwd=self.project,
+                               capture_output=True, text=True, env=dict(os.environ,HOME=str(self.tmp)))
+            self.assertEqual(run.returncode,0,run.stderr)
+            self.assertEqual(name in playbook.applied(self.project),not dry)
+
+    def test_scope_includes_metadata(self):
+        src="## 什么时候用\n\n## 最小做法\n\n## 看什么信号"
+        with self.assertRaises(RHError):
+            playbook.add(self.project,"检查来源字段的专用名称","lens",[],src,scope="general",
+                         sources=[{"title":playbook.leak_terms()[0]}])

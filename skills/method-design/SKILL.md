@@ -24,7 +24,7 @@ description: Grow a method module by module from a researcher-approved pain poin
 3. **只认白名单**：方法、模块、损失只能借自 `config/venues.json` 的 borrow 段（CVPR / ICCV / ECCV / NeurIPS / ICLR /
    ICML / AAAI / IJCAI / ACM MM / MICCAI 等主会，TPAMI / IJCV / TIP / TMI / MedIA / JMLR / TNNLS 等期刊，
    NMI / Nature BME / Nature Computational Science 等子刊），或知名 AI 机构自己发布的技术报告。
-   低质量出处一律不借，临床或领域期刊只用于证明痛点，不借方法。`rh gate method` 会逐个模块检查。
+   低质量出处一律不借，领域期刊只用于证明痛点，不借方法。`rh gate method` 会逐个模块检查。
 4. **生长链**：M1 借自哪篇 → 解决哪个痛点 → 实验结果 → 暴露什么新问题 → M2 借自哪篇专门补它 → …
    每个模块、每个损失都必须说得出“为什么存在”。确实没有可借的才写原创（`borrowed_from: "original: 理由"`），门禁会提醒复核。
 
@@ -39,7 +39,7 @@ description: Grow a method module by module from a researcher-approved pain poin
 ```bash
 rh handoff agy --goal "查阅 research/pains research/baselines。为 PAIN-001 的第一个借来的模块写最小实现 Spec：借自哪篇、在哪个 Baseline 上改、锁定哪些配置、预期哪个切片改善多少"
 rh task new --title "M1 ScaleBypass 最小实现" --owner codex_coder --write-scope "src/,configs/method/" \
-  --related PAIN-001,F003 --accept "在对齐配置上只增加 M1；以 rh exp --kind main 登记"
+  --related PAIN-001,F003 --accept "在对齐配置上只增加 M1；以 rh exp new --kind main 登记"
 rh task approve T006   # 人类
 ```
 
@@ -95,7 +95,7 @@ reviews: []
 3. **机制验证**：证明增益来自所说的机制——目标切片的 gap 是否缩小、Oracle 上界的多少被拿回、
    特征/可视化是否支持机制解释。
 4. **公平性对照**：同等参数量/训练时长的加宽 Baseline，排除“只是更大”。
-5. **统计**：≥3 seed 或逐病例配对检验 / bootstrap CI。
+5. **统计**：≥3 seed 或逐样本配对检验 / bootstrap CI。
 6. **失败案例**：方法仍然失败的切片，诚实报告。
 
 每一行都对应一个将要登记的 `rh exp`（`--kind main|ablation --hypothesis …`）。

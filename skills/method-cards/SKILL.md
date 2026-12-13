@@ -10,7 +10,7 @@ description: Build and query a cross-project library of method cards (`rh cards`
 
 ## 检索边界与补读
 
-完整档与部分档中的单点算法机制进入 BM25；临床数据部分档通过 `rh lit takeaways --focus med_data` 查阅。待选择、浅层与丢弃项不建算法卡。以 evidence_loc 标记实读章节和代码位置。在 scratch/lit-inspect/ 检查官方配置、权重和许可后，用 `rh lit deepen <key> --from-file notes.json --read-depth full-text+code` 同步卡片与总账。JSON 包括 evidence_loc、code_inspection 及有证据的 method_summary、key_findings 等字段。
+完整档与部分档中的单点算法机制进入 BM25；领域数据部分档通过 `rh lit takeaways --focus domain_data` 查阅。待选择、浅层与丢弃项不建算法卡。以 evidence_loc 标记实读章节和代码位置。在 scratch/lit-inspect/ 检查官方配置、权重和许可后，用 `rh lit deepen <key> --from-file notes.json --read-depth full-text+code` 同步卡片与总账。JSON 包括 evidence_loc、code_inspection 及有证据的 method_summary、key_findings 等字段。
 
 ## 卡片字段（`rh cards add` 生成模板）
 

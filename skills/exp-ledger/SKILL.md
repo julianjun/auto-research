@@ -17,10 +17,10 @@ description: Register, run, compare and close experiments with the research-harn
 ```bash
 rh exp new --title "探针：输入分辨率×2" --kind probe --hypothesis H003 --compare-to EXP-007 \
   --task T012 --question Q001 \
-  --purpose "若下采样是主因，<5mm 病灶 Dice 应提升 >0.1；否则假设被推翻" \
-  --why-human "检验小病灶漏检是不是因为默认缩放把细微结构压没了" \
-  --how-brief "固定同一套权重与划分，只把输入从 256 提到 512 对比小病灶 Dice" \
-  --guardrail "按患者严格隔离训练与验证，未触碰测试集" \
+  --purpose "若下采样是主因，<16像素 目标 Dice 应提升 >0.1；否则假设被推翻" \
+  --why-human "检验小目标漏检是不是因为默认缩放把细微结构压没了" \
+  --how-brief "固定同一套权重与划分，只把输入从 256 提到 512 对比小目标 Dice" \
+  --guardrail "按主体严格隔离训练与验证，未触碰测试集" \
   --guardrail "长宽比超阈值时等比缩放补边，避免细胞形变" \
   --headline-metric dice --headline-metric hd95 \
   --config configs/probe_hr.yaml --param seed=0 --dataset LiTS@v1 \
@@ -41,7 +41,7 @@ rh exp new --title "探针：输入分辨率×2" --kind probe --hypothesis H003 
 
 ```python
 # metrics.json 格式（slices 可选，但诊断阶段强烈建议有）
-{"overall": {"dice": 0.812, "hd95": 7.9}, "slices": {"lesion<5mm": {"dice": 0.41}}}
+{"overall": {"dice": 0.812, "hd95": 7.9}, "slices": {"object<16px": {"dice": 0.41}}}
 ```
 
 ## 2. 运行
@@ -58,7 +58,7 @@ rh exp start ... -- <cmd>       # = new + run
 ## 3. 补录结果、图表与核心指标（让人类打开看板就能看图看表）
 
 ```bash
-rh exp metrics EXP-012 --file path/to/results.json --set dice=0.83 --slice "lesion<5mm:dice=0.57" \
+rh exp metrics EXP-012 --file path/to/results.json --set dice=0.83 --slice "object<16px:dice=0.57" \
   --headline-metric dice \
   --figure experiments/EXP-012-x/figures/curve.png \
   --badcase experiments/EXP-012-x/badcases/case_031.png \
@@ -100,7 +100,7 @@ rh exp digest EXP-012 --why-human "检验输入缩放是否压丢了小目标细
 
 - 一次研究只突出一项核心比较。标题说明研究问题，摘要第一句给对照数值、单位和边界，简短说明怎样比较及防误解条件。AI 自发实验同样要求。人类未问时不写后续建议，严禁从后台补回人类清空的内容。
 - 有对照表时用已核验的真实汇总数据生成 JSON，再运行 `rh exp digest EXP-xxx --display scratch/…/panel.json`。下列空值是格式示例。缺证据不填数。小数统一单位，百分比填 0 到 100 的值。比较变化用百分点。每库、每个条件各一列，最多 8 列 12 行。第一列为默认视图。
-- `priority` 为 main（本轮主结果）、normal（普通）、support（辅助核查）。计时与准备仍标 infra。可选 `report` 只指向 research 下的无患者标识、无原图、无外部资源、自包含 HTML。运行后通过看板只读视图核对图表与来源，绝不读取令牌或写接口。
+- `priority` 为 main（本轮主结果）、normal（普通）、support（辅助核查）。计时与准备仍标 infra。可选 `report` 只指向 research 下的无主体标识、无原图、无外部资源、自包含 HTML。运行后通过看板只读视图核对图表与来源，绝不读取令牌或写接口。
 
 ```json
 {"priority":"main","title":"对比的研究问题","label":"宏 F1","unit":"%","columns":["外测一","外测二"],"rows":[["模型甲",null,null],["模型乙",null,null]],"caption":"注明数据来源、对照方式、反例或局限"}

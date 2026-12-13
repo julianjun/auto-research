@@ -25,7 +25,7 @@ rh atlas status
 
 ## 1. 借鉴：从我们的失败出发，而不是从关键词出发
 
-先把痛点**去术语化**（英文效果最好）：不说“小病灶分割”，说“tiny structures vanish after strided downsampling”。
+先把痛点**去术语化**（英文效果最好）：不说“小目标分割”，说“tiny structures vanish after strided downsampling”。
 
 ```bash
 rh atlas transfer --abstraction "tiny structures vanish after strided downsampling" --not-domain medical --tier spotlight+

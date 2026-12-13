@@ -4,13 +4,13 @@
 
 ```mermaid
 graph LR
-  P["痛点 OBS-002：<2ml 病灶 Dice 系统性偏低（nnunet/swinunetr）"]
+  P["痛点 OBS-002：<32像素 目标 Dice 系统性偏低（unet/segformer）"]
   A["被打破的前提：下采样后小结构仍可分辨（H003 已被探针支持）"]
   M1["ScaleBypass：候选小目标区域保留高分辨率通路"]
-  E1["预期：<2ml 组 Dice +0.10，其他组不降（EXP-014）"]
-  O2["新短板 OBS-005：小病灶边界碎片化"]
+  E1["预期：<32像素 组 Dice +0.10，其他组不降（EXP-014）"]
+  O2["新短板 OBS-005：小目标边界碎片化"]
   M2["BoundaryRefine：仅在 ScaleBypass 输出上做边界一致性约束"]
-  E2["预期：小病灶 HD95 -2mm（EXP-016）"]
+  E2["预期：小目标 HD95 -2mm（EXP-016）"]
   V["验证：w/o ScaleBypass、w/o BoundaryRefine、Oracle 上界回收率"]
   P --> A --> M1 --> E1 --> O2 --> M2 --> E2 --> V
 ```
@@ -45,9 +45,9 @@ graph LR
 ## 1. 主对比
 | 方法 | 数据集 A | 数据集 B | 参数量 | 显存 | 训练时长 | EXP |
 |---|---|---|---|---|---|---|
-| nnunet（对齐复现） |  |  |  |  |  |  |
-| swinunetr（对齐复现） |  |  |  |  |  |  |
-| 加宽 nnunet（同参数量） |  |  |  |  |  |  |
+| unet（对齐复现） |  |  |  |  |  |  |
+| segformer（对齐复现） |  |  |  |  |  |  |
+| 加宽 unet（同参数量） |  |  |  |  |  |  |
 | Ours |  |  |  |  |  |  |
 
 ## 2. 减法消融（每个模块一行，行名必须是 “w/o 模块名”）
@@ -60,11 +60,11 @@ graph LR
 ## 3. 机制验证
 | 问题 | 实验 | 支持判据 | EXP |
 |---|---|---|---|
-| 增益是否集中在目标切片？ | 切片报告 Baseline vs Ours | <2ml 组 gap 缩小 ≥50% |  |
+| 增益是否集中在目标切片？ | 切片报告 Baseline vs Ours | <32像素 组 gap 缩小 ≥50% |  |
 | 拿回了多少 Oracle 上界？ | 与 H003 的 Oracle 探针比较 | ≥ 60% |  |
 
 ## 4. 统计与可复现
-- seed：0,1,2；逐病例配对 Wilcoxon / bootstrap CI
+- seed：0,1,2；逐样本配对 Wilcoxon / bootstrap CI
 - 评测脚本与对齐表一致（引用 research/baselines/<name>/config_alignment.md）
 
 ## 5. 失败案例
