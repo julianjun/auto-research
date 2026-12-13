@@ -1,6 +1,6 @@
 ---
 id: fix.domain-alignment
-title: 特征对齐：对抗式域对齐、统计量对齐
+title: 特征对齐与梯度反转
 kind: fix
 tags: [domain adaptation, adversarial, feature alignment]
 applies_to: [classification, segmentation, detection, representation]
@@ -9,11 +9,9 @@ sources:
 - title: Domain-Adversarial Training of Neural Networks
   venue: JMLR
   year: 2016
-- title: "Deep CORAL: Correlation Alignment for Deep Domain Adaptation"
-  venue: ECCV
-  year: 2016
-  note: ECCV Workshops，需核
-status: needs_check
+  url: "https://jmlr.org/papers/v17/15-239.html"
+  note: 使用未标注目标数据时应明确属于适应设定，不称为目标不可见。
+status: seed
 scope: seed
 ---
 
@@ -21,7 +19,7 @@ scope: seed
 痛点是来源差异，且训练时能拿到多个来源的数据。
 
 ## 最小做法
-1. 加来源判别器 + 梯度反转，或对齐各来源特征均值与协方差。
+1. 加来源判别器 + 梯度反转。与等预算、不回传来源梯度的对照比较。
 2. 看来源可预测性是否下降、任务指标是否保持。
 
 ## 看什么信号

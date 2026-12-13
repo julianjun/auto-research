@@ -6,14 +6,12 @@ tags: [t-SNE, UMAP, visualization]
 applies_to: [representation]
 cost: 分钟级
 sources:
-- title: How to Use t-SNE Effectively
-  venue: Distill
-  year: 2016
-- title: The specious art of single-cell genomics
-  venue: PLOS Computational Biology
-  year: 2023
-  note: 需核
-status: needs_check
+- title: Visualizing Data using t-SNE
+  venue: JMLR
+  year: 2008
+  url: "https://jmlr.org/papers/v9/vandermaaten08a.html"
+  note: 以原空间验证解释。
+status: seed
 scope: seed
 ---
 

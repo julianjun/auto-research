@@ -4,14 +4,15 @@ title: 邻居审计：嵌入空间里每个样本的近邻是谁
 kind: lens
 family: 表征几何
 tags: [kNN, retrieval, embedding audit]
-applies_to: [representation, classification]
+applies_to: [representation, classification, retrieval]
 cost: 分钟级
 sources:
-- title: "Deep k-Nearest Neighbors: Towards Confident, Interpretable and Robust Deep Learning"
-  venue: arXiv
-  year: 2018
-  note: 需核正式出处
-status: needs_check
+- title: Out-of-Distribution Detection with Deep Nearest Neighbors
+  venue: ICML
+  year: 2022
+  url: "https://proceedings.mlr.press/v162/sun22d.html"
+  note: 借鉴深层邻距，来源比例为额外诊断。
+status: seed
 scope: seed
 ---
 

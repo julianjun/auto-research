@@ -6,11 +6,12 @@ tags: [normalization, histogram matching, standardization]
 applies_to: [classification, segmentation, detection, representation]
 cost: 分钟到小时级
 sources:
-- title: "Instance Normalization: The Missing Ingredient for Fast Stylization"
-  venue: arXiv
-  year: 2016
-  note: 需核；补充更直接的输入归一化文献
-status: needs_check
+- title: Arbitrary Style Transfer in Real-Time With Adaptive Instance Normalization
+  venue: ICCV
+  year: 2017
+  url: "https://openaccess.thecvf.com/content_iccv_2017/html/Huang_Arbitrary_Style_Transfer_ICCV_2017_paper.html"
+  note: 借鉴通道统计量对齐，本文讨论的是特征层。这里的输入对照只检验低阶统计，不等同复现。
+status: seed
 scope: seed
 ---
 
