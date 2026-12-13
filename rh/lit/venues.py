@@ -277,6 +277,8 @@ def borrow_check(venue="", lab="", project=None):
     """Is this an acceptable source to borrow a method from? Returns {ok, via, name, reason}."""
     text = re.sub(r"\b(?:19|20)\d{2}\b", "", str(venue or "")).strip(" ,.-")
     text = re.sub(r"^(?:the |proceedings of (?:the )?)", "", text, flags=re.I)
+    text = re.sub(r"^proc\.?\s+(?:of\s+)?", "", text, flags=re.I)
+    text = re.sub(r"\s*\((?:highlight|oral|spotlight|best paper)\)$", "", text, flags=re.I).strip()
     pol = borrow_policy(project)
     if text and (WORKSHOP.search(text) or SATELLITE.search(text) or re.search(r"findings|demo|short paper|extended abstract", text, re.I)):
         return dict(ok=False, via="", name=text, reason="Workshop、Findings、短文或演示轨道不可借方法")
@@ -290,7 +292,7 @@ def borrow_check(venue="", lab="", project=None):
                 for name in pol[group]:
                     if name in TOP and re.fullmatch(TOP[name], text, re.I):
                         return dict(ok=True, via=group, name=name, reason="白名单载体")
-    if lab:
+    if lab and re.fullmatch(r"(?:arxiv(?: preprint)?|preprint|tech(?:nical)? report|技术报告|预印本)?", text, re.I):
         for name in pol["labs"]:
             if str(lab).strip().casefold() == name.casefold():
                 return dict(ok=True, via="labs", name=name, reason="知名 AI 机构技术报告（例外）")

@@ -79,3 +79,50 @@ class Guardrails(ProjectCase):
         findings.curate(self.project, f, "dismiss", via="dashboard")
         with self.assertRaises(RHError):
             findings.curate(self.project, f, "promote", via="dashboard")
+
+class ResearchIntake(ProjectCase):
+    def test_hidden_titles_also_removed_from_exclusions_and_instructions(self):
+        title = "The Hidden Benchmark of Robustness"
+        p = library.root(self.project)
+        p.mkdir(exist_ok=True, parents=True)
+        write_json(p/"rejected.json", [{"title":title}])
+        packet = webresearch.build(self.project, "baselines", "对照", known_items=[title])
+        for md in webresearch.find_packet(self.project,packet["id"]).glob("*.md"):
+            self.assertNotIn(title,md.read_text())
+        with self.assertRaises(RHError):
+            webresearch.build(self.project,"baselines","对照",known_items=[title],extra=title.lower())
+        constraints.add(self.project, "本领域的专有条件", "topic")
+        cross = webresearch.build(self.project,"crossdomain","比较近邻一致性")
+        self.assertNotIn("本领域的专有条件", (self.project/cross["full"]).read_text())
+
+    def test_ambiguous_triage_is_not_an_instruction(self):
+        rows = [dict(title=title,venue="A",year=2025,verify="verified") for title in ["New paper one", "New paper two"]]
+        keys = list(library.route(self.project, rows, human_review=True))
+        d = dict(key=keys[0], title=rows[1]["title"], tier="reject", reason="仅作为背景且无关当前问题",role="map")
+        self.assertEqual(library.ai_triage(self.project,[d])["count"],0)
+        d["key"]="unknown"
+        self.assertEqual(library.ai_triage(self.project,[d])["count"],0)
+        with library.transaction(self.project) as store:
+            store[keys[0]]["title"]=rows[1]["title"]
+        d.pop("key")
+        self.assertEqual(library.ai_triage(self.project,[d])["count"],0)
+
+    def test_domain_compatibility(self):
+        p = library.normalize({"title":"Example", "takeaway_med_data":"旧记录"})
+        self.assertEqual(p["takeaway_domain_data"], "旧记录")
+        self.assertNotIn("takeaway_med_data", p)
+        self.assertEqual(library.normalize(dict(p,takeaway_domain_data="新记录",takeaway_med_data="旧记录"))["takeaway_domain_data"], "新记录")
+        self.assertIn("疑点", str(library.doubts([{"untested_premise":"疑点","claims":123}])))
+
+    def test_venue_policy(self):
+        for s in ("Proc. ICML", "CVPR 2024 (Highlight)", "NeurIPS 2024 (Spotlight)"):
+            self.assertTrue(venues.borrow_check(s)["ok"], s)
+        for s in ("Scientific Reports","CVPR Workshop","NeurIPS Datasets and Benchmarks"):
+            self.assertFalse(venues.borrow_check(s, lab="DeepMind")["ok"], s)
+
+    def test_repeat_pack_application_preserves_history(self):
+        name=next(m["name"] for m in playbook.pack_manifests() if m.get("depends_on"))
+        playbook.apply_pack(self.project,name)
+        state=playbook.applied(self.project)
+        playbook.apply_pack(self.project,name)
+        self.assertEqual(state,playbook.applied(self.project))

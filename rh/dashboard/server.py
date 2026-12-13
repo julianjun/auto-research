@@ -546,9 +546,9 @@ class Writes:
             return records.curate(p, body.get("ids"), body.get("op"), body.get("origin"))
         if path == "/api/lit/add":
             return intake.add(p,str(body.get("target") or ""),body.get("tier","auto"),
-                              body.get("focus","med_data"),body.get("code"),body.get("note"),via="dashboard")
+                              body.get("focus","domain_data"),body.get("code"),body.get("note"),via="dashboard")
         if path == "/api/lit/triage":
-            return library.decide(p,body.get("key"),body.get("tier"),body.get("focus","med_data"),
+            return library.decide(p,body.get("key"),body.get("tier"),body.get("focus","domain_data"),
                                   body.get("op"),via="dashboard")
         if parts[:2] == ["api", "notes"] and len(parts) == 2:
             about = [str(x) for x in as_list(body.get("about"))]

@@ -63,7 +63,7 @@ PAPER_FIELDS: List[Tuple[str, str]] = [
     ("compute","GPU 型号、数量、训练及推理耗时，未报告写 unknown"),
     ("limitations","作者承认或实验直接揭示的局限"),
     ("takeaway_algo","客观提取一个可复用机制；常规应用写 none（常规方法应用，无特殊算法机制价值）"),
-    ("takeaway_med_data","可复用的形态结论、公开资源或评测事实，纯通用算法写 none"),
+    ("takeaway_domain_data","可复用的领域证据、公开资源或评测事实，纯通用算法写 none"),
     ("exception_note","非首选来源仍入选的独有数据或同设定证据；其他留空"),
     ("inclusion","满足下文哪条纳入标准（写编号）及一句理由；说不出就不要列这篇"),
     ("claims","作者的核心主张：在什么条件下声称什么，证据在哪个表/图"),
@@ -227,6 +227,8 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
         raise RHError("公开痛点说明仅用于 crossdomain")
     if mode == "crossdomain" and idea_id:
         raise RHError("请在本地提炼公开问题，勿把内部 Idea 直接放入跨域包")
+    from .lit.sources import norm_title
+    hidden = {norm_title(str(k)) for k in known_items or []} - {""}
     scope = survey.plan(tracks)
     if not years and mode == "honors":
         from .atlas.store import DEFAULT_YEARS
@@ -242,23 +244,21 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
          "> 你是一位严谨、读过大量论文的研究助理，正在帮一位研究者做文献工作。"
          "请开启联网搜索（有“深度研究 / Deep research”就用它），按契约核查全文与代码。", ""]
     if mode == "crossdomain":
-        L = transfer.packet(topic, years, brief, papers or [], extra) + _constraints(project)
+        L = transfer.packet(topic, years, brief, papers or [], extra)
         venues = list(transfer.CONFERENCES + transfer.JOURNALS)
     elif mode == "survey":
-        excluded = [r["title"] for r in read_json(library.root(project) / "rejected.json", []) or []]
+        excluded = [r["title"] for r in read_json(library.root(project) / "rejected.json", []) or [] if norm_title(r["title"]) not in hidden]
         L += _constraints(project) + survey.packet(topic, scope, years, papers or [], extra, excluded)
         L += _domain_sources(project) + INCLUSION
     else:
         if mode not in ("honors", "digest"):
             known = _known(project)
-            if known_items:  # never show the hidden must-find titles to the web side, or recall is meaningless
-                from .lit.sources import norm_title
-                hidden = {norm_title(str(k)) for k in known_items}
-                known = [k for k in known if norm_title(k.split(" (")[0]) not in hidden]
+            if hidden:
+                known = [k for k in known if not any(t in norm_title(k) for t in hidden)]
             if known:
                 L += ["## 已有书目（如有新的原文依据可补充）"] + ["- " + k for k in known]
             rejected = read_json(library.root(project)/"rejected.json", []) or []
-            L += ["## 已排除清单（切勿再次推荐）",""] + ["- "+r["title"] for r in rejected] + [""]
+            L += ["## 已排除清单（切勿再次推荐）",""] + ["- "+r["title"] for r in rejected if norm_title(r["title"]) not in hidden] + [""]
         L += ["## 任务", ""] + _task(mode, topic, list(papers or []), idea, venues, years) + [""]
         if mode not in ("honors", "digest"):
             L += _constraints(project)
@@ -278,6 +278,9 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     full = prompt.replace("我上传的附件 PACKET.md", "下方任务说明").replace("附件 PACKET.md", "下方任务说明")
     if mode == "crossdomain":
         full = full.replace("下方任务说明 的要求", "下方要求")
+    outgoing = norm_title(packet + prompt + full)
+    if any(title in outgoing for title in hidden):
+        raise RHError("隐藏核对书目与外发内容重合，请改写主题、约束或补充说明后再生成")
     d = web_root(project)
     d.mkdir(parents=True, exist_ok=True)
     with file_lock(project / ".research" / "locks" / "web.lock"):
@@ -294,7 +297,7 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
               "   - 精读模式（deepread）可以把论文 PDF 一起上传，效果更好。",
               "3. 等它写完，点回复下方的“复制”，把**整段回复**带回来：粘贴到看板「文献与调研 → 网页任务包」的回复框，"
               "或直接发给 Agent 说“这是 %s 的回复”。" % pid, "",
-              "然后对 Agent 说：“把 %s 入库”。它会核对书目信息。首轮新论文进入待选区，由你选择保留范围。" % pid, ""]
+              "然后对 Agent 说：“把 %s 入库”。它会核对书目信息。AI 先按用途分级，只将拿不准的条目交给你。" % pid, ""]
     if mode == "crossdomain":
         readme += ["仅通过书目与来源筛查的候选进入待选，仍需核验官方详情页与原文。未通过项见 SUSPECTS.md。"]
     atomic_write(pd / "README.md", "\n".join(readme))
@@ -315,7 +318,7 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
 # ─── reply parsing ─────────────────────────────────────────────────────────
 
 _KEY = re.compile(r"^\s*[-*]?\s*`?([A-Za-z_][A-Za-z0-9_ ]{0,30})`?\s*[:：]\s*(.*)$")
-ALIASES = {"arxiv_id": "arxiv", "honour": "honor", "award": "honor", "status": "honor", "code_url": "code",
+ALIASES = {"takeaway_med_data": "takeaway_domain_data", "arxiv_id": "arxiv", "honour": "honor", "award": "honor", "status": "honor", "code_url": "code",
            "github": "code", "priority": "read_priority", "metrics": "metrics_numbers", "numbers": "metrics_numbers",
            "why": "why_for_us", "why_relevant": "why_for_us", "mechanism_abstraction": "mechanism",
            "assumption_challenged": "assumption", "limitation": "limitations"}
@@ -361,7 +364,7 @@ def _clean(p: Dict[str, Any]) -> Dict[str, Any]:
             continue
         if isinstance(v, str):
             v = v.strip().strip("`").strip()
-            if v.lower() in ("", "unknown", "null", "none", "n/a", "na", "-", "无", "未知") and k not in ("code", "takeaway_algo", "takeaway_med_data", "compute", "journal_if_est", "honor"):
+            if v.lower() in ("", "unknown", "null", "none", "n/a", "na", "-", "无", "未知") and k not in ("code", "takeaway_algo", "takeaway_domain_data", "compute", "journal_if_est", "honor"):
                 continue
         q[k] = v
     if "year" in q:
@@ -502,7 +505,7 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
         review = old.get("source_review")
         if review and all(old.get(k)==row.get(k) for k in ("year","venue","url")) and all(
                 not pval or str(old.get(k) or "").casefold()==str(pval).casefold() for k,pval in (("doi",row.get("doi")),("arxiv_id",row.get("arxiv_id")))):
-            row.update({k:old[k] for k in ("doi","arxiv_id","paper_category","takeaway_algo","takeaway_med_data","exception_note") if old.get(k)})
+            row.update({k:old[k] for k in ("doi","arxiv_id","paper_category","takeaway_algo","takeaway_domain_data","exception_note") if old.get(k)})
             row.update(source_review=review, matched_venue=review["venue"], verify="verified", warnings=[],verify_reason=None)
         if old.get("card"):
             row["card"]=old["card"]
@@ -758,7 +761,7 @@ def followup(project: Path, pid: str) -> Dict[str, Any]:
     titles += ["%s（之前只读了摘要：请读全文后重填所有字段）" % (r.get("matched_title") or r.get("title")) for r in shallow]
     titles += ["%s（上一轮漏检的代表作：说明为何漏掉，并据此扩展同义词与引用追踪）" % t for t in missed]
     if meta.get("mode") == "crossdomain":
-        return build(project, "crossdomain", meta["title"], [r["title"] for r in bad + shallow],
+        return build(project, "crossdomain", meta["title"], [r["title"] for r in bad + shallow] + missed,
                      years=meta.get("years", ""), brief=meta.get("brief"),
                      extra="请复核随附题名的主会或顶刊身份和机制证据，仍有疑问就明确报告缺口。")
     return build(project, "deepread", "追问 %s：%s" % (pid, meta.get("title", "")), titles,

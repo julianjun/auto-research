@@ -60,7 +60,7 @@ class LiteratureLibraryTest(ProjectCase):
         data=library.hub(self.project)
         self.assertEqual([r["title"] for r in data["inbox"]],["Return"])
         self.assertEqual(data["rejected_count"],1)
-        self.assertEqual(data["library"]["partial"][0]["keep_focus"],"med_data")
+        self.assertEqual(data["library"]["partial"][0]["keep_focus"],"domain_data")
         self.assertEqual(data["library"]["full"][0]["by"],"pipeline")
         self.assertEqual(len(cards.all_cards()),1)
 
@@ -168,7 +168,7 @@ class LiteratureLibraryTest(ProjectCase):
         store=library.route(self.project,[a,b,c])
         pa,pb,pc=store.values()
         self.assertEqual(pa["depth_gap"],"needs_code_check")
-        self.assertEqual(pb["keep_focus"],"med_data")
+        self.assertEqual(pb["keep_focus"],"domain_data")
         self.assertNotIn("method_summary",library.hub(self.project)["library"]["partial"][0])
         self.assertEqual(len(cards.all_cards()),1)
         self.assertFalse(cards.search("Warning-only"))

@@ -21,13 +21,13 @@ from .survey import EXTRA, TRACKS
 
 DEPTHS = ("abstract-only", "full-text", "full-text+code")
 TIERS = ("full", "partial", "shallow")
-FOCUSES = ("med_data", "algo_idea")
+FOCUSES = ("domain_data", "algo_idea", "med_data")
 META = ("key","title","year","venue","url","doi","arxiv_id","authors","code","paper_category",
         "verify","gate","badge","badge_label","reason","read_depth","evidence_loc","depth_gap",
         "retention_tier","keep_focus","by","via","packet","decision_source","decision_at","note",
         "ai_reason","ai_role","ask_human")
 EXTRACTION = EXTRA + ("fit","problem_and_setting","method_summary","key_findings","data_and_splits","compute",
-              "limitations","takeaway_algo","takeaway_med_data","exception_note","assumption","abstract",
+              "limitations","takeaway_algo","takeaway_domain_data","exception_note","assumption","abstract",
               "venue_type","journal_if_est","honor","role","route","read_priority","code_inspection")
 LEGACY = {"problem_and_setting":"problem","method_summary":"mechanism","key_findings":"metrics_numbers",
           "data_and_splits":"datasets","evidence_loc":"evidence"}
@@ -41,8 +41,18 @@ def select(row, fields):
 def clean(text):
     return str(text or "").replace("【GPT-web 提炼，待精读确认】","").removeprefix("【原文】").strip()
 
-def normalize(raw):
+def canonical_fields(raw):
+    # Read old records without migrating the stored evidence ledger.
     p = dict(raw)
+    if "takeaway_med_data" in p:
+        p.setdefault("takeaway_domain_data", p.pop("takeaway_med_data"))
+    if p.get("keep_focus") == "med_data":
+        p["keep_focus"] = "domain_data"
+    return p
+
+
+def normalize(raw):
+    p = canonical_fields(raw)
     for key,alias in LEGACY.items():
         if not p.get(key) and p.get(alias):
             p[key] = clean(p[alias])
@@ -63,7 +73,7 @@ def normalize(raw):
     if "【建议】" in fallback:
         fallback = ""
     p.setdefault("takeaway_algo", "none" if category=="med-domain" else fallback or p.get("method_summary",""))
-    p.setdefault("takeaway_med_data", "none" if category=="general-algo" else p.get("data_and_splits") or p.get("key_findings",""))
+    p.setdefault("takeaway_domain_data", "none" if category=="general-algo" else p.get("data_and_splits") or p.get("key_findings",""))
     if p.get("doi"):
         p["doi"] = norm_doi(p["doi"])
     if p.get("arxiv_id") or p.get("arxiv"):
@@ -199,17 +209,18 @@ def gap_update(p):
     return p
 
 def retained(p):
+    p = canonical_fields(p)
     if p["retention_tier"]=="shallow":
         fields = ("key", "title", "authors", "year", "venue", "url", "code", "abstract",
                   "doi", "arxiv_id", "retention_tier", "keep_focus", "read_depth", "depth_gap",
-                  "verify", "gate", "badge", "badge_label", "reason", "decision_source", "decision_at", "by", "via")
+                  "verify", "gate", "badge", "badge_label", "reason", "decision_source", "decision_at", "by", "via", "ai_reason", "ai_role")
         row = select(p, fields)
         setting = clean(p.get("problem_and_setting"))
         if setting:
             row["problem_and_setting"] = re.split(r"(?<=[。！？])|(?<=[.!?])\s+", setting, maxsplit=1)[0]
         return row
-    elif p["retention_tier"]=="partial" and p["keep_focus"]=="med_data":
-        fields = ("problem_and_setting","takeaway_med_data","key_findings","data_and_splits","limitations")
+    elif p["retention_tier"]=="partial" and p["keep_focus"]=="domain_data":
+        fields = ("problem_and_setting","takeaway_domain_data","key_findings","data_and_splits","limitations")
     elif p["retention_tier"]=="partial":
         fields = ("problem_and_setting","assumption","method_summary","takeaway_algo","limitations","fit","route")
     else:
@@ -217,12 +228,13 @@ def retained(p):
     return select(p,META+EXTRA+fields+("card",))
 
 def card_fields(p):
+    p = canonical_fields(p)
     mapping = {"pain":"problem_and_setting","mechanism":"method_summary","boundary":"limitations",
                "assumption":"assumption","transferable":"takeaway_algo"}
     fields = {k:clean(p.get(v)) for k,v in mapping.items() if p.get(v)}
     if p["retention_tier"]=="full":
         fields["repro"] = "\n".join(str(p[k]) for k in ("code","compute","data_and_splits","key_findings","code_inspection") if p.get(k))
-        fields["relation"] = clean(p.get("takeaway_med_data"))
+        fields["relation"] = clean(p.get("takeaway_domain_data"))
     return fields
 
 def sync_card(project,p):
@@ -281,8 +293,8 @@ def render(project, library):
             if p.get("depth_gap"):
                 line+= " · "+p["depth_gap"]
             lines.append(line)
-            if p.get("keep_focus")=="med_data":
-                domain.extend(["## "+p["title"],""]+[str(p[k])+"\n" for k in ("problem_and_setting","takeaway_med_data","key_findings","data_and_splits","limitations") if p.get(k)]+[p.get("url") or "",""])
+            if p.get("keep_focus")=="domain_data":
+                domain.extend(["## "+p["title"],""]+[str(p[k])+"\n" for k in ("problem_and_setting","takeaway_domain_data","key_findings","data_and_splits","limitations") if p.get(k)]+[p.get("url") or "",""])
         if tier=="shallow":
             lines.append("</details>")
         lines.append("")
@@ -312,7 +324,7 @@ def doubts(library):
              "| 来源 | 默认前提（未检验） | 作者主张（条件与证据） | 已知反例 |", "|---|---|---|---|"]
     n = 0
     for p in library:
-        if p.get("retention_tier") == "shallow":
+        if not isinstance(p, dict) or p.get("retention_tier") == "shallow":
             continue
         premise = _real(p.get("untested_premise")) or _real(p.get("assumption"))
         claim, counter = _real(p.get("claims")), _real(p.get("counterevidence"))
@@ -320,7 +332,7 @@ def doubts(library):
             continue
         n += 1
         cell = lambda t: re.sub(r"\s+", " ", t).replace("|", "/")[:300] or "—"
-        lines.append("| %s（%s %s） | %s | %s | %s |" % (cell(p["title"])[:90], p.get("venue", ""), p.get("year", ""),
+        lines.append("| %s（%s %s） | %s | %s | %s |" % (cell(clean(p.get("title")))[:90], cell(clean(p.get("venue"))), cell(clean(p.get("year"))),
                                                       cell(premise), cell(claim), cell(counter)))
     if not n:
         lines.append("| （入库文献尚未提取前提与主张） | | | |")
@@ -338,7 +350,7 @@ def publish(project,store):
             p["_rendered"]=stamp
         tier=p["retention_tier"]
         if tier=="inbox":
-            inbox.append(select(p,META+EXTRACTION))
+            inbox.append(select(canonical_fields(p),META+EXTRACTION))
         elif tier=="reject":
             rejected.append(select(p,("key","title","year","venue","doi","arxiv_id","rejected_at","by","via")))
         else:
@@ -389,7 +401,7 @@ def apply_gate(p, *, via, make_cards=True):
     tier = "inbox"
     if p["gate"] == "auto_accept":
         tier = "partial" if p["paper_category"] == "med-domain" else "full"
-    p.update(retention_tier=tier, keep_focus="med_data" if tier == "partial" else None,
+    p.update(retention_tier=tier, keep_focus="domain_data" if tier == "partial" else None,
              by="pipeline", via=via, decision_source=p["gate"], make_cards=make_cards)
     if tier != "inbox" and not p.get("decision_at"):
         p["decision_at"] = now_iso()
@@ -457,29 +469,30 @@ def hub(project):
             # Never expose a mixture of old/new JSON projections after a crash.
             store=json.loads(pending.read_text(encoding="utf-8"))
             rows=[retained(gap_update(p)) for p in store.values() if p["retention_tier"] in TIERS]
-            inbox=[select(p,META+EXTRACTION) for p in store.values() if p["retention_tier"]=="inbox"]
+            inbox=[select(canonical_fields(p),META+EXTRACTION) for p in store.values() if p["retention_tier"]=="inbox"]
             rejected=[select(p,("key","title","venue","year","doi","arxiv_id","rejected_at","by","via")) for p in store.values() if p["retention_tier"]=="reject"]
             inbox.sort(key=lambda p:({"solid_venue":0,"tier_a":0,"uncertain":1,"warn_low_rep":2}[p["badge"]],p["title"]))
-            return dict(inbox=inbox,library={t:[p for p in rows if p["retention_tier"]==t] for t in TIERS},
+            return dict(inbox=[canonical_fields(p) for p in inbox],library={t:[canonical_fields(p) for p in rows if p["retention_tier"]==t] for t in TIERS},
                         rejected=rejected,rejected_count=len(rejected),n_inbox=len(inbox))
         rows=read_json(root(project)/"library.json",[]) or []
         inbox=read_json(root(project)/"inbox.json",[]) or []
         rejected=read_json(root(project)/"rejected.json",[]) or []
-    return dict(inbox=inbox,library={t:[p for p in rows if p["retention_tier"]==t] for t in TIERS},
+    return dict(inbox=[canonical_fields(p) for p in inbox],library={t:[canonical_fields(p) for p in rows if p["retention_tier"]==t] for t in TIERS},
                 rejected=rejected,rejected_count=len(rejected),n_inbox=len(inbox))
 
 def set_tier(p,tier,focus,via):
+    focus = "domain_data" if focus == "med_data" else focus
     if tier not in TIERS+("inbox","reject") or (tier=="partial" and focus not in FOCUSES):
         raise RHError("无效档位或部分保留焦点")
     if tier in TIERS and p.get("verify")!="verified":
         raise RHError("文献出处尚未核实")
     p.update(retention_tier=tier,keep_focus=focus if tier=="partial" else None,
-             by="human",via=via,decision_at=now_iso(),decision_source="human",make_cards=True)
+             by="human",via=via,decision_at=now_iso(),decision_source="human",make_cards=True,ask_human=False)
     if tier=="reject":
         p["rejected_at"]=p["decision_at"]
     return gap_update(p)
 
-def decide(project,key=None,tier=None,focus="med_data",op=None,via="cli"):
+def decide(project,key=None,tier=None,focus="domain_data",op=None,via="cli"):
     if via!="dashboard":
         records.require_human("文献入库裁决")
     with transaction(project) as store:
@@ -517,17 +530,27 @@ def ai_triage(project, decisions, *, apply=False):
         raise RHError("拿不准的有 %d 篇，太多了。请先自己核实原文、按用途分级，只把真正需要研究员判断的留下（≤10%%，至少可留 3 篇）" % len(asks))
     done, skipped = [], []
     with transaction(project, preview=not apply) as store:
-        by_title = {norm_title(p.get("title", "")): k for k, p in store.items()}
+        by_title, touched = {}, set()
+        for k, row in store.items():
+            by_title.setdefault(norm_title(row.get("title", "")), []).append(k)
         for d in decisions:
             if not isinstance(d, dict):
                 raise RHError("每条决定应为对象：{key|title, tier, focus, role, reason}")
-            key = d.get("key") if d.get("key") in store else by_title.get(norm_title(d.get("title", "")))
-            if not key:
-                skipped.append({"title": d.get("title") or d.get("key"), "why": "找不到这篇"})
+            if not all(isinstance(d.get(k, ""), str) for k in ("key", "title", "reason", "tier", "role")):
+                raise RHError("题名、标识、档位、角色和理由需是文字")
+            title = norm_title(d.get("title", ""))
+            matches = by_title.get(title, []) if title else []
+            key = d.get("key") or (matches[0] if len(matches) == 1 else None)
+            if key not in store or (title and key not in matches) or key in touched:
+                skipped.append({"title": d.get("title") or d.get("key"), "why": "找不到唯一匹配、编号与题名冲突或重复提交"})
                 continue
+            touched.add(key)
             p = store[key]
-            if p.get("decision_source") == "human" or p.get("by") == "human":
+            if p.get("decision_source") in ("human", "manual") or p.get("by") == "human":
                 skipped.append({"title": p["title"], "why": "研究员已决定，AI 不覆盖"})
+                continue
+            if p.get("retention_tier") != "inbox":
+                skipped.append({"title": p["title"], "why": "已有保留范围，仅对待分级文献操作"})
                 continue
             tier, reason, role = d.get("tier"), str(d.get("reason") or "").strip(), d.get("role")
             if len(reason) < 8:
@@ -538,7 +561,9 @@ def ai_triage(project, decisions, *, apply=False):
                 p.update(retention_tier="inbox", keep_focus=None, ask_human=True, ai_reason=reason, ai_role=role,
                          decision_source="awaiting_human", by="ai", via="ai_triage")
             else:
-                focus = d.get("focus") or ("med_data" if role == "pain" else "algo_idea")
+                focus = d.get("focus") or ("domain_data" if role == "pain" else "algo_idea")
+                if focus == "med_data":
+                    focus = "domain_data"
                 if tier not in TIERS + ("reject",) or (tier == "partial" and focus not in FOCUSES):
                     raise RHError("tier 可选 full / partial / shallow / reject / ask_human；partial 需 focus")
                 if tier in TIERS and p.get("verify") != "verified":
@@ -551,17 +576,20 @@ def ai_triage(project, decisions, *, apply=False):
                     p["rejected_at"] = p["decision_at"]
                 gap_update(p)
             done.append({"key": key, "title": p["title"], "tier": tier, "role": role})
+        if sum(x["tier"] == "ask_human" for x in done) > max(3, len(done) // 10):
+            raise RHError("请减少本批有效文献中留给研究员判断的篇数")
     return {"applied": apply, "count": len(done), "papers": done, "skipped": skipped,
             "ask_human": [x for x in done if x["tier"] == "ask_human"]}
 
 
 def takeaways(project,focus=None):
+    focus = "domain_data" if focus == "med_data" else focus
     result=[]
     for tier,rows in hub(project)["library"].items():
         if tier=="shallow":
             continue
         for p in rows:
-            fields={"algo_idea":"takeaway_algo","med_data":"takeaway_med_data"}
+            fields={"algo_idea":"takeaway_algo","domain_data":"takeaway_domain_data"}
             values={k:p[v] for k,v in fields.items() if (not focus or k==focus) and p.get(v)
                     and not str(p[v]).lower().startswith("none")}
             if values:

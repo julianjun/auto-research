@@ -100,7 +100,7 @@ def resolve_target(target, allow_file):
     return {"title":value}
 
 
-def add(project,target,tier="auto",focus="med_data",code=None,note=None,via="cli"):
+def add(project,target,tier="auto",focus="domain_data",code=None,note=None,via="cli"):
     if tier == "auto" and not venues.auto_keep_top(project):
         tier = "inbox"
     if tier not in L.TIERS+("auto","inbox"):
@@ -188,8 +188,8 @@ def deepen(project,key,source,depth):
             raise RHError("只可补读已完整或部分保留的文献")
         if data.get("title") and S.norm_title(data["title"])!=S.norm_title(p["title"]):
             raise RHError("补读文档题名与目标不一致")
-        updates=L.select(data,L.EXTRACTION+("evidence_loc","code"))
-        if not any(updates.get(k) for k in ("method_summary","key_findings","takeaway_med_data","code_inspection","data_and_splits","takeaway_algo")):
+        updates=L.select(L.canonical_fields(data),L.EXTRACTION+("evidence_loc","code"))
+        if not any(updates.get(k) for k in ("method_summary","key_findings","takeaway_domain_data","code_inspection","data_and_splits","takeaway_algo")):
             raise RHError("补读文件缺少实查内容")
         updates["read_depth"]=depth
         p.update(updates)

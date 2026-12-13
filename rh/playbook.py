@@ -295,7 +295,7 @@ def apply_pack(project: Path, name: str, _chain: tuple = ()) -> Dict[str, Any]:
     src = Path(m["_dir"])
     report: Dict[str, Any] = {"pack": name, "playbook": [], "docs": [], "venues": {}, "dependencies": []}
     for dep in m.get("depends_on", []):
-        if dep in _chain:
+        if dep == name or dep in _chain:
             raise RHError("领域包循环依赖：%s" % " → ".join(_chain + (dep,)))
         if dep not in applied(project):
             apply_pack(project, dep, _chain + (name,))
@@ -330,7 +330,8 @@ def apply_pack(project: Path, name: str, _chain: tuple = ()) -> Dict[str, Any]:
                     policy[key] = cur + add
                     report["venues"][key] = add
             if v.get("journal_if"):
-                policy.setdefault("journal_if", {}).update(v["journal_if"])
+                for journal, value in v["journal_if"].items():
+                    policy.setdefault("journal_if", {}).setdefault(journal, value)
                 report["venues"]["journal_if"] = sorted(v["journal_if"])
             if isinstance(v.get("borrow_add"), dict):
                 cur = policy.setdefault("borrow_add", {})
@@ -339,6 +340,8 @@ def apply_pack(project: Path, name: str, _chain: tuple = ()) -> Dict[str, Any]:
             path.parent.mkdir(parents=True, exist_ok=True)
             write_json(path, policy)
         state = applied(project)
+        if state.get(name, {}).get("version") == m.get("version"):
+            return report
         state[name] = {"applied_at": now_iso(), "version": m.get("version"), "title": m.get("title"),
                        "leak_terms": m.get("leak_terms", []), "venues": report["venues"]}
         write_json(Path(project) / ".research" / "packs.json", state)
