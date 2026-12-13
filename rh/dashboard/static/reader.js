@@ -103,15 +103,37 @@ function compactNote(n){
 function drawMaterials(box, packs){
   const source = item => /^https:\/\//i.test(item.url || "") ?
     h("a",{href:item.url,rel:"noopener noreferrer",target:"_blank",class:"small"},"查原文 ↗") : null;
-  const item = row => h("div",{class:"reading-item"}, h("b",{},row.title),
-    h("div",{},row.text),row.detail?h("div",{class:"small muted"},row.detail):null,source(row));
+  function draft(row) {
+    const old = $("#dm-prompt").value.trim();
+    const context = [row.title,row.text,row.detail].filter(Boolean).join("\n");
+    if (old && !old.includes(context) && !confirm("把这条材料追加到已有派活草稿？原文会保留。")) return;
+    if (!old) $("#dm-mode").value="plan_first";
+    openDispatchModal(old ? $("#dm-about").value : "", old.includes(context) ? old : [old,context].filter(Boolean).join("\n\n"));
+  }
+  function readingSection(section) {
+    const rows=section.rows.filter(r=>r && typeof r.title==="string");
+    const long=rows.length>6;
+    const items=rows.map(row=>{
+      const inner=h("div",{class:"reading-content"},h("div",{},row.text),
+        row.detail?h("div",{class:"small muted"},row.detail):null,
+        h("div",{class:"row"},source(row),WRITABLE?button("填入派活草稿",()=>draft(row),"link small"):null));
+      return long ? h("details",{class:"reading-item"},h("summary",{},row.title),inner)
+        : h("div",{class:"reading-item"},h("b",{},row.title),inner);
+    });
+    const empty=h("div",{class:"small muted",hidden:true},"没有匹配项，清空关键词可查看全部。");
+    const search=long?h("input",{type:"search","aria-label":"搜索"+section.title,placeholder:"输入关键词筛选这组材料",
+      oninput:e=>{
+        const query=e.target.value.trim().toLowerCase();
+        items.forEach((el,i)=>{el.hidden=![rows[i].title,rows[i].text,rows[i].detail].join(" ").toLowerCase().includes(query);});
+        empty.hidden=items.some(el=>!el.hidden);
+      }}):null;
+    return h("details",{class:"reading-section"},h("summary",{},section.title,
+      h("span",{class:"small muted"},section.caption || "")),
+      section.description?h("p",{class:"small muted"},section.description):null, search,empty,items);
+  }
   put(box,packs.map(pack=>h("div",{},
     h("h2",{},pack.title),h("p",{class:"small muted"},pack.description),
-    pack.sections.filter(section=>Array.isArray(section?.rows)).map(section=>
-      h("details",{class:"reading-section"},h("summary",{},section.title,
-        h("span",{class:"small muted"},section.caption || "")),
-        section.description?h("p",{class:"small muted"},section.description):null,
-        section.rows.map(item))))));
+    pack.sections.filter(section=>Array.isArray(section?.rows)).map(readingSection))));
 }
 
 function drawHome(s){
@@ -133,9 +155,10 @@ function drawHome(s){
     const topic=s.direction || s.meta?.task;
     put(box,marker(topic?"当前研究方向":"研究记录","teal"),
       h("h2",{class:"result-title"},s.meta?.task || (topic?"探索中的问题":"还没有研究结果")),
-      topic && topic!==s.meta?.task ? h("p",{class:"abstract"},topic) : null,
+      topic && topic!==s.meta?.task ? h("details",{class:"focus-background"},
+        h("summary",{class:"small"},"展开研究背景"),h("p",{class:"abstract"},topic)) : null,
       h("div",{class:"card-links"},
-        h("span",{class:"small muted"},"暂无主要结果，完成实验后在这里看结论和对照。"),
+        h("span",{class:"small muted"},"完成实验后，这里会显示主要结论与对照。"),
         button("查看实验",()=>selectTab("exps"),"link push")));
   }
   const materials=$("#materials");

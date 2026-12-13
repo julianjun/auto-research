@@ -289,6 +289,19 @@ class Views:
             out["file"] = r.get("_path")
             return out
 
+        live = {m.get("id") for m in ledger.list_exps(self.project)}
+        for f in b["findings"] + b["folded"]:
+            f["exps"] = [e for e in f["exps"] if e in live]
+        raw_pains = {p["id"]: p for p in records.list_records(self.project, "pain")}
+        for pain in b["pains"]:
+            raw = raw_pains.get(pain["id"], {})
+            evidence = {"verified_by": [e for e in as_list(raw.get("verified_by")) if isinstance(e,str) and e in live]}
+            for field, keys in (("harm_sources", ("ref", "says")), ("prior_work", ("ref", "gap")),
+                                ("naive_fixes", ("exp", "fix", "result", "source"))):
+                evidence[field] = [{k: item[k] for k in keys if isinstance(item.get(k), str)}
+                                   for item in as_list(raw.get(field)) if isinstance(item, dict)
+                                   and (field != "naive_fixes" or str(item.get("exp")) in live)]
+            pain["evidence"] = evidence
         try:
             cov = playbook.coverage(self.project)
             families = [{"family": f["family"], "used": len(f["used"])} for f in cov["families"]]

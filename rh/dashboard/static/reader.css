@@ -293,18 +293,37 @@ header :focus-visible {outline-color:#acf5df}
 .reading-item:first-child {border:0}
 .reading-section summary {font-weight:600}
 .reading-section summary span {margin-left:10px;font-weight:400}
-.reading-section[open] summary {color:var(--good)}
+.reading-section[open] > summary,.reading-item[open] > summary {color:var(--good)}
+.reading-section input[type=search] {width:100%;margin:0 0 12px}
+.reading-section > summary,.reading-item > summary {padding:5px 0}
+.reading-section details.reading-item {padding:7px 0 7px 8px}
+.reading-section .reading-item > summary {font-weight:500}
+.reading-content {padding:5px 0}
+.reading-content > .row {margin-top:6px;gap:18px}
+.focus-background {margin:9px 0;color:var(--text-secondary)}
+.evidence-review {border:1px solid var(--border);padding:9px 12px;border-radius:9px;margin:10px 0;font-size:15px}
+.evidence-line {margin-top:8px;overflow-wrap:anywhere}
+.evidence-line > b {display:block}
+.evidence-line button {margin-right:12px}
+#paper-doubts,#lit-retained,.evidence-review {overflow-wrap:anywhere}
+#materials details {scroll-margin-top:125px}
 #materials p,#method-list p {margin:0 0 12px}
 #materials .reading-section:last-child {padding-bottom:0}
 #paper-doubts {max-height:55vh;overflow:auto}
 #method-chain,.fcard,#findings .card {scroll-margin-top:115px}
+#mobile-jump {display:none}
+@media(max-width:1060px){
+ .viz-root #mobile-jump {display:block;width:70px;height:34px;min-width:0;color:#e1edf2;border:1px solid #ffffff25;border-radius:8px;background:#102b39;font-size:14px;padding:3px 5px}
+ #mobile-jump option {background:#102b39;color:#f2f8fa}
+}
 #question-filter {display:flex;align-items:center;gap:5px}
 #question-filter input {accent-color:var(--action);height:17px;width:17px}
 @media(max-width:1060px) {
  .homegrid #funnel {order:-3}
  .homegrid #starred-card {order:-2}
  .homegrid #hard-card {order:2}
- .homegrid #materials {order:4}
+ .homegrid #feature {order:-1}
+ .homegrid #materials {order:0}
  .homegrid #inbox-panel {order:1}
 }
 @media(max-width:660px){

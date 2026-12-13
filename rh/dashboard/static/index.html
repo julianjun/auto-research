@@ -569,6 +569,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
   </nav>
   <div class="sidefoot">
     <span id="version"></span>
+    <select id="mobile-jump" aria-label="跳到其他页面"><option value="">导航</option></select>
     <button class="btn small" id="read-guide" title="打开使用指南">指南</button>
     <button class="btn small" id="theme" title="切换明暗主题" aria-label="切换明暗">◐</button>
   </div>
@@ -1229,7 +1230,15 @@ function icon(key) {
   for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: 18, height: 18, stroke: "currentColor", "stroke-width": 1.8, "stroke-linejoin": "round", "stroke-linecap": "round", fill: "none", "aria-hidden": "true" })) svg.setAttribute(k, v);
   path.setAttribute("d", icons[key] || icons.overview); svg.append(path); return svg;
 }
-for (const b of document.querySelectorAll("#tabs button")) b.prepend(icon(b.dataset.tab));
+for (const b of document.querySelectorAll("#tabs button")) {
+  b.prepend(icon(b.dataset.tab));
+  $("#mobile-jump").append(h("option",{value:b.dataset.tab},b.querySelector("span").textContent));
+}
+$("#mobile-jump").onchange=event=>{
+  const tab=event.target.value;
+  event.target.value="";
+  if(tab) selectTab(tab);
+};
 
 document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
 function selectTab(t) {
@@ -2553,7 +2562,10 @@ function retainedCard(p) {
     h("span", { class: "small muted", title: p.ai_reason || p.reason || "" }, p.decision_source === "auto_accept" ? "自动保留" : p.decision_source === "ai_triage" ? "AI 分级" + (p.ai_role ? "·" + (ROLE_LABELS[p.ai_role] || p.ai_role) : "") : "手动保留"), sel,
     p.decision_source === "ai_triage" && p.ai_reason ? h("span", { class: "small muted" }, "AI 理由：" + p.ai_reason) : null,
     actionButton("退回待选", () => triagePaper({ key: p.key, op: "restore" }, { key: p.key, ...choice(selected) })),
-    p.practice || p.counterevidence ? h("details", { style: "width:100%" }, h("summary", { class: "small" }, "惯例与反例摘要"),
+    p.practice || p.counterevidence || p.untested_premise || p.claims || p.limitations || p.code_inspection ?
+      h("details", { style: "width:100%" }, h("summary", { class: "small" }, "证据与尚未验证的前提"),
+      labelled("未验证",p.untested_premise), labelled("作者主张",p.claims), labelled("局限",p.limitations),
+      labelled("代码核查",p.code_inspection),
       labelled("协议", p.problem_and_setting), labelled("可比性", p.relevance), labelled("惯例", p.practice),
       labelled("反例", p.counterevidence), labelled("依据", p.evidence_loc)) : null,
     p.depth_gap ? h("span", { class: "small" }, p.depth_gap === "needs_code_check" ? "⚡ 待补读代码" : "⚡ 待补读全文") : null, deep);
@@ -2594,10 +2606,11 @@ function drawLibrary(data) {
   $("#webtabs [data-view=inbox]").textContent = "需要你看 · " + asks.length;
   $("#webtabs [data-view=retained]").textContent = "已保留 · " + all.length;
   $("#inbox-count").textContent = (only ? "AI 拿不准的文献" : "全部待分级文献") + " · " + d.n_inbox;
-  const doubts = Object.values(d.library).flat().filter(p=>p.untested_premise && !/^(unknown|none|n\/a|无|未知)$/i.test(p.untested_premise));
+  const validPremise=v=>typeof v==="string" && v.trim() && !/^(unknown|none|n\/a|无|未知)$/i.test(v.trim());
+  const doubts = Object.values(d.library).flat().map(p=>({...p,untested_premise:validPremise(p.untested_premise) ? p.untested_premise : p.assumption})).filter(p=>validPremise(p.untested_premise));
   put($("#paper-doubts"),doubts.length ? doubts.map(p=>h("article",{class:"reading-item"},
     h("b",{},p.untested_premise),h("div",{class:"small"},paperLink(p.url,p.title)),
-    labelled("作者主张",p.claims),labelled("反例与边界",p.counterevidence),labelled("依据",p.evidence_loc))) :
+    labelled("作者主张",p.claims),labelled("反例与边界",p.counterevidence || p.limitations),labelled("依据",p.evidence_loc))) :
     h("p",{class:"muted small"},"当前范围内还没有记录未验证的前提。"));
   const warn = d.inbox.filter((p) => p.badge === "warn_low_rep");
   const other = d.inbox.filter((p) => p.badge !== "warn_low_rep");
@@ -2791,10 +2804,21 @@ function findingCard(r) {
       r.surprise ? h("span", {}, "与预期的差异：" + r.surprise) : null,
       r.magnitude ? h("span", {}, "有多大：" + r.magnitude) : null,
       h("span", {}, r.replicated ? "复现：" + r.replicated : "还没复现"),
-      r.lens_name || r.lens ? h("span", { title: r.lens || "" }, "角度：" + (r.lens_name || String(r.lens).replace(/^lens\./, ""))) : null,
+      r.lens_name ? h("span", { title: r.lens || "" }, "角度：" + r.lens_name) : null,
       h("span", {}, ORIGIN_LABELS[r.origin] || ""),
       (r.exps || []).map((e) => h("button", { class: "link small", onclick: () => jump(e) }, e + " ↗"))),
     humanNotes(r), curateRow(r, "finding"));
+}
+function painEvidence(e) {
+  if (!e || !Object.values(e).some(v=>v?.length)) return null;
+  const exp=id=>h("button",{class:"link small",onclick:()=>jump(id)},id+" ↗");
+  const lines=(evidence, label, render) => evidence?.length ?
+    h("div",{class:"evidence-line"},h("b",{},label),evidence.map(render)) : null;
+  return h("details",{class:"evidence-review"},h("summary",{},"核对实验、修复和出处"),
+    lines(e.verified_by,"验证实验",exp),
+    lines(e.harm_sources,"场景依据",r=>h("div",{},paperLink(r.ref,r.ref)," · ",r.says)),
+    lines(e.naive_fixes,"简单修复",r=>h("div",{},r.fix," · ",r.result," ",exp(r.exp))),
+    lines(e.prior_work,"已有工作",r=>h("div",{},paperLink(r.ref,r.ref)," · ",r.gap)));
 }
 function painCard(p) {
   const okN = (p.criteria || []).filter((c) => c.state === "ok").length;
@@ -2804,6 +2828,7 @@ function painCard(p) {
     p.plain ? h("div", {}, p.plain) : null,
     h("div", { class: "small muted", style: "margin:6px 0 2px" }, "四条依据：已齐 " + okN + " / 4"),
     (p.criteria || []).map((c) => h("div", { class: "crit " + c.state }, h("span", { class: "ic", "aria-label": c.state }, IC[c.state]), h("b", {}, c.label), h("span", { class: "d" }, c.detail))),
+    painEvidence(p.evidence),
     p.abstraction ? h("details", {}, h("summary", { class: "small" }, "抽象到数学层是什么问题"), h("div", { class: "small", style: "white-space:pre-wrap" }, typeof p.abstraction === "string" ? p.abstraction : JSON.stringify(p.abstraction, null, 1))) : null,
     (p.from_findings || []).length ? h("div", { class: "small muted" }, "来自发现：", p.from_findings.map((f) => h("button", { class: "link small", onclick: () => jump(f) }, f + " "))) : null,
     humanNotes(p),

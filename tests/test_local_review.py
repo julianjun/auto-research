@@ -228,3 +228,20 @@ class ProvenanceGuards(ProjectCase):
         constraints.path(self.project).write_text("{")
         self.assertTrue(Views(self.project).summary().get("constraint_error"))
 
+
+class EvidenceForReaders(ProjectCase):
+    def test_reference_and_live_experiment_can_be_inspected(self):
+        from rh.dashboard.server import Views
+        exp = ledger.new(self.project,"用于核查","diagnosis","验证判断的证据范围")["id"]
+        pid = records.create(self.project,"pain","候选问题",{
+            "verified_by":[exp], "harm_sources":[{"ref":"标准甲","says":"需要复核","secret":"不展示"}],
+            "naive_fixes":[{"fix":"另一种对照","exp":exp,"result":"待核"}],
+            "prior_work":[{"ref":"研究乙","gap":"缺少外部证据"}]})[0]
+        data=Views(self.project).findings_view()["pains"][0]
+        self.assertEqual(data["id"],pid)
+        self.assertEqual(data["evidence"]["harm_sources"],[{"ref":"标准甲","says":"需要复核"}])
+        self.assertEqual(data["evidence"]["verified_by"],[exp])
+        self.assertNotIn("secret",str(data))
+        collection.change_experiments(self.project,[exp],"archive")
+        self.assertFalse(Views(self.project).findings_view()["pains"])
+
