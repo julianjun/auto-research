@@ -353,7 +353,7 @@ def check(project: Path) -> List[Dict[str, str]]:
         add("warn", "复盘债：%s（%s）结束 %sh 仍无结论" % (d["id"], d["status"], d["age_hours"]))
     known = set()
     for kind in records.KINDS:
-        for r in records.list_records(project, kind):
+        for r in records.list_records(project, kind, include_deleted=True):
             known.add(r["id"])
             if r.get("status") == "malformed":
                 add("error", "%s frontmatter 解析失败：%s" % (r["_path"], r.get("error")))

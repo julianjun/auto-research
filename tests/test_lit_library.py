@@ -30,6 +30,109 @@ class LiteratureLibraryTest(ProjectCase):
         # Simulate the authenticated human channel only inside the isolated project.
         return library.decide(self.project,p["key"],tier,focus,via="dashboard")
 
+    def enable_top(self):
+        write_json(self.folder/"venue_policy.json", {"auto_keep_top": True})
+
+    def top_row(self, title="Test method", venue="CVPR", kind="conference-main", **extra):
+        return self.row(title, venue, matched_title=title, matched_year=2025, venue_type=kind,
+                        verified_url="https://openaccess.thecvf.com/content/CVPR2025/papers/method.html", **extra)
+
+    def test_top_policy_rechecks_undecided_only(self):
+        records=[self.top_row(name) for name in ("Retain", "Return", "Decline", "Shallow")]
+        records.append(self.top_row("Cohort", "Blood", "journal", category="med-domain"))
+        store=library.route(self.project, records, human_review=True, make_cards=False)
+        for row,tier in zip(list(store.values())[1:], ("inbox","reject","shallow")):
+            self.pick(row,tier)
+        with self.assertRaises(RHError):
+            library.auto_triage(self.project,apply=True)
+        self.enable_top()
+        ledger=self.project/".research/lit-catalog.json"
+        before=ledger.read_bytes()
+        preview=library.auto_triage(self.project)
+        self.assertEqual([p["title"] for p in preview["papers"]],["Retain","Cohort"])
+        self.assertEqual(ledger.read_bytes(),before)
+        self.assertFalse(cards.all_cards())
+        self.assertEqual(library.auto_triage(self.project,apply=True)["papers"],preview["papers"])
+        after=ledger.read_bytes()
+        self.assertEqual(library.auto_triage(self.project,apply=True)["count"],0)
+        library.route(self.project,records,human_review=True)
+        self.assertEqual(ledger.read_bytes(),after)
+        data=library.hub(self.project)
+        self.assertEqual([r["title"] for r in data["inbox"]],["Return"])
+        self.assertEqual(data["rejected_count"],1)
+        self.assertEqual(data["library"]["partial"][0]["keep_focus"],"med_data")
+        self.assertEqual(data["library"]["full"][0]["by"],"pipeline")
+        self.assertEqual(len(cards.all_cards()),1)
+
+    def test_top_policy_requires_independent_matching_evidence(self):
+        self.enable_top()
+        base=self.top_row()
+        for change in (dict(matched_year=2024),dict(warnings=["conflict"]),dict(matched_title="Other"),
+                       dict(matched_venue=None),dict(venue_type="workshop"),dict(venue_type="journal"),
+                       dict(venue="CVPR Workshop"),dict(claimed_venue="ICML"),dict(matched_type="posted-content"),
+                       dict(matched_venue="Findings of ACL"),dict(matched_venue="A CVPR lookalike"),
+                       dict(verify="verify_pending"),dict(verified_url="https://arxiv.org/abs/1234.56789"),
+                       dict(verified_url="https://thecvf.com.fake.org/title"),dict(verified_url=None),
+                       dict(verified_url="https://doi.org/10.1234/other",doi="10.1234/article"),
+                       dict(matched_venue="Unlisted",listed_in=["ccf-a"])):
+            with self.subTest(change=change):
+                self.assertEqual(library.admission(self.project,dict(base,**change))["gate"],"inbox")
+        reviewed=dict(base,venue="ICLR",matched_venue="ICLR",matched_year=2024,matched_type="preprint",
+                      source_review={"venue":"ICLR","year":2025,"url":"https://iclr.cc/virtual/2025/poster/1"})
+        self.assertEqual(library.admission(self.project,reviewed)["gate"],"auto_accept")
+        indexed=dict(base,title="Vision & Learning",matched_title="Vision &amp; Learning",
+                     matched_venue="2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)")
+        self.assertEqual(library.admission(self.project,indexed)["gate"],"auto_accept")
+
+    def test_top_policy_ingest_and_reingest(self):
+        self.enable_top()
+        pack=webresearch.build(self.project,"survey","Public research example")
+        rows=[dict(title=name,year=2025,venue="CVPR",venue_type="conference-main",honor="oral")
+              for name in ("Core method","Companion paper","Version conflict","Year conflict","No match")]
+        rows[1].update(venue_type="workshop")
+        rows[2].update(venue="ICML")
+        rows[3].update(year=2024)
+        webresearch.save_reply(self.project,pack["id"],"```json\n"+json.dumps(rows)+"\n```")
+        matches=[dict(status="verified",matched=dict(title=r["title"],year=2025,venue="CVPR",
+                 url="https://openaccess.thecvf.com/content/CVPR2025/papers/article.html")) for r in rows]
+        matches[-1]=dict(status="verify_pending")
+        with mock.patch("rh.lit.verify.verify_many",return_value={"total":len(rows),"papers":matches}), \
+                mock.patch("rh.atlas.store.import_rows") as atlas:
+            result=webresearch.ingest(self.project,pack["id"],make_cards=False)
+            self.assertEqual((result["inbox_at_ingest"],result["verify_pending"]),(3,1))
+            kept,=library.hub(self.project)["library"]["full"]
+            self.assertEqual((kept["title"],kept["decision_source"]),("Core method","auto_accept"))
+            self.assertFalse(cards.all_cards())
+            self.pick(kept,"inbox")
+            webresearch.ingest(self.project,pack["id"])
+            self.assertEqual(webresearch.retriage(self.project,pack["id"])["inbox"],4)
+            self.assertFalse(library.auto_triage(self.project)["papers"])
+            atlas.assert_not_called()
+
+    def test_top_policy_single_paper_and_manual_inbox(self):
+        self.enable_top()
+        def verify(supplied):
+            doi=supplied["doi"]
+            venue="Nature Methods" if "journal" in doi else "CVPR"
+            kind="journal-article" if "journal" in doi else "proceedings-article"
+            return dict(status="verified",matched=dict(title="Study "+doi,venue=venue,year=2025,doi=doi,
+                        publication_type=kind,url="https://doi.org/"+doi,abstract="Summary"))
+        with mock.patch.object(intake.V,"verify_one",side_effect=verify):
+            pending=self.row("Study 10.1234/journal","arXiv",venue_type="preprint")
+            library.route(self.project,[pending],human_review=True)
+            for doi in ("10.1234/journal","10.1234/conference"):
+                record=intake.add(self.project,doi)
+                self.assertEqual(record["retention_tier"],"full")
+                if "journal" in doi:
+                    self.assertEqual(record["method_summary"],pending["method_summary"])
+                    self.assertEqual(record["read_depth"],"full-text")
+                else:
+                    self.assertEqual(record["depth_gap"],"needs_fulltext")
+            manual=intake.add(self.project,"10.1234/journal2",tier="inbox")
+            again=intake.add(self.project,"10.1234/journal2")
+            self.assertEqual((manual["decision_source"],again["retention_tier"]),("manual","inbox"))
+            self.assertFalse(library.auto_triage(self.project)["papers"])
+
     def test_venue_admission_and_precedence(self):
         cases=[
             ("MICCAI 2026",None,None,"tier_a"),("CVPRW 2024",None,None,"uncertain"),

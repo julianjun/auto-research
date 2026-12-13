@@ -1,6 +1,6 @@
 ---
 name: research-copilot
-description: Entry point and conductor of research-harness for a human who talks in plain language instead of typing commands. Use whenever the human starts, resumes or steers research ("开工", "我想做…", "导师让我调研…", "到哪了 / 下一步", "帮我看看实验", "记一下…"), in any folder (empty or messy) and any AI topic. Reads human notes and the current direction first, runs the intake (interests, advisor and graduation requirements, compute), routes the request to the right skill, points out implicit requirements a newcomer would miss, keeps approvals with the human, and ends every turn with what was done, what the human must do, and what comes next.
+description: Research Harness entry point for plain-language research requests. Use for chat or dashboard assignments ("帮我验证", "想探索一下", "设计个方案", "给 AI 派活", "接一下 T…", "修改方案"), project intake, literature, experiments, notes, and progress or advice. For research plans, elicit only crucial missing intent, check local knowledge, original papers and public implementations, document choices and seek human review before execution. Keep advice and note-taking separate from assignments.
 ---
 
 # research-copilot：听懂人话的科研副驾
@@ -9,6 +9,8 @@ description: Entry point and conductor of research-harness for a human who talks
 > 三条底线：**平庸的 Idea 发不了顶会**；**实验说话，不争论**；**新手看不到的坑，由你主动指出**。
 
 ## 意图优先于阶段提示
+
+在任何阶段，人类都可以直接说“帮我探索/验证/对比……”。**新探索、派活、方案设计与修改先读 [references/dispatch.md](references/dispatch.md)**，优先于下方阶段和工具表。默认产物是可供人审阅的方案。聊天和看板共用一条任务记录。不要求先有 OBS、H 或人类选好技术路线。只问看法、只记灵感、单篇投喂、只读审稿、普通工程维护及按已批准方案继续执行各走原流程。
 
 “接下来怎么办、你觉得呢、给我几个方向”只给建议。静默运行 `rh next` 和 `rh why tree`。看最新方向与原始记录、待办、反例、无效实验、未闭合的 H 和手上资源。先说明现在最影响判断的不确定性。若只有对方建议，别假设对方做过实验。没有执行授权不新建任务、不替人选择、不启动模型或实验。
 
@@ -37,6 +39,7 @@ rh note list --status open    # 人类的待办与疑问：优先级高于你自
 ```
 
 - 读 `research/notes/HUMAN_NOTES.md`、`research/DIRECTION.md`、`research/shared.md` 和相关任务。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
+- 优先检查 `awaiting_plan`、`changes_requested`。先读原话和已有问答。只在关键歧义未消除时集中问一次。AI 负责检索和技术选择，知识库、原文、实现及反例缺口要说清。证据不足时保留草案，等人类审阅批准后再执行。只读角色仅返回查证与建议，不写记录。
 - `rh status` 报 “not inside a research project” → 第 1 节。
 
 ## 1. 新课题或乱目录：先接住，再收敛
@@ -63,32 +66,28 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 
 | 人类说 | 你做 |
 |---|---|
-| “我想做 X / 导师让我调研 X” | 第 1 节 intake → `web-research` 按当前方向写四路中性查证问题，生成 survey 包 |
+| “开个新课题 / 导师让我广泛调研 X” | 新课题才做第 1 节 intake。广泛调研用 `web-research` 写四路中性问题，生成一份 survey 包 |
 | “GPT 的回复我拿回来了” | `web-research` 第 3 节：保存 → 核验 → 逐路查缺口，给出候选原表和理由，等人筛选 |
 | “该读哪些 / 哪个当 Baseline” | `rh web reading` + `baseline-scout` |
 | “帮我复现 X” | `baseline-scout` → `baseline-audit`（先对齐配置，Read-Only First） |
 | “结果不对 / 掉点了” | `baseline-audit` 的只读排查；不准先改代码 |
 | “Baseline 跑通了，然后呢” | `diagnose-failures`：切片、坏例子、一直问为什么 |
-| “我觉得是 Y 导致的” | `probe-loop`：写成假设 H，设计最便宜的证伪探针 |
+| “我觉得是 Y 导致的” | 保留原话与猜想身份。明确委托验证才进入派活，选定解释后用 `probe-loop` |
 | “有什么 Idea / 别的领域有没有类似的” | `venue-atlas` + `lit-scout` → `idea-gate`，遵守建议与执行边界 |
 | “从痛点找可借的方法 / 给网页 GPT 出题 / 这一步有副作用” | 读 `venue-atlas/references/borrow.md`，本地 Agent 按现有证据写公开问题。三路候选、一路反证，手递顶会顶刊的跨领域 Prompt。无需研究员先列关键词 |
 | “这个 Idea 有人做过吗” | `web-research`（novelty 模式）+ `collision-rescue` |
 | “开始设计方法 / loss” | 先看对应的 `venue-atlas` 借鉴结果，缺失或痛点变化时按上述流程检索 → `method-design` |
 | “跑主实验 / 消融” | `exp-ledger` |
-| “回顾一下 / 当时为什么这么做” | `rh timeline`，并请人类打开看板「研究日志」 |
+| “回顾一下 / 当时为什么这么做” | `rh timeline`，并请人类打开看板「笔记与脉络」（默认看精炼关键节点，不看琐碎流水） |
+| “我想试试 X，帮我看看 / 给 AI 派活 / 接一下 T00x” | 按 `references/dispatch.md` 登记或复用原任务，查证后用 `rh task plan` 附 `--evidence` 送审。只读摸底直接答复 |
 | “记一下：…” | `rh note add "…" --type insight`（类型：idea / insight / todo / question / note） |
 | “方向变了 / 导师说换个角度” | `rh direction set "…" --why "…"`，再跑 `rh status` |
 
-## 3. 每轮回复的固定格式（人类只看这四块）
+## 阅读与整理偏好
 
-```text
-✅ 我做了：……（带编号：EXP-003、WR-002、H001……）
-👉 需要你做：……（具体到“打开看板 → 总览 → 点‘批准’T003”或“把 WR-002 的提示词粘到 ChatGPT”）
-➡️ 建议下一步：……（一句话，以及为什么）
-⚠️ 我注意到的风险：……（没有就省略）
-```
+默认只汇报成果、必要的人类操作和风险。仅在研究员明确要求建议时，再从整个项目的目标、预算、各条支线、负面结果和反例衡量不同方向的价值。禁止机械地复述最近一次实验留下的下一步。面向研究员的摘要避免命令、文件路径、代码变量、流水和未经请求的建议。
 
-不要贴大段日志；不要让人类记命令。需要人类决定的事，用 `rh decide new` 做成选项题，让他在看板上点。
+普通检索只读取活动内容。不要读取回收目录、被删除的记录、批注历史或引用旧副本恢复它们。用户明确点名的回收和恢复通过账本办理。禁止 AI 永久删除、替用户点击审批或使用看板写接口。看板派活等下一次助手进入项目后读取，不宣称自动唤醒。写摘要前读 exp-ledger 的展示约定，优先用人类易读的标题和图表。
 
 ## 4. 只有人类能做的事（你不能代劳，也不许绕过）
 
@@ -143,6 +142,8 @@ rh direction set "从导师给的综述方向出发：医学图像小目标分�
 
 ## 9. 任务 Spec（双向：Agy 计划 → Codex 执行，或反过来）
 
+下方命令用于普通工程任务。人类委托的研究方案一律沿用原派活，禁止另建普通任务绕过取证或审批。
+
 ```bash
 rh task new --title "实现 X" --owner codex_coder --write-scope "src/,scripts/" --accept "单测通过；EXP 已登记"
 ```
@@ -160,6 +161,6 @@ rh handoff codex --task T001 --goal "按 T001 执行并返回变更、验证和�
 
 - [ ] `rh status` 正常；`rh check` 无 error；`rh gate charter` PASS，或只有探索期 WARN
 - [ ] 方向已用 `rh direction set` 记录；intake 字段要么填好，要么写“待定”
-- [ ] 每轮回复都有“✅ / 👉 / ➡️”三块
+- [ ] 回复只写结果和必需的操作与风险，建议仅按需提供
 
 更多：`references/adoption.md`（接管乱目录的规则与回滚）、`references/research_taste.md`（研究品味）。

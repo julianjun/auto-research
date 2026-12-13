@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import records, yamlish
+from . import records, yamlish, collection
 from .util import (RH_HOME, RHError, atomic_write, file_lock, next_id, now_iso, parse_iso,
                    read_json, rel, slugify, write_json)
 
@@ -35,7 +35,7 @@ def find_exp(project: Path, exp_id: str) -> Path:
     exp_id = exp_id.upper() if exp_id.lower().startswith("exp-") else exp_id
     if root.is_dir():
         for p in sorted(root.iterdir()):
-            if p.is_dir() and (p.name == exp_id or p.name.startswith(exp_id + "-")):
+            if not p.is_symlink() and p.is_dir() and (p.name == exp_id or p.name.startswith(exp_id + "-")):
                 return p
     raise RHError("experiment %s not found" % exp_id)
 
@@ -51,6 +51,8 @@ def load_meta(project: Path, exp_id: str) -> Dict[str, Any]:
 
 def save_meta(project: Path, meta: Dict[str, Any]) -> None:
     d = Path(project) / meta["_dir"]
+    if not d.is_dir() or d.is_symlink():
+        raise RHError('实验已移出工作区')
     clean = {k: v for k, v in meta.items() if not k.startswith("_")}
     clean["updated"] = now_iso()
     write_json(d / "meta.json", clean)
@@ -127,7 +129,10 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         compare_to: Optional[str] = None, configs: Optional[List[str]] = None,
         params: Optional[Dict[str, Any]] = None, dataset: Optional[str] = None,
         tags: Optional[List[str]] = None, cwd: Optional[str] = None,
-        metrics_file: Optional[str] = None) -> Dict[str, Any]:
+        metrics_file: Optional[str] = None, *, task: Optional[str] = None,
+        question_ref: Optional[str] = None, why_human: Optional[str] = None,
+        how_brief: Optional[str] = None, guardrails: Optional[List[str]] = None,
+        headline_metrics: Optional[List[str]] = None, category: Optional[str] = None) -> Dict[str, Any]:
     if kind not in KINDS:
         raise RHError("kind must be one of %s" % ", ".join(KINDS))
     if not purpose or len(purpose.strip()) < 8:
@@ -136,10 +141,12 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         if records.kind_of(hypothesis) != "hyp":
             raise RHError("--hypothesis 需要 H 编号，追问请用 rh hyp new --motivated-by 关联")
         records.find_record(project, hypothesis)
+    records.check_dispatch_approval(project, (task or "").strip())
     root = exp_root(project)
     root.mkdir(parents=True, exist_ok=True)
     with file_lock(Path(project) / ".research" / "locks" / "exp.lock"):
-        eid = next_id(root, "EXP", 3, "-")
+        floor = int(next_id(root, "EXP", 3, "-")[4:])
+        eid = "EXP-%03d" % max(floor, collection.sequence(project) + 1)
         d = root / ("%s-%s" % (eid, slugify(title, 32)))
         d.mkdir(parents=True)
     snap = []
@@ -169,9 +176,20 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         "env": {"host": platform.node(), "python": platform.python_version(),
                 "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")},
         "owner": os.environ.get("RH_AGENT", "human"),
+        "task": (task or "").strip() or None,
+        "question_ref": (question_ref or "").strip() or None,
         "tags": tags or [], "metrics_file": metrics_file, "created": now_iso(), "started": None, "ended": None,
         "pid": None, "exit_code": None, "error_summary": None,
-        "metrics": {"overall": {}, "slices": {}}, "artifacts": {"figures": [], "badcases": [], "checkpoints": []},
+        "metrics": {"overall": {}, "slices": {}},
+        "artifacts": {"figures": [], "badcases": [], "tables": [], "checkpoints": []},
+        "human_digest": {
+            "category": category if category in ("research", "infra") else None,
+            "why_human": (why_human or "").strip() or None,
+            "how_brief": (how_brief or "").strip() or None,
+            "guardrails": [str(g).strip() for g in (guardrails or []) if str(g).strip()],
+            "headline_metrics": [str(m).strip() for m in (headline_metrics or []) if str(m).strip()],
+            "takeaway": None,
+        },
         "conclusion": None,
     }
     meta["_dir"] = rel(d, project)
@@ -190,7 +208,21 @@ def _rh_cmd() -> str:
 
 
 def run(project: Path, exp_id: str, detach: bool = False) -> Dict[str, Any]:
+    with file_lock(Path(project) / ".research/locks" / ("refresh-%s.lock" % slugify(exp_id, 20))):
+        proc, meta = _start_process(project, exp_id)
+    if detach:
+        return meta
+    try:
+        proc.wait()
+    except KeyboardInterrupt:
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait()
+    return refresh_one(project, meta["id"])
+
+
+def _start_process(project, exp_id):
     meta = load_meta(project, exp_id)
+    records.check_dispatch_approval(project, meta.get("task"))
     if meta["status"] not in ("planned", "failed", "lost", "cancelled"):
         raise RHError("%s is %s; only planned/failed/lost/cancelled runs can be (re)started" % (meta["id"], meta["status"]))
     if not meta.get("command"):
@@ -215,14 +247,7 @@ def run(project: Path, exp_id: str, detach: bool = False) -> Dict[str, Any]:
         log.close()
     meta["pid"] = proc.pid
     save_meta(project, meta)
-    if detach:
-        return meta
-    try:
-        proc.wait()
-    except KeyboardInterrupt:
-        os.killpg(proc.pid, signal.SIGTERM)
-        proc.wait()
-    return refresh_one(project, meta["id"])
+    return proc, meta
 
 
 def _pid_alive(pid: Optional[int]) -> bool:
@@ -327,7 +352,8 @@ def refresh_all(project: Path) -> List[Dict[str, Any]]:
 
 def set_metrics(project: Path, exp_id: str, file: Optional[str] = None, sets: Optional[Dict[str, Any]] = None,
                 slices: Optional[List[str]] = None, figures: Optional[List[str]] = None,
-                badcases: Optional[List[str]] = None, checkpoints: Optional[List[str]] = None) -> Dict[str, Any]:
+                badcases: Optional[List[str]] = None, checkpoints: Optional[List[str]] = None,
+                tables: Optional[List[str]] = None, headline_metrics: Optional[List[str]] = None) -> Dict[str, Any]:
     meta = load_meta(project, exp_id)
     if file:
         ingest_metrics_file(meta, Path(project) / file if not os.path.isabs(file) else Path(file))
@@ -341,17 +367,75 @@ def set_metrics(project: Path, exp_id: str, file: Optional[str] = None, sets: Op
         name, kv = s.split(":", 1)
         k, v = kv.split("=", 1)
         m.setdefault("slices", {}).setdefault(name.strip(), {})[k.strip()] = yamlish._scalar(v)
-    arts = meta.setdefault("artifacts", {"figures": [], "badcases": [], "checkpoints": []})
-    for key, vals in (("figures", figures), ("badcases", badcases), ("checkpoints", checkpoints)):
+    arts = meta.setdefault("artifacts", {"figures": [], "badcases": [], "tables": [], "checkpoints": []})
+    for key, vals in (("figures", figures), ("badcases", badcases), ("tables", tables), ("checkpoints", checkpoints)):
         for v in vals or []:
             if v not in arts.setdefault(key, []):
                 arts[key].append(v)
+    if headline_metrics:
+        hd = meta.setdefault("human_digest", {})
+        cur = hd.setdefault("headline_metrics", [])
+        for hm in headline_metrics:
+            s_hm = str(hm).strip()
+            if s_hm and s_hm not in cur:
+                cur.append(s_hm)
     save_meta(project, meta)
     return meta
 
 
+def set_digest(project: Path, exp_id: str, *, why_human: Optional[str] = None,
+               how_brief: Optional[str] = None, guardrails: Optional[List[str]] = None,
+               takeaway: Optional[str] = None, headline_metrics: Optional[List[str]] = None,
+               category: Optional[str] = None, task: Optional[str] = None,
+               question_ref: Optional[str] = None, add_tags: Optional[List[str]] = None,
+               replace_guardrails: bool = False, display=None) -> Dict[str, Any]:
+    """Update human-facing experiment digest fields atomically without disturbing execution state."""
+    with file_lock(Path(project) / ".research" / "locks" / ("refresh-%s.lock" % slugify(exp_id, 20))):
+        meta = load_meta(project, exp_id)
+        hd = meta.setdefault("human_digest", {})
+        if display is not None:
+            hd["display"] = collection.validate_display(display)
+        if why_human is not None:
+            hd["why_human"] = why_human.strip() or None
+        if how_brief is not None:
+            hd["how_brief"] = how_brief.strip() or None
+        if takeaway is not None:
+            hd["takeaway"] = takeaway.strip() or None
+        if category is not None:
+            if category and category not in ("research", "infra"):
+                raise RHError("category must be research or infra")
+            hd["category"] = category or None
+        if guardrails is not None:
+            cleaned = [str(g).strip() for g in guardrails if str(g).strip()]
+            if replace_guardrails or not hd.get("guardrails"):
+                hd["guardrails"] = cleaned
+            else:
+                cur = list(hd.get("guardrails") or [])
+                for g in cleaned:
+                    if g not in cur:
+                        cur.append(g)
+                hd["guardrails"] = cur
+        if headline_metrics is not None:
+            hd["headline_metrics"] = [str(x).strip() for x in headline_metrics if str(x).strip()]
+        if task is not None:
+            meta["task"] = task.strip() or None
+        if question_ref is not None:
+            meta["question_ref"] = question_ref.strip() or None
+        if add_tags:
+            cur_tags = meta.setdefault("tags", [])
+            for t in add_tags:
+                st = str(t).strip()
+                if st and st not in cur_tags:
+                    cur_tags.append(st)
+        hd["updated_at"] = now_iso()
+        hd["updated_by"] = os.environ.get("RH_AGENT", "human")
+        save_meta(project, meta)
+        return meta
+
+
 def close(project: Path, exp_id: str, verdict: str, conclusion: str, next_step: Optional[str] = None,
-          observed: Optional[str] = None, attribution: Optional[str] = None) -> Dict[str, Any]:
+          observed: Optional[str] = None, attribution: Optional[str] = None, *,
+          takeaway: Optional[str] = None, guardrails: Optional[List[str]] = None) -> Dict[str, Any]:
     if verdict not in VERDICTS:
         raise RHError("verdict must be one of %s" % ", ".join(VERDICTS))
     if not conclusion or len(conclusion.strip()) < 8:
@@ -363,6 +447,19 @@ def close(project: Path, exp_id: str, verdict: str, conclusion: str, next_step: 
         meta.setdefault("review_history", []).append(meta["conclusion"])
     meta["conclusion"] = {"observed": observed, "attribution": attribution, "verdict": verdict, "text": conclusion.strip(), "next": next_step, "at": now_iso(),
                           "by": os.environ.get("RH_AGENT", "human")}
+    if takeaway or guardrails:
+        hd = meta.setdefault("human_digest", {})
+        if takeaway:
+            hd["takeaway"] = takeaway.strip()
+        if guardrails:
+            cur = list(hd.get("guardrails") or [])
+            for g in guardrails:
+                sg = str(g).strip()
+                if sg and sg not in cur:
+                    cur.append(sg)
+            hd["guardrails"] = cur
+        hd["updated_at"] = now_iso()
+        hd["updated_by"] = os.environ.get("RH_AGENT", "human")
     save_meta(project, meta)
     if meta.get("hypothesis"):
         records.update(project, meta["hypothesis"],
@@ -390,7 +487,7 @@ def list_exps(project: Path, status: Optional[str] = None, kind: Optional[str] =
     if not root.is_dir():
         return out
     for d in sorted(root.iterdir()):
-        if not d.is_dir() or not d.name.startswith("EXP-"):
+        if d.is_symlink() or not d.is_dir() or not d.name.startswith("EXP-"):
             continue
         meta = read_json(d / "meta.json")
         if not isinstance(meta, dict):
@@ -453,6 +550,162 @@ def import_legacy(project: Path, path: str, title: Optional[str] = None, note: O
     return meta
 
 
+# ─── human-facing digest synthesis (read-only) ────────────────────────────
+
+_PRIMARY_METRIC_RE = re.compile(
+    r"(macro_?f1|f1|auroc|auc|balanced_?acc|acc|dice|iou|miou|map|ap|hd95|ndcg|recall|sens|spec|hit)",
+    re.I,
+)
+_AUX_METRIC_RE = re.compile(r"(_s$|_sec$|per_s$|size$|cases$|pairs$|runs$|total$|count$)", re.I)
+_IMG_EXTS = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif"}
+_TABLE_EXTS = {".csv", ".tsv"}
+
+
+def infer_category(meta: Dict[str, Any]) -> str:
+    hd = meta.get("human_digest") or {}
+    if hd.get("category") in ("research", "infra"):
+        return hd["category"]
+    tags = {str(t).lower() for t in (meta.get("tags") or [])}
+    if tags & {"infra", "tool", "harness", "self-test"}:
+        return "infra"
+    cmd = str(meta.get("command") or "")
+    if meta.get("kind") == "other" and not meta.get("dataset") and not meta.get("baseline"):
+        if "rh atlas" in cmd or "scratch/borrow" in cmd:
+            return "infra"
+    return "research"
+
+
+def _auto_guardrails(meta: Dict[str, Any]) -> List[str]:
+    """Extract only 1-4 high-signal choices a human cares about (never dump raw solver params)."""
+    p = meta.get("params") or {}
+    if not isinstance(p, dict):
+        return []
+    tips: List[str] = []
+    if p.get("decisions"):
+        decs = ", ".join(str(x) for x in (p["decisions"] if isinstance(p["decisions"], list) else [p["decisions"]]))
+        tips.append("遵循人类拍板：%s" % decs)
+    src, ext = p.get("source"), p.get("external")
+    if src or ext:
+        ext_s = ", ".join(str(x) for x in (ext if isinstance(ext, list) else [ext])) if ext else "无"
+        tips.append("源库 → 外测库：%s → %s（零目标调参）" % (src or "未指定", ext_s))
+    if p.get("models"):
+        ms = ", ".join(str(x) for x in (p["models"] if isinstance(p["models"], list) else [p["models"]]))
+        tips.append("对比模型：%s" % ms)
+    if p.get("input") or p.get("resolution") or p.get("img_size"):
+        sz = p.get("input") or p.get("resolution") or p.get("img_size")
+        extra = []
+        if p.get("aspect"):
+            extra.append("长短边比>%s等比缩放" % p["aspect"])
+        if p.get("pad"):
+            extra.append("%s补边" % p["pad"])
+        tips.append("输入规格：%s%s" % (sz, ("（" + " + ".join(extra) + "）") if extra else ""))
+    seeds = [f"{k}={p[k]}" for k in ("split_seed", "seed") if k in p and p[k] is not None]
+    if p.get("bootstrap"):
+        seeds.append("配对重抽样=%s次" % p["bootstrap"])
+    if seeds and len(tips) < 4:
+        tips.append("划分与统计控制：%s" % "，".join(seeds))
+    return tips[:4]
+
+
+def _auto_how_brief(meta: Dict[str, Any]) -> Optional[str]:
+    p = meta.get("params") or {}
+    parts = []
+    ds = meta.get("dataset") or {}
+    if isinstance(ds, dict) and ds.get("name"):
+        parts.append("数据集 %s%s" % (ds["name"], ("@" + str(ds["version"])) if ds.get("version") else ""))
+    elif isinstance(p, dict) and (p.get("source") or p.get("external")):
+        ext = p.get("external")
+        ext_s = "/".join(str(x) for x in ext) if isinstance(ext, list) else str(ext or "")
+        parts.append("%s 训练读出 → %s 外测" % (p.get("source") or "源端", ext_s or "外库"))
+    if meta.get("baseline"):
+        parts.append("基线口径 %s" % meta["baseline"])
+    if isinstance(p, dict) and p.get("models"):
+        ms = p["models"] if isinstance(p["models"], list) else [p["models"]]
+        parts.append("涵盖 %d 个模型（%s）" % (len(ms), " / ".join(str(x) for x in ms[:5])))
+    if meta.get("compare_to"):
+        parts.append("对比 %s" % meta["compare_to"])
+    return " · ".join(parts) if parts else None
+
+
+def pick_headline_metrics(meta: Dict[str, Any], limit: int = 4) -> List[str]:
+    overall = ((meta.get("metrics") or {}).get("overall") or {})
+    if not overall:
+        return []
+    hd = meta.get("human_digest") or {}
+    explicit = [k for k in (hd.get("headline_metrics") or []) if k in overall]
+    if explicit:
+        return explicit[:limit]
+    keys = list(overall.keys())
+    scored = sorted(
+        range(len(keys)),
+        key=lambda i: (
+            0 if _PRIMARY_METRIC_RE.search(keys[i]) else (2 if _AUX_METRIC_RE.search(keys[i]) else 1),
+            i,
+        ),
+    )
+    return [keys[i] for i in scored[:limit]]
+
+
+def discover_visuals(project: Path, meta: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Merge registered figures/badcases/tables with files found inside the experiment folder."""
+    arts = meta.get("artifacts") or {}
+    figs = list(arts.get("figures") or [])
+    bads = list(arts.get("badcases") or [])
+    tbls = list(arts.get("tables") or [])
+    rel_dir = meta.get("_dir")
+    if rel_dir:
+        d = Path(project) / rel_dir
+        if d.is_dir():
+            seen = set(figs) | set(bads) | set(tbls)
+            for p in sorted(d.rglob("*")):
+                if not p.is_file():
+                    continue
+                rel_p = rel(p, project)
+                rel_in_exp = rel(p, d)
+                if rel_in_exp.startswith("config/") or p.name in ("summary.md", "notes.md", "meta.json", "metrics.json", "git.patch"):
+                    continue
+                if p.name.startswith(("run.log", "exit_code")):
+                    continue
+                if rel_p in seen or rel_in_exp in seen:
+                    continue
+                ext = p.suffix.lower()
+                if ext in _IMG_EXTS:
+                    target = bads if ("badcase" in rel_in_exp.lower() or "error" in rel_in_exp.lower() or "fail" in rel_in_exp.lower()) else figs
+                    if len(target) < 24:
+                        target.append(rel_p)
+                        seen.add(rel_p)
+                elif ext in _TABLE_EXTS and p.stat().st_size <= 512 * 1024:
+                    if len(tbls) < 12:
+                        tbls.append(rel_p)
+                        seen.add(rel_p)
+    return {"figures": figs, "badcases": bads, "tables": tbls}
+
+
+def human_view(project: Path, meta: Dict[str, Any]) -> Dict[str, Any]:
+    """Build a clean, human-centric summary of an experiment without mutating disk."""
+    hd = meta.get("human_digest") or {}
+    concl = meta.get("conclusion") if isinstance(meta.get("conclusion"), dict) else {}
+    vis = discover_visuals(project, meta)
+    guardrails = list(hd.get("guardrails") or []) or _auto_guardrails(meta)
+    headlines = pick_headline_metrics(meta, limit=4)
+    overall = ((meta.get("metrics") or {}).get("overall") or {})
+    return collection.reader_view(project, meta, {
+        "category": infer_category(meta),
+        "has_explicit_digest": bool(hd.get("why_human") or hd.get("takeaway")),
+        "task": meta.get("task"),
+        "question_ref": meta.get("question_ref") or meta.get("hypothesis"),
+        "why_human": hd.get("why_human") or meta.get("purpose") or "",
+        "how_brief": hd.get("how_brief") or _auto_how_brief(meta) or "",
+        "guardrails": guardrails,
+        "takeaway": hd.get("takeaway") or concl.get("text") or "",
+        "headline_metrics": headlines,
+        "headline_values": {k: overall[k] for k in headlines if k in overall},
+        "figures": vis["figures"],
+        "badcases": vis["badcases"],
+        "tables": vis["tables"],
+    })
+
+
 # ─── rendering ─────────────────────────────────────────────────────────────
 
 def _fmt(v: Any) -> str:
@@ -475,6 +728,18 @@ def render_summary(meta: Dict[str, Any]) -> str:
     if g.get("commit"):
         L.append("| git | %s%s |" % (g["commit"][:10], " (dirty, 见 git.patch)" if g.get("dirty") else ""))
     L += ["", "## 目的 / 假设", meta.get("purpose", ""), ""]
+    hd = meta.get("human_digest") or {}
+    if any(hd.get(k) for k in ("why_human", "how_brief", "guardrails", "takeaway")):
+        L += ["## 人类速读摘要"]
+        if hd.get("why_human"):
+            L.append("- **当时为啥做**：%s" % hd["why_human"])
+        if hd.get("how_brief"):
+            L.append("- **大概怎么做**：%s" % hd["how_brief"])
+        for g in hd.get("guardrails") or []:
+            L.append("- **关键设定（防误解）**：%s" % g)
+        if hd.get("takeaway"):
+            L.append("- **人话结论**：%s" % hd["takeaway"])
+        L.append("")
     if meta.get("command"):
         L += ["## 命令", "```bash", meta["command"], "```", ""]
     m = meta.get("metrics") or {}

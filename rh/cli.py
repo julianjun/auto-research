@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import __version__, gates, ledger, records, status, workspace
+from . import __version__, gates, ledger, records, status, workspace, collection
 from .util import RHError, as_list, find_project, now_iso, parse_kv, read_doc
 
 # per-kind CLI flags for `new`: (flag, field, type)
@@ -55,6 +55,8 @@ def add_record_parsers(sub: argparse._SubParsersAction) -> None:
         s = p.add_subparsers(dest="action", required=True)
         n = s.add_parser("new")
         n.add_argument("--title", required=True)
+        if kind in records.THOUGHT_KINDS:
+            n.add_argument("--proposed-by", choices=("human", "ai"), help="实际提出者，AI 代记人类建议时选 human")
         for flag, field, typ in RECORD_FLAGS[kind]:
             if typ == "bool":
                 n.add_argument(flag, dest=field, action="store_true")
@@ -85,9 +87,29 @@ def add_record_parsers(sub: argparse._SubParsersAction) -> None:
         lg.add_argument("id")
         lg.add_argument("text")
         if kind == "task":
+            dp = s.add_parser("dispatch", help="代记聊天中的探索委托，已有相同派活时沿用原任务")
+            dp.add_argument("--prompt", required=True, help="研究员的原话")
+            dp.add_argument("--title")
+            dp.add_argument("--budget", default="")
+            dp.add_argument("--related", help="关联记录，逗号分隔")
+            dp.add_argument("--owner", default="auto")
+            dp.add_argument("--json", action="store_true")
+            fb = s.add_parser("feedback", help="代记研究员在聊天里对原方案的修改意见，重新待审")
+            fb.add_argument("id")
+            fb.add_argument("text")
             ap = s.add_parser("approve", help="人类批准任务（终端执行）")
             ap.add_argument("id")
             ap.add_argument("--note")
+            pl = s.add_parser("plan", help="提交给人类在看板审阅的人话执行方案（含关键防误解设定）")
+            pl.add_argument("id")
+            pl.add_argument("--summary", required=True, help="一两句大白话说清准备怎么做")
+            pl.add_argument("--design", default="", help="对比对象、数据集与评价指标（人话）")
+            pl.add_argument("--guardrail", action="append", default=[], help="AI 替人类把关的关键防误解设定（可重复，1-4条）")
+            pl.add_argument("--cost", default="", help="预计 GPU 与耗时")
+            pl.add_argument("--evidence", help="派活方案必填，项目内取证 JSON，格式见 research-copilot/references/dispatch.md")
+            pl.add_argument("--write-scope", help="允许修改路径（逗号分隔）")
+            pl.add_argument("--accept", action="append", help="验收标准（可重复）")
+            pl.add_argument("--json", action="store_true")
         if kind == "decision":
             rs = s.add_parser("resolve", help="人类拍板（终端执行）")
             rs.add_argument("id")
@@ -102,6 +124,13 @@ def handle_record(args: argparse.Namespace) -> int:
     project = _project(args)
     kind = CMD_KIND[args.cmd]
     a = args.action
+    if a == "dispatch":
+        from .planning import chat_dispatch
+        result = chat_dispatch(project, args.prompt, title=args.title, budget=args.budget,
+                               owner=args.owner, related=as_list(args.related))
+        _emit(result, args.json, "%s派活 %s（%s），请先读原话、已答问题与最新反馈" % (
+            "沿用" if result.get("reused") else "已登记", result["task_id"], result["note_id"]))
+        return 0
     if a == "tree":
         from .inquiry import threads, render
         data = threads(project)
@@ -109,6 +138,8 @@ def handle_record(args: argparse.Namespace) -> int:
         return 0
     if a == "new":
         fields: Dict[str, Any] = {}
+        if kind in records.THOUGHT_KINDS and args.proposed_by:
+            fields["proposed_by"] = args.proposed_by
         for flag, field, typ in RECORD_FLAGS[kind]:
             v = getattr(args, field, None)
             if v in (None, False, []):
@@ -141,6 +172,13 @@ def handle_record(args: argparse.Namespace) -> int:
         records.update(project, args.id, log=args.text)
         print("已记录到 %s" % args.id)
         return 0
+    if a == "feedback":
+        meta, _, _ = records.load(project, args.id)
+        if not meta.get("dispatch") or meta["status"] in ("done", "cancelled"):
+            raise RHError("请指定尚未结束的派活任务")
+        records.feedback_task(project, args.id, args.text, by=os.environ.get("RH_AGENT") or "ai", via="chat")
+        print("%s 已记下聊天修改意见，请按新要求重新核查和送审" % args.id)
+        return 0
     if a == "set":
         fields = parse_kv(args.field)
         if args.status:
@@ -157,6 +195,16 @@ def handle_record(args: argparse.Namespace) -> int:
         for item in args.add or []:
             k, _, v = item.partition("=")
             add.setdefault(k.strip(), []).append(v.strip())
+        if kind == "task":
+            protected = {"dispatch", "human_plan", "approved_at", "approved_by", "approved_via"}
+            if protected.intersection(set(fields) | set(add)):
+                raise RHError("派活与方案请通过 task dispatch、plan 或 feedback 更新")
+            task = records.load(project, args.id)[0]
+            if task.get("dispatch"):
+                if {"write_scope", "acceptance", "status"}.intersection(add) or {"write_scope", "acceptance"}.intersection(fields):
+                    raise RHError("派活的执行范围与验收条件请随方案一起提交")
+                if fields.get("status") == "in_progress" and task["dispatch"].get("mode") == "plan_first":
+                    records.check_dispatch_approval(project, args.id)
         records.update(project, args.id, fields=fields, add=add, log=args.log)
         print("%s 已更新" % args.id)
         return 0
@@ -167,6 +215,15 @@ def handle_record(args: argparse.Namespace) -> int:
             print("提示：该任务没有 write_scope；Agent 仍不能获得写权限。", file=sys.stderr)
         records.approve_task(project, args.id, args.note)
         print("%s 已批准" % args.id)
+        return 0
+    if a == "plan":
+        ws = as_list(args.write_scope) if args.write_scope is not None else None
+        updated = records.submit_task_plan(
+            project, args.id, summary=args.summary, design=args.design,
+            guardrails=args.guardrail, cost=args.cost, write_scope=ws, acceptance=args.accept,
+            evidence=args.evidence,
+        )
+        _emit(updated, args.json, "%s 人话方案已提交到看板，等待人类确认批准" % args.id)
         return 0
     if a == "resolve":
         records.require_human("决策拍板")
@@ -222,6 +279,13 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
         n.add_argument("--tag", action="append", default=[])
         n.add_argument("--cwd")
         n.add_argument("--metrics-file", help="命令结束后自动读取的指标 JSON（相对 --cwd）；默认读 $RH_EXP_DIR/metrics.json")
+        n.add_argument("--task", help="关联任务或看板派活编号（如 T018）")
+        n.add_argument("--question", help="回应的人类疑问或追问编号（如 Q001 / N0011）")
+        n.add_argument("--why-human", help="人话起因：当时为什么要做这个实验（给看板人类看）")
+        n.add_argument("--how-brief", help="大概怎么做：一句话说清拿谁和谁在什么库上比（不塞杂乱超参）")
+        n.add_argument("--guardrail", action="append", default=[], help="AI 替人类默认把关的关键防误解设定（可重复 1-4 条）")
+        n.add_argument("--headline-metric", action="append", default=[], help="看板首页优先展示的核心指标名（可重复 1-4 个）")
+        n.add_argument("--category", choices=("research", "infra"), help="research=课题实验，infra=框架/工具测试")
         if name == "start":
             n.add_argument("--detach", action="store_true")
         n.add_argument("--json", action="store_true")
@@ -237,6 +301,8 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
     m.add_argument("--slice", action="append", default=[], help="name:metric=value")
     m.add_argument("--figure", action="append", default=[])
     m.add_argument("--badcase", action="append", default=[])
+    m.add_argument("--table", action="append", default=[], help="关键结果表文件（csv/tsv/md）")
+    m.add_argument("--headline-metric", action="append", default=[], help="看板优先展示的核心指标名")
     m.add_argument("--checkpoint", action="append", default=[])
     c = s.add_parser("close")
     c.add_argument("id")
@@ -244,7 +310,26 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
     c.add_argument("--conclusion", required=True)
     c.add_argument("--observed", help="可复核的结果与切片")
     c.add_argument("--attribution", help="原因推断及尚不能排除的解释")
+    c.add_argument("--takeaway", help="给人类看的大白话结论笔记（直接回答最初的问题）")
+    c.add_argument("--guardrail", action="append", default=[], help="补充关键防误解设定")
     c.add_argument("--next")
+    dg = s.add_parser("digest", help="补充或更新看板人类速读摘要与关键防误解设定")
+    dg.add_argument("id")
+    dg.add_argument("--why-human", help="当时为啥做（大白话）")
+    dg.add_argument("--how-brief", help="大概怎么做（大白话）")
+    dg.add_argument("--guardrail", action="append", help="AI 替人类把关的关键设定（可重复 1-4 条）")
+    dg.add_argument("--replace-guardrails", action="store_true", help="覆盖而非追加关键设定")
+    dg.add_argument("--takeaway", help="人话结论笔记（直接回答当时的问题）")
+    dg.add_argument("--headline-metric", action="append", help="看板优先展示的核心指标（1-4 个）")
+    dg.add_argument("--display", help="简短标题和可视化对照表 JSON 文件")
+    for op in ("archive", "restore"):
+        sub = s.add_parser(op, help="按人类点名的编号回收或恢复实验")
+        sub.add_argument("ids", nargs="+")
+    dg.add_argument("--category", choices=("research", "infra"))
+    dg.add_argument("--task")
+    dg.add_argument("--question")
+    dg.add_argument("--tag", action="append")
+    dg.add_argument("--json", action="store_true")
     s.add_parser("cancel").add_argument("id")
     ls = s.add_parser("list")
     ls.add_argument("--status")
@@ -266,6 +351,10 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
 def handle_exp(args: argparse.Namespace) -> int:
     project = _project(args)
     a = args.action
+    if a in ("archive", "restore"):
+        result = collection.change_experiments(project, args.ids, a, source="bin" if a=="restore" else "active")
+        print("%s %d 项" % ("已移入回收站" if a=="archive" else "已恢复", len(result["ids"])))
+        return 0
     if a in ("new", "start"):
         cmd = list(args.command or [])
         if cmd and cmd[0] == "--":
@@ -274,7 +363,9 @@ def handle_exp(args: argparse.Namespace) -> int:
         command = shlex.join(cmd) if len(cmd) > 1 else (cmd[0] if cmd else None)
         meta = ledger.new(project, args.title, args.kind, args.purpose, command or None, args.hypothesis,
                           args.baseline, args.compare_to, args.config, parse_kv(args.param), args.dataset,
-                          args.tag, args.cwd, args.metrics_file)
+                          args.tag, args.cwd, args.metrics_file, task=args.task, question_ref=args.question,
+                          why_human=args.why_human, how_brief=args.how_brief, guardrails=args.guardrail,
+                          headline_metrics=args.headline_metric, category=args.category)
         if a == "start":
             meta = ledger.run(project, meta["id"], detach=args.detach)
         _emit(meta, args.json, "%s %s（%s）" % (meta["id"], meta["status"], meta["_dir"]))
@@ -290,12 +381,32 @@ def handle_exp(args: argparse.Namespace) -> int:
         return 0
     if a == "metrics":
         meta = ledger.set_metrics(project, args.id, args.file, parse_kv(args.set), args.slice, args.figure,
-                                  args.badcase, args.checkpoint)
+                                  args.badcase, args.checkpoint, tables=args.table,
+                                  headline_metrics=args.headline_metric)
         print(json.dumps(meta.get("metrics"), ensure_ascii=False, indent=2))
         return 0
     if a == "close":
-        meta = ledger.close(project, args.id, args.verdict, args.conclusion, args.next, args.observed, args.attribution)
+        meta = ledger.close(project, args.id, args.verdict, args.conclusion, args.next, args.observed,
+                            args.attribution, takeaway=args.takeaway, guardrails=args.guardrail)
         print("%s 已复盘：%s" % (meta["id"], args.verdict))
+        hd = meta.get("human_digest") or {}
+        if ledger.infer_category(meta) == "research" and not hd.get("takeaway"):
+            print("提示（看板人类友好约束）：建议补充 `rh exp digest %s --why-human \"…\" --how-brief \"…\" --guardrail \"…\" --takeaway \"…\"` 让人类一眼看懂本次实验来龙去脉。" % meta["id"])
+        return 0
+    if a == "digest":
+        display = None
+        if args.display:
+            try:
+                display = collection.validate_display(json.loads(Path(args.display).read_text(encoding="utf-8")))
+            except (ValueError, OSError) as exc:
+                raise RHError("无法读取展示配置：%s" % exc) from exc
+        meta = ledger.set_digest(
+            project, args.id, why_human=args.why_human, how_brief=args.how_brief,
+            guardrails=args.guardrail, takeaway=args.takeaway, headline_metrics=args.headline_metric,
+            category=args.category, task=args.task, question_ref=args.question,
+            add_tags=args.tag, replace_guardrails=args.replace_guardrails, display=display,
+        )
+        _emit(meta, args.json, "%s 人类速读摘要已更新" % meta["id"])
         return 0
     if a == "cancel":
         print("%s %s" % (args.id, ledger.cancel(project, args.id)["status"]))

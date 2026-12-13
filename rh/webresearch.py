@@ -29,7 +29,7 @@ from . import cards, notes, records
 from .util import (RHError, as_list, atomic_write, file_lock, find_project, next_id, now_iso, read_doc, read_json,
                    rel, slugify, write_json)
 
-from .lit import library, survey, transfer
+from .lit import library, survey, transfer, venues
 MAX_REPLY = 4 * 1024 * 1024
 
 MODES: Dict[str, Dict[str, str]] = {
@@ -433,16 +433,13 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     made: List[str] = []
     for p, r in zip(papers, rep["papers"]):
         m = r.get("matched") or {}
-        row = dict(p, verify=r["status"], verify_reason=r.get("reason"), warnings=r.get("warnings") or [],
-                   matched_title=m.get("title"), matched_year=m.get("year"), matched_venue=m.get("venue"), packet=meta.get("id", pid))
+        row = dict(p, **library.verification_fields(p, r), packet=meta.get("id", pid))
         for field in ("authors","abstract","arxiv_id","doi","listed_in"):
             if m.get(field):
                 row[field]=m[field]
         from .lit.verify import _ratio
         if r["status"]=="verified" and _ratio(p["title"],m.get("title"))<0.90:
             row.update(verify="unverified",verify_reason="identifier_title_mismatch")
-        if m.get("venue"):
-            row["verified_url"]=m.get("url")
         rows.append(row)
     # Retain prior independent bibliographic checks for the same citation.
     previous = {}
@@ -471,7 +468,8 @@ def ingest(project: Path, pid: str, make_cards: bool = True) -> Dict[str, Any]:
     # an honor claim enters the shared atlas only if the paper exists AND its venue was confirmed
     honored = [r for r in rows if r["verify"] == "verified" and r.get("gate")=="auto_accept" and not r.get("warnings") and r.get("honor")
                and r.get("year") and r.get("honor") not in ("poster", "unknown")]
-    if honored and meta.get("admission") != "human" and meta.get("mode") != "crossdomain":
+    if (honored and meta.get("admission") != "human" and meta.get("mode") != "crossdomain"
+            and not venues.auto_keep_top(project)):
         try:
             from .atlas import store as AS
 
@@ -696,12 +694,14 @@ def followup(project: Path, pid: str) -> Dict[str, Any]:
 
 # ─── CLI ───────────────────────────────────────────────────────────────────
 
-def list_packets(project: Path) -> List[Dict[str, Any]]:
+def list_packets(project: Path, include_deleted=False) -> List[Dict[str, Any]]:
+    from .collection import filed
+    hidden = {} if include_deleted else filed(project)
     d = web_root(project)
     out = []
     for pd in sorted(d.iterdir()) if d.is_dir() else []:
         m = read_json(pd / "packet.json", {}) or {}
-        if m:
+        if m and m.get("id") not in hidden:
             m["dir"] = rel(pd, project)
             out.append(m)
     return out

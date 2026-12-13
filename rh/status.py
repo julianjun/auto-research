@@ -24,10 +24,16 @@ def _baseline_verdicts(project: Path) -> Dict[str, str]:
 
 
 def recent_handoffs(project: Path, n: int = 8) -> List[Dict[str, Any]]:
+    from .collection import filed
+    hidden = filed(project)
     d = Path(project) / ".research" / "handoffs"
     out = []
     if d.is_dir():
-        for h in sorted(d.iterdir(), reverse=True)[:n]:
+        for h in sorted(d.iterdir(), reverse=True):
+            if len(out) >= n:
+                break
+            if h.name in hidden:
+                continue
             meta = read_json(h / "meta.json", {}) or {}
             out.append({"id": h.name, "tier": meta.get("tier"), "status": meta.get("status"),
                         "purpose": meta.get("purpose"), "task": meta.get("task"),
@@ -47,7 +53,9 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     hyps = records.list_records(project, "hyp")
     ideas = records.list_records(project, "idea")
     decs = records.list_records(project, "decision", status="open")
-    tasks = [t for t in records.list_records(project, "task") if t.get("status") not in ("done", "cancelled")]
+    all_tasks = records.list_records(project, "task")
+    tasks = [t for t in all_tasks if t.get("status") not in ("done", "cancelled")]
+    dispatches = [t for t in all_tasks if isinstance(t.get("dispatch"), dict) and t["dispatch"].get("is_dispatch")]
     exps = ledger.list_exps(project)
     backed = gates.supported_ids(exps)
     method_ok = (project / "research" / "method" / "METHOD.md").is_file() and gates.gate_method(project).passed
@@ -96,6 +104,7 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         "blocking_decisions": [d for d in decs if d.get("blocking")],
         "open_decisions": decs,
         "tasks": tasks,
+        "dispatches": dispatches,
         "running": [e for e in exps if e.get("status") == "running"],
         "review_debt": ledger.review_debt(project),
         "baselines": bverd,
@@ -131,6 +140,22 @@ def render(st: Dict[str, Any]) -> str:
         for n in (nts.get("pinned") or []) + [t for t in nts.get("open_todos") or [] if not t.get("pinned")]:
             L.append("   %s %s %s" % (n["id"], notes.TYPES.get(n["type"], n["type"]), n["text"].splitlines()[0][:90]))
         L.append("")
+    pending_disp = [
+        t for t in (st.get("dispatches") or [])
+        if t.get("status") not in ("done", "cancelled")
+        and (t.get("dispatch") or {}).get("stage") in ("awaiting_plan", "changes_requested")
+    ]
+    if pending_disp:
+        L.append("📬 人类看板派活与聊天委托（优先读 research-copilot 的 references/dispatch.md。先查知识库、原文和实现，用 rh task plan --evidence 送审，获批再跑）")
+        for t in pending_disp:
+            dm = t.get("dispatch") or {}
+            st_lbl = "待按人类意见修改方案" if dm.get("stage") == "changes_requested" else "待出人话方案"
+            if dm.get("mode") == "explore_only":
+                st_lbl = "只读摸底，直接答复"
+            if dm.get("via") == "chat":
+                st_lbl = "聊天 · " + st_lbl
+            L.append("   %s [%s] %s" % (t["id"], st_lbl, (dm.get("prompt") or t.get("title") or "").splitlines()[0][:100]))
+        L.append("")
     if st["blocking_decisions"]:
         L.append("🛑 等待人类拍板（阻塞）：")
         for d in st["blocking_decisions"]:
@@ -139,11 +164,8 @@ def render(st: Dict[str, Any]) -> str:
     L.append("阶段：")
     for s in st["stages"]:
         L.append("  %s %s" % ("✅" if s["done"] else "⬜", s["label"]))
-    if st["next"]:
-        L += ["", "阶段提示（可并行探索）：" + st["next"]["hint"]]
     if st.get("questions"):
         L += ["追问（rh why tree）：" + "、".join(q["id"] for q in st["questions"][-8:])]
-    L.append("👉 询问下一步时用 rh next，只给建议，等你选择。")
     if st["tasks"]:
         L += ["", "进行中的任务："]
         for t in st["tasks"]:
@@ -163,18 +185,24 @@ def trail(project: Path, root_id: str, depth: int = 6) -> Dict[str, Any]:
     """Evidence lineage graph from a record or experiment back to its sources."""
     from .inquiry import external_sources
     external = external_sources(project)
+    from .collection import filed
+    hidden = filed(project)
+    settings = records.thought_settings(project)
     nodes: Dict[str, Dict[str, Any]] = {}
     edges: List[Dict[str, str]] = []
 
     def meta_of(rid: str) -> Dict[str, Any]:
         if rid in external:
             return dict(external[rid], id=rid)
+        if rid in hidden or settings.get(rid, {}).get("deleted_at"):
+            return {"id": rid, "title": "已移入回收站", "kind": "deleted"}
         if rid.startswith("CARD:"):
             return {"id": rid, "title": rid[5:], "kind": "card"}
         if rid.startswith("EXP-"):
             m = ledger.load_meta(project, rid)
             refs = {"hypothesis": m.get("hypothesis"), "compare_to": m.get("compare_to")}
-            return {"id": rid, "title": m.get("title"), "kind": "exp", "status": m.get("status"),
+            title = ledger.human_view(project, m)["display"].get("title") or m.get("title")
+            return {"id": rid, "title": title, "kind": "exp", "status": m.get("status"),
                     "_refs": [(k, v) for k, v in refs.items() if v]}
         m, _, _ = records.load(project, rid)
         return {"id": rid, "title": m.get("title"), "kind": records.kind_of(rid), "status": m.get("status"),

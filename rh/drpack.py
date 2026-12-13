@@ -201,7 +201,7 @@ def ingest(project: Path, pid: str, report_path: Path, make_cards: bool = True) 
         if _ratio(p.get("title"), m.get("title")) < 0.90:
             continue
         incoming=dict(p, **{k:v for k,v in m.items() if v})
-        incoming.update(verify=row["status"], matched_venue=m.get("venue"), packet=pid,
+        incoming.update(**library.verification_fields(p, row), packet=pid,
                         evidence_loc=p.get("evidence_loc") or "旧版 DR 提炼，待读原文确认",
                         method_summary=p.get("method_summary") or p.get("mechanism_abstraction"),
                         assumption=p.get("assumption_challenged"))

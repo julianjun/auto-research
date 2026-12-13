@@ -7,14 +7,16 @@ from __future__ import annotations
 
 import json
 import re
+from html import unescape
 from pathlib import Path
 from hashlib import sha256
 from contextlib import contextmanager
+from urllib.parse import urlsplit
 
 from .. import cards, records
 from ..util import RHError, atomic_write, file_lock, now_iso, read_doc, read_json, write_doc, write_json
 from .sources import norm_title, norm_doi, norm_arxiv, paper_key
-from .venues import evaluate_venue
+from . import transfer, venues
 from .survey import EXTRA, TRACKS
 
 DEPTHS = ("abstract-only", "full-text", "full-text+code")
@@ -79,10 +81,94 @@ def depth_gap(p):
         return "needs_fulltext"
     return None
 
+def verification_fields(supplied, result):
+    """Keep the independent match separate from claims in the imported citation."""
+    match = result.get("matched") or {}
+    return dict(verify=result["status"], verify_reason=result.get("reason"), warnings=result.get("warnings") or [],
+                matched_title=match.get("title"), matched_year=match.get("year"), matched_venue=match.get("venue"),
+                verified_url=match.get("url"), matched_doi=norm_doi(match.get("doi")),
+                matched_type=match.get("publication_type"),
+                claimed_title=supplied.get("title"), claimed_year=supplied.get("year"),
+                claimed_venue=supplied.get("venue"), claimed_doi=norm_doi(supplied.get("doi")))
+
+
+def _publication(name):
+    """Match a whole booktitle or journal. A badge or a substring alone is insufficient."""
+    text = re.sub(r"\b(?:19|20)\d{2}\b", "", str(name or "")).strip(" ,.-")
+    text = re.sub(r"^(?:the |proceedings of (?:the )?)", "", text, flags=re.I)
+    text = re.sub(r"^IEEE(?:/CVF)?\s+(?=(?:International )?Conference|CVPR|ICCV)", "", text, flags=re.I)
+    text = re.sub(r"^Conference on Computer Vision and Pattern Recognition\b",
+                  "Computer Vision and Pattern Recognition", text, flags=re.I)
+    text = re.sub(r"^Computer Vision\s*[-–—]\s*ECCV$", "ECCV", text, flags=re.I)
+    text = re.sub(r"^Advances in Neural Information Processing Systems(?: \d+)?$", "NeurIPS", text, flags=re.I)
+    text = re.sub(r"^\d+(?:st|nd|rd|th)\s+", "", text, flags=re.I)
+    text = re.sub(r"\s+[-–—]\s+MICCAI$", "", text, flags=re.I)
+    text = re.sub(r"\s+\((CVPR|ICCV|ECCV|ICML|MICCAI|ICLR)\)$", "", text, flags=re.I)
+    canonical = transfer.canonical(text) or text
+    key = canonical.casefold().removeprefix("the ")
+    if key in venues.FLAGSHIP:
+        return "journal", key
+    if canonical in transfer.CONFERENCES or canonical in ("RECOMB", "ISMB"):
+        return "conference-main", key
+    return None
+
+
+def _top_issue(p):
+    checked = p.get("source_review") or {}
+    if p.get("warnings") or p.get("verify_reason") or p.get("quarantine"):
+        return "书目核验存在未解决的疑点"
+    title = norm_title(unescape(p.get("matched_title") or ""))
+    if not title or any(norm_title(unescape(t)) != title for t in (p["title"], p.get("claimed_title")) if t):
+        return "题名与核验记录不一致"
+    year = checked.get("year") or p.get("matched_year")
+    if not year or str(year) != str(p.get("year")) or str(p.get("claimed_year") or year) != str(year):
+        return "正式发表年份待核"
+    publication = _publication(checked.get("venue") or p.get("matched_venue"))
+    if not publication:
+        return "正式出处未精确匹配顶会主会或旗舰期刊名单"
+    kind, _ = publication
+    types = ("article", "journal-article") if kind == "journal" else ("article", "proceedings-article", "book-chapter")
+    if not checked and p.get("matched_type") and p["matched_type"] not in types:
+        return "索引中的出版类型与论文不符"
+    if p.get("venue_type") != kind:
+        return "会议轨道或期刊类型待核"
+    claimed = p.get("claimed_venue")
+    if claimed and not checked:
+        # A supplied journal name can include volume, issue and page numbers.
+        claimed = re.sub(r"\s+\d+(?:\(\d+\))?,\s*[\d–-]+$", "", claimed)
+        if _publication(claimed) != publication:
+            return "所报出处与正式发表记录不一致"
+    link = checked.get("url") or p.get("verified_url") or ""
+    try:
+        parsed = urlsplit(link)
+        host = parsed.hostname or ""
+    except ValueError:
+        return "正式出版链接待核"
+    if (parsed.scheme != "https" or not parsed.path.strip("/") or parsed.username or
+            not any(host == s or host.endswith("." + s) for s in transfer.OFFICIAL)):
+        return "缺少独立核实的正式出版链接"
+    if re.search(r"findings|workshop|satellite|withdrawn|retract|preprint|cvprw|eccvw|iccvw|demo\b|"
+                 r"extended.abstract|supplement|non.archival|arxiv\.org", link, re.I):
+        return "非正式出版或主会轨道待核"
+    doi = norm_doi(p.get("doi"))
+    if host in ("doi.org","dx.doi.org") and (not doi or norm_doi(link) != doi):
+        return "出版链接与 DOI 不一致"
+    if not checked and p.get("claimed_doi") and p["claimed_doi"] != p.get("matched_doi"):
+        return "所报 DOI 与核验记录不一致"
+    return None
+
+
 def admission(project, p):
     checked = p.get("source_review") or {}
     venue = checked.get("venue") or p.get("matched_venue") or p.get("venue","")
     url = checked.get("url") or p.get("url") or p.get("verified_url")
+    auto = venues.auto_keep_top(project)
+    if auto and not p.get("venue_type") and p.get("matched_venue"):
+        # A single DOI usually supplies no track label. Only derive it from the
+        # exact indexed journal or an explicit proceedings record.
+        publication = _publication(p["matched_venue"])
+        if publication and (publication[0] == "journal" or p.get("matched_type") == "proceedings-article"):
+            p = dict(p, venue_type=publication[0])
     signals = " ".join(str(p.get(k) or "") for k in ("venue_type","publication_status"))
     # A workshop track in the supplied citation is significant even if the
     # index abbreviates its booktitle to the parent conference.
@@ -90,9 +176,13 @@ def admission(project, p):
         signals += " "+str(p.get("venue") or "")
     if not checked and not p.get("matched_venue") and p.get("packet"):
         venue = "出处待核"
-    badge = evaluate_venue(venue, p.get("doi"), url, signals, listed_in=p.get("listed_in"), project=project)
+    badge = venues.evaluate_venue(venue, p.get("doi"), url, signals, listed_in=p.get("listed_in"), project=project)
     if p.get("verify")!="verified":
         badge.update(gate="inbox",badge="uncertain",badge_label="🟡 出处待核",reason="论文出处尚未核实")
+    elif badge["gate"] == "auto_accept" and auto:
+        issue = _top_issue(p)
+        if issue:
+            badge.update(gate="inbox", badge="uncertain", badge_label="🟡 等你确认", reason=issue)
     return dict(p,venue=venue,url=url,**badge)
 
 def locate(store,p):
@@ -231,13 +321,16 @@ def publish(project,store):
     cards.reindex()
 
 @contextmanager
-def transaction(project):
+def transaction(project, *, preview=False):
     state=Path(project)/".research"/"lit-catalog.json"
     pending=state.with_suffix(".pending.json")
     with file_lock(Path(project)/".research/locks/literature.lock"), file_lock(cards.home()/".locks/literature.lock"):
         # A durable intent makes interrupted multi-file moves retryable.
         path=pending if pending.exists() else state
         store=json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if preview:
+            yield store
+            return
         if pending.exists():
             publish(project,store)
             write_json(state,store)
@@ -248,14 +341,57 @@ def transaction(project):
         write_json(state,store)
         pending.unlink()
 
+
+def _undecided(p):
+    return (p.get("retention_tier") == "inbox" and p.get("by") == "pipeline"
+            and p.get("decision_source") in ("inbox", "awaiting_human")
+            and not p.get("rejected_at") and not p.get("decision_at"))
+
+
+def can_upgrade(old, p):
+    """Allow new publication evidence for a queued paper, never a manual return."""
+    return (_undecided(old) and not old.get("source_review") and p["gate"] == "auto_accept"
+            and norm_title(unescape(old["title"])) == norm_title(unescape(p["title"]))
+            and (not old.get("doi") or old["doi"] == p.get("doi") or old["doi"].startswith("10.48550/arxiv")))
+
+
+def apply_gate(p, *, via, make_cards=True):
+    tier = "inbox"
+    if p["gate"] == "auto_accept":
+        tier = "partial" if p["paper_category"] == "med-domain" else "full"
+    p.update(retention_tier=tier, keep_focus="med_data" if tier == "partial" else None,
+             by="pipeline", via=via, decision_source=p["gate"], make_cards=make_cards)
+    if tier != "inbox" and not p.get("decision_at"):
+        p["decision_at"] = now_iso()
+    return gap_update(p)
+
+
+def auto_triage(project, *, apply=False):
+    """Recheck only pending, system-routed citations. Never manufacture a human decision."""
+    if not venues.auto_keep_top(project):
+        raise RHError("本课题未开启 auto_keep_top")
+    promoted = []
+    with transaction(project, preview=not apply) as store:
+        for key, old in store.items():
+            if not _undecided(old):
+                continue
+            p = admission(project, old)
+            if p["gate"] != "auto_accept":
+                continue
+            apply_gate(p, via="policy", make_cards=not p.get("no_cards"))
+            promoted.append(select(p, ("key", "title", "venue", "year", "venue_type", "retention_tier", "keep_focus")))
+            store[key] = p
+    return dict(applied=apply, count=len(promoted), papers=promoted)
+
+
 def route(project,rows,make_cards=True,human_review=False):
+    auto = venues.auto_keep_top(project)
     with transaction(project) as store:
         for raw in rows:
             p=admission(project,normalize(raw))
             key=locate(store,p)
             old=store.get(key,{})
-            # A new survey cannot overwrite accepted evidence or bypass a pending human choice.
-            if human_review and old:
+            if old and (auto or human_review) and not (auto and can_upgrade(old, p)):
                 continue
             if p.get("verify")!="verified" and not old:
                 continue
@@ -265,21 +401,21 @@ def route(project,rows,make_cards=True,human_review=False):
             p["key"]=key
             if raw.get("card"):
                 p["previous_card"]=raw["card"]
-            if human_review:
+            if auto:
+                p["no_cards"] = not make_cards or bool(old.get("no_cards"))
+                apply_gate(p, via="web", make_cards=not p["no_cards"])
+            elif human_review:
                 p.update(retention_tier="inbox", keep_focus=None, by="pipeline", via="web", decision_source="awaiting_human")
             elif old.get("decision_source") not in ("human","manual","awaiting_human"):
-                p["retention_tier"]="inbox"
-                if p["gate"]=="auto_accept":
-                    p["retention_tier"]="partial" if p["paper_category"]=="med-domain" else "full"
-                p.update(keep_focus="med_data" if p["retention_tier"]=="partial" else None,
-                         by="pipeline",via="web",decision_source=p["gate"])
+                apply_gate(p, via="web", make_cards=make_cards)
             else:
                 p.update(select(old,("retention_tier","keep_focus","decision_source","decision_at","by","via","rejected_at")))
             if old and "card" not in old:
                 p.pop("card",None)
             for field in old.get("deepened_fields",[]):
                 p[field]=old[field]
-            p["make_cards"]=make_cards or bool(old.get("card") and p["retention_tier"] in TIERS)
+            if not auto:
+                p["make_cards"]=make_cards or bool(old.get("card") and p["retention_tier"] in TIERS)
             store[key]=p
     return store
 

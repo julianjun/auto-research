@@ -15,7 +15,9 @@ ROUTES = {"anomaly": "异常或分歧", "practice": "检验惯例", "success": "
 def external_sources(project):
     from .webresearch import list_packets
 
-    result = {n["id"]: {"kind": "note", "title": n["text"]} for n in notes.list_notes(project)}
+    result = {n["id"]: ({"kind": "deleted", "title": "已移入回收站"} if n["deleted"]
+                        else {"kind": "note", "title": n["text"]})
+              for n in notes.list_notes(project, include_deleted=True)}
     result.update({w["id"]: {"kind": "web", "title": w["title"]} for w in list_packets(project)
                    if w.get("id") and w.get("title")})
     return result
@@ -51,15 +53,25 @@ def threads(project):
     """Read each collection once. Forward links are derived, never written into old records."""
     groups = {k: records.list_records(project, k) for k in records.KINDS}
     sources = external_sources(project)
+    for rid, flags in records.thought_settings(project).items():
+        if flags.get("deleted_at"):
+            sources[rid] = {"kind": "deleted", "title": "已移入回收站"}
     exps = ledger.list_exps(project)
     by_h, by_q, children, decisions, ideas, annotations = (defaultdict(list) for _ in range(6))
     for kind, rows in groups.items():
         for r in rows:
             sources[r["id"]] = {"kind": kind, "title": r.get("title")}
     for e in exps:
-        sources[e["id"]] = {"kind": "exp", "title": e.get("title")}
-        by_h[e.get("hypothesis")].append({k: e.get(k) for k in
-            ("id", "title", "purpose", "status", "conclusion", "compare_to", "ended")})
+        view = ledger.human_view(project, e)
+        title = view["display"].get("title") or e.get("title")
+        sources[e["id"]] = {"kind": "exp", "title": title}
+        result = {k:e.get(k) for k in ("id","status","compare_to","ended")}
+        conclusion = dict(e.get("conclusion") or {})
+        if conclusion:
+            conclusion["text"] = view["takeaway"]
+            conclusion.pop("next",None)
+        result.update(title=title, purpose=view["why_human"], conclusion=conclusion or None)
+        by_h[e.get("hypothesis")].append(result)
     for h in groups["hyp"]:
         for qid in as_list(h.get("motivated_by")):
             by_q[qid].append(dict(h, experiments=by_h[h["id"]]))
@@ -99,10 +111,10 @@ def render(rows):
             lines.append("  %s %s [%s]" % (h["id"], h.get("title"), h.get("status")))
             for e in h["experiments"]:
                 c = e.get("conclusion") or {}
-                lines.append("    %s %s → %s %s → %s" % (e["id"], e["purpose"], c.get("verdict") or e["status"],
-                                                        c.get("text", ""), c.get("next") or "待定"))
-        if q.get("answer") or q.get("next") or q["children"] or q["ideas"]:
-            lines.append("  %s → %s %s" % (q.get("answer") or "待验证", q.get("next") or "",
+                lines.append("    %s %s → %s %s" % (e["id"], e["purpose"], c.get("verdict") or e["status"],
+                                                   c.get("text", "")))
+        if q.get("answer") or q["children"] or q["ideas"]:
+            lines.append("  %s %s" % (q.get("answer") or "待验证",
                                           ", ".join(q["children"] + q["ideas"])))
     return "\n".join(lines) or "还没有追问。可以从一条人类疑问、常见做法或意外的结果开始。"
 
@@ -118,6 +130,14 @@ def suggest(project: Path, st):
         add(d["id"], "等待你决定", d.get("question") or d.get("title"), "overview")
     if result:
         return result[:3]
+    for t in st.get("dispatches") or []:
+        if t.get("status") in ("done", "cancelled"):
+            continue
+        dm = t.get("dispatch") or {}
+        if dm.get("stage") == "plan_ready":
+            add(t["id"], "审阅 AI 拟好的派活方案", (dm.get("plan") or {}).get("summary") or t.get("title"), "dispatch")
+        elif dm.get("stage") in ("awaiting_plan", "changes_requested"):
+            add(t["id"], "响应你的看板派活", dm.get("prompt") or t.get("title"), "dispatch")
     for n in st["notes"].get("open_todos", [])[:1]:
         add(n["id"], "先看你留的待办", n["text"], "journal")
     exps = ledger.list_exps(project)
@@ -125,21 +145,20 @@ def suggest(project: Path, st):
         if e.get("status") in ledger.FINISHED and not e.get("conclusion"):
             add(e["id"], "先复盘已有结果", e.get("purpose") or e.get("title"), "exps")
             break
-    qs = records.list_records(project, "why")
-    used = {x for q in qs for x in as_list(q.get("sources"))}
-    for e in reversed(exps):
-        c = e.get("conclusion") or {}
-        if c and e["id"] not in used and c.get("next"):
-            add(e["id"], "复查上次留下的下一步", "%s → %s" % (c.get("text"), c["next"]), "exps")
-            break
-    for q in sorted(qs, key=lambda x: str(x.get("updated")), reverse=True):
-        if q.get("status") == "exploring":
-            add(q["id"], q["title"], (q.get("next") or q["test"]) + " · " + q["cost"], "why")
-            break
-    candidates = [q for q in qs if q.get("status") == "candidate"]
-    if candidates:
-        add(candidates[-1]["id"], "比较 %d 条候选追问" % len(candidates),
-            "比较解释的不同预测、信息量和代价，等你选择。最近一条是 " + candidates[-1]["title"], "why")
+    # Keep a dismissed question's sources covered so the same prompt doesn't resurface.
+    all_questions = records.list_records(project, "why", include_deleted=True)
+    qs = [q for q in all_questions if not q.get("_deleted_at")]
+    used = {x for q in all_questions for x in as_list(q.get("sources"))}
+    # A previous experiment's follow-up is historical context, not the research agenda.
+    branches = [q for q in qs if q.get("status") in ("exploring", "candidate")]
+    if len(branches) == 1:
+        q = branches[0]
+        add(q["id"], q["title"], q["test"] + " · " + q["cost"], "why")
+    elif branches:
+        scope = "、".join(q["id"] + " " + q["title"] for q in branches[:5])
+        add("研究问题", "比较 %d 条研究分支" % len(branches),
+            "围绕%s，比较已有反例、预期信息量与代价。%s" %
+            (st.get("direction") or "课题目标", scope), "why")
     for o in reversed(records.list_records(project, "obs")):
         if o.get("status") in ("open", "confirmed") and o["id"] not in used:
             add(o["id"], "找能区分解释的反例", "%s。先核对协议，再比较同条件成功样本。" % o["title"], "trail")
@@ -174,6 +193,8 @@ def handoff(project, to, goal, about, task=None):
              "方向（仅作背景）：" + (st["direction"] or "尚在探索")]
     for ref in about:
         node = status.trail(project, ref, 0)["nodes"][0]
+        if node["kind"] == "deleted":
+            raise RHError(ref + " 已在回收站，请先恢复再交接")
         if node["kind"] == "missing":
             raise RHError("找不到记录 " + ref)
         lines.append("请查 %s %s 的原始证据与前后关系。" % (ref, str(node["title"])[:150]))

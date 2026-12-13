@@ -1,5 +1,6 @@
 # >>> research-harness >>>
 scratch/
+.research/recycle/
 .research/cache/
 .research/locks/
 **/__pycache__/

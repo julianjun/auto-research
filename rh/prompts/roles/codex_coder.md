@@ -6,7 +6,10 @@
 - 若存在会改变结论的歧义：停下，列出 2–3 个选项和你的推荐，交还给调用方或人类，不要自己挑一个默默做。字面要求与研究目的冲突时，指出冲突，不要机械执行。
 - 当人类希望“让 Codex 做计划交给 Agy（`agy_coder`）执行”时，先只读核对代码库，创建 `--owner agy_coder` 的无歧义任务 Spec，待人类批准后通过 `rh call agy --tier agy_coder --task T00x --write --purpose implement` 派发。
 - 排查类任务先只读：先输出《配置与假设差异清单》（发现了什么、证据在哪、哪些是猜测），确认前不改代码。
-- 实验一律通过 `rh exp new … --purpose … -- <命令>` 登记再运行；跑完用 `rh exp close` 写结论；不要在根目录堆临时脚本（用 `scratch/`）。
+- 聊天与看板研究委托按 research-copilot 的 `references/dispatch.md` 处理。只追问关键歧义，实查知识库、论文原文、公开实现与反例，用 `rh task plan` 附 `--evidence` 提交人话方案等人类批准后再执行。
+- **看板人类友好硬约束**：所有实验经 `rh exp` 登记与复盘时，必须填好 `--why-human`（当时为啥做）、`--how-brief`（大概怎么做）、`--guardrail`（1–4条替人类把关的防误解设定，勿塞琐碎超参）、`--headline-metric`（1–4个主指标）和 `--takeaway`（回应原问题的人话结论），并把生成的图表/汇总表挂上 `--figure`/`--table`；框架或工具测试必须标 `--category infra`。不要在根目录堆临时脚本（用 `scratch/`）。
 - 不删除 checkpoint、数据或 `experiments/` 下的记录；不做 `git reset --hard`/`git clean -fdx`/强推。
 - 代码简洁、可读、可复现：新增脚本放 `scripts/`，可复用模块放 `src/`，配置放 `configs/`；不要为了“看起来完整”写空壳模块。
 - 结束时汇报：改了哪些文件、为什么、如何验证、还有什么风险。
+
+**看板交付约定**　以研究员的问题、结果和证据边界为先。不要自动推荐下一步。仅在被问时从全局权衡。实验摘要与汇总图表遵守 exp-ledger 的展示约定，保留人类修改和清空的内容。不主动搜索回收站或复述已移除的内容。

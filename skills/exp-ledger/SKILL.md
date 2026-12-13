@@ -10,11 +10,19 @@ description: Register, run, compare and close experiments with the research-harn
 
 需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
 
-## 1. 登记（先写目的，再写命令）
+## 1. 登记（先写清人话起因与关键防误解设定，再写命令）
+
+看板前端是给人类看的，后端才是给 AI 复查的。登记实验时除底层 `--purpose` 外，务必提供**人话速读字段**，只把会影响人类理解结论的关键设定写进 `--guardrail`，详细超参留给 `--config` 自动归档到后端抽屉：
 
 ```bash
 rh exp new --title "探针：输入分辨率×2" --kind probe --hypothesis H003 --compare-to EXP-007 \
+  --task T012 --question Q001 \
   --purpose "若下采样是主因，<5mm 病灶 Dice 应提升 >0.1；否则假设被推翻" \
+  --why-human "检验小病灶漏检是不是因为默认缩放把细微结构压没了" \
+  --how-brief "固定同一套权重与划分，只把输入从 256 提到 512 对比小病灶 Dice" \
+  --guardrail "按患者严格隔离训练与验证，未触碰测试集" \
+  --guardrail "长宽比超阈值时等比缩放补边，避免细胞形变" \
+  --headline-metric dice --headline-metric hd95 \
   --config configs/probe_hr.yaml --param seed=0 --dataset LiTS@v1 \
   -- python scripts/train.py --cfg configs/probe_hr.yaml
 ```
@@ -25,7 +33,7 @@ rh exp new --title "探针：输入分辨率×2" --kind probe --hypothesis H003 
 | `diagnosis` | 导出逐样本结果、切片评测 |
 | `probe` | 验证某个假设的最小实验（**必须** `--hypothesis`） |
 | `main` / `ablation` | 方法主实验 / 逐模块移除消融（ablation 必须 `--hypothesis` 或在 EXPERIMENT_PLAN 中有行） |
-| `legacy` / `other` | 历史导入 / 杂项 |
+| `legacy` / `other` | 历史导入 / 杂项（框架或工具工程自测必须加 `--category infra` 或 `--tag infra`，避免污染课题实验表） |
 
 - `--` 之后是原样的命令（参数会被正确保留）；需要 `&&`、管道、重定向时，把整条命令写成**一个带引号的字符串**。
 - `--config` 会快照配置文件并展开成参数表（之后 `compare` 用得上）；`--param k=v` 补充命令行覆盖的参数。
@@ -47,11 +55,14 @@ rh exp start ... -- <cmd>       # = new + run
 运行时注入 `RH_EXP_ID`、`RH_EXP_DIR`、`RH_PROJECT`；日志在 `experiments/EXP-012-*/run.log`；
 失败会自动提取报错摘要（traceback、OOM、Killed）。
 
-## 3. 补录结果与产物
+## 3. 补录结果、图表与核心指标（让人类打开看板就能看图看表）
 
 ```bash
 rh exp metrics EXP-012 --file path/to/results.json --set dice=0.83 --slice "lesion<5mm:dice=0.57" \
-  --figure experiments/EXP-012-x/figures/curve.png --badcase experiments/EXP-012-x/badcases/case_031.png
+  --headline-metric dice \
+  --figure experiments/EXP-012-x/figures/curve.png \
+  --badcase experiments/EXP-012-x/badcases/case_031.png \
+  --table experiments/EXP-012-x/results_by_center.csv
 ```
 
 ## 4. 结果不对劲时：先比配置，再猜原因
@@ -64,23 +75,38 @@ rh exp compare EXP-007 EXP-012   # 先列“生效参数”差异，再列指标
 `rh handoff codex --about EXP-007,EXP-012 --goal "列出配置与假设差异清单"`，
 **不要**边猜边改代码。
 
-## 5. 复盘（结束后及时记录）
+## 5. 复盘与人话结论笔记（结束后立即回答最初的问题）
 
-把观察、归因、结论、下一步分开。执行状态与科学判定独立，失败进程优先记录故障。不要从命令退出码推断机制成立。更新复盘保留历史版本。关联追问时从 Q 经 `rh hyp new --motivated-by Q001` 到实验的 `--hypothesis H001`。
+把观察、归因和结论分开，未被问到时不填 --next，并用 `--takeaway` 写一段**直接回答最初疑问的大白话结论笔记**（看板实验卡片会置顶展示，人类也可在下方直接补充批注）。已有实验也可用 `rh exp digest` 随时补齐人话解读：
 
 ```bash
 rh exp close EXP-012 --verdict inconclusive --observed "实测与对照的区间重叠，见切片表" \
-  --attribution "小组样本不足，尚不能排除来源构成差异" --conclusion "当前不能区分两个解释" --next "先查配对样本数"
+  --attribution "小组样本不足，尚不能排除来源构成差异" --conclusion "当前不能区分两个解释" \
+  --takeaway "放大分辨率后总体指标有轻微上升，但小样本区间重叠，暂时还不能断定缩放是唯一主因。"
 ```
 
 ```bash
-rh exp close EXP-012 --verdict supports|refutes|inconclusive|n/a \
-  --conclusion "<5mm Dice +0.16，大病灶不变 → 支持 H003" --next "deepen: 换成多尺度特征而非整体放大"
+rh exp digest EXP-012 --why-human "检验输入缩放是否压丢了小目标细节" \
+  --how-brief "固定训练划分，对比 256 与 512 输入在小目标切片上的表现" \
+  --guardrail "仅在验证集切片统计，未动用独立外测集" \
+  --takeaway "小目标 Dice 提升 +0.16、大目标不变，明确支持下采样丢失细节的判断。"
 ```
 
 - 结论写**观察到了什么**和**它对假设意味着什么**，而不是“效果不错”。
 - 关联了假设的实验会把结论自动写进该假设的日志；然后更新假设：`rh hyp set H003 --status supported`。
 - `--verdict inconclusive` 也是合法结论（说明探针设计不够尖锐，回到 `probe-loop` 重设计）。
+
+### 看板展示约定
+
+- 一次研究只突出一项核心比较。标题说明研究问题，摘要第一句给对照数值、单位和边界，简短说明怎样比较及防误解条件。AI 自发实验同样要求。人类未问时不写后续建议，严禁从后台补回人类清空的内容。
+- 有对照表时用已核验的真实汇总数据生成 JSON，再运行 `rh exp digest EXP-xxx --display scratch/…/panel.json`。下列空值是格式示例。缺证据不填数。小数统一单位，百分比填 0 到 100 的值。比较变化用百分点。每库、每个条件各一列，最多 8 列 12 行。第一列为默认视图。
+- `priority` 为 main（本轮主结果）、normal（普通）、support（辅助核查）。计时与准备仍标 infra。可选 `report` 只指向 research 下的无患者标识、无原图、无外部资源、自包含 HTML。运行后通过看板只读视图核对图表与来源，绝不读取令牌或写接口。
+
+```json
+{"priority":"main","title":"对比的研究问题","label":"宏 F1","unit":"%","columns":["外测一","外测二"],"rows":[["模型甲",null,null],["模型乙",null,null]],"caption":"注明数据来源、对照方式、反例或局限"}
+```
+
+只看活动实验。研究员点名才可用 `rh exp archive EXP-xxx` 或 `rh exp restore EXP-xxx`。不要自动恢复旧版、扫描回收目录或删除实验。永久删除只由研究员在看板确认。
 
 ## 6. 查询与续接
 

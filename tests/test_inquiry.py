@@ -49,7 +49,7 @@ class InquiryTest(ProjectCase):
         self.assertEqual({x["id"] for x in status.trail(self.project, "Q002")["nodes"]},
                          {self.n, "Q001", "Q002", "EXP-001", "H001"})
         self.assertFalse([i for i in workspace.check(self.project) if "不存在" in i["msg"]])
-        self.assertEqual(Views(self.project).summary()["advice"][0]["ref"], "Q002")
+        self.assertEqual(Views(self.project).summary(requested_advice=True)["advice"][0]["ref"], "Q002")
 
     def test_probe_evidence_visible_from_hypothesis_and_idea(self):
         self.run_cli(*self.args)
@@ -91,6 +91,14 @@ class InquiryTest(ProjectCase):
             self.run_cli(*self.args)
             self.assertNotEqual(cli.main(["why","set","Q001","--field","parent=Q001"]), 0)
             self.assertNotEqual(cli.main(["why","set","Q001","--status","answered"]), 0)
+
+    def test_human_request_recorded_by_assistant(self):
+        self.run_cli(*self.args, "--proposed-by", "human")
+        self.run_cli("hyp", "new", "--title", "背景捷径", "--proposed-by", "ai")
+        self.run_cli("idea", "new", "--title", "新方向", "--proposed-by", "human")
+        rows = {r["id"]: r for r in Views(self.project).thoughts()}
+        self.assertEqual(["human", "ai", "human"], [rows[r]["proposed_by"] for r in ("Q001", "H001", "I001")])
+        self.assertEqual("test", rows["Q001"]["author"])
 
     def test_slice_id_pairing_controls_and_ties(self):
         mod = load_script(SKILLS / "diagnose-failures/scripts/slice_report.py")

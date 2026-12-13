@@ -140,6 +140,23 @@ SATELLITE = re.compile(r"workshops?|satellite|hemarai|工作坊|卫星会|\b(?:c
                        r"miccai-\d+-sat|\b(?:challenges?|demo|tutorial)s?\b", re.I)
 
 
+def project_policy(project):
+    path = Path(project)/"research/lit/venue_policy.json" if project else None
+    if not path or not path.is_file():
+        return {}
+    try:
+        policy = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(policy, dict) or not isinstance(policy.get("auto_keep_top", False), bool):
+            raise ValueError("expected an object with optional boolean auto_keep_top")
+        return policy
+    except ValueError as exc:
+        raise RHError("invalid venue_policy.json: %s" % exc)
+
+
+def auto_keep_top(project):
+    return project_policy(project).get("auto_keep_top", False)
+
+
 def evaluate_venue(venue, doi=None, url=None, extra_text="", listed_in=None, journal_if=None, *, project=None):
     def result(badge, reason, label=None):
         return dict(gate="auto_accept" if badge == "tier_a" else "inbox", badge=badge,
@@ -163,15 +180,7 @@ def evaluate_venue(venue, doi=None, url=None, extra_text="", listed_in=None, jou
             project = find_project()
         except RHError:
             pass
-    policy = {}
-    path = Path(project)/"research/lit/venue_policy.json" if project else None
-    if path and path.is_file():
-        try:
-            policy = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(policy, dict):
-                raise ValueError("expected an object")
-        except ValueError as exc:
-            raise RHError("invalid venue_policy.json: %s" % exc)
+    policy = project_policy(project)
     def listed(key):
         return canonical in {str(v).casefold().removeprefix("the ") for v in policy.get(key, [])}
     if listed("blacklist"):

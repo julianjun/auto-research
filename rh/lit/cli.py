@@ -87,14 +87,16 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--no-cache", action="store_true")
     v.add_argument("--json", action="store_true")
     from . import library as L
-    add=sub.add_parser("add",help="投喂单篇文献，默认先放待选择区")
+    add=sub.add_parser("add",help="添加单篇文献，默认遵循课题准入规则")
     add.add_argument("target")
-    add.add_argument("--tier",choices=("inbox",)+L.TIERS,default="inbox")
+    add.add_argument("--tier",choices=("auto","inbox")+L.TIERS,default="auto")
     add.add_argument("--focus",choices=L.FOCUSES,default="med_data")
     add.add_argument("--code")
     add.add_argument("--note")
     tr=sub.add_parser("triage").add_subparsers(dest="op",required=True)
     tr.add_parser("list").add_argument("--json",action="store_true")
+    ta=tr.add_parser("auto",help="预览可自动保留的顶会主会与旗舰期刊论文")
+    ta.add_argument("--apply",action="store_true",help="应用课题已开启的自动保留规则")
     td=tr.add_parser("decide")
     td.add_argument("key")
     td.add_argument("--tier",required=True,choices=L.TIERS+("reject",))
@@ -131,6 +133,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 result=library.takeaways(project,args.focus)
             elif args.op=="list":
                 result=library.hub(project)["inbox"]
+            elif args.op=="auto":
+                result=library.auto_triage(project,apply=args.apply)
             else:
                 result=library.decide(project,args.key,args.tier,args.focus)
             if args.cmd=="triage" and args.op=="list" and not args.json:

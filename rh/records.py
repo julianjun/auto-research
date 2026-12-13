@@ -1,6 +1,8 @@
 """Research records (OBS / H / I / D / T): markdown + frontmatter, linked by IDs."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import sys
@@ -8,7 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .util import (RHError, as_list, file_lock, next_id, now_iso, read_doc, rel, slugify,
-                   write_doc)
+                   write_doc, write_json)
 
 ID_RE = re.compile(r"(?<![a-zA-Z0-9_])(Q\d{3,}|OBS-\d{3,}|EXP-\d{3,}|H\d{3,}|I\d{3,}|D\d{3,}|T\d{3,}|CARD:[A-Za-z0-9._-]+)(?![a-zA-Z0-9_])")
 
@@ -240,10 +242,19 @@ def load(project: Path, record_id: str) -> Tuple[Dict[str, Any], str, Path]:
 
 
 def update(project: Path, record_id: str, fields: Optional[Dict[str, Any]] = None,
-           log: Optional[str] = None, add: Optional[Dict[str, List[Any]]] = None) -> Path:
+           log: Optional[str] = None, add: Optional[Dict[str, List[Any]]] = None, *,
+           expected_task: Optional[Dict[str, Any]] = None) -> Path:
     kind = kind_of(record_id)
     with file_lock(Path(project) / ".research" / "locks" / ("%s.lock" % kind)):
         meta, body, p = load(project, record_id)
+        if kind == "task" and expected_task is not None:
+            from .collection import filed
+            if record_id in filed(project):
+                raise RHError("任务已移入回收站")
+        if expected_task is not None and any(
+            meta.get(k) != expected_task.get(k) for k in ("title","owner","status","dispatch","human_plan","write_scope","acceptance")
+        ):
+            raise RHError("任务已变化，请重新查看最新方案和反馈")
         if kind in ("why", "idea", "hyp"):
             changes = ["%s 从 %s 变为 %s" % (k, meta.get(k) or "未定", v) for k, v in (fields or {}).items()
                        if k != "history" and meta.get(k) != v]
@@ -280,18 +291,94 @@ def append_log(body: str, entry: str) -> str:
     return body.rstrip("\n") + "\n" + line + "\n"
 
 
-def list_records(project: Path, kind: str, status: Optional[str] = None) -> List[Dict[str, Any]]:
+THOUGHT_KINDS = ("why", "hyp", "idea")
+
+
+def thought_settings(project: Path) -> Dict[str, Dict[str, str]]:
+    """Personal curation is separate from scientific status, authorship and source files."""
+    path = Path(project) / ".research" / "thoughts.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        raise RHError("无法读取想法整理记录，请检查 .research/thoughts.json") from exc
+    if not isinstance(data, dict) or not all(
+            isinstance(v, dict) and re.fullmatch(r"[QHI][0-9]{3,}|N[0-9]{4,}", key)
+            and v.get("proposed_by", "unknown") in ("human", "ai", "unknown")
+            and ("deleted_at" not in v or (not key.startswith("N") and isinstance(v["deleted_at"], str)))
+            for key, v in data.items()):
+        raise RHError("想法整理记录损坏，请检查 .research/thoughts.json")
+    return data
+
+
+def curate(project: Path, ids: List[str], op: str, origin: Optional[str] = None) -> Dict[str, Any]:
+    """Validate the entire selection before replacing the project-wide settings atomically.
+
+    Notes use their own delete/restore journal. Only the proposer label is shared.
+    """
+    if not isinstance(ids, list) or not ids or not all(isinstance(i, str) for i in ids):
+        raise RHError("请勾选要整理的记录")
+    if op not in ("delete", "restore", "origin"):
+        raise RHError("未知的整理操作")
+    if op == "origin" and origin not in ("human", "ai", "unknown"):
+        raise RHError("请选择有效的提出者")
+    selected = set(ids)
+    with file_lock(Path(project) / ".research/locks/thoughts.lock"):
+        data = thought_settings(project)
+        valid = set()
+        for kind in THOUGHT_KINDS:
+            prefix = KINDS[kind]["prefix"]
+            if not any(rid.startswith(prefix) for rid in selected):
+                continue
+            valid.update(r["id"] for r in list_records(project, kind, include_deleted=True)
+                         if r.get("status") != "malformed" and re.fullmatch(prefix + r"[0-9]{3,}", r["id"]))
+        if op == "origin" and any(rid.startswith("N") for rid in selected):
+            from . import notes
+            valid.update(n["id"] for n in notes.list_notes(project) if n["type"] in ("idea", "question"))
+        if not selected.issubset(valid):
+            raise RHError("所选记录不存在或不支持这项操作，请刷新后重试")
+        stamp = now_iso()
+        for rid in sorted(selected):
+            flags = data.setdefault(rid, {})
+            if bool(flags.get("deleted_at")) != (op == "restore"):
+                raise RHError("%s 的状态已变化，请刷新后重新选择" % rid)
+            if op == "delete":
+                flags["deleted_at"] = stamp
+            elif op == "restore":
+                del flags["deleted_at"]
+            else:
+                flags["proposed_by"] = origin
+            if not flags:
+                del data[rid]
+        write_json(Path(project) / ".research/thoughts.json", data)
+    return {"ids": sorted(selected), "op": op}
+
+
+def list_records(project: Path, kind: str, status: Optional[str] = None, *,
+                 include_deleted: bool = False) -> List[Dict[str, Any]]:
     d = record_dir(project, kind)
     out = []
     if not d.is_dir():
         return out
+    from .collection import filed
+    settings = thought_settings(project) if kind in THOUGHT_KINDS else {}
+    if kind in ("obs","task","decision"):
+        settings = {k: {"deleted_at":v} for k,v in filed(project).items()}
     for p in sorted(d.glob("*.md")):
         try:
             meta, _ = read_doc(p)
         except Exception as exc:  # keep listing even if one file is malformed
             meta = {"id": p.stem.split("-")[0], "title": p.stem, "status": "malformed", "error": str(exc)}
-        if not meta.get("id"):
+        if not isinstance(meta.get("id"), str) or not meta.get("id"):
             continue
+        flags = settings.get(meta["id"], {})
+        if flags.get("deleted_at"):
+            if not include_deleted:
+                continue
+            meta["_deleted_at"] = flags["deleted_at"]
+        if flags.get("proposed_by"):
+            meta["proposed_by"] = flags["proposed_by"]
         if status and meta.get("status") != status:
             continue
         meta["_path"] = rel(p, project)
@@ -378,16 +465,257 @@ def _journal_write(project: Path, entry: Dict[str, Any]) -> None:
         os.fsync(fh.fileno())
 
 
+def review_version(task):
+    """Bind the approval button to the exact proposal, evidence, feedback and scope shown."""
+    fields = ("id", "title", "owner", "dispatch", "human_plan", "write_scope", "acceptance")
+    proposal = {k:task.get(k) for k in fields}
+    return hashlib.sha256(json.dumps(proposal, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def check_review(task, version):
+    if task.get("dispatch") and (not version or version != review_version(task)):
+        raise RHError("方案或反馈已更新，请刷新并审阅当前版本")
+
+
 def approve_task(project: Path, task_id: str, note: Optional[str] = None, by: Optional[str] = None,
-                 via: str = "cli", client: str = "") -> Dict[str, Any]:
+                 via: str = "cli", client: str = "", version: str = "") -> Dict[str, Any]:
     """Human approval of a task (callers must have established that a human is acting)."""
     meta, _, _ = load(project, task_id)
+    from .collection import filed
+    if task_id in filed(project):
+        raise RHError("任务已移入回收站")
     scope = as_list(meta.get("write_scope"))
     who = by or os.environ.get("USER", "human")
-    update(project, task_id, fields={"status": "approved", "approved_by": who, "approved_at": now_iso(),
-                                     "approved_via": via},
+    fields: Dict[str, Any] = {"status": "approved", "approved_by": who, "approved_at": now_iso(),
+                              "approved_via": via}
+    if isinstance(meta.get("dispatch"), dict):
+        disp = dict(meta["dispatch"])
+        if disp.get("mode") != "plan_first":
+            raise RHError("只读摸底不进入实验审批")
+        if via == "dashboard":
+            check_review(meta, version)
+        if (meta["status"] not in ("todo","blocked") or disp.get("stage") != "plan_ready"
+                or not disp.get("plan") or disp.get("plan") != meta.get("human_plan")):
+            raise RHError("请先等 AI 提交最新方案，再审阅批准")
+        disp["stage"] = "approved"
+        disp["approved_at"] = fields["approved_at"]
+        if note:
+            disp["approval_note"] = note
+        fields["dispatch"] = disp
+    update(project, task_id, fields=fields, expected_task=meta,
            log="人类批准（%s；write_scope=%s）" % (via, ", ".join(str(x) for x in scope)) + ("：" + note if note else ""))
     return journal_approval(project, task_id, scope, note, who, via, client)
+
+
+def create_dispatch(project: Path, prompt: str, *, title: Optional[str] = None,
+                    mode: str = "plan_first", assignee: str = "auto",
+                    budget_hint: str = "", about: Optional[List[str]] = None,
+                    by: str = "human", via: str = "dashboard") -> Dict[str, Any]:
+    """Chat and board share an idempotent intake, including concurrent double-clicks."""
+    with file_lock(Path(project)/".research/locks/dispatch.lock"):
+        for task in reversed(list_records(project, "task")):
+            disp = task.get("dispatch") or {}
+            if (task.get("status") in ("done", "cancelled") or disp.get("mode") != mode
+                    or disp.get("prompt") != (prompt or "").strip()):
+                continue
+            if ((budget_hint and disp.get("budget_hint") != budget_hint.strip())
+                    or (about and task.get("related") != about)
+                    or (assignee != "auto" and task.get("owner") != assignee)):
+                raise RHError("同一原话已有 %s，但约束不同。补充要求请记在原任务，独立探索请注明区别" % task["id"])
+            return {"task_id":task["id"], "note_id":disp.get("note_id"), "task":task,
+                    "path":str(Path(project)/task["_path"]), "reused":True}
+        return _create_dispatch(project, prompt, title=title, mode=mode, assignee=assignee,
+                                budget_hint=budget_hint, about=about, by=by, via=via)
+
+
+def _create_dispatch(project, prompt, *, title, mode, assignee, budget_hint, about, by, via):
+    from . import notes as _notes
+
+    prompt = (prompt or "").strip()
+    if not prompt:
+        raise RHError("请写下你想让 AI 探索的问题或实验想法")
+    if mode not in ("plan_first", "explore_only"):
+        raise RHError("mode must be plan_first or explore_only")
+    if assignee not in ("auto", "codex_coder", "agy_brain", "agy_coder", "codex_critic"):
+        raise RHError("未知的指派对象：%s" % assignee)
+    short_title = (title or "").strip()
+    if not short_title:
+        first_line = re.split(r"[。！？\n；;]", prompt)[0].strip()
+        short_title = first_line[:44] + ("…" if len(first_line) > 44 else "")
+    owner = "codex_coder" if assignee == "auto" else assignee
+    if mode == "explore_only" and assignee == "auto":
+        owner = "agy_brain"
+    rel_ids = [str(x).strip() for x in (about or []) if str(x).strip()]
+    stamp = now_iso()
+    dispatch_meta: Dict[str, Any] = {
+        "is_dispatch": True,
+        "via": via,
+        "stage": "awaiting_plan",
+        "mode": mode,
+        "assignee_pref": assignee,
+        "prompt": prompt,
+        "budget_hint": (budget_hint or "").strip(),
+        "created": stamp,
+        "plan": None,
+        "feedback": [],
+    }
+    plan_first = mode == "plan_first"
+    mode_desc = "先查证并提交方案，研究员批准后执行" if plan_first else "只读摸底，汇报证据，不改代码、不跑实验"
+    instructions = (
+        "1. 读 research-copilot 的 references/dispatch.md。复用已有回答，只问会改变结论或范围的关键问题，记录人类回答和 AI 假设。\n"
+        "2. 只读核查数据和基线，实查知识库、相关论文原文和公开实现，记录证据、反例与技术取舍。\n"
+        "3. 用 `rh task plan <本任务ID> --evidence <取证JSON> --summary … --design … --guardrail … --cost …` 提交人话方案。\n"
+        "4. 等人类批准后按 `rh exp` 登记执行，复盘时直接回答原问题。"
+        if plan_first else "核对上下文和外部依据后直接答复，记录来源和局限，不转成实验。"
+    )
+    body = (
+        f"## 人类派活原话\n{prompt}\n\n"
+        f"## 推进方式\n- 模式：{mode_desc}\n"
+        + (f"- 预算/约束提醒：{budget_hint.strip()}\n" if budget_hint and budget_hint.strip() else "")
+        + (f"- 关联记录：{', '.join(rel_ids)}\n" if rel_ids else "")
+        + "\n## 给 AI 的接单要求\n" + instructions + "\n\n## 日志\n"
+    )
+    tid, path = create(project, "task", short_title, fields={
+        "status": "todo",
+        "owner": owner,
+        "proposed_by": "human",
+        "write_scope": [],
+        "acceptance": ["审阅方案并获批后完成验证，回答原问题并说明证据边界" if plan_first else "只读答复，附依据和不确定性"],
+        "related": rel_ids,
+        "dispatch": dispatch_meta,
+    }, body=body)
+    origin = "聊天" if via == "chat" else "看板"
+    note_txt = "【%s派活 %s】%s（%s）" % (origin, tid, prompt, mode_desc)
+    if budget_hint and budget_hint.strip():
+        note_txt += " 预算提示 " + budget_hint.strip()
+    if len(note_txt) > _notes.MAX_TEXT:
+        note_txt = note_txt[:500] + "… 原话全文见 " + tid
+    n = _notes.add(project, note_txt, "todo", [tid] + rel_ids, via=via, by=by)
+    dispatch_meta["note_id"] = n["id"]
+    update(project, tid, fields={"dispatch": dispatch_meta})
+    meta, _, _ = load(project, tid)
+    return {"task_id": tid, "note_id": n["id"], "path": str(path), "task": meta}
+
+
+def submit_task_plan(project: Path, task_id: str, *, summary: str, design: str = "",
+                     guardrails: Optional[List[str]] = None, cost: str = "",
+                     write_scope: Optional[List[str]] = None,
+                     acceptance: Optional[List[str]] = None,
+                     by: Optional[str] = None, evidence: Optional[str] = None) -> Dict[str, Any]:
+    """Attach a human-friendly execution plan to a task so the human can approve it on the dashboard."""
+    summary = (summary or "").strip()
+    if len(summary) < 6:
+        raise RHError("--summary 必填：用一两句大白话说清准备怎么做")
+    meta, _, _ = load(project, task_id)
+    from .planning import check_plan
+    rationale, evidence_log, review = check_plan(project, meta, evidence, design, guardrails or [], cost)
+    design = design.strip() + rationale
+    who = by or os.environ.get("RH_AGENT", "ai")
+    stamp = now_iso()
+    clean_guards = [str(g).strip() for g in (guardrails or []) if str(g).strip()]
+    plan = {
+        "summary": summary,
+        "design": (design or "").strip(),
+        "guardrails": clean_guards,
+        "cost": (cost or "").strip(),
+        "by": who,
+        "at": stamp,
+    }
+    if evidence_log:
+        plan["evidence_id"] = hashlib.sha256(evidence_log.encode()).hexdigest()
+        plan["review"] = review
+    fields: Dict[str, Any] = {"human_plan": plan}
+    if write_scope is not None:
+        fields["write_scope"] = [str(x).strip() for x in write_scope if str(x).strip()]
+    if acceptance is not None and acceptance:
+        fields["acceptance"] = [str(x).strip() for x in acceptance if str(x).strip()]
+    if isinstance(meta.get("dispatch"), dict):
+        disp = dict(meta["dispatch"])
+        if meta.get("status") not in ("todo", "blocked") or disp.get("stage") not in (
+            "awaiting_plan", "changes_requested", "plan_ready"
+        ):
+            raise RHError("不能直接改写已批准或已结束的派活方案。人类提出修改时先登记反馈")
+        disp["plan"] = plan
+        disp["stage"] = "plan_ready"
+        fields["dispatch"] = disp
+    log_parts = ["提交人话方案：%s" % summary]
+    if design:
+        log_parts.append("设计：%s" % design.strip())
+    if clean_guards:
+        log_parts.append("关键防误解设定：%s" % "；".join(clean_guards))
+    if cost:
+        log_parts.append("预计成本：%s" % cost.strip())
+    update(project, task_id, fields=fields, log=" ｜ ".join(log_parts) + evidence_log,
+           expected_task=meta)
+    updated_meta, _, _ = load(project, task_id)
+    return updated_meta
+
+
+def feedback_task(project: Path, task_id: str, feedback_text: str, *,
+                  by: str = "human", via: str = "dashboard") -> Dict[str, Any]:
+    """Record human revision requests on a task/dispatch plan from the dashboard."""
+    from . import notes as _notes
+
+    feedback_text = (feedback_text or "").strip()
+    if not feedback_text:
+        raise RHError("请填写你的补充或修改意见")
+    meta, _, _ = load(project, task_id)
+    if meta["status"] in ("done", "cancelled"):
+        raise RHError("这项任务已经结束")
+    stamp = now_iso()
+    disp = dict(meta.get("dispatch") or {
+        "is_dispatch": True,
+        "mode": "plan_first",
+        "assignee_pref": meta.get("owner") or "auto",
+        "prompt": meta.get("title") or "",
+        "created": meta.get("created") or stamp,
+        "plan": meta.get("human_plan"),
+        "feedback": [],
+    })
+    fb_list = list(disp.get("feedback") or [])
+    fb_list.append({"text": feedback_text, "by": by, "via": via, "at": stamp})
+    disp["feedback"] = fb_list
+    disp["stage"] = "changes_requested"
+    fields: Dict[str, Any] = {"dispatch": disp}
+    for k in ("approved_by", "approved_at", "approved_via"):
+        if k in meta:
+            fields[k] = None
+    disp.pop("approved_at", None)
+    disp.pop("approval_note", None)
+    if meta.get("status") in ("approved", "in_progress", "review"):
+        fields["status"] = "todo"
+    update(project, task_id, fields=fields, expected_task=meta,
+           log="人类补充/修改意见（%s）：%s" % (via, feedback_text))
+    _notes.add(project, "【方案修改意见 %s】%s" % (task_id, feedback_text), "todo", [task_id], via=via, by=by)
+    updated_meta, _, _ = load(project, task_id)
+    return updated_meta
+
+
+def complete_task(project: Path, task_id: str, note: Optional[str] = None, *,
+                  by: str = "human", via: str = "dashboard") -> Dict[str, Any]:
+    """Allow human to accept & archive a finished/review task directly on the dashboard."""
+    from . import notes as _notes
+
+    meta, _, _ = load(project, task_id)
+    if meta.get("status") == "done":
+        return meta
+    fields: Dict[str, Any] = {"status": "done"}
+    note_id = None
+    if isinstance(meta.get("dispatch"), dict):
+        disp = dict(meta["dispatch"])
+        disp["stage"] = "done"
+        disp["completed_at"] = now_iso()
+        note_id = disp.get("note_id")
+        fields["dispatch"] = disp
+    update(project, task_id, fields=fields, expected_task=meta,
+           log="人类验收归档（%s）%s" % (via, ("：" + note.strip()) if note and note.strip() else ""))
+    # Close only the generated dispatch reminders. Preserve human notes and the original wording.
+    if meta.get("dispatch"):
+        for n in _notes.list_notes(project, ntype="todo", about=task_id, status="open"):
+            if n["id"] == note_id or n["text"].startswith("【方案修改意见 %s】" % task_id):
+                _notes.change(project, n["id"], "done", via=via, by=by)
+    updated_meta, _, _ = load(project, task_id)
+    return updated_meta
 
 
 def resolve_decision(project: Path, decision_id: str, option: str, note: Optional[str] = None,
@@ -426,3 +754,23 @@ def approved_scope(project: Path, task_id: str) -> Optional[List[str]]:
         if e.get("task") == task_id:
             found = list(e.get("write_scope") or [])
     return found
+
+
+def check_dispatch_approval(project: Path, task_id: Optional[str]) -> None:
+    """Check again at launch, since feedback may arrive after registration."""
+    if not task_id:
+        return
+    if kind_of(task_id) != "task":
+        raise RHError("--task 需要任务编号")
+    from .collection import filed
+    if task_id in filed(project):
+        raise RHError("任务已移入回收站")
+    task, _, _ = load(project, task_id)
+    disp = task.get("dispatch")
+    if not disp:
+        return
+    scope = approved_scope(project, task_id)
+    if (disp.get("mode") != "plan_first" or disp.get("stage") != "approved" or not disp.get("plan")
+            or task.get("status") not in ("approved", "in_progress") or not task.get("approved_by")
+            or scope is None or any(str(path) not in scope for path in as_list(task.get("write_scope")))):
+        raise RHError("%s 的当前派活方案和范围尚未获人类批准，不能登记或启动实验" % task_id)

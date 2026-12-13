@@ -1,7 +1,7 @@
 """Human research notebook: append-only, crash-safe, readable by agents.
 
 Storage is one JSONL event log, ``research/notes/journal.jsonl``. Each line is an event
-(add / edit / done / reopen / delete / pin / unpin). Nothing is ever rewritten in place: an edit
+(add / edit / done / reopen / delete / restore / pin / unpin). Nothing is ever rewritten in place: an edit
 or a delete is a new event, so a crash can at worst lose the line being written, and a truncated
 last line is skipped on read. Every append is flushed and fsync'ed under a lock.
 
@@ -13,6 +13,8 @@ Direction changes live in the same log (type ``direction``) and are mirrored to
 """
 from __future__ import annotations
 
+from .collection import active_links, filed
+
 import argparse
 import json
 import os
@@ -20,6 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from .records import thought_settings
 from .util import RHError, atomic_write, file_lock, find_project, now_iso, read_doc, write_doc
 
 TYPES: Dict[str, str] = {
@@ -32,7 +35,7 @@ TYPES: Dict[str, str] = {
 }
 TYPE_ALIASES = {"想法": "idea", "收获": "insight", "learned": "insight", "下一步": "todo", "next": "todo",
                 "疑问": "question", "笔记": "note", "方向": "direction"}
-OPS = ("add", "edit", "done", "reopen", "delete", "pin", "unpin")
+OPS = ("add", "edit", "done", "reopen", "delete", "restore", "pin", "unpin")
 MAX_TEXT = 20000
 
 
@@ -132,6 +135,10 @@ def fold(events: Iterable[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
             n["status"] = "open"
         elif op == "delete":
             n["deleted"] = True
+            n["deleted_at"] = ev.get("at")
+        elif op == "restore":
+            n["deleted"] = False
+            n.pop("deleted_at", None)
         elif op == "pin":
             n["pinned"] = True
         elif op == "unpin":
@@ -141,13 +148,20 @@ def fold(events: Iterable[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
 
 def list_notes(project: Path, include_deleted: bool = False, ntype: Optional[str] = None,
                about: Optional[str] = None, status: Optional[str] = None) -> List[Dict[str, Any]]:
-    rows = [n for n in fold(read_events(project)).values() if include_deleted or not n["deleted"]]
+    hidden = filed(project)
+    rows = [n for n in fold(read_events(project)).values() if (include_deleted or not n["deleted"])
+            and active_links(project, n, hidden)]
     if ntype:
         rows = [n for n in rows if n["type"] == norm_type(ntype)]
     if about:
         rows = [n for n in rows if about in n["about"]]
     if status:
         rows = [n for n in rows if n["status"] == status]
+    settings = thought_settings(project)
+    for n in rows:
+        if n["type"] in ("idea", "question"):
+            default = "human" if n["via"] == "dashboard" and n["by"] == "human" else "unknown"
+            n["proposed_by"] = settings.get(n["id"], {}).get("proposed_by", default)
     pinned = [n for n in rows if n["pinned"]]
     rest = sorted([n for n in rows if not n["pinned"]], key=lambda n: str(n.get("created") or ""), reverse=True)
     return pinned + rest
@@ -179,7 +193,8 @@ def add(project: Path, text: str, ntype: str = "note", about: Optional[List[str]
 
 
 def change(project: Path, nid: str, op: str, text: Optional[str] = None, ntype: Optional[str] = None,
-           about: Optional[List[str]] = None, via: str = "cli", by: Optional[str] = None) -> Dict[str, Any]:
+           about: Optional[List[str]] = None, via: str = "cli", by: Optional[str] = None, *,
+           direction_confirmed: bool = False) -> Dict[str, Any]:
     if op not in OPS or op == "add":
         raise RHError("bad op %r" % op)
     with _lock(project):
@@ -187,6 +202,11 @@ def change(project: Path, nid: str, op: str, text: Optional[str] = None, ntype: 
         state = fold(evs)
         if nid not in state:
             raise RHError("note %s not found" % nid)
+        if op in ("delete", "restore") and state[nid]["deleted"] != (op == "restore"):
+            raise RHError("%s 的状态已变化，请刷新后重新选择" % nid)
+        if (op in ("delete","restore") and via=="dashboard" and state[nid]["type"]=="direction"
+                and not direction_confirmed):
+            raise RHError("调整方向历史前请先确认对课题方向的影响")
         ev: Dict[str, Any] = {"op": op, "id": nid, "by": by or _who(), "via": via, "at": now_iso()}
         if text is not None:
             if len(text) > MAX_TEXT:
@@ -210,7 +230,8 @@ def change(project: Path, nid: str, op: str, text: Optional[str] = None, ntype: 
 # ─── rendering for agents ──────────────────────────────────────────────────
 
 def _render(project: Path, evs: List[Dict[str, Any]]) -> None:
-    state = [n for n in fold(evs).values() if not n["deleted"]]
+    hidden = filed(project)
+    state = [n for n in fold(evs).values() if not n["deleted"] and active_links(project, n, hidden)]
     L = ["# 人类笔记（自动生成，勿手改；源文件 research/notes/journal.jsonl）", "",
          "> 给 Agent：这里是人类的判断、直觉和待办。开始任何工作前先读；与之冲突时停下来问人类。", ""]
     pinned = [n for n in state if n["pinned"]]
@@ -272,12 +293,12 @@ def _sync_direction(project: Path) -> None:
         L += ["", "_记录者：%s · %s_" % (n.get("by"), n["id"]), ""]
     atomic_write(Path(project) / "research" / "DIRECTION.md", "\n".join(L).rstrip() + "\n")
     pm = Path(project) / "research" / "project.md"
-    if pm.is_file() and rows:
+    if pm.is_file():
         try:
             meta, body = read_doc(pm)
         except Exception:
             return
-        cur = rows[-1]["text"].splitlines()[0].strip()
+        cur = rows[-1]["text"].splitlines()[0].strip() if rows else ""
         if meta.get("current_direction") != cur:
             meta["current_direction"] = cur
             write_doc(pm, meta, body)

@@ -121,6 +121,7 @@ def parse_openalex(data: Any) -> List[Dict[str, Any]]:
         out.append(_paper(title=r.get("title") or r.get("display_name"),
                           authors=[((a.get("author") or {}).get("display_name")) for a in r.get("authorships") or []],
                           year=r.get("publication_year"), venue=venue, doi=r.get("doi") or ids.get("doi"),
+                          publication_type=r.get("type"),
                           arxiv_id=arx, url=loc.get("landing_page_url") or r.get("id"),
                           abstract=_openalex_abstract(r.get("abstract_inverted_index")),
                           citations=r.get("cited_by_count"), listed_in=src.get("listed_in") or [],
@@ -207,7 +208,7 @@ def parse_crossref(data: Any) -> List[Dict[str, Any]]:
         venue = container[-1] if container else (it.get("event") or {}).get("name")
         abstract = re.sub(r"<[^>]+>"," ",it.get("abstract") or "").strip() or None
         out.append(_paper(title=(it.get("title") or [""])[0], authors=[a.strip() for a in authors],
-                          year=parts[0] if parts else None, venue=venue, abstract=abstract,
+                          year=parts[0] if parts else None, venue=venue, abstract=abstract, publication_type=it.get("type"),
                           doi=it.get("DOI"), url=it.get("URL"), citations=it.get("is-referenced-by-count"),
                           sources=["crossref"]))
     return out

@@ -1,4 +1,4 @@
-"""Research dashboard: stdlib http.server + one static HTML file.
+"""Research dashboard: stdlib http.server + offline HTML, CSS and JavaScript.
 
 Reads experiments/, research/ and .research/handoffs/ (status is computed with refresh=False).
 It is also the *human channel*: notes, direction changes, GPT-web replies, reading states, task
@@ -16,7 +16,9 @@ Write safety (guards against mistakes and other web pages, not against a determi
 from __future__ import annotations
 
 import argparse
+import csv
 import hmac
+import io
 import json
 import mimetypes
 import secrets
@@ -30,8 +32,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
-from .. import inquiry
-from ..lit import library, intake
+from .. import inquiry, collection
+from ..lit import library, intake, venues
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -88,7 +90,7 @@ class Views:
         return out
 
     # -- endpoints ---------------------------------------------------------
-    def summary(self) -> Dict[str, Any]:
+    def summary(self, *, requested_advice=False) -> Dict[str, Any]:
         st = status.compute(self.project, refresh=False)
         exps = self._exps()
         handoffs = self.handoffs(limit=200)
@@ -114,14 +116,21 @@ class Views:
                 attention.append({"kind": "ingest", "level": "warning", "id": w["id"], "title": w.get("title"),
                                   "action": "对 Agent 说：把 %s 入库（或 rh web ingest %s）" % (w["id"], w["id"])})
         for t in st["tasks"]:
-            if t.get("status") == "todo" and t.get("owner", "").startswith(("codex", "agy")) and t.get("write_scope"):
+            disp = t.get("dispatch") if isinstance(t.get("dispatch"), dict) else None
+            hplan = t.get("human_plan") or (disp.get("plan") if disp else None)
+            if t.get("status") in ("todo", "blocked") and (
+                (not disp and t.get("owner", "").startswith(("codex", "agy")) and t.get("write_scope"))
+                or (disp and disp.get("stage") == "plan_ready" and hplan)
+            ):
                 attention.append({"kind": "approval", "level": "warning", "id": t["id"], "title": t.get("title"),
                                   "owner": t.get("owner"), "write_scope": as_list(t.get("write_scope")),
                                   "acceptance": as_list(t.get("acceptance")),
-                                  "action": "在下方点「批准」，或终端 rh task approve %s" % t["id"]})
+                                  "human_plan": hplan, "dispatch": disp, "review_version": records.review_version(t),
+                                  "action": "审阅方案和依据后点「批准方案」"})
             if t.get("status") == "review":
                 attention.append({"kind": "review", "level": "warning", "id": t["id"], "title": t.get("title"),
-                                  "action": "检查改动后 rh task set %s --status done" % t["id"]})
+                                  "owner": t.get("owner"), "human_plan": hplan,
+                                  "action": "确认结果无误后点「验收归档」"})
         for h in handoffs:
             if h.get("scope_violations"):
                 attention.append({"kind": "violation", "level": "critical", "id": h["id"],
@@ -143,24 +152,79 @@ class Views:
         pm = self._project_meta()
         recent = [e for e in timeline.events(self.project, 120) if e["kind"] in
                   ("exp", "why", "decision", "obs", "hyp", "idea", "direction", "note")][:5]
-        return {"recent": recent, "n_inbox": len(inbox),
+        all_notes = notes.list_notes(self.project)
+        note_by_ref: Dict[str, List[Dict[str, Any]]] = {}
+        for n in all_notes:
+            for ref in (n.get("about") or []):
+                note_by_ref.setdefault(ref, []).append(n)
+        research_exps = []
+        infra_count = 0
+        for e in reversed(exps):
+            hv = ledger.human_view(self.project, e)
+            if hv["category"] == "infra":
+                infra_count += 1
+                continue
+            if hv["off_home"] or hv["display"].get("priority") == "support":
+                continue
+            if not (hv["takeaway"] or hv["display"].get("rows") or hv["figures"]):
+                continue
+            concl = e.get("conclusion") if isinstance(e.get("conclusion"), dict) else {}
+            research_exps.append({
+                "id": e["id"], "dir": e.get("_dir"), "title": e.get("title"), "kind": e.get("kind"), "status": e.get("status"),
+                "pid_state": e.get("pid_state"), "verdict": concl.get("verdict"),
+                "created": e.get("created"), "ended": e.get("ended"),
+                "human": hv, "n_notes": len(note_by_ref.get(e["id"], [])),
+            })
+        active_tasks = []
+        for t in st["tasks"]:
+            if t.get("status") in ("approved", "in_progress"):
+                disp = t.get("dispatch") if isinstance(t.get("dispatch"), dict) else {}
+                plan = t.get("human_plan") or disp.get("plan") or {}
+                active_tasks.append({
+                    "id": t["id"], "title": t.get("title"), "status": t.get("status"),
+                    "owner": t.get("owner"), "summary": plan.get("summary") or disp.get("prompt") or "",
+                })
+        open_dispatches = [
+            t for t in (st.get("dispatches") or [])
+            if t.get("status") not in ("done", "cancelled")
+        ]
+        # Anchor the overview on the latest intentionally selected comparison.
+        featured = next((e for e in research_exps if e["human"]["display"].get("priority")=="main"),None)
+        if not featured:
+            featured = next((e for e in research_exps if e["human"]["display"].get("rows")), None)
+        if not featured and research_exps:
+            featured = research_exps[0]
+        others = [e for e in research_exps if e != featured]
+        return {"featured":featured, "recent": recent, "recent_exps": others[:4], "active_tasks": active_tasks,
+                "n_open_dispatches": len(open_dispatches),
+                "n_inbox": len(inbox),
                 "n_papers": sum(len(v) for v in hub["library"].values()),
-                "advice": inquiry.suggest(self.project, st), "questions": st["questions"],
+                "advice": inquiry.suggest(self.project, st) if requested_advice else [], "questions": st["questions"],
                 "version": __version__, "project": str(self.project), "title": st["title"],
                 "meta": {k: pm.get(k) for k in ("task", "domain", "target_venues", "research_questions", "metrics", "datasets",
                                                 "stage_mode", "current_direction", "rough_idea", "interests",
                                                 "advisor_requirements", "graduation_requirements", "compute", "deadline")},
                 "direction": st.get("direction"), "stage_mode": st.get("stage_mode"), "notes": st.get("notes"),
-                "stages": st["stages"], "next": st["next"], "attention": attention, "baselines": st["baselines"],
-                "counts": dict(st["counts"], **{"exp_" + k: v for k, v in by_status.items()}),
+                "stages": st["stages"], "attention": attention, "baselines": st["baselines"],
+                "counts": dict(st["counts"], **{"exp_" + k: v for k, v in by_status.items()},
+                               exp_research=len(exps)-infra_count, exp_infra=infra_count),
                 "running": [{"id": e["id"], "title": e.get("title"), "started": e.get("started"),
                              "pid_state": e.get("pid_state")} for e in exps if e.get("status") == "running"]}
 
     def experiments(self) -> Dict[str, Any]:
         exps = self._exps()
         overrides = {str(k): str(v) for k, v in (self._project_meta().get("metric_directions") or {}).items()}
+        all_notes = notes.list_notes(self.project)
+        note_by_exp: Dict[str, List[Dict[str, Any]]] = {}
+        for n in all_notes:
+            if n["type"] == "direction":
+                continue
+            for ref in (n.get("about") or []):
+                if str(ref).startswith("EXP-"):
+                    note_by_exp.setdefault(str(ref), []).append(n)
         metrics, slices = [], []
         rows = []
+        cat_counts = {"research": 0, "infra": 0}
         for e in exps:
             m = e.get("metrics") or {}
             for k in (m.get("overall") or {}):
@@ -173,13 +237,48 @@ class Views:
                 if s not in slices:
                     slices.append(s)
             concl = e.get("conclusion") if isinstance(e.get("conclusion"), dict) else {}
+            hv = ledger.human_view(self.project, e)
+            cat_counts[hv["category"]] = cat_counts.get(hv["category"], 0) + 1
             row = {k: e.get(k) for k in ("id", "title", "kind", "status", "hypothesis", "baseline", "compare_to",
                                          "created", "started", "ended", "owner", "tags", "pid_state", "purpose",
-                                         "legacy_path", "dataset", "params")}
-            row.update({"metrics": m, "verdict": concl.get("verdict"), "conclusion_text": concl.get("text")})
+                                         "legacy_path", "dataset", "params", "task", "question_ref")}
+            row.update({
+                "metrics": m,
+                "verdict": concl.get("verdict"),
+                "conclusion_text": concl.get("text"),
+                "observed": concl.get("observed"),
+                "attribution": concl.get("attribution"),
+                "dir": e.get("_dir"),
+                "human": hv,
+                "human_notes": note_by_exp.get(e["id"], []),
+            })
             rows.append(row)
-        return {"metrics": metrics, "slices": slices,
+        return {"metrics": metrics, "slices": slices, "category_counts": cat_counts,
                 "directions": {k: metric_direction(k, overrides) for k in metrics}, "rows": rows}
+
+    def _parse_table_preview(self, relpath: str, max_rows: int = 30) -> Optional[Dict[str, Any]]:
+        target = (self.project / relpath).resolve()
+        try:
+            target.relative_to((self.project / "experiments").resolve())
+        except ValueError:
+            return None
+        if not target.is_file() or target.stat().st_size > 512 * 1024:
+            return None
+        ext = target.suffix.lower()
+        if ext not in (".csv", ".tsv"):
+            return None
+        delim = "\t" if ext == ".tsv" else ","
+        try:
+            txt = target.read_text(encoding="utf-8", errors="replace")
+            reader = list(csv.reader(io.StringIO(txt), delimiter=delim))
+        except Exception:
+            return None
+        if not reader:
+            return None
+        headers = [str(c) for c in reader[0][:16]]
+        body = [[str(c) for c in r[:16]] for r in reader[1:max_rows + 1] if any(str(x).strip() for x in r)]
+        return {"path": relpath, "name": target.name, "headers": headers, "rows": body,
+                "truncated": len(reader) - 1 > max_rows}
 
     def experiment(self, exp_id: str) -> Dict[str, Any]:
         meta = ledger.load_meta(self.project, exp_id)
@@ -190,7 +289,15 @@ class Views:
                 files.append({"path": str(p.relative_to(self.project)), "size": p.stat().st_size})
         summary = (d / "summary.md").read_text(encoding="utf-8", errors="replace") if (d / "summary.md").is_file() else ""
         meta["pid_state"] = _pid_state(meta, self.project)
-        return {"meta": meta, "log_tail": _tail(d / "run.log"), "summary_md": summary, "files": files}
+        hv = ledger.human_view(self.project, meta)
+        table_previews = []
+        for tp in hv.get("tables") or []:
+            rel_tp = tp if tp.startswith(("experiments/", "research/")) else (meta["_dir"] + "/" + tp)
+            parsed = self._parse_table_preview(rel_tp)
+            if parsed:
+                table_previews.append(parsed)
+        return {"meta": meta, "human": hv, "table_previews": table_previews,
+                "log_tail": _tail(d / "run.log"), "summary_md": summary, "files": files}
 
     def research(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
@@ -217,11 +324,35 @@ class Views:
     def trail(self, rid: str) -> Dict[str, Any]:
         return status.trail(self.project, rid)
 
+    def thoughts(self) -> List[Dict[str, Any]]:
+        """Small, opt-in list for the organizer, including items in the recycle bin."""
+        rows = []
+        for kind in records.THOUGHT_KINDS:
+            for row in records.list_records(self.project, kind, include_deleted=True):
+                if row.get("status") == "malformed":
+                    continue
+                rows.append(dict(id=row["id"], kind=kind, title=row.get("title"), status=row.get("status"),
+                                 created=row.get("created"), author=row.get("author"),
+                                 proposed_by=row.get("proposed_by", "unknown"), deleted_at=row.get("_deleted_at")))
+        for note in notes.list_notes(self.project, include_deleted=True):
+            if not note["deleted"] and note["type"] not in ("idea", "question"):
+                continue
+            rows.append(dict(id=note["id"], kind="note", note_type=note["type"], title=note["text"],
+                             created=note["created"], author=note["by"],
+                             proposed_by=note.get("proposed_by", "unknown"),
+                             deleted_at=note.get("deleted_at") or (note["updated"] if note["deleted"] else None)))
+        return sorted(rows, key=lambda row: str(row.get("deleted_at") or row.get("created") or ""), reverse=True)
+
     def handoffs(self, limit: int = 100) -> List[Dict[str, Any]]:
         d = self.project / ".research" / "handoffs"
         out = []
+        hidden = collection.filed(self.project)
         if d.is_dir():
-            for h in sorted(d.iterdir(), reverse=True)[:limit]:
+            for h in sorted(d.iterdir(), reverse=True):
+                if len(out) >= limit:
+                    break
+                if h.name in hidden:
+                    continue
                 meta = read_json(h / "meta.json", {}) or {}
                 out.append({k: meta.get(k) for k in ("tier", "persona", "model", "effort", "access", "purpose", "task",
                                                      "caller", "status", "started", "duration_sec", "error",
@@ -236,11 +367,59 @@ class Views:
     def timeline(self, limit: int = 300) -> List[Dict[str, Any]]:
         return timeline.events(self.project, limit=limit)
 
+    def milestones(self, limit: int = 150, include_infra: bool = False) -> Dict[str, Any]:
+        return timeline.milestones(self.project, limit=limit, include_infra=include_infra)
+
+    def dispatches(self) -> Dict[str, Any]:
+        all_tasks = records.list_records(self.project, "task")
+        exps = self._exps()
+        exp_by_task: Dict[str, List[Dict[str, Any]]] = {}
+        for e in exps:
+            hv = ledger.human_view(self.project, e)
+            concl = e.get("conclusion") if isinstance(e.get("conclusion"), dict) else {}
+            brief = {
+                "id": e["id"], "title": hv["display"].get("title") or e.get("title"), "status": e.get("status"),
+                "verdict": concl.get("verdict"), "takeaway": hv["takeaway"],
+                "headlines": hv["headline_values"],
+            }
+            if e.get("task"):
+                exp_by_task.setdefault(str(e["task"]), []).append(brief)
+        dispatched = []
+        ai_tasks = []
+        for t in reversed(all_tasks):
+            disp = t.get("dispatch") if isinstance(t.get("dispatch"), dict) else None
+            plan = t.get("human_plan") or (disp.get("plan") if disp else None)
+            item = {
+                "id": t["id"],
+                "title": t.get("title"),
+                "status": t.get("status"),
+                "owner": t.get("owner"),
+                "proposed_by": t.get("proposed_by") or ("human" if disp else "ai"),
+                "write_scope": as_list(t.get("write_scope")),
+                "acceptance": as_list(t.get("acceptance")),
+                "related": as_list(t.get("related")),
+                "created": t.get("created"),
+                "updated": t.get("updated"),
+                "approved_by": t.get("approved_by"),
+                "approved_at": t.get("approved_at"),
+                "dispatch": disp,
+                "human_plan": plan,
+                "review_version": records.review_version(t),
+                "experiments": exp_by_task.get(t["id"], []),
+                "_path": t.get("_path"),
+            }
+            if disp and disp.get("is_dispatch"):
+                dispatched.append(item)
+            else:
+                ai_tasks.append(item)
+        return {"dispatches": dispatched, "tasks": ai_tasks}
+
     def story(self, exp_id: str) -> Dict[str, Any]:
         return timeline.exp_story(self.project, exp_id)
 
     def web(self) -> Dict[str, Any]:
-        return {**library.hub(self.project), "modes": {k: v["label"] for k, v in webresearch.MODES.items()},
+        return {**library.hub(self.project), "auto_keep_top": venues.auto_keep_top(self.project),
+                "modes": {k: v["label"] for k, v in webresearch.MODES.items()},
                 "packets": webresearch.list_packets(self.project), "reading": webresearch.reading_list(self.project)}
 
     def web_packet(self, pid: str) -> Dict[str, Any]:
@@ -300,8 +479,17 @@ class Writes:
     def dispatch(self, path: str, body: Dict[str, Any], client: str) -> Dict[str, Any]:
         p = self.project
         parts = [x for x in path.split("/") if x]  # api, ...
+        if path == "/api/collection/experiments":
+            return collection.change_experiments(p, body.get("ids"), body.get("op"),
+                      confirm=body.get("confirm"),source=body.get("source"))
+        if path == "/api/collection/records":
+            return collection.file_items(p, body.get("ids"), body.get("op"))
+        if path == "/api/collection/summary":
+            return collection.edit_summary(p, body.get("id"), body.get("fields"))
+        if path == "/api/thoughts":
+            return records.curate(p, body.get("ids"), body.get("op"), body.get("origin"))
         if path == "/api/lit/add":
-            return intake.add(p,str(body.get("target") or ""),body.get("tier","inbox"),
+            return intake.add(p,str(body.get("target") or ""),body.get("tier","auto"),
                               body.get("focus","med_data"),body.get("code"),body.get("note"),via="dashboard")
         if path == "/api/lit/triage":
             return library.decide(p,body.get("key"),body.get("tier"),body.get("focus","med_data"),
@@ -313,16 +501,32 @@ class Writes:
         if parts[:2] == ["api", "notes"] and len(parts) == 3:
             op = str(body.get("op") or "")
             about = [str(x) for x in as_list(body.get("about"))] if "about" in body else None
-            return notes.change(p, parts[2], op, body.get("text"), body.get("type"), about, via="dashboard", by="human")
+            return notes.change(p, parts[2], op, body.get("text"), body.get("type"), about, via="dashboard", by="human",
+                                direction_confirmed=body.get("direction_confirmed") is True)
         if parts == ["api", "direction"]:
             about = [str(x) for x in as_list(body.get("about"))]
             return notes.add(p, str(body.get("text") or ""), "direction", about, str(body.get("why") or ""),
                              via="dashboard", by="human")
+        if path == "/api/dispatch":
+            return records.create_dispatch(
+                p, str(body.get("prompt") or ""),
+                title=body.get("title"),
+                mode=str(body.get("mode") or "plan_first"),
+                assignee=str(body.get("assignee") or "auto"),
+                budget_hint=str(body.get("budget_hint") or ""),
+                about=[str(x) for x in as_list(body.get("about"))],
+                by="human", via="dashboard",
+            )
         if len(parts) == 4 and parts[1] == "tasks" and parts[3] == "approve":
             meta, _, _ = records.load(p, parts[2])
             if meta.get("status") not in ("todo", "blocked"):
                 raise RHError("%s 当前状态是 %s，不需要批准" % (parts[2], meta.get("status")))
-            return records.approve_task(p, parts[2], body.get("note"), by="human", via="dashboard", client=client)
+            return records.approve_task(p, parts[2], body.get("note"), by="human", via="dashboard",
+                                        client=client, version=body.get("review_version"))
+        if len(parts) == 4 and parts[1] == "tasks" and parts[3] == "feedback":
+            return records.feedback_task(p, parts[2], str(body.get("text") or ""), by="human", via="dashboard")
+        if len(parts) == 4 and parts[1] == "tasks" and parts[3] == "complete":
+            return records.complete_task(p, parts[2], body.get("note"), by="human", via="dashboard")
         if len(parts) == 4 and parts[1] == "decisions" and parts[3] == "resolve":
             return records.resolve_decision(p, parts[2], str(body.get("option") or ""), body.get("note"),
                                             by="human", via="dashboard", client=client)
@@ -346,13 +550,15 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
             if os.environ.get("RH_DASH_VERBOSE"):
                 sys.stderr.write("[dash] " + fmt % args + "\n")
 
-        def _send(self, code: int, body: bytes, ctype: str) -> None:
+        def _send(self, code: int, body: bytes, ctype: str, sandbox=False) -> None:
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'")
+            self.send_header("Content-Security-Policy",
+                             "sandbox allow-scripts; default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+                             if sandbox else "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'")
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(body)
@@ -372,6 +578,23 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     page = (STATIC / "index.html").read_text(encoding="utf-8")
                     page = page.replace('content="__RH_TOKEN__"', 'content="%s"' % (token if writes else ""), 1)
                     self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+                elif path in ("/reader.css", "/reader.js"):
+                    self._send(200, (STATIC / path[1:]).read_bytes(),
+                               "text/css; charset=utf-8" if path.endswith(".css") else "text/javascript; charset=utf-8")
+                elif path == "/api/collection/bin":
+                    self._json(collection.recycled_experiments(views.project))
+                elif path == "/api/collection/records":
+                    self._json(collection.catalog(views.project))
+                elif path.startswith("/reports/"):
+                    # Only registered aggregate reports, in a unique origin with network disabled.
+                    if not re.fullmatch(r"/reports/EXP-[0-9]{3,}", path):
+                        raise PermissionError("报告编号不正确")
+                    m = ledger.load_meta(views.project, path.split("/")[-1])
+                    report = ledger.human_view(views.project, m)["display"].get("report")
+                    if not report or (views.project / report).resolve() != views.project / report:
+                        raise PermissionError("未登记此报告")
+                    data, _ = views.file(report)
+                    self._send(200, data, "text/html; charset=utf-8", sandbox=True)
                 elif path == "/api/guide":
                     self._json((DOCS / "USER_GUIDE.md").read_text(encoding="utf-8"))
                 elif path == "/guide-preview.png":
@@ -384,10 +607,17 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     self._json({"text": inquiry.handoff(views.project, to, "【委托目标】", about)})
                 elif path == "/api/questions":
                     self._json(inquiry.threads(views.project))
+                elif path == "/api/thoughts":
+                    self._json(views.thoughts())
                 elif path == "/api/notes":
                     self._json(views.notes(include_deleted=bool(q.get("all"))))
                 elif path == "/api/timeline":
                     self._json(views.timeline(int((q.get("limit") or ["300"])[0])))
+                elif path == "/api/milestones":
+                    self._json(views.milestones(int((q.get("limit") or ["150"])[0]),
+                                                include_infra=bool(q.get("infra") and q["infra"][0] not in ("0", ""))))
+                elif path == "/api/dispatches":
+                    self._json(views.dispatches())
                 elif path.startswith("/api/story/"):
                     self._json(views.story(path.rsplit("/", 1)[-1]))
                 elif path == "/api/lit/hub":

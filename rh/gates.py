@@ -324,6 +324,22 @@ def gate_ledger(project: Path) -> Report:
     r.ok(not lost, "无丢失运行", "丢失运行：%s（确认原因后 rh exp run 重跑或 close）" % ", ".join(lost), WARN)
     nohyp = [m["id"] for m in exps if m.get("kind") in ("probe", "ablation") and not m.get("hypothesis")]
     r.ok(not nohyp, "probe/ablation 均关联假设", "未关联假设的 probe/ablation：%s" % ", ".join(nohyp), WARN)
+    nodigest, nofigure = [], []
+    for m in exps:
+        if m.get("status") != "succeeded" or not m.get("conclusion") or ledger.infer_category(m) != "research":
+            continue
+        # Check AI's source fields, never ask it to undo a reader's edits or deliberate deletions.
+        digest = m.get("human_digest") or {}
+        if not all(digest.get(k) for k in ("why_human", "how_brief", "guardrails", "takeaway")):
+            nodigest.append(m["id"])
+        display = digest.get("display") or {}
+        if display.get("priority") == "main" and not (display.get("rows") or display.get("report") or
+                                                        any(ledger.discover_visuals(project, m).values())):
+            nofigure.append(m["id"])
+    r.ok(not nodigest, "研究实验已记录问题、做法、关键条件与结论",
+         "请按原始证据补全 rh exp digest 中的缺项，不覆盖个人编辑。%s" % ", ".join(nodigest), WARN)
+    r.ok(not nofigure, "主要结果已有图表或报告",
+         "主要结果缺少可复核的图表或报告。%s" % ", ".join(nofigure), WARN)
     return r
 
 

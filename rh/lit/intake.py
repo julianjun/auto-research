@@ -10,7 +10,7 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 from .. import records
 from ..util import RHError
-from . import library as L, sources as S, verify as V
+from . import library as L, sources as S, venues, verify as V
 
 DOI = re.compile(r"10\.\d{4,9}/[^\s<>\"?#]+", re.I)
 ARXIV = re.compile(r"(?:arxiv:|https?://(?:www\.)?arxiv\.org/(?:abs|pdf|html)/)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?/?$",re.I)
@@ -100,8 +100,10 @@ def resolve_target(target, allow_file):
     return {"title":value}
 
 
-def add(project,target,tier="inbox",focus="med_data",code=None,note=None,via="cli"):
-    if tier not in L.TIERS+("inbox",):
+def add(project,target,tier="auto",focus="med_data",code=None,note=None,via="cli"):
+    if tier == "auto" and not venues.auto_keep_top(project):
+        tier = "inbox"
+    if tier not in L.TIERS+("auto","inbox"):
         raise RHError("无效档位")
     supplied=resolve_target(target,allow_file=via=="cli")
     verified=V.verify_one(supplied)
@@ -117,7 +119,8 @@ def add(project,target,tier="inbox",focus="med_data",code=None,note=None,via="cl
             matches=S.parse_openalex(body)
             if matches and S.norm_title(matches[0]["title"])==S.norm_title(row["title"]):
                 row["abstract"]=matches[0].get("abstract")
-    row.update(verify="verified",read_depth="abstract-only",evidence_loc="书目与摘要" if row.get("abstract") else "仅题名及书目，索引未提供摘要")
+    row.update(**L.verification_fields(supplied, verified), read_depth="abstract-only",
+               evidence_loc="书目与摘要" if row.get("abstract") else "仅题名及书目，索引未提供摘要")
     row["code"]=code or row.get("code") or "none"
     if note:
         row["note"]=note
@@ -127,18 +130,28 @@ def add(project,target,tier="inbox",focus="med_data",code=None,note=None,via="cl
         old=store.get(key)
         if old and old["retention_tier"]=="reject":
             raise RHError("该文已拉黑，请由人类在待选择区撤销")
-        if old and tier=="inbox":
+        if old and (tier=="inbox" or (tier=="auto" and not L.can_upgrade(old,p))):
             return L.select(old,L.META)
-        if old and via=="cli":
-            records.require_human("文献入库裁决")
-        if old:
+        if old and tier=="auto":
+            # A newly resolved DOI can identify a previously queued preprint.
+            # Keep its extraction and reading evidence, update only the citation.
+            citation=L.select(p,("title","venue","year","venue_type","url","doi","arxiv_id","authors",
+                                 "gate","reason","badge","badge_label"))
+            p=dict(old,**citation)
+            p.update(L.verification_fields(supplied,verified))
+        elif old:
+            if via=="cli":
+                records.require_human("文献入库裁决")
             p=dict(p,**old)
         p["key"]=key
-        L.set_tier(p,tier,focus,via)
-        p["decision_source"]="manual"
-        if via=="cli":
-            import os
-            p["by"]=os.environ.get("RH_AGENT") or "human"
+        if tier == "auto":
+            L.apply_gate(p, via=via, make_cards=not p.get("no_cards"))
+        else:
+            L.set_tier(p,tier,focus,via)
+            p["decision_source"]="manual"
+            if via=="cli":
+                import os
+                p["by"]=os.environ.get("RH_AGENT") or "human"
         store[key]=p
     return L.retained(p)
 

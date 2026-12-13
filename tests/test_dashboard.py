@@ -206,14 +206,107 @@ class DashboardTest(ProjectCase):
 
     def test_question_and_prompt_read_views(self):
         self.assertEqual(json.loads(self.get("/api/questions")[1]), [])
+        self.assertEqual(json.loads(self.get("/api/thoughts")[1]), [])
         code, body, _ = self.get("/api/brief?to=agy&about=EXP-001")
         self.assertEqual(code, 200)
         self.assertIn("只读咨询", json.loads(body)["text"])
         self.assertIn("EXP-001", json.loads(body)["text"])
         self.assertNotEqual(self.get("/api/brief?to=other")[0], 200)
         before = json.loads(self.get("/api/summary")[1])
-        self.assertEqual(before["advice"][0]["ref"], "D001")
+        self.assertEqual(before["advice"], [])
+        self.assertIn("D001", [a["id"] for a in before["attention"]])
         self.assertEqual(before["questions"], [])
 
     def test_check_mode(self):
         self.assertEqual(server.main(["--project", str(self.project), "--port", "0", "--check"]), 0)
+
+    def test_human_dispatch_plan_feedback_and_digest_flow(self):
+        # 1. Human dispatches an experiment idea in plain language from the dashboard
+        code, res = self.post("/api/dispatch", {
+            "prompt": "探索血液基础大模型与小专家模型跨数据集零微调直接 PK，看看谁泛化更稳",
+            "mode": "plan_first",
+            "assignee": "auto",
+            "budget_hint": "2张卡1小时内",
+            "about": ["EXP-001"],
+        })
+        self.assertEqual(code, 200, res)
+        tid = res["result"]["task_id"]
+        self.assertTrue(tid.startswith("T"))
+        # Status surfaces the new dispatch prominently to AI
+        st_txt = server.status.render(server.status.compute(self.project, refresh=False))
+        self.assertIn("人类看板派活", st_txt)
+        self.assertIn(tid, st_txt)
+
+        # 2. AI submits a human-friendly plan with key anti-misunderstanding guardrails
+        from tests.test_planning import evidence_fixture
+        evidence = evidence_fixture(self.project,tid)
+        write_json(self.project/"scratch/sources.json",evidence)
+        records.submit_task_plan(
+            self.project, tid, evidence="scratch/sources.json",
+            summary="在 PBC 训练冻结分类头，零微调直测三大外库对比大模型与小专家模型",
+            design="DinoBloom-S / DINOv2-S vs ConvNeXt-Tiny，主看五类宏 F1",
+            guardrails=["按患者隔离测试集防泄漏", "长短边比>1.02等比补边到224"],
+            cost="2×3090 约 25 分钟",
+            write_scope=["src/", "scripts/"],
+        )
+        s = json.loads(self.get("/api/summary")[1])
+        ap = next(a for a in s["attention"] if a["id"] == tid and a["kind"] == "approval")
+        self.assertIn("按患者隔离测试集防泄漏", ap["human_plan"]["guardrails"])
+
+        # 3. Human requests a small revision, then approves, then completes
+        self.assertEqual(self.post(f"/api/tasks/{tid}/feedback", {"text": "加上 RedDino 一起比"})[0], 200)
+        evidence.update(feedback_count=1,response="新增 RedDino")
+        write_json(self.project/"scratch/sources.json",evidence)
+        records.submit_task_plan(
+            self.project, tid, evidence="scratch/sources.json", design="按患者隔离比较五类宏 F1", cost="一小时内",
+            summary="补充 RedDino 后五模型零微调三外库对比",
+            guardrails=["按患者隔离测试集防泄漏"],
+            write_scope=["src/", "scripts/"],
+        )
+        current = json.loads(self.get("/api/dispatches")[1])["dispatches"][0]
+        self.assertEqual(self.post(f"/api/tasks/{tid}/approve",
+                                   {"note":"同意开跑","review_version":current["review_version"]})[0],200)
+
+        # 4. AI logs a research experiment linked to the dispatch, with human digest + CSV table + figure
+        e_res = ledger.new(
+            self.project, "五模型跨库零微调对比", "main", "对比五模型外库宏 F1",
+            task=tid, why_human="验证基础大模型在未见中心上是否真比小专家模型更稳",
+            how_brief="PBC 源端训练线性头 → KU / WBCBench 零微调直测",
+            guardrails=["KU 测试集 55 位患者严格隔离"],
+            headline_metrics=["macro_f1"],
+        )
+        exp_dir = self.project / e_res["_dir"]
+        (exp_dir / "summary_table.csv").write_text("model,macro_f1\nDinoBloom,0.81\nConvNeXt,0.74\n", encoding="utf-8")
+        (exp_dir / "confusion.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        meta = ledger.load_meta(self.project, e_res["id"])
+        meta["status"] = "succeeded"
+        ledger.save_meta(self.project, meta)
+        ledger.set_metrics(self.project, e_res["id"], sets={"macro_f1": 0.81, "setup_s": 1.2, "num_pairs": 500})
+        ledger.close(self.project, e_res["id"], "supports", "大模型宏 F1 领先 +0.07",
+                     takeaway="基础大模型在外库零微调宏 F1 领先小专家模型 7 个点，主要赢在染色变化较大的淋巴细胞。")
+
+        # 5. Also add an infra tool test and verify separation in experiments & milestones
+        e_inf = ledger.new(self.project, "检索索引耗时测试", "other", "测试本地检索速度", category="infra")
+        m_inf = ledger.load_meta(self.project, e_inf["id"])
+        m_inf["status"] = "succeeded"
+        ledger.save_meta(self.project, m_inf)
+
+        exps_view = json.loads(self.get("/api/experiments")[1])
+        self.assertGreaterEqual(exps_view["category_counts"]["infra"], 1)
+        det = json.loads(self.get("/api/experiments/" + e_res["id"])[1])
+        self.assertEqual(det["human"]["headline_metrics"], ["macro_f1"])
+        self.assertTrue(any("confusion.png" in f for f in det["human"]["figures"]))
+        self.assertEqual(det["table_previews"][0]["headers"], ["model", "macro_f1"])
+
+        disps = json.loads(self.get("/api/dispatches")[1])
+        d_card = next(x for x in disps["dispatches"] if x["id"] == tid)
+        self.assertEqual(d_card["experiments"][0]["id"], e_res["id"])
+
+        ms = json.loads(self.get("/api/milestones")[1])
+        self.assertEqual(ms["hidden_infra_exps"], 1)
+        mile_ids = [m["id"] for m in ms["milestones"]]
+        self.assertIn(e_res["id"], mile_ids)
+        self.assertNotIn(e_inf["id"], mile_ids)
+
+        self.assertEqual(self.post(f"/api/tasks/{tid}/complete", {"note": "满意归档"})[0], 200)
+        self.assertEqual(records.load(self.project, tid)[0]["status"], "done")
