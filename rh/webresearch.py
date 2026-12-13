@@ -251,6 +251,10 @@ def build(project: Path, mode: str, topic: str, papers: Optional[List[str]] = No
     else:
         if mode not in ("honors", "digest"):
             known = _known(project)
+            if known_items:  # never show the hidden must-find titles to the web side, or recall is meaningless
+                from .lit.sources import norm_title
+                hidden = {norm_title(str(k)) for k in known_items}
+                known = [k for k in known if norm_title(k.split(" (")[0]) not in hidden]
             if known:
                 L += ["## 已有书目（如有新的原文依据可补充）"] + ["- " + k for k in known]
             rejected = read_json(library.root(project)/"rejected.json", []) or []

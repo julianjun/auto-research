@@ -1,6 +1,6 @@
 # Research Harness 架构设计（ARCHITECTURE）
 
-课题目录同时承载研究问题、实验与人的决定。13 个 Skill 指导本地助手理解意图，一个标准库 CLI 负责持久化、检查与可选的跨端调度。看板与 CLI 共用一份记录。不同课题可以从惯例、疑问、异常、意外成功或评测矛盾起步。
+课题目录同时承载研究问题、实验与人的决定。15 个 Skill 指导本地助手理解意图，一个标准库 CLI 负责持久化、检查与可选的跨端调度。看板与 CLI 共用一份记录。不同课题可以从惯例、疑问、异常、意外成功或评测矛盾起步。
 
 ### 工程参考与取舍
 
@@ -64,7 +64,7 @@ scripts/bridges/call_agy.py, call_codex.py   # 规范要求的桥接入口（薄
 scripts/doctor.py, scripts/exp_ledger.py     # 规范要求的入口（薄封装）
 mcp-servers/rh-bridge/     # 可选 MCP 薄封装（复用同一桥接核心）
 agents/antigravity/        # agy 只读审阅 agent 配置（rh-readonly.md）
-skills/<13 个技能>/        # SKILL.md + references/ + scripts/（自包含，无 ../）
+skills/<15 个技能>/        # SKILL.md + references/ + scripts/（自包含，无 ../）
 .claude-plugin/ .codex-plugin/ .agents/plugins/   # 三端插件清单
 tools/install.sh           # 扁平软链安装（受管 manifest）
 tests/                     # unittest 全套（Mock CLI）
@@ -132,7 +132,7 @@ N / WR / OBS / EXP → Q（可分支追问）→ H（可证伪假设）→ EXP�
 
 ---
 
-## 5. 13 个核心 Skill（职责正交）
+## 5. 15 个核心 Skill（职责正交）
 
 | 阶段 | Skill | 主责档位 | 产物 | 门禁 |
 |---|---|---|---|---|
@@ -148,7 +148,9 @@ N / WR / OBS / EXP → Q（可分支追问）→ H（可证伪假设）→ EXP�
 | C | `probe-loop` | agy_brain（设计）+ codex_coder（执行） | H 卡循环、probe EXP；裁判 Probe | 每轮必须落盘 |
 | D | `idea-gate` | agy_brain 提出 × codex_critic 审 | I 卡 verdict、审稿记录 | `rh gate idea` |
 | D | `collision-rescue` | agy_brain + codex_critic | 覆盖矩阵、差异化切口 | 空格需证据支撑 |
-| E | `method-design` | agy_brain + codex_critic | METHOD.md、framework.mmd、EXPERIMENT_PLAN.md | `rh gate method` |
+| B′ | `explore` | agy_brain（盲探/透镜）+ codex_coder（执行） | explore EXP（带跑前预期与透镜）、F 发现、经验库条目 | 无预期不准登记；≥4 个透镜家族 |
+| B″ | `pain-gate` | agy_brain + codex_coder | PAIN 卡：复现、场景与权威来源、简单修复实测、前人缺口、数学抽象 | `rh gate pain`（研究员判 standing） |
+| E | `method-design` | agy_brain + codex_critic | METHOD.md（`pain:` + 每模块 `borrowed_from`）、framework.mmd、EXPERIMENT_PLAN.md | `rh gate method` |
 
 每个 `SKILL.md` ≤ 400 行、< 4,500 tokens（测试强制），细节在各自 `references/`。
 
@@ -269,3 +271,23 @@ Oral/Spotlight（OpenReview `venue` 字段；未知就是 `unknown`，**不编�
 2. 用 research/questions/Q*.md 记录一条可区分的追问，复用原有记录、锁与引用。允许同源多分支，记录预期、反常处、竞争解释、最小检验、成本和父问题。用现有 D 记录选择。H 经 motivated_by 指回 Q，EXP 指回 H。复盘分离观测与归因，反证保留，支持递归追问与回溯。
 3. rh next 和 rh handoff 只读现有状态，给本地 Agent 提供建议依据与可复制委托，不发起模型、批准或实验。真实跨端执行仍走显式 rh call。
 4. 看板从相同文件派生当前关注、问题分支、实验复盘和笔记，沿用本地人类写入通道。项目技能副本做来源比对，保护本地修改。测试使用隔离目录、合成记录和 Mock，不动真实研究数据。
+
+## 10. 0.3 版：研究漏斗（设计理由见 `docs/DESIGN_SOUL.md`）
+
+```
+硬约束 ─▶ 资料 ─▶ 探索 ─▶ 发现 ─▶ 痛点 ─▶ 方法
+```
+
+| 站点 | 存储 | 写入者 | 关键检查 |
+|---|---|---|---|
+| 硬约束 | `research/constraints.json` → 渲染 `research/CONSTRAINTS.md` | 人或 AI 加；只有人撤销（`require_human` / 看板） | 可公开的条目自动注入网页任务包；`rh handoff` 带上 |
+| 资料 | `research/lit/`（library/inbox/rejected + `DOUBTS.md`） | AI 分级（`rh lit triage ai`），人只看 `ask_human` | ask_human ≤ max(3, 10%)；人类决定永不被 AI 覆盖；`--known` 召回率 < 0.7 告警 |
+| 探索 | `experiments/EXP-*/meta.json` 的 `expectation{text,at}`、`lens` | AI | `kind=explore` 无 `--expect` 拒绝登记 |
+| 发现 | `research/findings/F*.md` | AI 只能新建；NO_NEXT 字段被拒 | 与已删除发现相似（difflib ≥ 0.75）需 `--despite-dismissed` |
+| 人的整理 | `.research/curation.jsonl`（只追加）→ 渲染 `research/HUMAN_FOCUS.md` | **只有人**：star/unstar/dismiss/restore/note/promote/judge | CLI 走 `require_human`，看板走令牌 + 同源 |
+| 痛点 | `research/pains/PAIN-*.md` | AI 补证据（scenario/fix/prior/harm/abstraction） | 四条标准 + 研究员 `judge=standing` 记录（文件里的 verdict 不算数） |
+| 方法 | `research/method/METHOD.md` | AI | `pain:` 通过 `rh gate pain`；每模块 `borrowed_from` 过白名单（`config/venues.json`） |
+
+经验库三层：`playbook/entries`（随插件发布）→ `$RH_PLAYBOOK_HOME`（默认 `~/.research-playbook/entries`，本机跨课题）→ `research/playbook`（本课题）。
+领域包 `packs/<name>/pack.json` 声明 `leak_terms`、`venues`、`docs`、`depends_on`；`rh pack apply` 把领域经验、文档和期刊准入写入课题（`research/packs/`、`research/lit/venue_policy.json`、`.research/packs.json`）。
+`tests/test_soul.py` 扫描 packs 之外的所有通用文件，确保领域词不泄漏到通用层。

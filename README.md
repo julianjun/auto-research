@@ -1,12 +1,27 @@
-# Research Harness 0.2.0
+# Research Harness 0.3.0
 
-[开始使用](docs/USER_GUIDE.md) · [研究问题与证据示例](skills/research-copilot/references/research_taste.md) · [安装验收](docs/ACCEPTANCE_CHECKLIST.md)
+[开始使用](docs/USER_GUIDE.md) · [设计灵魂（改代码前必读）](docs/DESIGN_SOUL.md) · [研究问题与证据示例](skills/research-copilot/references/research_taste.md) · [安装验收](docs/ACCEPTANCE_CHECKLIST.md)
 
 在课题目录对 Codex 或 Agy 说 **“开工。现在最值得追问什么？给我证据和选项，等我选。”** 网页端查原始事实，本地助手提出可区分的问题。你决定方向和资源。实验结果可以引出新分支，旧判断和反例仍可回查。
 
 **日常不用背命令。** 打开看板的「指南」可以直接复制话术。默认自己转发两端的委托。只问建议不会启动实验或调用另一个助手。
 
-适用于 Linux 上的 AI 研究课题。核心与看板使用 Python ≥ 3.9 标准库，13 个技能支持 Codex、Antigravity 和 Claude Code。只使用一个助手也能维护记录。
+适用于 Linux 上的 AI 研究课题。核心与看板使用 Python ≥ 3.9 标准库，15 个技能支持 Codex、Antigravity 和 Claude Code。只使用一个助手也能维护记录。
+
+## 0.3：研究漏斗
+
+```
+硬约束 ─▶ 资料（版图，不是教条）─▶ 探索（大量小实验）─▶ 发现（你来标红/删除）─▶ 痛点（四条标准）─▶ 方法（借一个、测一下、补漏洞）
+```
+
+- **硬约束**（`rh constraint`）：导师指定的课题、算力、数据限制等，写下来后每一步都必须遵守，只有你能撤销。
+- **资料**：AI 写检索提示词（埋入已知论文检验召回）、核验、按用途分级入库，只把真拿不准的几篇推给你；论文里没被检验的前提汇成“可质疑清单”。
+- **探索**（`explore` 技能）：不预设假设，跑前写预期；按经验库（`rh playbook`）里十多个“体检角度”铺开小实验，并检索领域外的分析工具。
+- **发现**（`rh finding`）：只写“预期 vs 实际、有多大、复现没有”，不附下一步。你在看板上 ⭐ 标红、🗑 删除、📝 批注、↑ 升为痛点。
+- **痛点**（`rh pain`、`pain-gate` 技能）：实验验证、真实场景有害、简单修复不够、领域内没解决好，四条齐了由你判断。
+- **方法**（`method-design`）：先抽象到数学层，只从顶会顶刊借（白名单见 `config/venues.json`），一块一块长出来。
+
+领域内容（具体疾病、数据集、模型名）放在 `packs/<领域>/`，通用部分可直接做成插件。经验库分三层：随插件发布的种子库、本机通用库、本课题库。
 
 ## 它解决什么问题
 
@@ -52,7 +67,7 @@
 
 ## 安装（Linux 服务器）
 
-请从已有的本地 0.2.0 源码或解压后的发行包安装。把源码留在稳定路径，项目链接和共享 CLI 会指向它。以下以 `$HOME/research-harness` 为例。已安装本机安装助手时，也可直接在目标目录说“用本机源码安装或升级 Research Harness，保留现有资料，做常规自检”。
+请从已有的本地 0.3.0 源码或解压后的发行包安装。把源码留在稳定路径，项目链接和共享 CLI 会指向它。以下以 `$HOME/research-harness` 为例。已安装本机安装助手时，也可直接在目标目录说“用本机源码安装或升级 Research Harness，保留现有资料，做常规自检”。
 
 ```bash
 source_dir="$HOME/research-harness"
@@ -131,7 +146,9 @@ rh dash --port 8765
 ssh -L 8765:127.0.0.1:8765 <服务器>
 ```
 
-- **课题总览、研究日志**。查看方向、候选下一步、批准、决策、复盘与时间线。按 N 记笔记，关联相应记录。
+- **课题总览**。硬约束、研究漏斗、你标红的发现、待你处理的事。
+- **发现与痛点**。⭐ 标红、🗑 删除（可恢复）、📝 批注、↑ 升为痛点；痛点的四条依据和你的判断。
+- **研究日志**。查看方向、批准、决策、复盘与时间线。按 N 记笔记，关联相应记录。
 - **追问与验证、证据链**。分支查看原预期、实际观察、两种解释、判据、复盘与下一问。可从想法追到检验实验。
 - **实验对比**。筛选切片、排序指标、选择对比基准，进入单次实验查看记录和图表。
 - **文献与调研、跨领域资产**。四路调研、人工分级、惯例与反例、查阅检索日志和共享库覆盖。
@@ -140,7 +157,7 @@ ssh -L 8765:127.0.0.1:8765 <服务器>
 写入安全：每次启动生成随机令牌嵌在页面里，写请求必须带令牌、JSON、本机 Host 与同源；绑定到非本机地址或 `--read-only`（`RH_DASH_READONLY=1`）时全部写入关闭。
 笔记追加写入 `research/notes/journal.jsonl` 并立即落盘，另生成可读的 `research/notes/HUMAN_NOTES.md`。
 
-## 13 个 Skill
+## 15 个 Skill
 
 | Skill | 什么时候用 |
 |---|---|
@@ -149,6 +166,8 @@ ssh -L 8765:127.0.0.1:8765 <服务器>
 | `venue-atlas` | 从顶会荣誉论文里跨领域借鉴机制；建库与维护资产库 |
 | `baseline-scout` | 选 2–3 个强 Baseline（不同方法家族） |
 | `baseline-audit` | 复现 Baseline，三列配置对齐表，`rh gate baseline` |
+| `explore` | 无假设探索：跑前写预期，按多个体检角度铺开小实验，深挖后记成发现（不带下一步） |
+| `pain-gate` | 把研究员看中的发现补齐四条依据，交研究员判断是否立得住 |
 | `diagnose-failures` | 对比失败和匹配的成功样本，追问隐含假设 → OBS / Q / H |
 | `probe-loop` | 用最便宜的探针验证假设：假设 → 观察 → 归因 → 下一轮 |
 | `lit-scout` | 三路检索、筛选、核验 |
@@ -188,6 +207,7 @@ Codex 默认从本机模型目录选取各系列的最新版本。若 `rh doctor
 | `RH_AGY_BIN` / `RH_CODEX_BIN` | CLI 路径 |
 | `RH_CARDS_HOME` | 方法卡片库位置（默认 `~/.research-cards`，跨课题共享） |
 | `RH_ATLAS_HOME` | 顶会资产库位置（默认 `~/.research-atlas`，跨课题共享） |
+| `RH_PLAYBOOK_HOME` | 本机通用经验库位置（默认 `~/.research-playbook`，跨课题共享） |
 | `RH_DASH_READONLY` | 设为 1 时看板只读 |
 | `OPENREVIEW_USERNAME` / `OPENREVIEW_PASSWORD`（或 `OPENREVIEW_TOKEN`） | 资产库从 OpenReview 采集 Oral/Spotlight 时使用，只从环境变量读取 |
 | `RH_DASH_PORT` | 看板端口 |
@@ -200,7 +220,10 @@ Codex 默认从本机模型目录选取各系列的最新版本。若 `rh doctor
 bin/rh                      # CLI 启动器
 rh/                         # 核心（标准库）：记录、账本、门禁、桥接、文献、网页调研、资产库、笔记、卡片、看板、doctor
 config/models.yaml          # 逻辑档位
-skills/<13 个>/             # SKILL.md + references/ + scripts/
+config/venues.json          # 方法借鉴白名单（顶会顶刊 + 大厂技术报告）
+skills/<15 个>/             # SKILL.md + references/ + scripts/
+playbook/                   # 经验库种子（体检角度、套路、修复、坑、协议），通用
+packs/<领域>/               # 领域包：专有词、期刊、临床权威来源、领域经验；rh pack apply 装进课题
 scripts/bridges/call_agy.py, call_codex.py, scripts/doctor.py, scripts/exp_ledger.py
 agents/antigravity/rh-readonly.md     # agy 只读 agent 档案
 mcp-servers/rh-bridge/      # 可选 MCP 封装（Claude Code 插件使用）
@@ -209,6 +232,8 @@ tools/install.sh            # 安装 / 卸载
 tests/                      # unittest，外部 CLI 全部用 mock
 docs/USER_GUIDE.md          # 给人看的使用指南（从这里开始）
 docs/ATLAS_PLAYBOOK.md      # 资产库建库手册（给 Codex 执行）
+docs/DESIGN_SOUL.md  docs/UI_RULES.md      # 设计灵魂与看板规则（改代码前必读）
+docs/CODEX_TODO.md  docs/CODEX_REVIEW_PROMPT.md   # 交给 Codex 的待办与审查规格
 docs/ARCHITECTURE.md  docs/ACCEPTANCE_CHECKLIST.md
 ```
 

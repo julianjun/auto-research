@@ -207,3 +207,22 @@ class AITriageTest(ProjectCase):
         library.decide(self.project, keys[0], "reject", via="dashboard")
         again = library.ai_triage(self.project, [{"key": keys[0], "tier": "full", "role": "method", "reason": "想改回来再试试"}], apply=True)
         self.assertEqual(again["count"], 0)  # never overrides the researcher
+
+
+class KnownItemRecallTest(ProjectCase):
+    def test_hidden_must_find_titles_never_reach_the_web_prompt(self):
+        from rh import webresearch
+        from rh.lit import library
+        root = library.root(self.project)
+        root.mkdir(parents=True, exist_ok=True)
+        write_json(root / "library.json", [{"title": "A Must Find Baseline Paper", "venue": "CVPR", "retention_tier": "full"},
+                                           {"title": "Another Retained Paper", "venue": "ICCV", "retention_tier": "full"}])
+        r = webresearch.build(self.project, "baselines", "强基线", known_items=["A Must Find Baseline Paper"])
+        pd = webresearch.find_packet(self.project, r["id"])
+        text = "".join(f.read_text(encoding="utf-8") for f in pd.glob("*.md"))
+        self.assertNotIn("A Must Find Baseline Paper", text)
+        self.assertIn("Another Retained Paper", text)
+        self.assertEqual(read_json(pd / "packet.json", {})["known_items"], ["A Must Find Baseline Paper"])
+        rec = webresearch.known_recall(["A Must Find Baseline Paper", "Missing One"],
+                                       [{"title": "A must-find baseline paper"}])
+        self.assertEqual((rec["found"], rec["missing"]), (1, ["Missing One"]))

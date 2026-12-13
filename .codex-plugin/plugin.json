@@ -1,6 +1,6 @@
 {
   "name": "research-harness",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Baseline-first, diagnosis-driven research harness for Codex x Antigravity (Carbon/Neon/Hydrogen x Astra/Sol): config-aligned baseline reproduction, per-sample failure diagnosis, falsifiable probes, gated ideas, progressive method design and an experiment ledger. Plain-language copilot entry, ChatGPT-web reading with human courier and citation checks, a shared top-venue honored-paper atlas for cross-domain borrowing, and a dashboard for persistent human notes and approvals. Requires the rh CLI (tools/install.sh).",
   "author": {
     "name": "julianjun",
@@ -19,7 +19,7 @@
     "category": "Research",
     "capabilities": ["Interactive", "Read", "Write"],
     "defaultPrompt": [
-      "Run rh status and tell me our current research stage and next step.",
+      "Run rh status and tell me where we are in the research funnel.",
       "Audit our baseline configuration alignment before running diagnosis."
     ],
     "logo": "./assets/logo.svg",

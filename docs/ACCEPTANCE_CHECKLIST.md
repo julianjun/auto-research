@@ -9,7 +9,7 @@
 
 - [ ] `python3 --version` ≥ 3.9
 - [ ] `agy --version`、`codex --version` 均可运行，且已登录（codex ≥ 0.154.0）
-- [ ] `~/research-harness/bin/rh --version` 显示 `rh 0.2.0`。发行包无需 Git 分支。
+- [ ] `~/research-harness/bin/rh --version` 显示 `rh 0.3.0`。发行包无需 Git 分支。
 
 ## 1. 单元测试（不调用真实模型）
 
@@ -25,7 +25,7 @@ cd ~/research-harness && python3 -m unittest discover -s tests -t .
 mkdir -p ~/rh-accept && cd ~/rh-accept && bash ~/research-harness/tools/install.sh --target all --scope project
 ```
 
-- [ ] `~/rh-accept/.agents/skills/` 和 `~/rh-accept/.claude/skills/` 下各有 13 个指向仓库的软链
+- [ ] `~/rh-accept/.agents/skills/` 和 `~/rh-accept/.claude/skills/` 下各有 15 个指向仓库的软链
 - [ ] `~/.local/bin/rh` 存在；`which rh` 能找到（否则按提示把 `~/.local/bin` 加入 PATH）
 - [ ] `~/.gemini/config/agents/rh-readonly.md` 存在
 - [ ] 再次安装和初始化无冲突，Codex 副本与源码一致，用户规则与原接管计划保留
@@ -164,8 +164,8 @@ rh dash --port 8765
 
 ## 10. Skill 被 Agent 发现
 
-- [ ] 在 `~/rh-accept` 启动 `agy`，查看技能列表（`/skills`）：能看到 13 个 Skill
-- [ ] 在 `~/rh-accept` 启动 `codex`，查看技能列表：能看到 13 个 Skill
+- [ ] 在 `~/rh-accept` 启动 `agy`，查看技能列表（`/skills`）：能看到 15 个 Skill
+- [ ] 在 `~/rh-accept` 启动 `codex`，查看技能列表：能看到 15 个 Skill
 - [ ] 对 agy 说“开工”：它先读笔记与方向、运行 `rh status`，并按 `research-copilot` 问你兴趣、导师要求、算力等（最多 5 个问题），每轮回复有“✅ / 👉 / ➡️ / ⚠️”四块
 
 ## 11. 卸载
@@ -174,5 +174,5 @@ rh dash --port 8765
 cd ~/rh-accept && bash ~/research-harness/tools/install.sh --scope project --uninstall
 ```
 
-- [ ] 13 个软链与清单被删除；你自己建的同名目录、其它 Skill 都还在
+- [ ] 15 个软链与清单被删除；你自己建的同名目录、其它 Skill 都还在
 - [ ] `bash ~/research-harness/tools/install.sh --scope global --uninstall` 删除 `~/.local/bin/rh` 与 agy 档案

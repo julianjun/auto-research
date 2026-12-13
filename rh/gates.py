@@ -312,7 +312,7 @@ def gate_method(project: Path) -> Report:
         names.append(n)
         addr = as_list(mod.get("addresses"))
         r.ok(bool(addr) and all(_exists(project, a) for a in addr), "%s → 针对 %s" % (n, ", ".join(addr)),
-             "%s 没有对应已存在的 OBS/H/EXP 短板（addresses）" % n)
+             "%s 没有对应已存在的痛点/发现/OBS/H/EXP（addresses）" % n)
         if i > 0:
             r.ok(bool(str(mod.get("builds_on") or "").strip()), "%s 承接：%s" % (n, mod.get("builds_on")),
                  "%s 缺少 builds_on：说明它针对前一步暴露的哪个短板（禁止平铺缝合）" % n)

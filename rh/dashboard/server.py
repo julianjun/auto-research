@@ -214,6 +214,8 @@ class Views:
                 "direction": st.get("direction"), "stage_mode": st.get("stage_mode"), "notes": st.get("notes"),
                 "stages": st["stages"], "attention": attention, "baselines": st["baselines"],
                 "funnel": st.get("funnel") or [], "hard_constraints": self._constraints(),
+                "starred_findings": [{k: r.get(k) for k in ("id", "title", "plain", "magnitude")}
+                                     for r in self._board()["findings"] if r.get("starred")][:5],
                 "counts": dict(st["counts"], **{"exp_" + k: v for k, v in by_status.items()},
                                exp_research=len(exps)-infra_count, exp_infra=infra_count),
                 "running": [{"id": e["id"], "title": e.get("title"), "started": e.get("started"),

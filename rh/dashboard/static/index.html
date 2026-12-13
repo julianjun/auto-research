@@ -612,6 +612,10 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
             </div>
           </details>
         </div>
+        <div class="card" id="starred-card" hidden>
+          <h2>你标红的发现 <button class="link" data-go="findings">发现与痛点 ↗</button></h2>
+          <div id="starred-list"></div>
+        </div>
         <div class="card" id="active-runs" hidden><h2>正在进行</h2><div id="running"></div></div>
         <div class="card" id="inbox-panel">
           <h2>待我处理 <span class="count" id="pending">0</span></h2>
@@ -1578,6 +1582,11 @@ async function loadOverview() {
   drawHome(SUMMARY);
   drawFunnel(SUMMARY);
   drawHard(SUMMARY);
+  const stars = SUMMARY.starred_findings || [];
+  $("#starred-card").hidden = !stars.length;
+  put($("#starred-list"), stars.map((f) => h("button", { class: "entry", onclick: () => jump(f.id) },
+    h("div", { class: "row" }, h("span", { class: "id" }, f.id), h("strong", {}, f.title)),
+    f.magnitude ? h("div", { class: "small muted" }, "有多大：" + f.magnitude) : null)));
 
   const ns = SUMMARY.notes || {}, pins = [...(ns.pinned || []), ...(ns.open_todos || []).filter((n) => !n.pinned)];
   $(".notebook").hidden=!pins.length;
