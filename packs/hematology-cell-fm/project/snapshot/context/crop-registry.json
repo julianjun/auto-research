@@ -1,0 +1,1658 @@
+{
+  "created": "2026-11-09",
+  "protocol_version": 1,
+  "totals": {
+    "rows": 2241092,
+    "default_rows": 1485234,
+    "datasets": 47,
+    "datasets_with_crops": 44,
+    "failures": 112,
+    "square_rows": 2241092,
+    "resized_rows": 0,
+    "default_human": 1483830,
+    "default_pig": 1404,
+    "exact_duplicate_rows": 66748,
+    "label_conflict_rows": 301,
+    "no_new_splits": true
+  },
+  "validation_status": "passed",
+  "datasets": [
+    {
+      "dataset": "bmc",
+      "aliases": [],
+      "source": "https://huggingface.co/datasets/ekim15/bone_marrow_cell_dataset/tree/main",
+      "status": "ready_with_documented_limits",
+      "rows": 171373,
+      "default_rows": 171371,
+      "unique_pixel_crops": 171372,
+      "images_referenced": 171373,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 171373,
+      "mask_rows": 0,
+      "labels": {
+        "NGS": 29424,
+        "EBO": 27395,
+        "LYT": 26242,
+        "ART": 19630,
+        "PMO": 11994,
+        "BLA": 11973,
+        "NGB": 9968,
+        "PLM": 7629,
+        "MYB": 6556,
+        "EOS": 5883,
+        "MON": 4040,
+        "NIF": 3538,
+        "MMZ": 3055,
+        "PEB": 2740,
+        "BAS": 441,
+        "HAC": 409,
+        "OTH": 294,
+        "LYI": 65,
+        "FGC": 47,
+        "KSC": 42,
+        "ABE": 8
+      },
+      "min_side": 250,
+      "max_side": 250,
+      "annotation_targets": "逐细胞21类骨髓形态（含红系、伪影、不明细胞），无本地逐像素mask/检测框。专家形态标注；HF第三方版本。",
+      "manifest_sha256": "7b701605e25cbf7ca2795bceec759e23d70fee4d84d59a722e1d500e75a93118",
+      "quality_flags": {
+        "": 171373
+      },
+      "failures": 1,
+      "variants": {
+        "native": 171373
+      }
+    },
+    {
+      "dataset": "aml-matek",
+      "aliases": [],
+      "source": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_lmu/",
+      "status": "ready_with_documented_limits",
+      "rows": 18365,
+      "default_rows": 18365,
+      "unique_pixel_crops": 18365,
+      "images_referenced": 18365,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 18365,
+      "mask_rows": 0,
+      "labels": {
+        "NGS": 8484,
+        "LYT": 3937,
+        "MYO": 3268,
+        "MON": 1789,
+        "EOS": 424,
+        "NGB": 109,
+        "BAS": 79,
+        "EBO": 78,
+        "PMO": 70,
+        "MYB": 42,
+        "MOB": 26,
+        "PMB": 18,
+        "KSC": 15,
+        "MMZ": 15,
+        "LYA": 11
+      },
+      "min_side": 400,
+      "max_side": 400,
+      "annotation_targets": "逐细胞15类外周血形态；不是患者AML分型标签。TCIA官方TIFF类目录，无本地mask/检测框。",
+      "manifest_sha256": "a6f3755793e239a84eabbf98500a6ea1b4b611a869a1bddcd5992a299bcc6add",
+      "quality_flags": {
+        "": 18365
+      },
+      "failures": 0,
+      "variants": {
+        "native": 18365
+      }
+    },
+    {
+      "dataset": "mll23",
+      "aliases": [],
+      "source": "https://zenodo.org/records/14277609",
+      "status": "ready_with_documented_limits",
+      "rows": 41621,
+      "default_rows": 41621,
+      "unique_pixel_crops": 41621,
+      "images_referenced": 41621,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 41621,
+      "mask_rows": 0,
+      "labels": {
+        "myeloblast": 8606,
+        "neutrophil_segmented": 7170,
+        "lymphocyte": 5532,
+        "hairy_cell": 3265,
+        "monocyte": 2510,
+        "eosinophil": 2448,
+        "normoblast": 2071,
+        "promyelocyte_atypical": 2033,
+        "lymphocyte_large_granular": 1849,
+        "plasma_cell": 1658,
+        "smudge_cell": 988,
+        "myelocyte": 747,
+        "promyelocyte": 745,
+        "neutrophil_band": 687,
+        "basophil": 616,
+        "metamyelocyte": 483,
+        "lymphocyte_neoplastic": 180,
+        "lymphocyte_reactive": 33
+      },
+      "min_side": 288,
+      "max_side": 288,
+      "annotation_targets": "逐细胞18类，288×288；由5名MLL专家中的一人逐图标注，并非每图5人共识。作者从41906张采集图删除285张重复后公开41621张，本地对应清理后发布版，并非漏下载285张。同细胞不同焦点/裁剪视图仍可能保留；原LA预训练逐图名单未知。",
+      "manifest_sha256": "89cf5b0b9029dd9d4693df3def5ce4dd6afce546f540b828bb7ad7b5049d4fae",
+      "quality_flags": {
+        ";dataset_contains_same_cell_multifocus_or_crop_views_parent_ids_unavailable": 41621
+      },
+      "failures": 0,
+      "variants": {
+        "native": 41621
+      }
+    },
+    {
+      "dataset": "acevedo-pbc",
+      "aliases": [],
+      "source": "https://data.mendeley.com/datasets/snkd93bnjr/1",
+      "status": "ready_with_documented_limits",
+      "rows": 17092,
+      "default_rows": 17074,
+      "unique_pixel_crops": 17075,
+      "images_referenced": 17092,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 17092,
+      "mask_rows": 0,
+      "labels": {
+        "neutrophil": 3329,
+        "eosinophil": 3117,
+        "ig": 2895,
+        "platelet": 2348,
+        "erythroblast": 1551,
+        "monocyte": 1420,
+        "basophil": 1218,
+        "lymphocyte": 1214
+      },
+      "min_side": 360,
+      "max_side": 369,
+      "annotation_targets": "逐细胞8目录：basophil/eosinophil/erythroblast/ig/lymphocyte/monocyte/neutrophil/platelet；原始PBC含血小板与红系。无原生mask/框。",
+      "manifest_sha256": "cb68fe080983fb08d76c2c9445fb648f7de98b02285385a0fa5bcb82ac760d0a",
+      "quality_flags": {
+        "padded": 16894,
+        "": 198
+      },
+      "failures": 1,
+      "variants": {
+        "native": 17092
+      }
+    },
+    {
+      "dataset": "wbcbench2026",
+      "aliases": [],
+      "source": "https://huggingface.co/datasets/Xin-Tian/wbcbench2026",
+      "status": "ready_with_documented_limits",
+      "rows": 101716,
+      "default_rows": 55002,
+      "unique_pixel_crops": 101716,
+      "images_referenced": 101716,
+      "patients": 0,
+      "cases": 493,
+      "labelled_cell_rows": 101716,
+      "mask_rows": 0,
+      "labels": {
+        "SNE": 47151,
+        "LY": 27856,
+        "MO": 9647,
+        "BL": 6564,
+        "EO": 3099,
+        "BA": 1640,
+        "MY": 1476,
+        "VLY": 1322,
+        "MMY": 1202,
+        "BNE": 1185,
+        "PMY": 342,
+        "PC": 202,
+        "PLY": 30
+      },
+      "min_side": 368,
+      "max_side": 370,
+      "annotation_targets": "13类单细胞形态；55,002 pristine和46,714 degraded，共101,716存储视图。original_image_id关联同细胞退化；patient_hash是case，非患者。无mask/框。",
+      "manifest_sha256": "a55403260c68a2af9ce22b58469dfd0179ba01338a1b762cd812fddf648e40dc",
+      "quality_flags": {
+        "case_id_not_patient_id": 56282,
+        "case_id_not_patient_id;padded": 45434
+      },
+      "failures": 0,
+      "variants": {
+        "pristine": 55002,
+        "degraded": 46714
+      }
+    },
+    {
+      "dataset": "hrls",
+      "aliases": [],
+      "source": "https://figshare.com/articles/dataset/22680517",
+      "status": "ready_with_documented_limits",
+      "rows": 16027,
+      "default_rows": 16026,
+      "unique_pixel_crops": 16026,
+      "images_referenced": 16027,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 16027,
+      "mask_rows": 0,
+      "labels": {
+        "Neutrophile Segment": 3201,
+        "Lymphocyte": 3046,
+        "Lymphoblast": 2557,
+        "Myeloblast": 2534,
+        "Monocyte": 2040,
+        "Basophile": 1023,
+        "Eosinophile": 1017,
+        "Normoblast": 510,
+        "Neutrophile Band": 99
+      },
+      "min_side": 1200,
+      "max_side": 1200,
+      "annotation_targets": "逐细胞9类：Basophile、Eosinophile、Lymphoblast、Lymphocyte、Monocyte、Myeloblast、Neutrophile Band、Neutrophile Segment、Normoblast；无本地mask/框。",
+      "manifest_sha256": "d3c4b2fc6acb4c9eed97292b2924f1e32afea48f628d75e00398bf866a158abd",
+      "quality_flags": {
+        "": 16027
+      },
+      "failures": 0,
+      "variants": {
+        "native": 16027
+      }
+    },
+    {
+      "dataset": "lisc",
+      "aliases": [],
+      "source": "http://users.cecs.anu.edu.au/~hrezatofighi/Data/Leukocyte%20Data.htm",
+      "status": "ready_with_documented_limits",
+      "rows": 2263,
+      "default_rows": 257,
+      "unique_pixel_crops": 2083,
+      "images_referenced": 2263,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 2263,
+      "mask_rows": 0,
+      "labels": {
+        "lymphocyte": 469,
+        "eosinophil": 459,
+        "neutrophil": 446,
+        "basophil": 445,
+        "monocyte": 444
+      },
+      "min_side": 78,
+      "max_side": 270,
+      "annotation_targets": "第三方裁剪版的5类JSON；1中性粒/2淋巴/3单核/4嗜酸/5嗜碱。只取得crop与增强图；作者原FOV、核/胞质GT未取得。",
+      "manifest_sha256": "a8a5f157b71e2afcf345930a9d9d95b4f9a8ec9ac33c2a907e37b7016ad7067d",
+      "quality_flags": {
+        "upstream_augmented;padded": 1880,
+        "padded": 245,
+        "upstream_augmented": 126,
+        "": 12
+      },
+      "failures": 0,
+      "variants": {
+        "Train_Aug": 2006,
+        "Train": 180,
+        "Test": 77
+      }
+    },
+    {
+      "dataset": "c-nmc-2019",
+      "aliases": [],
+      "source": "https://www.cancerimagingarchive.net/collection/c-nmc-2019/",
+      "status": "ready_with_documented_limits",
+      "rows": 15114,
+      "default_rows": 12418,
+      "unique_pixel_crops": 15002,
+      "images_referenced": 15114,
+      "patients": 100,
+      "cases": 0,
+      "labelled_cell_rows": 12528,
+      "mask_rows": 0,
+      "labels": {
+        "all": 8491,
+        "hem": 4037,
+        "": 2586
+      },
+      "min_side": 450,
+      "max_side": 600,
+      "annotation_targets": "单细胞ALL/hem二分类；官方训练与初赛有标签，最终测试2586张本地没有真值。已由上游分割去背景，不再修改。",
+      "manifest_sha256": "d36b8ef244a77d6d2da10ad15f90be81b0cc01bac20bef17a80847f8f7520f70",
+      "quality_flags": {
+        ";upstream_background_removed": 12528,
+        "final_test_labels_unavailable;upstream_background_removed": 2586
+      },
+      "failures": 0,
+      "variants": {
+        "native": 15114
+      }
+    },
+    {
+      "dataset": "bloodmnist",
+      "aliases": [],
+      "source": "https://zenodo.org/records/10519652",
+      "status": "ready_with_documented_limits",
+      "rows": 68368,
+      "default_rows": 0,
+      "unique_pixel_crops": 68300,
+      "images_referenced": 68368,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 68368,
+      "mask_rows": 0,
+      "labels": {
+        "neutrophil": 13316,
+        "eosinophil": 12468,
+        "ig": 11580,
+        "platelet": 9392,
+        "erythroblast": 6204,
+        "monocyte": 5680,
+        "basophil": 4872,
+        "lymphocyte": 4856
+      },
+      "min_side": 28,
+      "max_side": 224,
+      "annotation_targets": "Acevedo派生NPZ，8类与官方train/val/test；28/64/128/224都是发布者已缩放版本。本次保持各自分辨率，无新Resize；不额外算原生独立细胞。",
+      "manifest_sha256": "8a58e9f199b281543ead57236a0d17ae363566287de076dba9f95666775027ef",
+      "quality_flags": {
+        "upstream_resized_Acevedo_derivative": 68368
+      },
+      "failures": 0,
+      "variants": {
+        "28": 17092,
+        "128": 17092,
+        "224": 17092,
+        "64": 17092
+      }
+    },
+    {
+      "dataset": "aml-hehr",
+      "aliases": [],
+      "source": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_mll_helmholtz/",
+      "status": "ready_with_documented_limits",
+      "rows": 81214,
+      "default_rows": 81213,
+      "unique_pixel_crops": 81213,
+      "images_referenced": 81214,
+      "patients": 189,
+      "cases": 0,
+      "labelled_cell_rows": 0,
+      "mask_rows": 0,
+      "labels": {
+        "": 81214
+      },
+      "min_side": 144,
+      "max_side": 144,
+      "annotation_targets": "患者/病例级AML分子亚型CBFB_MYH11、NPM1、PML_RARA、RUNX1_RUNX1T1及control；每张图没有据此获得细胞形态真值。",
+      "manifest_sha256": "99b6bba3edee4fdafa94ecb5508a7b02bd2a439eae3128a38b67d8e22c97d7bd",
+      "quality_flags": {
+        "": 81214
+      },
+      "failures": 0,
+      "variants": {
+        "native": 81214
+      }
+    },
+    {
+      "dataset": "apl-aml",
+      "aliases": [],
+      "source": "https://doi.org/10.6084/m9.figshare.14294675.v1",
+      "status": "ready_with_documented_limits",
+      "rows": 25714,
+      "default_rows": 17798,
+      "unique_pixel_crops": 17885,
+      "images_referenced": 25714,
+      "patients": 106,
+      "cases": 0,
+      "labelled_cell_rows": 15625,
+      "mask_rows": 0,
+      "labels": {
+        "": 10089,
+        "Lymphocyte": 3434,
+        "Blast, no lineage spec": 3307,
+        "Smudge cells": 2928,
+        "Segmented neutrophils": 2092,
+        "Monocyte": 1319,
+        "Promyelocyte": 688,
+        "Erythroblast": 521,
+        "Lymphocyte, variant": 471,
+        "Myelocyte": 181,
+        "Band neutrophils": 171,
+        "Eosinophils": 108,
+        "Metamyelocyte": 78,
+        "Promonocyte": 71,
+        "Giant thrombocyte": 66,
+        "Plasma cells": 58,
+        "Basophil": 53,
+        "Arifact": 25,
+        "Unidentified": 24,
+        "Thrombocyte aggregation": 22,
+        "Young Unidentified": 7,
+        "Prolymphocyte": 1
+      },
+      "min_side": 363,
+      "max_side": 2968,
+      "annotation_targets": "106患者诊断APL/AML及队列；Signed slides下有细胞形态类目录，Unsigned主要为未标形态crop，但混有54张约2900像素的无细胞定位大视野（仅辅助、不入默认crop）；保留同患者分组。",
+      "manifest_sha256": "808474a210cfc01f84b2c5541bb888145747f82ebc3ba1fd10c0fb6a40f45fd8",
+      "quality_flags": {
+        "padded": 25658,
+        "padded;unlocalized_field_auxiliary_not_default_cell_crop": 54,
+        "": 2
+      },
+      "failures": 10,
+      "variants": {
+        "signed": 15625,
+        "unsigned": 10089
+      }
+    },
+    {
+      "dataset": "caitomorph",
+      "aliases": [],
+      "source": "https://nefeli.helmholtz-munich.de/records/9bv4e-3ag16",
+      "status": "ready_with_documented_limits",
+      "rows": 201560,
+      "default_rows": 201560,
+      "unique_pixel_crops": 201560,
+      "images_referenced": 201560,
+      "patients": 409,
+      "cases": 0,
+      "labelled_cell_rows": 0,
+      "mask_rows": 0,
+      "labels": {
+        "": 201560
+      },
+      "min_side": 144,
+      "max_side": 144,
+      "annotation_targets": "409患者官方测试包；8粗诊断、18细诊断、number_of_cells；这些是患者标签，非每颗细胞的疾病/形态真值。",
+      "manifest_sha256": "aaf5b91c1c97f8249160a8387f2687c1744ec67ccdb2a71be80c38a0c97d14e1",
+      "quality_flags": {
+        "": 201560
+      },
+      "failures": 0,
+      "variants": {
+        "native": 201560
+      }
+    },
+    {
+      "dataset": "cytologia",
+      "aliases": [],
+      "source": "https://www.data.gouv.fr/datasets/cytologia",
+      "status": "ready_with_documented_limits",
+      "rows": 75437,
+      "default_rows": 74235,
+      "unique_pixel_crops": 75293,
+      "images_referenced": 69168,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 75437,
+      "mask_rows": 0,
+      "labels": {
+        "PNN": 9762,
+        "Lysee": 4866,
+        "LAM3": 4784,
+        "LLC": 4495,
+        "LyB": 4345,
+        "MO": 3936,
+        "MBL": 3801,
+        "EO": 3482,
+        "LGL": 3474,
+        "Thromb": 3305,
+        "Er": 3302,
+        "B": 3217,
+        "LF": 3111,
+        "LY": 2994,
+        "M": 2845,
+        "MM": 2450,
+        "LH_lyAct": 2430,
+        "MoB": 2195,
+        "PM": 1646,
+        "BA": 1432,
+        "LM": 1344,
+        "LZMG": 1202,
+        "SS": 1019
+      },
+      "min_side": 34,
+      "max_side": 760,
+      "annotation_targets": "GFHC汇集19个法语中心，挑战赛前由专家给正常/病理细胞标注。69168 JPG配75437个xyxy细胞框、23个原始class；同图最多11框。标签含形态及疾病相关细胞类型；Thromb是血小板、Er是红系等，不能全称纯WBC。无本地逐像素mask。",
+      "manifest_sha256": "d233cce73e001d115d2d4cf9cdc14a3019325a18caddeb52bc58f9cf04ec0682",
+      "quality_flags": {
+        "": 70277,
+        "padded": 3034,
+        "target_touches_source_edge;padded": 1078,
+        "target_annotation_crosses_source_edge;target_touches_source_edge;padded": 1048
+      },
+      "failures": 0,
+      "variants": {
+        "native": 75437
+      }
+    },
+    {
+      "dataset": "bccd",
+      "aliases": [],
+      "source": "https://github.com/Shenggan/BCCD_Dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 372,
+      "default_rows": 372,
+      "unique_pixel_crops": 372,
+      "images_referenced": 358,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 372,
+      "mask_rows": 0,
+      "labels": {
+        "WBC": 372
+      },
+      "min_side": 42,
+      "max_side": 441,
+      "annotation_targets": "VOC XML框分WBC/RBC/Platelets；本次只按WBC框裁剪。只有通用WBC定位标签，没有五类WBC形态监督。",
+      "manifest_sha256": "4b96062daec97b83566ca5539dff06a6eb67710f2429bb8158f4034adb216aa5",
+      "quality_flags": {
+        "": 188,
+        "target_touches_source_edge;padded": 104,
+        "padded": 80
+      },
+      "failures": 0,
+      "variants": {
+        "native": 372
+      }
+    },
+    {
+      "dataset": "aslan-bcdd",
+      "aliases": [],
+      "source": "https://github.com/draaslan/blood-cell-detection-dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 103,
+      "default_rows": 103,
+      "unique_pixel_crops": 103,
+      "images_referenced": 97,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 103,
+      "mask_rows": 0,
+      "labels": {
+        "WBC": 103
+      },
+      "min_side": 55,
+      "max_side": 200,
+      "annotation_targets": "CSV提供WBC/RBC归一化xyxy框（不是像素坐标）；100个256×256视野、103个WBC框。另有YOLO标签，不重复计数。",
+      "manifest_sha256": "a31c560b9d5872946d0b4ff7b55a39bef673df564c9e0efe9f7d63bd5c8f6260",
+      "quality_flags": {
+        "": 77,
+        "padded": 23,
+        "target_touches_source_edge;padded": 3
+      },
+      "failures": 0,
+      "variants": {
+        "native": 103
+      }
+    },
+    {
+      "dataset": "txl-pbc",
+      "aliases": [],
+      "source": "https://github.com/lugan113/TXL-PBC_Dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 1298,
+      "default_rows": 1287,
+      "unique_pixel_crops": 1291,
+      "images_referenced": 1255,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 1298,
+      "mask_rows": 0,
+      "labels": {
+        "WBC": 1298
+      },
+      "min_side": 92,
+      "max_side": 579,
+      "annotation_targets": "YOLO框0=WBC、1=RBC、2=Platelet；1260图；汇编PBC/Raabin/BCCD/BCDD等，非独立新队列，框类别不是WBC形态。",
+      "manifest_sha256": "62f3a2aa629dc051719df4e4fb187edc36ae542ff45b12a26378d36fa96f6ade",
+      "quality_flags": {
+        "compiled_source_overlap": 1149,
+        "compiled_source_overlap;padded": 138,
+        "compiled_source_overlap;target_touches_source_edge;padded": 7,
+        "compiled_source_overlap;target_annotation_crosses_source_edge;target_touches_source_edge;padded": 4
+      },
+      "failures": 0,
+      "variants": {
+        "native": 1298
+      }
+    },
+    {
+      "dataset": "bio-net",
+      "aliases": [],
+      "source": "https://github.com/usmanalishams/DeepBioNet_dataset_BCCD_WBC_Classifition",
+      "status": "ready_with_documented_limits",
+      "rows": 8689,
+      "default_rows": 2381,
+      "unique_pixel_crops": 6680,
+      "images_referenced": 7130,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 3310,
+      "mask_rows": 0,
+      "labels": {
+        "WBC": 3170,
+        "EOSINOPHIL": 1892,
+        "LYMPHOCYTE": 1589,
+        "NEUTROPHIL": 1513,
+        "MONOCYTE": 525
+      },
+      "min_side": 32,
+      "max_side": 680,
+      "annotation_targets": "分类目录4类WBC但图像本身多是非居中的FOV，不能因分类文件夹名就当单细胞Crop；另有混合检测XML。只接受明确WBC框，并仅在整幅RGB像素哈希完全一致时为分类图转移官方框；未匹配分类视野为待定位辅助，不进默认Crop。dog、W、P等不猜测映射。",
+      "manifest_sha256": "e07edd0b5d006ed7ef3adeaa36876b8c24b5c15b230ea59997a235159ee4ec7a",
+      "quality_flags": {
+        "published_classification_field_no_verified_cell_box;padded;unlocalized_field_auxiliary_not_default_cell_crop": 5379,
+        "": 2266,
+        "official_box_transferred_by_exact_pixel_identity": 543,
+        "padded": 228,
+        "official_box_transferred_by_exact_pixel_identity;padded": 129,
+        "target_touches_source_edge;padded": 119,
+        "official_box_transferred_by_exact_pixel_identity;target_touches_source_edge;padded": 25
+      },
+      "failures": 0,
+      "variants": {
+        "classification_field": 5379,
+        "native": 2613,
+        "classification_exact_box_match": 697
+      }
+    },
+    {
+      "dataset": "nuclick-wbc",
+      "aliases": [],
+      "source": "https://github.com/navidstuv/NuClick",
+      "status": "ready_with_documented_limits",
+      "rows": 10622,
+      "default_rows": 10622,
+      "unique_pixel_crops": 10622,
+      "images_referenced": 1463,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 0,
+      "mask_rows": 10622,
+      "labels": {
+        "": 10622
+      },
+      "min_side": 18,
+      "max_side": 386,
+      "annotation_targets": "合成重叠白细胞场景与整细胞前景实例ID图；非形态分类ID，实例图0为背景。不把实例数当类别数。",
+      "manifest_sha256": "0fc2eadbdfa318045536d82d69a8e8c773b016b1f31a102397da1bb56420b3c4",
+      "quality_flags": {
+        "synthetically_overlapping_cells": 5852,
+        "synthetically_overlapping_cells;target_touches_source_edge;padded": 2689,
+        "synthetically_overlapping_cells;padded": 2081
+      },
+      "failures": 0,
+      "variants": {
+        "synthetic_overlap": 10622
+      }
+    },
+    {
+      "dataset": "krd-wbc",
+      "aliases": [],
+      "source": "https://data.mendeley.com/datasets/jzdj6h7gms/2",
+      "status": "ready_with_documented_limits",
+      "rows": 600,
+      "default_rows": 600,
+      "unique_pixel_crops": 600,
+      "images_referenced": 600,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 600,
+      "mask_rows": 600,
+      "labels": {
+        "Neutrophil": 300,
+        "Lymphocyte": 230,
+        "Monocyte": 39,
+        "Basophil": 20,
+        "Eosinophil": 11
+      },
+      "min_side": 103,
+      "max_side": 649,
+      "annotation_targets": "600原图和600 JPEG二值WBC前景mask；另有5类逐图形态CSV。mask的压缩灰阶不是新类别，用128阈值仅定位，保留原mask数值。",
+      "manifest_sha256": "cca646c7f637f3c29ecd71fa8f3ca9efbd09e98ea108d50ccedf8ba9051a8dfd",
+      "quality_flags": {
+        "mask_threshold_128_used_for_localization_only": 543,
+        "mask_threshold_128_used_for_localization_only;padded": 52,
+        "mask_threshold_128_used_for_localization_only;target_touches_source_edge;padded": 5
+      },
+      "failures": 0,
+      "variants": {
+        "native": 600
+      }
+    },
+    {
+      "dataset": "sslseg",
+      "aliases": [],
+      "source": "https://github.com/zxaoyou/segmentation_WBC",
+      "status": "ready_with_documented_limits",
+      "rows": 400,
+      "default_rows": 399,
+      "unique_pixel_crops": 399,
+      "images_referenced": 400,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 400,
+      "mask_rows": 400,
+      "labels": {
+        "neutrophil": 209,
+        "lymphocyte": 90,
+        "monocyte": 63,
+        "eosinophil": 34,
+        "basophil": 4
+      },
+      "min_side": 88,
+      "max_side": 379,
+      "annotation_targets": "Dataset1/2同名专家mask：0背景（含RBC）/128胞质/255核；README.rst明确类别1中性粒、2淋巴、3单核、4嗜酸、5嗜碱。但作者明确说部分分类标签自行补加、未请领域专家复核；分类质量与专家mask区别对待。",
+      "manifest_sha256": "92789f7db42a7b2950b134dc5789055950c2e0d6a204dac95ebb75fc0ad71b15",
+      "quality_flags": {
+        "author_class_labels_not_expert_double_checked": 322,
+        "author_class_labels_not_expert_double_checked;padded": 78
+      },
+      "failures": 0,
+      "variants": {
+        "Dataset 1": 300,
+        "Dataset 2": 100
+      }
+    },
+    {
+      "dataset": "wbc-segmentation",
+      "aliases": [],
+      "source": "https://github.com/arbackes/White-Blood-Cell-dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 381,
+      "default_rows": 381,
+      "unique_pixel_crops": 381,
+      "images_referenced": 367,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 0,
+      "mask_rows": 381,
+      "labels": {
+        "": 381
+      },
+      "min_side": 26,
+      "max_side": 578,
+      "annotation_targets": "367视野和367二值白细胞核mask；不能当整细胞或胞质GT。原mask无细胞实例ID；相近核叶按记录的几何规则合并，远离核区域分别提取，保留2倍上下文。邻近细胞/断裂核叶仍有实例分组不确定性，原本截断有质量标记。",
+      "manifest_sha256": "46701232b11e3981f475ff3979876390bb999b8bb4946f7bfc631af7ac4506c4",
+      "quality_flags": {
+        "nuclear_lobe_grouping_heuristic_cell_boundary_unknown": 165,
+        "nuclear_lobe_grouping_heuristic_cell_boundary_unknown;padded": 141,
+        "nuclear_lobe_grouping_heuristic_cell_boundary_unknown;target_touches_source_edge;padded": 75
+      },
+      "failures": 0,
+      "variants": {
+        "native": 381
+      }
+    },
+    {
+      "dataset": "bbbc041seg",
+      "aliases": [],
+      "source": "https://github.com/Deponker/Blood-cell-segmentation-dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 103,
+      "default_rows": 103,
+      "unique_pixel_crops": 103,
+      "images_referenced": 94,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 103,
+      "mask_rows": 103,
+      "labels": {
+        "leukocyte": 103
+      },
+      "min_side": 90,
+      "max_side": 325,
+      "annotation_targets": "1328原图和1328混合血细胞二值mask（WBC、RBC及感染细胞前景，不能由mask辨WBC）。本次额外复用已下载官方UNI-Hema检测注释中UUID匹配的leukocyte框。",
+      "manifest_sha256": "d70cad8355748621628cc0b2f38d7531da1b04965538116df6242784cf43f9c7",
+      "quality_flags": {
+        "box_from_official_Uni_Hema_annotations_not_BBBC_binary_mask": 100,
+        "box_from_official_Uni_Hema_annotations_not_BBBC_binary_mask;padded": 3
+      },
+      "failures": 0,
+      "variants": {
+        "official_UNI_Hema_localization": 103
+      }
+    },
+    {
+      "dataset": "raabin-wbc",
+      "aliases": [],
+      "source": "https://raabindata.com/",
+      "status": "ready_with_documented_limits",
+      "rows": 59640,
+      "default_rows": 57103,
+      "unique_pixel_crops": 58714,
+      "images_referenced": 39808,
+      "patients": 0,
+      "cases": 73,
+      "labelled_cell_rows": 44842,
+      "mask_rows": 2290,
+      "labels": {
+        "Neutrophil": 23070,
+        "": 14798,
+        "Lymphocyte": 4093,
+        "Artifact": 3490,
+        "Eosinophil": 2934,
+        "Burst": 2673,
+        "Monocyte": 2153,
+        "Large Lymph": 2152,
+        "Small Lymph": 1834,
+        "Unknn": 1097,
+        "Basophil": 1015,
+        "Band": 311,
+        "Meta": 11,
+        "Not centered": 8,
+        "NRBC": 1
+      },
+      "min_side": 468,
+      "max_side": 575,
+      "annotation_targets": "官方双标签crop五类；M1/M2原FOV JSON含WBC上下文坐标、Label1/Label2（可空/不一致）、Film ID等；另有GT。NucCytSplitter代码规定BMP值100核、255胞质，但并非每个发布mask都含两结构；JPG/BMP及maskRCNN包不混为同种GT。",
+      "manifest_sha256": "c2405901d6ef8cf0f16c63c1c714dc0ac2ec2d768e950fe1f9a7d8716d796fd0",
+      "quality_flags": {
+        "official_context_window_not_tight_cell_box": 25623,
+        "": 14717,
+        "official_context_window_not_tight_cell_box;classification_consensus_missing": 14542,
+        "padded": 1916,
+        "auxiliary_annotation_view": 1145,
+        "auxiliary_structure_mask_view_some_masks_lack_100_nucleus_label": 1145,
+        "official_context_window_not_tight_cell_box;classification_consensus_missing;target_touches_source_edge": 181,
+        "official_context_window_not_tight_cell_box;target_annotation_crosses_source_edge;target_touches_source_edge;padded": 156,
+        "official_context_window_not_tight_cell_box;target_touches_source_edge": 140,
+        "official_context_window_not_tight_cell_box;classification_consensus_missing;target_annotation_crosses_source_edge;target_touches_source_edge;padded": 75
+      },
+      "failures": 25,
+      "variants": {
+        "First_microscope": 36629,
+        "official_crop": 16633,
+        "Second_microscope": 4088,
+        "GT_original": 1145,
+        "GT_BMP": 1145
+      }
+    },
+    {
+      "dataset": "warty-pig",
+      "aliases": [],
+      "source": "https://huggingface.co/datasets/1aurent/WartyPig/tree/main",
+      "status": "ready_with_documented_limits",
+      "rows": 2871,
+      "default_rows": 1404,
+      "unique_pixel_crops": 2867,
+      "images_referenced": 2871,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 2871,
+      "mask_rows": 0,
+      "labels": {
+        "Lymphocyte": 904,
+        "Neutrophil": 513,
+        "Monocyte": 500,
+        "Eosinophil": 487,
+        "Basophil": 467
+      },
+      "min_side": 600,
+      "max_side": 5280,
+      "annotation_targets": "猪（非人）WBC；HF版crop1407五类、增强1464四类、无类别FOV285。较Drive原包缺383图及两特征表，不伪称全量。",
+      "manifest_sha256": "609ffcba68699f8e1d3ffdd60bc49a6715e4235d102bc57a2a2928c9fe1290af",
+      "quality_flags": {
+        "augmentation_parent_map_unavailable;padded": 2869,
+        "augmentation_parent_map_unavailable;padded;unusually_large_published_crop": 2
+      },
+      "failures": 0,
+      "variants": {
+        "augmented": 1464,
+        "cropped": 1407
+      }
+    },
+    {
+      "dataset": "rv-pbs",
+      "aliases": [
+        "acevedo-pbc"
+      ],
+      "source": "https://figshare.com/articles/dataset/23804523/2",
+      "status": "ready_with_documented_limits",
+      "rows": 44559,
+      "default_rows": 752,
+      "unique_pixel_crops": 44517,
+      "images_referenced": 44559,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 44559,
+      "mask_rows": 0,
+      "labels": {
+        "neutrophil": 9437,
+        "eosinophil": 8821,
+        "ig": 5211,
+        "platelet": 4226,
+        "monocyte": 4030,
+        "lymphocyte": 3461,
+        "basophil": 3438,
+        "erythroblast": 2792,
+        "myelocyte": 1232,
+        "metamyelocyte": 1047,
+        "promyelocyte": 648,
+        "blast": 153,
+        "band": 63
+      },
+      "min_side": 54,
+      "max_side": 1655,
+      "annotation_targets": "自采classification_data核心752图10类；同页另含PBC原始8类、tight crop、去背景预测像素、PBC_8_DA八类（定义不同）。UNSEEN_MIXED的score/渲染是预测，不是人工GT。",
+      "manifest_sha256": "cd9987b1c69e77abf35a05e41bc2fbb96f431ff6b032f07d399b168288741132",
+      "quality_flags": {
+        "derived_PBC_view": 30099,
+        "derived_PBC_view;background_removed_prediction_not_GT_mask;padded": 13486,
+        "padded": 737,
+        "derived_PBC_view;background_removed_prediction_not_GT_mask": 187,
+        "derived_PBC_view;padded": 35,
+        "": 15
+      },
+      "failures": 0,
+      "variants": {
+        "PBC_dataset_normal_DIB_cropped": 17092,
+        "masked.tar": 13673,
+        "PBC_8_DA": 13042,
+        "classification_data": 752
+      }
+    },
+    {
+      "dataset": "raabin-leukemia",
+      "aliases": [],
+      "source": "https://raabindata.com/",
+      "status": "pending_localization",
+      "rows": 0,
+      "default_rows": 0,
+      "annotation_targets": "50个嵌套ZIP/RAR、12549图像成员；4病种/9叶目录的视野级归组，没有取得可核验逐白细胞框/像素mask；不把疾病目录赋给每颗WBC。",
+      "failures": 0,
+      "reason": "FOV_without_verified_WBC_localization"
+    },
+    {
+      "dataset": "leukemiaattri",
+      "aliases": [],
+      "source": "https://drive.google.com/drive/folders/1J5ld-tK6cewj9wXWUi3rs6UdlHnDBe8U",
+      "status": "ready_with_documented_limits",
+      "rows": 104892,
+      "default_rows": 74247,
+      "unique_pixel_crops": 104822,
+      "images_referenced": 25766,
+      "patients": 0,
+      "cases": 47,
+      "labelled_cell_rows": 104892,
+      "mask_rows": 0,
+      "labels": {
+        "none": 24440,
+        "myeloblast": 20631,
+        "lymphoblast": 16656,
+        "neutrophil": 12451,
+        "monoblast": 4603,
+        "atypical lymphocyte": 3982,
+        "promonocyte": 3303,
+        "lymphocyte": 3050,
+        "myelocyte": 2963,
+        "abnormal promyelocyte": 2688,
+        "monocyte": 1992,
+        "txt_class_1": 1352,
+        "txt_class_2": 1181,
+        "txt_class_0": 1158,
+        "metamyelocyte": 1000,
+        "txt_class_3": 866,
+        "eosinophil": 831,
+        "txt_class_6": 322,
+        "txt_class_4": 235,
+        "txt_class_5": 217,
+        "txt_class_8": 188,
+        "txt_class_7": 186,
+        "basophil": 175,
+        "txt_class_9": 162,
+        "txt_class_10": 139,
+        "txt_class_12": 59,
+        "txt_class_11": 53,
+        "txt_class_13": 9
+      },
+      "min_side": 13,
+      "max_side": 551,
+      "annotation_targets": "11实际采集条件（H/L、倍率、相机）的640×640多细胞patch；COCO 13形态+none共14声明类及7属性代码字段，无本地逐像素mask。L_100X_C2仅txt框/属性，保留原代码、不猜语义；同图COCO重复记录按身份去重。",
+      "manifest_sha256": "ffb832722b456738e765a3249d49d08280227e5fb499992f4130b0a676bf7a85",
+      "quality_flags": {
+        "case_prefix_from_filename_not_certified_patient": 78007,
+        "case_prefix_from_filename_not_certified_patient;padded": 14693,
+        "case_prefix_from_filename_not_certified_patient;target_touches_source_edge;padded": 6064,
+        "raw_class_attribute_mapping_unverified": 4140,
+        "raw_class_attribute_mapping_unverified;padded": 1803,
+        "raw_class_attribute_mapping_unverified;target_touches_source_edge;padded": 115,
+        "raw_class_attribute_mapping_unverified;target_annotation_crosses_source_edge;target_touches_source_edge;padded": 69,
+        "case_prefix_from_filename_not_certified_patient;target_annotation_crosses_source_edge;target_touches_source_edge;padded": 1
+      },
+      "failures": 73,
+      "variants": {
+        "L_40X_C2": 10962,
+        "L_10X_C2": 10754,
+        "H_40X_C1": 10665,
+        "H_100X_C2": 10256,
+        "H_10X_C2": 10240,
+        "H_40X_C2": 10187,
+        "H_100X_C1": 10116,
+        "H_10X_C1": 9729,
+        "L_40X_C1": 9437,
+        "L_100X_C1": 6419,
+        "L_100X_C2": 6127
+      }
+    },
+    {
+      "dataset": "wbcatt",
+      "aliases": [
+        "acevedo-pbc"
+      ],
+      "source": "https://github.com/apple2373/wbcatt",
+      "status": "ready_with_documented_limits",
+      "rows": 10298,
+      "default_rows": 0,
+      "unique_pixel_crops": 10284,
+      "images_referenced": 10298,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 10298,
+      "mask_rows": 0,
+      "labels": {
+        "Neutrophil": 3329,
+        "Eosinophil": 3117,
+        "Monocyte": 1420,
+        "Basophil": 1218,
+        "Lymphocyte": 1214
+      },
+      "min_side": 363,
+      "max_side": 369,
+      "annotation_targets": "Acevedo/PBC图像上的5类白细胞、11形态属性CSV（共10298条），原图复用PBC。另有官方UNI-Hema合成VQA，问答内容非新的专家图像标注。",
+      "manifest_sha256": "c860ba04dfad7422e2890fa056a9ce859612a32038e086cb62b5f1f500746a3c",
+      "quality_flags": {
+        "annotation_alias_of_Acevedo": 10298
+      },
+      "failures": 0,
+      "variants": {
+        "attribute_annotation_view": 10298
+      }
+    },
+    {
+      "dataset": "blood_patient",
+      "aliases": [
+        "aml-hehr",
+        "apl-aml",
+        "caitomorph"
+      ],
+      "source": "local integration workspace",
+      "status": "alias_workspace",
+      "rows": 0,
+      "default_rows": 0,
+      "annotation_targets": "整合工作区，包含AML-Hehr/APL-AML/CaitoMorph同源原数据、DinoBloom特征、名单/既有划分；不是新增独立数据集，H5 embedding不能还原RGB。",
+      "failures": 0,
+      "reason": "source_workspace_alias_not_new_images"
+    },
+    {
+      "dataset": "Haemorasis",
+      "aliases": [],
+      "source": "https://doi.org/10.6084/m9.figshare.19153760.v1",
+      "status": "pending_localization",
+      "rows": 0,
+      "default_rows": 0,
+      "annotation_targets": "大幅血涂片TIFF；P0为WBC/RBC形态学数值特征及病例标签，不是RGB或embedding。P1模型输出、P2权重。P3：190对WBC分割input/truth（AC1=158、AC2=30、MLLC=2；未冒称已核验核/胞质子结构编码）；10000张MLL质量tile（1=good、0=poor）；3367个RBC过滤对象（1=RBC、0=not RBC），含class/image/isolated_image/features。P4仅CaitoMorph metadata和失败断点，完整测试数据用独立caitomorph。遵用户要求，本源本次只核验资源说明和归档清单、暂缓Crop及新检测/分割。",
+      "failures": 0,
+      "reason": "user_deferred_localization"
+    },
+    {
+      "dataset": "allocate_2026_public_subset",
+      "aliases": [],
+      "source": "https://zenodo.org/records/21895890",
+      "status": "ready_with_documented_limits",
+      "rows": 380,
+      "default_rows": 378,
+      "unique_pixel_crops": 380,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 380,
+      "mask_rows": 0,
+      "labels": {
+        "Blast": 380
+      },
+      "min_side": 2,
+      "max_side": 155,
+      "annotation_targets": "YOLO boxes with classesArtifact,Blast,Normal; all20label files physically downloaded and parsed.",
+      "manifest_sha256": "0299c90685f9a4993f59beab4e4f9c28fe4805e2b436c2cbd325abaafac9403c",
+      "failures": 0,
+      "variants": {
+        "native": 380
+      }
+    },
+    {
+      "dataset": "mds_bm",
+      "aliases": [],
+      "source": "https://www.nature.com/articles/s41597-025-06027-z",
+      "status": "ready_with_documented_limits",
+      "rows": 25009,
+      "default_rows": 13795,
+      "unique_pixel_crops": 25009,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 25009,
+      "mask_rows": 0,
+      "labels": {
+        "Mature lymphocyte": 4112,
+        "Late erythroblast": 3767,
+        "Smudge cell": 3127,
+        "Intermediate erythroblast": 2310,
+        "Band neutrophil": 2243,
+        "Segmented neutrophil": 1803,
+        "Neutrophilic metamyelocyte": 1347,
+        "Myeloblast": 1192,
+        "Neutrophilic myelocyte": 873,
+        "Monocyte": 787,
+        "Early erythroblast": 786,
+        "Promyelocyte": 472,
+        "Dysplastic erythroblast": 464,
+        "Small megakaryocyte": 294,
+        "Plasma cell": 239,
+        "Micromegakaryocyte": 210,
+        "Dysplastic granulocyte": 200,
+        "Eosinophilic metamyelocyte": 156,
+        "Mitosis": 130,
+        "Segmented eosinophil": 100,
+        "Segmented basophil": 90,
+        "Band eosinophil": 59,
+        "Unclassified cell": 55,
+        "Proerythroblast": 50,
+        "Eosinophilic myelocyte": 45,
+        "Promonocyte": 33,
+        "Blast, NOC": 22,
+        "Monoblast": 19,
+        "Megakaryocyte": 16,
+        "Megaloblastic late erythroblast": 4,
+        "Histiocyte": 3,
+        "Dysplastic megakaryocyte": 1
+      },
+      "min_side": 57,
+      "max_side": 1121,
+      "annotation_targets": "Expert classification labels, reviewed by up to three experts; CSV/folder organization also describes capture conditions.",
+      "manifest_sha256": "7e0d79dcdbb4694bac50887b92263ce80a074d251150642ddfe614803277989d",
+      "failures": 0,
+      "variants": {
+        "main": 22842,
+        "add": 2167
+      }
+    },
+    {
+      "dataset": "pcmmd",
+      "aliases": [],
+      "source": "https://data.mendeley.com/datasets/3v2nrxpr9s/1",
+      "status": "ready_with_documented_limits",
+      "rows": 5572,
+      "default_rows": 2074,
+      "unique_pixel_crops": 5572,
+      "patients": 10,
+      "cases": 0,
+      "labelled_cell_rows": 5572,
+      "mask_rows": 3540,
+      "labels": {
+        "non_plasma_cell": 3498,
+        "plasma_cell": 2074
+      },
+      "min_side": 39,
+      "max_side": 897,
+      "annotation_targets": "Cross-checked expert plasma/non-plasma bounding boxes (YOLO TXT), AnyLabeling polygons (JSON), diagnosis CSV and folds.",
+      "manifest_sha256": "f9f83199da01c2d7bc88d5b76a18b25bd6b92aab467b073bb7a13e68b42ceb17",
+      "failures": 0,
+      "variants": {
+        "ready_crop": 3546,
+        "patient_FOV": 2026
+      }
+    },
+    {
+      "dataset": "wbcatt_plus",
+      "aliases": [],
+      "source": "https://github.com/apple2373/wbcattplus",
+      "status": "ready_with_documented_limits",
+      "rows": 10298,
+      "default_rows": 0,
+      "unique_pixel_crops": 10284,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 10298,
+      "mask_rows": 10298,
+      "labels": {
+        "Neutrophil": 3329,
+        "Eosinophil": 3117,
+        "Monocyte": 1420,
+        "Basophil": 1218,
+        "Lymphocyte": 1214
+      },
+      "min_side": 360,
+      "max_side": 360,
+      "annotation_targets": "Morphological image attributes and segmentation maps over five cellular components.",
+      "manifest_sha256": "b8176a1506c0b3159df29c4c6fa6d36b722ac608f511fdd31fc31bdc3b3da59c",
+      "failures": 0,
+      "variants": {
+        "native": 10298
+      }
+    },
+    {
+      "dataset": "lzf5411_wbc_detection",
+      "aliases": [],
+      "source": "https://github.com/LZF5411/dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 5164,
+      "default_rows": 0,
+      "unique_pixel_crops": 5164,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 5164,
+      "mask_rows": 0,
+      "labels": {
+        "neut": 1078,
+        "lymp": 1054,
+        "baso": 1031,
+        "mono": 1016,
+        "eosi": 985
+      },
+      "min_side": 6,
+      "max_side": 615,
+      "annotation_targets": "Manual five-type WBC boxes in TXT/XML/CSV and split lists.",
+      "manifest_sha256": "0345218d2cd72b19ead274e92e4aa1ea4648b4cea5cec1e2ae8fc8a65a0be555",
+      "failures": 2,
+      "variants": {
+        "native": 5164
+      }
+    },
+    {
+      "dataset": "ku_optofil_pbc",
+      "aliases": [],
+      "source": "https://zenodo.org/records/17333317",
+      "status": "ready_with_documented_limits",
+      "rows": 31484,
+      "default_rows": 28217,
+      "unique_pixel_crops": 31483,
+      "patients": 276,
+      "cases": 0,
+      "labelled_cell_rows": 31484,
+      "mask_rows": 0,
+      "labels": {
+        "segmented_neutrophil": 16256,
+        "lymphocyte": 5762,
+        "giant_platelet": 2835,
+        "eosinophil": 1862,
+        "monocyte": 1381,
+        "reactive_lymphocyte": 1038,
+        "blast": 814,
+        "basophil": 546,
+        "metamyelocyte": 262,
+        "erythroblast": 243,
+        "band_neutrophil": 199,
+        "platelet_cluster": 188,
+        "myelocyte": 98
+      },
+      "min_side": 194,
+      "max_side": 376,
+      "annotation_targets": "13 morphology classes, two expert technicians plus adjudication; patient_id and author train/val/test metadata.",
+      "manifest_sha256": "f2b3ebf0895e8740256e72362cf47c43d34fc478a27c6e2d8d339a467a432f33",
+      "failures": 0,
+      "variants": {
+        "native": 31484
+      }
+    },
+    {
+      "dataset": "blood5_2026",
+      "aliases": [],
+      "source": "https://zenodo.org/records/21628834",
+      "status": "ready_with_documented_limits",
+      "rows": 25872,
+      "default_rows": 24381,
+      "unique_pixel_crops": 24433,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 25872,
+      "mask_rows": 0,
+      "labels": {
+        "neutrophil": 15060,
+        "lymphocyte": 6203,
+        "monocyte": 3209,
+        "eosinophil": 738,
+        "basophil": 662
+      },
+      "min_side": 150,
+      "max_side": 150,
+      "annotation_targets": "Five classes: basophil, eosinophil, lymphocyte, monocyte, neutrophil; batches.meta label_names physically retrieved and read.",
+      "manifest_sha256": "2983c6a445f51cd2e77e137754af6205d099398d67f2589ae13ce650b92ac46c",
+      "failures": 0,
+      "variants": {
+        "native": 25872
+      }
+    },
+    {
+      "dataset": "llc_2024_v2",
+      "aliases": [],
+      "source": "https://data.mendeley.com/datasets/wydknkk5k2/2",
+      "status": "ready_with_documented_limits",
+      "rows": 17826,
+      "default_rows": 14565,
+      "unique_pixel_crops": 17826,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 0,
+      "mask_rows": 0,
+      "labels": {
+        "0": 7610,
+        "1": 6955,
+        "9999": 3261
+      },
+      "min_side": 207,
+      "max_side": 1166,
+      "annotation_targets": "LLC cell classification, expert-cropped single cells; exact directory/class inventory not physically inspected.",
+      "manifest_sha256": "112c99adb407aa1170dbd530d2acabf1cfe4fa64071b415db1ce08c6c1d5420e",
+      "failures": 0,
+      "variants": {
+        "native": 17826
+      }
+    },
+    {
+      "dataset": "neutrophil_abnormalities_barrera_2024",
+      "aliases": [],
+      "source": "https://data.mendeley.com/datasets/rh3jw43hjs/1",
+      "status": "ready_with_documented_limits",
+      "rows": 5605,
+      "default_rows": 5538,
+      "unique_pixel_crops": 5584,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 5605,
+      "mask_rows": 0,
+      "labels": {
+        "NEU": 4595,
+        "HYP": 494,
+        "CRY": 191,
+        "DB": 139,
+        "BAC": 73,
+        "HJBLI": 71,
+        "GBI": 42
+      },
+      "min_side": 360,
+      "max_side": 363,
+      "annotation_targets": "Seven categories: normal, hypogranulation, cryoglobulins, Dohle bodies, Howell-Jolly-like inclusions, green-blue inclusions, phagocytosed bacteria.",
+      "manifest_sha256": "986f58b6a42e937d6f2ed799bf572b1d643cfce4433ed1ea8521b97b8278e65c",
+      "failures": 0,
+      "variants": {
+        "native": 5605
+      }
+    },
+    {
+      "dataset": "wbc_mor_vqa",
+      "aliases": [],
+      "source": "https://github.com/intelligentMachines-ITU/WBC-Mor-VQA-dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 10803,
+      "default_rows": 0,
+      "unique_pixel_crops": 10799,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 0,
+      "mask_rows": 0,
+      "labels": {
+        "": 10803
+      },
+      "min_side": 38,
+      "max_side": 369,
+      "annotation_targets": "English/Urdu morphological VQA. Attribute-to-QA generation then expert review; translated Urdu subsequently corrected.",
+      "manifest_sha256": "7337e76e1ef6df649e5315d09692ec0676a7a5efa6b9bf16dd7bc01614f5ec28",
+      "failures": 0,
+      "variants": {
+        "published_VQA_crop": 10803
+      }
+    },
+    {
+      "dataset": "bmcd_fgcd",
+      "aliases": [],
+      "source": "https://github.com/JustlfC03/SCKansformer",
+      "status": "ready_with_documented_limits",
+      "rows": 92335,
+      "default_rows": 73407,
+      "unique_pixel_crops": 91924,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 91580,
+      "mask_rows": 0,
+      "labels": {
+        "24": 14716,
+        "4": 14065,
+        "5": 14034,
+        "18": 10242,
+        "6": 9252,
+        "17": 7179,
+        "23": 5732,
+        "3": 5427,
+        "28": 2879,
+        "1": 1952,
+        "2": 1803,
+        "27": 1205,
+        "8": 922,
+        "10": 685,
+        "25": 332,
+        "16": 328,
+        "26": 326,
+        "30": 268,
+        "31": 237,
+        "33": 205,
+        "9": 165,
+        "7": 124,
+        "15": 112,
+        "12": 40,
+        "14": 30,
+        "38": 25,
+        "11": 20,
+        "29": 10,
+        "0": 5,
+        "13": 5,
+        "32": 5,
+        "39": 5
+      },
+      "min_side": 49,
+      "max_side": 1280,
+      "annotation_targets": "Nearly 40 fine-grained marrow classes, manually labeled by three physicians each described as having over 20 years experience.",
+      "manifest_sha256": "a556318d6f74998065a1ca4a75f5670178ff0359370393d3a1cf9440cc29bd28",
+      "failures": 0,
+      "variants": {
+        "native": 92335
+      }
+    },
+    {
+      "dataset": "multi_focus_wbc",
+      "aliases": [],
+      "source": "https://www.nature.com/articles/s41597-024-03938-1",
+      "status": "ready_with_documented_limits",
+      "rows": 349570,
+      "default_rows": 31928,
+      "unique_pixel_crops": 349567,
+      "patients": 0,
+      "cases": 266,
+      "labelled_cell_rows": 349570,
+      "mask_rows": 0,
+      "labels": {
+        "seg_neutrophil": 85460,
+        "lymphocyte": 67030,
+        "neutrophil": 41610,
+        "immature_wbc": 35190,
+        "blast": 18620,
+        "monocyte": 16740,
+        "eosinophil": 14970,
+        "other": 12770,
+        "band_neutrophil": 11060,
+        "myelocyte": 10870,
+        "abnormal_lymphocyte": 10450,
+        "smudge": 7820,
+        "metamyelocyte": 5060,
+        "agg_plt": 4040,
+        "artifact": 3490,
+        "basophil": 1950,
+        "n_rbc": 1430,
+        "g_plt": 740,
+        "promyelocyte": 240,
+        "unk_wbc": 30
+      },
+      "min_side": 200,
+      "max_side": 200,
+      "annotation_targets": "Expert subtype and bounding box within the crop in labels.csv; slide_number.csv; separate validation folder has coarser labels and CBC counts.",
+      "manifest_sha256": "601569b352019759897034c59c092f9d71a29ad7a20d27056cf49b546e0d8e1e",
+      "failures": 0,
+      "variants": {
+        "focal_plane": 349570
+      }
+    },
+    {
+      "dataset": "univali_2026",
+      "aliases": [],
+      "source": "https://zenodo.org/records/17743609",
+      "status": "ready_with_documented_limits",
+      "rows": 11836,
+      "default_rows": 2442,
+      "unique_pixel_crops": 11836,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 11836,
+      "mask_rows": 11836,
+      "labels": {
+        "Neutrofilo segmentado": 4572,
+        "Linfocito": 2701,
+        "Blasto": 1179,
+        "Bastonete": 837,
+        "Linfocito atipico": 569,
+        "Monocito": 549,
+        "Eosinofilo": 495,
+        "Metamielocito": 445,
+        "Mielocito": 253,
+        "Promielocito": 214,
+        "Basofilo": 22
+      },
+      "min_side": 141,
+      "max_side": 692,
+      "annotation_targets": "YOLOv11 bounding boxes / 14 classes. Two clinical analysts independently annotated; third specialist arbitrated. ViT package has multi-hot CSVs, not necessarily single-cell classification.",
+      "manifest_sha256": "b5a0d8b80082c00f4812e123683dabd36991500365a1ad1aa9d38af9116d0bbe",
+      "failures": 0,
+      "variants": {
+        "train": 9387,
+        "valid": 1424,
+        "test": 1025
+      }
+    },
+    {
+      "dataset": "hemblip_annotation_csv",
+      "aliases": [],
+      "source": "https://arxiv.org/abs/2601.03915",
+      "status": "ready_with_documented_limits",
+      "rows": 7037,
+      "default_rows": 0,
+      "unique_pixel_crops": 7032,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 7037,
+      "mask_rows": 0,
+      "labels": {
+        "neutrophil": 2282,
+        "eosinophil": 2128,
+        "monocyte": 954,
+        "lymphocyte": 841,
+        "basophil": 832
+      },
+      "min_side": 363,
+      "max_side": 369,
+      "annotation_targets": "Existing expert morphology attributes templated into descriptions; GPT-generated paraphrases and VQA columns.",
+      "manifest_sha256": "0ae7c00218705932704dbad29337d2c1017986f58692533e98a2d5bc0d39eee4",
+      "failures": 0,
+      "variants": {
+        "caption_extension": 7037
+      }
+    },
+    {
+      "dataset": "segpc_2021",
+      "aliases": [],
+      "source": "https://www.kaggle.com/datasets/sbilab/segpc2021dataset",
+      "status": "ready_with_documented_limits",
+      "rows": 2633,
+      "default_rows": 2633,
+      "unique_pixel_crops": 2633,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 2633,
+      "mask_rows": 2633,
+      "labels": {
+        "plasma_cell": 2633
+      },
+      "min_side": 215,
+      "max_side": 900,
+      "annotation_targets": "Per-cell nucleus + cytoplasm masks; only cells of interest marked. Test ground truth remains unpublished.",
+      "manifest_sha256": "5bfd3c214e7824c82a366fd1f0f9905ebe29256ddeb323f161db29c0ca1afad4",
+      "failures": 0,
+      "variants": {
+        "native": 2633
+      }
+    },
+    {
+      "dataset": "snam",
+      "aliases": [],
+      "source": "https://www.cancerimagingarchive.net/collection/sn-am/",
+      "status": "ready_with_documented_limits",
+      "rows": 214,
+      "default_rows": 214,
+      "unique_pixel_crops": 214,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 0,
+      "mask_rows": 214,
+      "labels": {
+        "": 214
+      },
+      "min_side": 308,
+      "max_side": 564,
+      "annotation_targets": "RGB原图上涂白的核/胞质/背景采样区域；不是完整细胞或核的分割GT。仅_nucleus_mask的白色采样圆用于WBC中心定位；4倍采样框窗口经真实样例检查。ALL/MM是FOV病种，不是逐细胞形态真值。",
+      "manifest_sha256": "ee5b062f8760ffc59e76cad2a60b8256d8729e5951a2f92239ffe65663301868",
+      "failures": 0,
+      "variants": {
+        "native": 214
+      }
+    },
+    {
+      "dataset": "cytodata",
+      "aliases": [],
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12629977/",
+      "status": "ready_with_documented_limits",
+      "rows": 558762,
+      "default_rows": 428968,
+      "unique_pixel_crops": 553712,
+      "patients": 0,
+      "cases": 0,
+      "labelled_cell_rows": 4994,
+      "mask_rows": 0,
+      "labels": {
+        "": 553768,
+        "neutrophil": 1422,
+        "lymphocyte": 989,
+        "artefact": 987,
+        "monocyte": 560,
+        "eosinophil": 282,
+        "ig": 262,
+        "erythroblast": 191,
+        "platelet": 117,
+        "basophil": 95,
+        "blast": 89
+      },
+      "min_side": 364,
+      "max_side": 624,
+      "annotation_targets": "Expert subset: six hematologists assign classes and confidence; disagreements additionally reviewed. Bulk is explicitly described by author AppendixC as an unlabelled blood image dataset. Bulk folder-name provenance (machine preclassification versus clinically reviewed) is not documented in inspected sources, so treat it as unlabeled/weak-metadata for SSL.",
+      "manifest_sha256": "0b165f1595764c2590a66a33cf124238b639ccce62b9b4c535f76f8d156edaf0",
+      "failures": 0,
+      "variants": {
+        "bulk_unlabelled": 553768,
+        "expert_labelled": 4994
+      }
+    }
+  ]
+}

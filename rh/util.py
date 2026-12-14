@@ -161,10 +161,34 @@ def find_project(start: Optional[Path] = None, required: bool = True) -> Optiona
     return None
 
 
+def linked_source(root: Path, target: Path) -> bool:
+    """Recognize only an installed pack's exact code root, never nested symlinks."""
+    try:
+        parts = target.relative_to(root.resolve()).parts
+        if (not parts or parts[0] not in ("configs", "scripts", "src", "misc")
+                or any(p.startswith(".") for p in parts)):
+            return False
+        link = root / parts[0]
+        if not link.is_symlink():
+            return False
+        applied = read_json(root / ".research/packs.json", {}) or {}
+        for name in applied:
+            if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
+                continue
+            base = RH_HOME / "packs" / name / "project" / parts[0]
+            if base == link.resolve() and base.joinpath(*parts[1:]) == target.resolve():
+                return True
+    except (ValueError, OSError, RuntimeError):
+        pass
+    return False
+
+
 def rel(path: Path, root: Path) -> str:
     try:
         return str(Path(path).resolve().relative_to(Path(root).resolve()))
     except ValueError:
+        if linked_source(Path(root), Path(path)):
+            return str(Path(path).relative_to(Path(root).resolve()))
         return str(path)
 
 

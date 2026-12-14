@@ -1,0 +1,148 @@
+{
+  "task": "T027",
+  "selection": {
+    "focus": "breadth",
+    "alternative": "也可以首轮先做强解码器（ViT-Adapter+Mask2Former）或目标检测（Plain-DETR），但强解码器会混入上千万可训练参数，难以分辨性能差异来自主干密集表征本身还是解码器适配能力；且检测链路依赖框解码与匹配超参，首轮先看冻结主干 Dense Linear Probing 最干净、成本最低，也是研究员点名的第一步。",
+    "unfinished": "T026 首轮，尚无未完成项。注意本机尚无 DINOv3 权重且当前 HuggingFace token 访问 facebook/dinov3-* 返回 403 Forbidden（需在 HF 同意 Meta 协议或手动落盘权重）；DinoBloom-S/B、RedDino-S/B 与 DINOv2-S/B 共 6 个同架构 ViT-S/14 与 ViT-B/14 权重均已在本机通过 SHA-256 核验，可立即对比，同时为 DINOv3-S/16 与 DINOv3-B/16 预留相同 token 网格对齐槽位。",
+    "reason": "按 DINOv3 原文与官方代码复现冻结主干 Dense Linear Probing，并行覆盖单细胞/框裁图核质分割、全视野多细胞分割（含骨髓有核细胞、外周血白细胞与密集红细胞）及 BN/层深度混杂对照，一轮即可直接判断领域模型是否真的在密集空间任务上反被通用 DINO 超越。"
+  },
+  "outline": {
+    "goal": "在血细胞分割与检测的密集下游任务上，领域基础模型（DinoBloom、RedDino）相较于通用视觉基础模型（DINOv2、DINOv3）究竟是更好还是更差？若领域模型反而落后，根因在预训练破坏空间表征还是读出头/协议不匹配？",
+    "branches": [
+      {
+        "key": "seg-crop-linear",
+        "question": "在单细胞及框裁图的细粒度核质分割（Dense Linear Probing）上，DinoBloom/RedDino 在域内和跨域（0/1/5-shot）是否会输给 DINOv2/DINOv3？",
+        "scope": "now",
+        "contrast": "固定冻结主干与官方线性头（LAST+BN+1x1 Conv+双线性上采样），对比 DinoBloom-S/B、RedDino-S/B vs DINOv2-S/B（权重到位后同协议补跑 DINOv3-S/16、B/16）。若领域模型在核/质 mIoU 或边界 F1 上输给同尺寸 DINOv2/DINOv3（尤其在预训练曾见过的 Raabin/SSLSeg 或未见的 WBCAtt+/SegPC/KRD 上），则直接推翻“血液续训提升密集细胞表征”的默认预期。",
+        "runs": [
+          {
+            "title": "单细胞与框裁图核质三类 Dense Linear Probing（域内与跨域 0/1/5-shot）",
+            "inputs": "本地已核验 ViT-S/14 与 ViT-B/14 冻结权重（DinoBloom-S/B、RedDino-S/B、DINOv2-S/B；DINOv3-S/16、B/16 权重就绪后同格对齐 32x32 tokens 接入）；4 个共享 BG/胞质/细胞核三类语义的公开库（WBCAtt+ 10,298 裁图 [DinoBloom 留出]、Raabin-WBC 927 核质完整裁图 [双模型曾见]、SSL Seg·WBC 400 裁图双域、SegPC 2021 框裁 1.5x ROI 按母图隔离）外加 KRD-WBC 600 裁图（核质合并二类外测）。",
+            "test": "严格按 DINOv3 官方 LinearHead（LAST 层 patch tokens + BN + 1x1 Conv + bilinear upsample + CE loss，3 训练种子）执行：(1) 四库各自域内评测；(2) WBCAtt+ 源域训练 -> Raabin-WBC / SSLSeg-Dom1 / SSLSeg-Dom2 / SegPC-2021(crop) / KRD-WBC 跨域 0-shot、1-shot、5-shot（5 组支持集种子，源验证集定超参）；(3) Raabin-WBC 源域 -> WBCAtt+ / SSLSeg / SegPC 反向对照。报告前景 mIoU、核/质分项 IoU、Macro-Dice、边界 F1 及配对 bootstrap 95% 置信区间。",
+            "depends_on": []
+          }
+        ]
+      },
+      {
+        "key": "seg-fov-linear",
+        "question": "在全视野多细胞密集分割（含骨髓有核细胞、外周血白细胞及密集红细胞场景）上，单细胞续训的领域模型是否出现更明显的空间表征退化？",
+        "scope": "now",
+        "contrast": "对比单细胞裁图与全视野多细胞场景的排名变化；同时纳入 BBBC041Seg（密集红细胞+白细胞前景，检验 RedDino 红细胞主场）。若 DinoBloom 在全视野显著落后于 DINOv2/DINOv3、且 RedDino 在红细胞密集全视野仍不占优，则指向“单细胞/无 local-crop 续训导致多目标空间结构退化”。",
+        "runs": [
+          {
+            "title": "全视野多细胞 Dense Linear Probing（骨髓有核、外周血白细胞与密集红细胞，域内与跨域 0/1/5-shot）",
+            "inputs": "同组冻结主干（高分辨率对齐 36x36 或 32x32 token 网格：p14 用 448/504，p16 用 512/576，等比补边/滑窗推理）；4 个公开全视野来源：BM-Cells49（官方五折患者隔离 Fold 1 测/Fold 2 验，2026 未见，做全视野有核细胞二类 + 6 大血液谱系语义分割）、BBBC041Seg（1,328 全视野 80/20 划分，密集红/白细胞前景，RedDino 主场对照）、UNIVALI Leukocyte（2026 未见，因原划分前做过增强仅作 BM-Cells49 -> UNIVALI 去重子集跨域 0/1/5-shot 外测）、WBC Nuclei·Backes（367 全视野白细胞核，注明与 BCCD 重合，测域内全视野核分割及 WBCAtt+ 核通道 -> Backes 跨尺度迁移）。",
+            "test": "同一 DINOv3 LinearHead 协议、3 训练种子与 5 组 1/5-shot 支持种子；对 BM-Cells49 按患者聚类做配对 bootstrap 95% CI，对其他全视野库按母图做配对 bootstrap CI。输出全视野定量表及按最好/中位/最差与“通用胜领域”抽样的真值-预测叠加错例图。",
+            "depends_on": []
+          }
+        ]
+      },
+      {
+        "key": "probe-confounder",
+        "question": "域内或跨域差距是否仅仅源于线性头 BatchNorm 统计漂移或末层针对分类的过拟合（对照 LAST+BN、LAST+无BN、FOUR_LAST）？",
+        "scope": "now",
+        "contrast": "复用冻结特征对照三种纯线性读出：(A) 官方 LAST+BN，(B) LAST+无BN（纯 backbone LayerNorm 后接 1x1 Conv），(C) FOUR_LAST（最后 4 层拼接，DINOv3 原生选项）及第 6/9/12 单层探针。若三种读出下领域模型仍全面落后，排除 BN 统计与末层单一假说；若仅 LAST 落后而第 9 层或 FOUR_LAST 反超，则定位到“续训末层被分类目标改写”。",
+        "runs": [
+          {
+            "title": "线性头 BN 统计漂移与中间层深度对照探针（LAST+BN vs 无BN vs FOUR_LAST）",
+            "inputs": "同组冻结主干在 1 对裁图迁移（WBCAtt+ <-> Raabin-WBC + SegPC-2021 crop）与 2 个全视野库（BM-Cells49、BBBC041Seg）上提取的第 6/9/12 层及最后 4 层（blocks 9-12）冻结 patch 特征。",
+            "test": "在完全相同的数据划分、种子与损失下，分别拟合 (1) DINOv3 官方 LAST+BN+1x1 Conv、(2) LAST+无BN+1x1 Conv、(3) FOUR_LAST+BN+1x1 Conv 及 (4) block 6 / 9 / 12 逐层线性探针。比较跨域 0-shot 与域内 mIoU 排序是否翻转，并量化跨库特征均值/方差漂移与空间自相关（patch 余弦相似度分布）。",
+            "depends_on": []
+          }
+        ]
+      },
+      {
+        "key": "seg-strong-decoder",
+        "question": "改用强密集解码器（如 ViT-Adapter + Mask2Former）后，领域模型与通用模型的排名差距是缩小还是保持？",
+        "scope": "open",
+        "contrast": "留待首轮 Dense Linear Probing 结果明确后再决定是否在核心库上补强解码器上限对照，避免首轮混入重型解码器参数。"
+      },
+      {
+        "key": "det-frozen",
+        "question": "在全视野血细胞检测任务（如 Frozen Backbone + Plain-DETR，域内与跨域 0/1/5-shot）上，领域模型是否同样落后于 DINOv2/DINOv3？",
+        "scope": "open",
+        "contrast": "留待下一轮扩展到检测数据集（如 BM-Cells49、LeukemiaAttri、TXL-PBC 等），检验分割发现的密集表征排序是否泛化到实例定位与检测。"
+      },
+      {
+        "key": "mechanistic-audit",
+        "question": "若确认领域模型在密集任务落后，根因源于取消 local-crop / KoLeo 导致的 patch 局部一致性退化、高分辨率位置插值失配，还是单细胞中心化预训练先验？",
+        "scope": "conditional",
+        "contrast": "仅在首轮证实领域模型在多个独立数据集上稳定落后于 DINOv2/DINOv3 时启动：进一步做分辨率缩放敏感性（224 vs 448 vs 504）、patch Gram 矩阵退化指标、高范数异常 token 审计与局部平移等变性测试。"
+      }
+    ]
+  },
+  "question": "在遵循 DINOv3 官方 Dense Linear Probing 协议的血细胞分割（覆盖单细胞/框裁图与全视野、域内与跨域 0/1/5-shot）上，血细胞领域基础模型（DinoBloom、RedDino）相较于同规模通用基础模型（DINOv2，及权重就绪后的 DINOv3）是更优还是反而落后？",
+  "search": "2026-12-14 实查：(1) 本地核查 research/CONSTRAINTS.md、research/data-checks.json（全部 10 个候选库图鉴 v2 事实）、research/lit/library.json 与 DOMAIN_TAKEAWAYS.md、本机权重清单（~/home/hema-foundation/models/manifest.json 及 dinov3_2026-11-07.manifest.json）；(2) 实查 DinoBloom（MICCAI 2024 全文 scratch/wr-001/01-published.txt）、RedDino（MICCAI 2025 档案及官方 ssl_meta_arch.py）、DINOv3（arXiv:2508.10104 / TMLR 2026 原文摘录及官方 facebookresearch/dinov3 仓库 linear_head.py、config-ade20k-linear-training.yaml、train.py、eval.py、models/__init__.py）、DINOv2 官方 linear_head.py；(3) 实测 HF token 访问 facebook/dinov3-vits16/vitb16 返回 403 Forbidden，确认 DINOv3 权重当前未落盘且需研究员在 HF 获权或提供本地权重。",
+  "reason": "使用 DINOv3 官方冻结主干 Dense Linear Probing（LAST+BN+1x1 Conv）在 7 个互补公开真实库上覆盖裁图核质、全视野多细胞、红细胞主场与域内/跨域 0/1/5-shot，并用无BN与多层探针排除读出混杂，可在 2×3090 1.5 小时内给出可证伪结论。",
+  "criteria": "支持“领域模型密集退化（surprise）”：在至少 2 个（力争 4 个以上）独立公开真实数据集上，同尺寸 DinoBloom-S/B 与 RedDino-S/B 在前景 mIoU（尤其核/质边界或全视野）上系统性低于 DINOv2-S/B（及后续 DINOv3-S/B），配对 bootstrap 95% CI 排除零，且在无BN与 FOUR_LAST 对照下不翻转。反驳：领域模型在域内与跨域（0/1/5-shot）均稳定优于或持平通用 DINO。不确定/分化：仅在全视野或仅在跨域 0-shot 落后而单细胞域内领先（或仅末层落后而中间层领先），则据此精准分流到对应机理分支；若仅因 BN 漂移翻转则停止“表征退化”叙事，转向归一化/适配问题。",
+  "analysis": "按切片拆解：(1) 裁图核质分项（Nucleus IoU vs Cytoplasm IoU vs Boundary F1）；(2) 预训练接触切片（DinoBloom/RedDino 曾见的 Raabin/SSLSeg vs 完全未见的 WBCAtt+/BM-Cells49/SegPC/KRD/BBBC041Seg/UNIVALI）；(3) 尺度切片（单细胞裁图 vs 全视野多细胞）；(4) 领域切片（外周血 WBC vs 骨髓浆/多谱系细胞 vs 密集 RBC）。错例可视化：每个核心对比按“通用显著赢领域”“领域显著赢通用”“双双失败”分层抽样 6–8 例，并排展示原图、真值掩膜、各模型预测与差异图供研究员肉眼复核。",
+  "challenge": "最强反例与局限：(1) 跨域 0-shot 下官方 LinearHead 的 SyncBatchNorm/BN 源域统计可能放大分布偏移假象——由 Run 3 的 LAST+无BN 探针直接检验；(2) DinoBloom/RedDino 续训仅改写了最后 1–2 层而中层仍保留空间特征——由 Run 3 的 block 6/9/12 与 FOUR_LAST 对照直接检验；(3) DINOv3 使用 patch=16 而 DINOv2/DinoBloom/RedDino 使用 patch=14，像素分辨率相同时 token 密度不同——设计按相同 token 网格（32x32：448 vs 512；36x36：504 vs 576）对齐，并补报相同像素尺度敏感性；(4) 当前本机缺 DINOv3 权重（HF 403），首轮如不等 DINOv3 可先产出 DinoBloom/RedDino vs DINOv2（直接上游基座！）的完整结果，待 DINOv3 权重落盘后无缝补跑同一脚本即可并表。",
+  "sources": [
+    {
+      "kind": "local",
+      "file": "research/CONSTRAINTS.md",
+      "where": "C3 与 C4",
+      "quote": "日常按 2 张 RTX 3090、每次探索 1–2 小时设计。",
+      "use": "约束首轮总算力与独立分批运行规模，确保 3 个独立子实验合计控制在 1–1.5 小时内完成。"
+    },
+    {
+      "kind": "local",
+      "file": "research/CONSTRAINTS.md",
+      "where": "C4",
+      "quote": "同一痛点至少有 2 个独立公开真实数据集支持，争取 4 个以上。同源数据与人工增强不重复计数。",
+      "use": "指导首轮选出 7 个非同源公开真实数据集（裁图 + 全视野 + 骨髓/外周血 + 白细胞/红细胞），避免 UNIVALI 增强划分混作域内结论、避免 BCCD/Backes 重复计数。"
+    },
+    {
+      "kind": "local",
+      "file": "research/lit/DOMAIN_TAKEAWAYS.md",
+      "where": "Can You Trust Frozen Hematology Foundation Models under Acquisition Shift?",
+      "quote": "相同五类白细胞在三个目标上的宏 F1 和淋巴细胞召回出现明显差异。",
+      "use": "已有文献在单细胞分类上已观察到 DinoBloom-L/B 在跨域时被 DINOv2-B 和 RedDino 反超，提示领域续训未必稳健，促使本轮进一步直测空间分割。"
+    },
+    {
+      "kind": "paper",
+      "key": "doi:10.1007/978-3-031-72390-2_49",
+      "url": "https://papers.miccai.org/miccai-2024/230-Paper3584.html",
+      "file": "scratch/wr-001/01-published.txt",
+      "where": "§3 DINOv2 finetuning",
+      "quote": "We remove the global-local crop loss as we found it hampers performance when learning representations",
+      "use": "直接支撑核心机理假说：DinoBloom 基于 DINOv2 在 224x224 单细胞裁图上续训并移除 global-local crop 损失，只评估了分类与 MIL，可能导致空间密集表征退化。"
+    },
+    {
+      "kind": "paper",
+      "key": "arxiv:2508.10104",
+      "url": "https://arxiv.org/abs/2508.10104",
+      "file": "scratch/dense-fm-plan/refs/dinov3_paper_excerpt.txt",
+      "where": "§4.2 与 §6.1 Dense Linear Probing",
+      "quote": "In all cases, we utilize the frozen patch features of the last layer, and evaluate them using (1) qualitative visualizations (Sec. 6.1.1), (2) dense linear probing (Sec. 6.1.2: segmentation, depth estimation)",
+      "use": "确立首轮冻结主干 Dense Linear Probing 的论文标准协议，同时引用 DINOv3 §4.2 关于长训下全局判别力与局部 patch 一致性相对独立、密集特征会退化的机制发现。"
+    },
+    {
+      "kind": "code",
+      "url": "https://github.com/facebookresearch/dinov3/blob/main/dinov3/eval/segmentation/models/heads/linear_head.py",
+      "version": "main (fetched 2026-12-14)",
+      "file": "scratch/dense-fm-plan/refs/dinov3_lin_head.txt",
+      "where": "LinearHead.__init__ & predict (L14-L98)",
+      "quote": "self.batchnorm_layer = nn.SyncBatchNorm(self.channels) if use_batchnorm else nn.Identity(self.channels)",
+      "use": "严格对齐 DINOv3 官方线性分割头实现（Dropout2d + BN + 1x1 Conv + bilinear upsample），并据此识别出跨域 0-shot 下 BN 统计漂移这一必须单独对照的混杂项。"
+    },
+    {
+      "kind": "code",
+      "url": "https://github.com/facebookresearch/dinov3/blob/main/dinov3/eval/segmentation/configs/config-ade20k-linear-training.yaml",
+      "version": "main (fetched 2026-12-14)",
+      "file": "scratch/dense-fm-plan/refs/dinov3_lin_cfg.txt",
+      "where": "decoder_head & train (L28-L37)",
+      "quote": "backbone_out_layers: LAST",
+      "use": "锁定官方默认线性探针配置（LAST 层、use_cls_token=False、use_batchnorm=True、use_backbone_norm=True、纯 CE loss），并配合 FOUR_LAST 对照核验层深度效应。"
+    },
+    {
+      "kind": "code",
+      "url": "https://github.com/Snarci/RedDino/blob/65d138039af323c23b4966caa322e0f00317861b/train/dinov2/train/ssl_meta_arch.py",
+      "version": "65d138039af323c23b4966caa322e0f00317861b",
+      "file": "scratch/dense-fm-plan/refs/reddino_ssl.txt",
+      "where": "forward_backward (L388-L426)",
+      "quote": "if n_local_crops > 1:",
+      "use": "核实 RedDino 同样关闭了 local-crop 损失与 KoLeo 正则，且仅评测分类；因此在 BBBC041Seg 红细胞密集全视野与白细胞核质分割上与上游 DINOv2 同条件对照极具信息量。"
+    }
+  ]
+}

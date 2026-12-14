@@ -1,0 +1,20 @@
+{
+  "id": "WR-037",
+  "mode": "survey",
+  "title": "血涂片中单细胞表示、空间定位和病例级汇总的评测依据",
+  "created": "2026-12-14T11:25:38+08:00",
+  "status": "ready",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "2018–2026，允许追溯更早的关键测量和原始数据论文",
+  "by": "codex_coder"
+}

@@ -1,0 +1,360 @@
+{
+  "id": "EXP-092",
+  "title": "批归一化与第 6、9、12 层对分割差距的影响",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env CUDA_VISIBLE_DEVICES=2,3 BUDGET_S=3656 bash scripts/dense_probe/run.sh scripts/dense_probe/run.py depth",
+  "params": {
+    "task": "T027",
+    "decision": "D005-A",
+    "split_seed": 20261214,
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "support_seeds": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ],
+    "shots": [
+      1,
+      5
+    ],
+    "steps_support": 20,
+    "lr": [
+      0.0001,
+      0.0003,
+      0.001
+    ],
+    "weight_decay": 0.001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epochs": 2,
+    "min_steps": 100,
+    "batch": 16,
+    "warmup": 0.05,
+    "dropout": 0.1,
+    "input_crop": [
+      448,
+      512
+    ],
+    "input_fov": [
+      504,
+      576
+    ],
+    "norm_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "norm_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "frozen": true,
+    "precision": "float32",
+    "optimizer": "AdamW",
+    "loss": "CE",
+    "ignore": 255,
+    "bootstrap": 2000,
+    "boundary": [
+      2,
+      4
+    ],
+    "wall_budget_s": 5400,
+    "models": [
+      "DINOv2-S",
+      "DinoBloom-S",
+      "RedDino-S",
+      "DINOv3-S",
+      "DINOv2-B",
+      "DinoBloom-B",
+      "RedDino-B",
+      "DINOv3-B"
+    ],
+    "classes.wb": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.wb6": [
+      "cyto",
+      "nuc",
+      "platelet",
+      "rbc",
+      "vacuole"
+    ],
+    "classes.rb": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.ssl1": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.ssl2": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.seg": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.krd": [
+      "cell"
+    ],
+    "classes.bm": [
+      "cell"
+    ],
+    "classes.bm6": [
+      "plasma",
+      "gran",
+      "ery",
+      "lymph",
+      "mono",
+      "mega"
+    ],
+    "classes.bb": [
+      "cell"
+    ],
+    "classes.uni": [
+      "cell"
+    ],
+    "datasets.wb": "WBCAtt+",
+    "datasets.rb": "Raabin-WBC",
+    "datasets.ssl1": "SSL-D1",
+    "datasets.ssl2": "SSL-D2",
+    "datasets.seg": "SegPC",
+    "datasets.krd": "KRD-WBC",
+    "datasets.bm": "BM-Cells49",
+    "datasets.bb": "BBBC041Seg",
+    "datasets.uni": "UNIVALI",
+    "tasks.crop": [
+      "wb",
+      "wb6",
+      "rb",
+      "ssl1",
+      "ssl2",
+      "seg"
+    ],
+    "tasks.fov": [
+      "bm",
+      "bm6",
+      "bb"
+    ],
+    "tasks.depth": [
+      "wb",
+      "rb",
+      "bm",
+      "bb"
+    ],
+    "transfer.crop.wb": [
+      "rb",
+      "ssl1",
+      "ssl2",
+      "seg",
+      "krd"
+    ],
+    "transfer.crop.rb": [
+      "wb",
+      "ssl1",
+      "ssl2",
+      "seg"
+    ],
+    "transfer.fov.bm": [
+      "uni"
+    ],
+    "transfer.depth.wb": [
+      "rb",
+      "seg"
+    ],
+    "transfer.depth.rb": [
+      "wb",
+      "seg"
+    ],
+    "layers.last": [
+      12
+    ],
+    "layers.nobn": [
+      12
+    ],
+    "layers.four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "layers.l6": [
+      6
+    ],
+    "layers.l9": [
+      9
+    ]
+  },
+  "owner": "codex_coder",
+  "task": "T027",
+  "question_ref": "N0030",
+  "expectation": {
+    "text": "中间单层或取消头部批归一化可能缩小部分跨库差距，域内与跨库的变化可能不同。",
+    "at": "2026-12-14T18:11:11+08:00"
+  },
+  "lens": "lens.probe-with-control",
+  "tags": [
+    "branch:probe-confounder"
+  ],
+  "created": "2026-12-14T18:11:11+08:00",
+  "started": "2026-12-14T18:11:20+08:00",
+  "ended": "2026-12-14T18:46:08+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-14T18:47:19+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "completed_models": 8,
+      "WB到Raabin_DinoBloom-B_差值": -23.306,
+      "WB到Raabin_RedDino-B_差值": 0.289
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "换一种读出方式之后，领域模型与通用模型的差距会改变吗？",
+    "how_brief": "各自从原图提取五个层的特征，在两种裁图和两个全视野任务上比较末层、有无批归一化、末四层拼接和中间单层，并检查跨库直测。",
+    "guardrails": [
+      "本项单独提取特征和选源学习率。主头与第 12 层单层是同一对照。",
+      "去掉批归一化同时改变优化，四层拼接也改变宽度。偏移和空间统计不能单独证明因果关系。"
+    ],
+    "takeaway": "WBCAtt+ 到 Raabin，用第九层替代末层使 DinoBloom-S 从落后 9.21 点变为领先 5.17 点，大档仍落后 4.07 点。反向的 RedDino-B 从落后 15.86 点变为领先 2.13 点。",
+    "headline_metrics": [
+      "WB到Raabin_DinoBloom-B_差值",
+      "WB到Raabin_RedDino-B_差值"
+    ],
+    "display": {
+      "priority": "normal",
+      "title": "从 WBCAtt+ 直接换到 Raabin，改变读出会改变排名吗？",
+      "label": "前景 mIoU",
+      "unit": "%",
+      "columns": [
+        "第 12 层 + BN",
+        "去掉 BN",
+        "末四层拼接",
+        "第 6 层",
+        "第 9 层"
+      ],
+      "rows": [
+        [
+          "DINOv2-S",
+          60.4,
+          67.97,
+          72.96,
+          51.13,
+          66.92
+        ],
+        [
+          "DinoBloom-S",
+          51.18,
+          46.86,
+          69.08,
+          30.19,
+          72.09
+        ],
+        [
+          "RedDino-S",
+          63.93,
+          72.55,
+          69.41,
+          49.01,
+          63.14
+        ],
+        [
+          "DINOv3-S",
+          67.74,
+          71.57,
+          74.58,
+          40.57,
+          71.72
+        ],
+        [
+          "DINOv2-B",
+          67.78,
+          69.58,
+          72.82,
+          55.13,
+          71.98
+        ],
+        [
+          "DinoBloom-B",
+          44.47,
+          49.65,
+          69.51,
+          50.91,
+          67.91
+        ],
+        [
+          "RedDino-B",
+          68.07,
+          70.51,
+          67.18,
+          48.09,
+          62.94
+        ],
+        [
+          "DINOv3-B",
+          72.09,
+          70.37,
+          74.64,
+          45.92,
+          67.42
+        ]
+      ],
+      "caption": "同源验证集只为主头选学习率，其余头沿用。其余七种条件、配对变化区间和空间诊断另列。"
+    }
+  },
+  "purpose": "换一种读出方式之后，领域模型与通用模型的差距会改变吗？",
+  "conclusion": {
+    "verdict": "supports",
+    "at": "2026-12-14T18:47:19+08:00",
+    "by": "codex_coder",
+    "observed": "从 WBCAtt+ 到 Raabin，DinoBloom 相对同档 DINOv2 的差值在 S 档由末层 −9.21 变成第九层 +5.17 点，在 B 档由 −23.31 变成 −4.07 点。B 档变化 +19.24 点，区间 +16.59 至 +21.36。仅去 BN 仍为 −19.93 点。RedDino-B 从 Raabin 到 WBCAtt+ 由 −15.86 点变为 +2.13 点，但正向第九层低 9.04 点。",
+    "attribution": "同宽换层能改变相对表现。四层拼接增加读出宽度，无 BN 同时改变了优化和仿射条件。单一几何量或目标统计漂移均不足以证明预训练损伤。",
+    "text": "支持读出深度影响差距和部分排序。去掉头部批归一化不能统一消除迁移落差，第九层也没有跨所有条件领先。",
+    "next": null
+  },
+  "config_snapshot": [
+    {
+      "snapshot": "config/probe.json",
+      "source": "configs/dense_probe/probe.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [
+      "experiments/EXP-092/gaps-DINOv2.png",
+      "experiments/EXP-092/gaps-DINOv3.png"
+    ],
+    "tables": [
+      "experiments/EXP-092/scores.csv",
+      "experiments/EXP-092/paired.csv",
+      "experiments/EXP-092/change.csv",
+      "experiments/EXP-092/sources.csv",
+      "experiments/EXP-092/diagnostics.csv",
+      "experiments/EXP-092/bn.csv",
+      "experiments/EXP-092/strata.csv",
+      "experiments/EXP-092/lr.csv",
+      "experiments/EXP-092/seeds.csv",
+      "experiments/EXP-092/denominators.csv"
+    ],
+    "badcases": []
+  }
+}

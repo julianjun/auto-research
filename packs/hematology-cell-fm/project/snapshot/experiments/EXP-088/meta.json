@@ -1,0 +1,385 @@
+{
+  "id": "EXP-088",
+  "title": "单细胞与框裁图的核质分割及跨库 0/1/5 张迁移",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env CUDA_VISIBLE_DEVICES=2,3 BUDGET_S=5400 bash scripts/dense_probe/run.sh scripts/dense_probe/run.py crop",
+  "params": {
+    "task": "T027",
+    "decision": "D005-A",
+    "split_seed": 20261214,
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "support_seeds": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ],
+    "shots": [
+      1,
+      5
+    ],
+    "steps_support": 20,
+    "lr": [
+      0.0001,
+      0.0003,
+      0.001
+    ],
+    "weight_decay": 0.001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epochs": 2,
+    "min_steps": 100,
+    "batch": 16,
+    "warmup": 0.05,
+    "dropout": 0.1,
+    "input_crop": [
+      448,
+      512
+    ],
+    "input_fov": [
+      504,
+      576
+    ],
+    "norm_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "norm_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "frozen": true,
+    "precision": "float32",
+    "optimizer": "AdamW",
+    "loss": "CE",
+    "ignore": 255,
+    "bootstrap": 2000,
+    "boundary": [
+      2,
+      4
+    ],
+    "wall_budget_s": 5400,
+    "models": [
+      "DINOv2-S",
+      "DinoBloom-S",
+      "RedDino-S",
+      "DINOv3-S",
+      "DINOv2-B",
+      "DinoBloom-B",
+      "RedDino-B",
+      "DINOv3-B"
+    ],
+    "classes.wb": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.wb6": [
+      "cyto",
+      "nuc",
+      "platelet",
+      "rbc",
+      "vacuole"
+    ],
+    "classes.rb": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.ssl1": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.ssl2": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.seg": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.krd": [
+      "cell"
+    ],
+    "classes.bm": [
+      "cell"
+    ],
+    "classes.bm6": [
+      "plasma",
+      "gran",
+      "ery",
+      "lymph",
+      "mono",
+      "mega"
+    ],
+    "classes.bb": [
+      "cell"
+    ],
+    "classes.uni": [
+      "cell"
+    ],
+    "datasets.wb": "WBCAtt+",
+    "datasets.rb": "Raabin-WBC",
+    "datasets.ssl1": "SSL-D1",
+    "datasets.ssl2": "SSL-D2",
+    "datasets.seg": "SegPC",
+    "datasets.krd": "KRD-WBC",
+    "datasets.bm": "BM-Cells49",
+    "datasets.bb": "BBBC041Seg",
+    "datasets.uni": "UNIVALI",
+    "tasks.crop": [
+      "wb",
+      "wb6",
+      "rb",
+      "ssl1",
+      "ssl2",
+      "seg"
+    ],
+    "tasks.fov": [
+      "bm",
+      "bm6",
+      "bb"
+    ],
+    "tasks.depth": [
+      "wb",
+      "rb",
+      "bm",
+      "bb"
+    ],
+    "transfer.crop.wb": [
+      "rb",
+      "ssl1",
+      "ssl2",
+      "seg",
+      "krd"
+    ],
+    "transfer.crop.rb": [
+      "wb",
+      "ssl1",
+      "ssl2",
+      "seg"
+    ],
+    "transfer.fov.bm": [
+      "uni"
+    ],
+    "transfer.depth.wb": [
+      "rb",
+      "seg"
+    ],
+    "transfer.depth.rb": [
+      "wb",
+      "seg"
+    ],
+    "layers.last": [
+      12
+    ],
+    "layers.nobn": [
+      12
+    ],
+    "layers.four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "layers.l6": [
+      6
+    ],
+    "layers.l9": [
+      9
+    ]
+  },
+  "owner": "codex_coder",
+  "task": "T027",
+  "question_ref": "N0030",
+  "expectation": {
+    "text": "域内核分割可能接近，同档差距可能在换库后的胞质和边界更大。预训练接触也可能让领域权重领先。",
+    "at": "2026-12-14T17:41:38+08:00"
+  },
+  "lens": "lens.few-label-control",
+  "tags": [
+    "branch:seg-crop-linear"
+  ],
+  "created": "2026-12-14T17:41:38+08:00",
+  "started": "2026-12-14T17:41:44+08:00",
+  "ended": "2026-12-14T18:02:00+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-14T18:03:12+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "completed_models": 8,
+      "WBCAtt+_DinoBloom-B_差值": 1.346,
+      "WBCAtt+_RedDino-B_差值": -1.641
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "血液模型做过分类，换成逐像素圈核和胞质，是否仍比通用模型强？",
+    "how_brief": "在四个来源上同图比较八个模型。换库后先直接预测，再给同一组中的一张或五张标注，仅更新线性头。",
+    "guardrails": [
+      "学习率只由源验证集选。零张不更新归一化，少样本只动读出头。",
+      "Raabin 按采集前缀、SegPC 按母视野隔离。仅能追溯原图时不能声称患者独立。",
+      "SegPC 给定真值框，KRD 只分整细胞。"
+    ],
+    "takeaway": "DinoBloom-B 在 WBCAtt+ 域内领先同档 DINOv2 1.35 点，直接换到 Raabin 落后 23.31 点，给 5 张又领先 1.69 点。RedDino-B 从 Raabin 反向迁移落后 15.86 点。方向和少样本条件会改变判断。",
+    "headline_metrics": [
+      "WBCAtt+_DinoBloom-B_差值",
+      "WBCAtt+_RedDino-B_差值"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "同一颗细胞上，血液模型能否更好地分出核和胞质？",
+      "label": "前景 mIoU",
+      "unit": "%",
+      "columns": [
+        "WBCAtt+",
+        "Raabin",
+        "SSL 域 1",
+        "SSL 域 2",
+        "SegPC",
+        "WB→Raabin",
+        "Raabin→WB",
+        "WB→SegPC"
+      ],
+      "rows": [
+        [
+          "DINOv2-S",
+          84.06,
+          68.08,
+          76.06,
+          77.45,
+          80.68,
+          60.4,
+          54.55,
+          50.99
+        ],
+        [
+          "DinoBloom-S",
+          85.01,
+          72.02,
+          82.13,
+          83.33,
+          82.68,
+          51.18,
+          51.87,
+          43.89
+        ],
+        [
+          "RedDino-S",
+          82.91,
+          68.71,
+          80.2,
+          78.11,
+          80.77,
+          63.93,
+          56.79,
+          61.29
+        ],
+        [
+          "DINOv3-S",
+          84.86,
+          69.0,
+          78.96,
+          83.63,
+          82.17,
+          67.74,
+          59.61,
+          49.31
+        ],
+        [
+          "DINOv2-B",
+          85.34,
+          74.86,
+          79.19,
+          81.43,
+          82.27,
+          67.78,
+          61.93,
+          54.45
+        ],
+        [
+          "DinoBloom-B",
+          86.69,
+          79.54,
+          83.65,
+          84.57,
+          83.98,
+          44.47,
+          63.01,
+          53.23
+        ],
+        [
+          "RedDino-B",
+          83.7,
+          74.11,
+          80.39,
+          81.9,
+          82.41,
+          68.07,
+          46.07,
+          55.32
+        ],
+        [
+          "DINOv3-B",
+          86.47,
+          76.68,
+          81.23,
+          83.76,
+          84.71,
+          72.09,
+          61.18,
+          45.48
+        ]
+      ],
+      "caption": "前五列为域内，末三列为换库直接评测，均取 3 个训练种子平均。SegPC 给定位置。原生六类和少样本结果见附表。"
+    }
+  },
+  "purpose": "血液模型做过分类，换成逐像素圈核和胞质，是否仍比通用模型强？",
+  "conclusion": {
+    "verdict": "refutes",
+    "at": "2026-12-14T18:03:12+08:00",
+    "by": "codex_coder",
+    "observed": "WBCAtt+ 域内，DinoBloom-B 比同档 DINOv2 高 1.35 点，RedDino-B 低 1.64 点。WB→Raabin 直接迁移时 DinoBloom-B 低 23.31 点，配对区间为 −26.57 至 −19.63，胞质低 27.14 点、核低 19.47 点。小目标 30 张的差距约 −35.24 点，较大组 138 张约 −20.63 点。给 5 张后差值为 +1.69 点，区间 +0.57 至 +2.62。反向给 5 张为 −8.67 点。",
+    "attribution": "差距随来源和支持集而变。叠图中可见部分胞质漏分及整颗目标漏掉。预训练接触、目标大小、成像和读出均可能影响排序。Raabin 仅 11 个测试前缀，置信区间未做多重校正。",
+    "text": "裁图证据反驳两种血液模型在分割上普遍落后。局部迁移失效确实存在，不能据此推出预训练损伤。",
+    "next": null
+  },
+  "config_snapshot": [
+    {
+      "snapshot": "config/probe.json",
+      "source": "configs/dense_probe/probe.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [
+      "experiments/EXP-088/gaps-DINOv2.png",
+      "experiments/EXP-088/gaps-DINOv3.png"
+    ],
+    "tables": [
+      "experiments/EXP-088/scores.csv",
+      "experiments/EXP-088/paired.csv",
+      "experiments/EXP-088/sources.csv",
+      "experiments/EXP-088/strata.csv",
+      "experiments/EXP-088/lr.csv",
+      "experiments/EXP-088/seeds.csv",
+      "experiments/EXP-088/denominators.csv"
+    ],
+    "badcases": []
+  }
+}

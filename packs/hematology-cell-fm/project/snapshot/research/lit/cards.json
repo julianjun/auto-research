@@ -1,0 +1,1196 @@
+[
+  {
+    "id": "CARD:koch2024-dinobloom-foundation-model-generalizabl",
+    "title": "DinoBloom: A Foundation Model for Generalizable Cell Embeddings in Hematology",
+    "why": "WR-001: 【建议】只下载已发布权重，公开数据重建下游。与作者训练样本和病人有交集的实验单列。",
+    "linked": "2026-12-11T22:34:18+08:00"
+  },
+  {
+    "id": "CARD:rehman2025-uni-hema-unified-model",
+    "title": "Uni-Hema: Unified Model for Digital Hematopathology",
+    "why": "WR-001: 【建议】直接覆盖多任务设想，完整训练超出预算。优先核验逐任务的数据隔离与轻量分类头，不能仅靠增加任务数主张创新。",
+    "linked": "2026-12-11T22:34:18+08:00"
+  },
+  {
+    "id": "CARD:zedda2025-reddino-foundation-model-red",
+    "title": "RedDino: A Foundation Model for Red Blood Cell Analysis",
+    "why": "WR-001: 【建议】现成权重提供检验领域专门化是否有益的对照。主要成本是一次前向提取，原规模预训练不列入计划。",
+    "linked": "2026-12-11T22:34:18+08:00"
+  },
+  {
+    "id": "CARD:dasdelen2026-genetically-aligned-patient-represe",
+    "title": "Genetically Aligned Patient Representations Improve Hematological Diagnosis",
+    "why": "WR-001: 【建议】当作患者级竞争工作，借鉴其均值和随机初始化对照，只在公开队列实现。现有消融未证明大规模患者预训练有明显必要性。",
+    "linked": "2026-12-11T22:34:18+08:00"
+  },
+  {
+    "id": "CARD:tsutsui2026-wbcatt-fine-grained-pixel",
+    "title": "WBCAtt+: Fine-Grained Pixel-Level Morphological Annotations for White Blood Cell Images",
+    "why": "WR-001: 【建议】用公开标注和作者现成分割器，先测属性失败位置，复现表12 时单独执行其无适应分类流程。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:pang2024-integrating-clinical-knowledge-into",
+    "title": "Integrating Clinical Knowledge into Concept Bottleneck Models",
+    "why": "WR-001: 【建议】已有直接同题的知识干预，单加专家约束创新不足。补表5 给出训练设置。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:deltadahl2024-deep-generative-classification-blo",
+    "title": "Deep Generative Classification of Blood Cell Morphology",
+    "why": "WR-001: 【建议】保留生成式分类这条很强的异构对照，先用论文确定同一外测集能达到的量级，全量训练不进入短周期主线。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:liu2026-expert-level-vision-language",
+    "title": "An expert-level vision-language model for multitask diagnostic morphology in clinical laboratories",
+    "why": "WR-001: 【建议】以跨集结果及 EQA 评分脚本为对照依据，排除原模型重训路线。公开仓库中的 EQA 关键词评分与闭集分类任务不同。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:marks2025-cellsam-foundation-model-cell",
+    "title": "CellSAM: a foundation model for cell segmentation",
+    "why": "WR-001: 【建议】只运行已发布的推理权重，锁定版本和预处理，先小批测显存。官方仓库议题 #90 指明 v1.2 权重限非商业学术使用，需 DeepCell 账户与令牌，训练原模型超出预算。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:zedda2026-qg-mil-gated-transformer",
+    "title": "QG-MIL: A Gated Transformer Aggregator for Domain-Agnostic Multiple Instance Learning in Medical Imaging",
+    "why": "WR-001: 【建议】只取公开病人集和轻量聚合器。官方公共特征缓存为 DinoBloom-B，若用它须标注为改版。要对照表 3 应从公开图像重提 DinoBloom-S 或 L 特征。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:arevalo2024-evaluating-batch-correction-methods",
+    "title": "Evaluating batch correction methods for image-based cell profiling",
+    "why": "WR-001: 【建议】两类评价可在缓存特征上实现，不需要重跑原始高通量实验。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:zarlenga2025-avoiding-leakage-poisoning-concept",
+    "title": "Avoiding Leakage Poisoning: Concept Interventions Under Distribution Shifts",
+    "why": "WR-001: 【建议】只需复用属性干预思路，不做原论文全套训练。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:koh2020-wilds-benchmark-wild-distribution",
+    "title": "WILDS: A Benchmark of in-the-Wild Distribution Shifts",
+    "why": "WR-001: 【建议】用同样的拆解判断新数据本身难度与转移代价，在源域选模后一次性封存评估。",
+    "linked": "2026-12-11T22:34:19+08:00"
+  },
+  {
+    "id": "CARD:hehr2023-explainable-ai-identifies-diagnostic",
+    "title": "Explainable AI identifies diagnostic cells of genetic AML subtypes",
+    "why": "WR-001",
+    "linked": "2026-12-12T01:55:17+08:00"
+  },
+  {
+    "id": "CARD:xu2025-adaptive-stain-normalization-cross",
+    "title": "Adaptive Stain Normalization for Cross-Domain Medical Histology",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:weate2026-rapid-multi-species-malaria",
+    "title": "Rapid multi-species malaria parasite detection using deep learning",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:koohbanani2020-nuclick-deep-learning-framework",
+    "title": "NuClick: A deep learning framework for interactive segmentation of microscopic images",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:wu2024-one-prompt-segment-all",
+    "title": "One-Prompt to Segment All Medical Images",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:gulrajani2021-search-lost-domain-generalization",
+    "title": "In Search of Lost Domain Generalization",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:kirillov2023-segment-anything",
+    "title": "Segment Anything",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:imbulgoda2026-single-domain-generalization-bench",
+    "title": "Single Domain Generalization Benchmark: Current State and Challenges",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:jiang2026-unicas-foundation-model-cervical",
+    "title": "UniCAS: A foundation model for cervical cytology screening",
+    "why": "WR-027",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:wortsman2022-robust-fine-tuning-zero",
+    "title": "Robust Fine-Tuning of Zero-Shot Models",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:radford2021-learning-transferable-visual-models",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:shu2022-test-time-prompt-tuning",
+    "title": "Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:vidit2023-clip-gap-single-domain",
+    "title": "CLIP the Gap: A Single Domain Generalization Approach for Object Detection",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:lv2026-kongnet-multi-headed-deep",
+    "title": "KongNet: A multi-headed deep learning model for detection and classification of nuclei in histopathology images",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:chattopadhyay2023-pasta-proportional-amplitude-s",
+    "title": "PASTA: Proportional Amplitude Spectrum Training Augmentation for Syn-to-Real Domain Generalization",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:wei2024-stronger-fewer-superior-harnessing",
+    "title": "Stronger, Fewer, & Superior: Harnessing Vision Foundation Models for Domain Generalized Semantic Segmentation",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:wei2026-rein-efficient-generalization-adaptation",
+    "title": "Rein++: Efficient Generalization and Adaptation for Semantic Segmentation With Vision Foundation Models",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:saha2023-edaps-enhanced-domain-adaptive",
+    "title": "EDAPS: Enhanced Domain-Adaptive Panoptic Segmentation",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:zhou2023-foundation-model-generalizable-disease",
+    "title": "A foundation model for generalizable disease detection from retinal images",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:taori2020-measuring-robustness-natural-distribut",
+    "title": "Measuring Robustness to Natural Distribution Shifts in Image Classification",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:teterwak2025-is-large-scale-pretraining",
+    "title": "Is Large-scale Pretraining the Secret to Good Domain Generalization?",
+    "why": "WR-028",
+    "linked": "2026-12-12T20:29:50+08:00"
+  },
+  {
+    "id": "CARD:silwal2024-what-do-we-learn",
+    "title": "What Do We Learn from a Large-Scale Study of Pre-Trained Visual Representations in Sim and Real Environments?",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:12:28+08:00"
+  },
+  {
+    "id": "CARD:he2022-masked-autoencoders-are-scalable",
+    "title": "Masked Autoencoders Are Scalable Vision Learners",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:yun2022-patch-level-representation-learning",
+    "title": "Patch-Level Representation Learning for Self-Supervised Vision Transformers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:walmer2023-teaching-matters-investigating-role",
+    "title": "Teaching Matters: Investigating the Role of Supervision in Vision Transformers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:wang2021-dense-contrastive-learning-self",
+    "title": "Dense Contrastive Learning for Self-Supervised Visual Pre-Training",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:marks2025-closer-look-at-benchmarking",
+    "title": "A Closer Look at Benchmarking Self-supervised Pre-training with Image Classification",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:jiang2025-vision-transformers-don-t",
+    "title": "Vision Transformers Don't Need Trained Registers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:yang2024-denoising-vision-transformers",
+    "title": "Denoising Vision Transformers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:doveh2023-dense-aligned-captions-dac",
+    "title": "Dense and Aligned Captions (DAC) Promote Compositional Reasoning in VL Models",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:kamath2024-hard-positive-truth-about",
+    "title": "The Hard Positive Truth about Vision-Language Compositionality",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:kim2026-activation-quantization-vision-encoders",
+    "title": "Activation Quantization of Vision Encoders Needs Prefixing Registers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:shi2025-harnessing-vision-foundation-models",
+    "title": "Harnessing Vision Foundation Models for High-Performance, Training-Free Open Vocabulary Segmentation",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:ranzinger2024-am-radio-agglomerative-vision",
+    "title": "AM-RADIO: Agglomerative Vision Foundation Model Reduce All Domains Into One",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:yadav2023-ties-merging-resolving-interference",
+    "title": "TIES-Merging: Resolving Interference When Merging Models",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:kim2025-faster-parameter-efficient-tuning",
+    "title": "Faster Parameter-Efficient Tuning with Token Redundancy Reduction",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:fuller2023-croma-remote-sensing-representations",
+    "title": "CROMA: Remote Sensing Representations with Contrastive Radar-Optical Masked Autoencoders",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:majumdar2023-where-are-we-search",
+    "title": "Where are we in the search for an Artificial Visual Cortex for Embodied Intelligence?",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:qian2025-3d-mvp-3d-multiview",
+    "title": "3D-MVP: 3D Multiview Pretraining for Manipulation",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:schneider2024-surprising-ineffectiveness-pre-tra",
+    "title": "The Surprising Ineffectiveness of Pre-Trained Visual Representations for Model-Based Reinforcement Learning",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:deng2024-memsam-taming-segment-anything",
+    "title": "MemSAM: Taming Segment Anything Model for Echocardiography Video Segmentation",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:12:41+08:00"
+  },
+  {
+    "id": "CARD:simoni2025-dinov3",
+    "title": "DINOv3",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:12:49+08:00"
+  },
+  {
+    "id": "CARD:gadre2023-datacomp-search-next-generation",
+    "title": "DataComp: In search of the next generation of multimodal datasets",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:12:52+08:00"
+  },
+  {
+    "id": "CARD:miranda2024-bivlc-extending-vision-language",
+    "title": "BiVLC: Extending Vision-Language Compositionality Evaluation with Text-to-Image Retrieval",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:12:57+08:00"
+  },
+  {
+    "id": "CARD:marsocci2026-pangaea-assessing-geospatial-founda",
+    "title": "PANGAEA: Assessing Geospatial Foundation Models Capabilities through a Global and Inclusive Benchmark",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:00+08:00"
+  },
+  {
+    "id": "CARD:damm2025-anomalydino-boosting-patch-based",
+    "title": "AnomalyDINO: Boosting Patch-based Few-Shot Anomaly Detection with DINOv2",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:05+08:00"
+  },
+  {
+    "id": "CARD:liu2024-lost-middle-how-language",
+    "title": "Lost in the Middle: How Language Models Use Long Contexts",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:06+08:00"
+  },
+  {
+    "id": "CARD:sharma2026-when-geofms-meet-vhr",
+    "title": "When GeoFMs Meet VHR: Benchmarking Foundation Models on Very High Resolution Earth Observation Imagery",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:08+08:00"
+  },
+  {
+    "id": "CARD:moshkov2024-learning-representations-image-based",
+    "title": "Learning representations for image-based profiling of perturbations",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:16+08:00"
+  },
+  {
+    "id": "CARD:moutakanni2025-cell-dino-self-supervised",
+    "title": "Cell-DINO: Self-supervised image-based embeddings for cell fluorescent microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:18+08:00"
+  },
+  {
+    "id": "CARD:abdelmoula2026-advancing-morphological-profiling",
+    "title": "Advancing morphological profiling with self-supervised learning through comparative insights into representation learning of cellular perturbations",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:22+08:00"
+  },
+  {
+    "id": "CARD:archit2025-segment-anything-microscopy",
+    "title": "Segment Anything for Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:24+08:00"
+  },
+  {
+    "id": "CARD:chen2024-towards-general-purpose-foundation",
+    "title": "Towards a general-purpose foundation model for computational pathology",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:29+08:00"
+  },
+  {
+    "id": "CARD:neidlinger2025-benchmarking-foundation-models-as",
+    "title": "Benchmarking foundation models as feature extractors for weakly supervised computational pathology",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:33+08:00"
+  },
+  {
+    "id": "CARD:bareja2026-benchmark-study-vision-pathology",
+    "title": "A benchmark study of vision and pathology foundation models for computational pathology",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:39+08:00"
+  },
+  {
+    "id": "CARD:su2026-pathscalebench-multidimensional-benchmark",
+    "title": "PathScaleBench: A Multidimensional Benchmark of Cross-Scale Representation Behavior and Magnification-Shift Robustness in Pathology Foundation Models",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:40+08:00"
+  },
+  {
+    "id": "CARD:hou2026-can-natural-image-based",
+    "title": "Can a Natural Image-Based Foundation Model Outperform a Retina-Specific Model in Detecting Ocular and Systemic Diseases?",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:45+08:00"
+  },
+  {
+    "id": "CARD:bolo2025-comparison-retfound-supervised-convolut",
+    "title": "Comparison of RETFound and a Supervised Convolutional Neural Network for Detection of Referable Glaucoma from Fundus Photographs",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:50+08:00"
+  },
+  {
+    "id": "CARD:judkiewicz2026-shifting-retinal-foundation-model",
+    "title": "Shifting the retinal foundation models paradigm from slices to volumes for optical coherence tomography",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:53+08:00"
+  },
+  {
+    "id": "CARD:huang2024-enhancing-representation-radiography-r",
+    "title": "Enhancing representation in radiography-reports foundation model: a granular alignment algorithm using masked contrastive learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:13:57+08:00"
+  },
+  {
+    "id": "CARD:ma2024-segment-anything-medical-images",
+    "title": "Segment anything in medical images",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:01+08:00"
+  },
+  {
+    "id": "CARD:magg2026-prompting-human-touch-evaluating",
+    "title": "Prompting with the human-touch: evaluating model-sensitivity of foundation models for musculoskeletal CT segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:02+08:00"
+  },
+  {
+    "id": "CARD:chao2025-foundation-versus-domain-specific",
+    "title": "Foundation versus domain-specific models for left ventricular segmentation on cardiac ultrasound",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:05+08:00"
+  },
+  {
+    "id": "CARD:simoni2021-localizing-objects-self-supervised",
+    "title": "Localizing Objects with Self-Supervised Transformers and no Labels",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:07+08:00"
+  },
+  {
+    "id": "CARD:parodi2026-zero-ablation-overstates-register",
+    "title": "Zero-Ablation Overstates Register Content Dependence in DINO Vision Transformers",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:08+08:00"
+  },
+  {
+    "id": "CARD:beov2026-it-takes-two-probe",
+    "title": "It Takes Two to Probe, Thousands to Retrieve: Putting Vision--Language Probes to the Retrieval Test",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:19+08:00"
+  },
+  {
+    "id": "CARD:agrawal2026-satellite-pretraining-is-not",
+    "title": "Satellite Pretraining Is Not One Thing: A Matched-Pair Study of Generic and Earth-Observation Foundation Models for Scene Classification",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:29+08:00"
+  },
+  {
+    "id": "CARD:krul2026-imagenet-radiologynet-or-radimagenet",
+    "title": "ImageNet, RadiologyNET, or RadImageNet? Evaluating Pretraining Across CT, MRI, and X-Ray Classification",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:14:33+08:00"
+  },
+  {
+    "id": "CARD:park2023-what-do-self-supervised",
+    "title": "What Do Self-Supervised Vision Transformers Learn?",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:36+08:00"
+  },
+  {
+    "id": "CARD:gupta2023-siamese-masked-autoencoders",
+    "title": "Siamese Masked Autoencoders",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:36+08:00"
+  },
+  {
+    "id": "CARD:zoran2026-recurrent-video-masked-autoencoders",
+    "title": "Recurrent Video Masked Autoencoders",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:caron2021-emerging-properties-self-supervised",
+    "title": "Emerging Properties in Self-Supervised Vision Transformers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:zhou2022-ibot-image-bert-pre",
+    "title": "iBOT: Image BERT Pre-Training with Online Tokenizer",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:caron2020-unsupervised-learning-visual-features",
+    "title": "Unsupervised Learning of Visual Features by Contrasting Cluster Assignments",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:assran2023-hidden-uniform-cluster-prior",
+    "title": "The Hidden Uniform Cluster Prior in Self-Supervised Learning",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:wang2021-improving-self-supervised-learning",
+    "title": "Improving Self-supervised Learning with Automated Unsupervised Outlier Arbitration",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:goyal2024-scaling-laws-data-filtering",
+    "title": "Scaling Laws for Data Filtering-- Data Curation cannot be Compute Agnostic",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:fan2025-scaling-language-free-visual",
+    "title": "Scaling Language-Free Visual Representation Learning",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:zhang2025-fastdinov2-frequency-based-curriculum",
+    "title": "FastDINOv2: Frequency Based Curriculum Learning Improves Robustness and Training Speed",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:darcet2024-vision-transformers-need-registers",
+    "title": "Vision Transformers Need Registers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:shi2026-vision-transformers-need-more",
+    "title": "Vision Transformers Need More Than Registers",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:yuksekgonul2023-when-why-vision-language",
+    "title": "When and why vision-language models behave like bags-of-words, and what to do about it?",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:moskalenko2026-breps-bounding-box-robustness",
+    "title": "BREPS: Bounding-Box Robustness Evaluation of Promptable Segmentation",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:kumar2022-fine-tuning-can-distort",
+    "title": "Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:nam2024-lipsum-ft-robust-fine",
+    "title": "Lipsum-FT: Robust Fine-Tuning of Zero-Shot Models Using Random Text Guidance",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:huang2025-proxy-fda-proxy-based",
+    "title": "Proxy-FDA: Proxy-based Feature Distribution Alignment for Fine-tuning Vision Foundation Models without Forgetting",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:lee2026-looking-beyond-window-global",
+    "title": "Looking Beyond the Window: Global-Local Aligned CLIP for Training-free Open-Vocabulary Semantic Segmentation",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:heinrich2025-radiov2-5-improved-baselines",
+    "title": "RADIOv2.5: Improved Baselines for Agglomerative Vision Foundation Models",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:asadollahzadeh2026-tracer-persistent-regularizat",
+    "title": "TRACER: Persistent Regularization for Robust Multimodal Finetuning",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:nair2023-r3m-universal-visual-representation",
+    "title": "R3M: A Universal Visual Representation for Robot Manipulation",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:37+08:00"
+  },
+  {
+    "id": "CARD:hasson2025-scivid-cross-domain-evaluation",
+    "title": "SciVid: Cross-Domain Evaluation of Video Models in Scientific Applications",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:38+08:00"
+  },
+  {
+    "id": "CARD:lendering2026-subspacead-training-free-few",
+    "title": "SubspaceAD: Training-Free Few-Shot Anomaly Detection via Subspace Modeling",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:38+08:00"
+  },
+  {
+    "id": "CARD:xu2025-specialized-foundation-models-struggle",
+    "title": "Specialized Foundation Models Struggle to Beat Supervised Baselines",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:38+08:00"
+  },
+  {
+    "id": "CARD:mantes2026-muvit-multi-resolution-vision",
+    "title": "MuViT: Multi-Resolution Vision Transformers for Learning Across Scales in Microscopy",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:38+08:00"
+  },
+  {
+    "id": "CARD:boecking2022-making-most-text-semantics",
+    "title": "Making the Most of Text Semantics to Improve Biomedical Vision–Language Processing",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:38+08:00"
+  },
+  {
+    "id": "CARD:fang2026-semi-supervised-echocardiography-video",
+    "title": "Semi-supervised Echocardiography Video Segmentation via Anchor Semantic Awareness and Continuous Pseudo-label Reforging",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:38+08:00"
+  },
+  {
+    "id": "CARD:ye2026-sf-dino-spatial-frequency",
+    "title": "SF-DINO: Spatial-Frequency Adapted Foundation Model for Multiple Myeloma Diagnosis",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:14:38+08:00"
+  },
+  {
+    "id": "CARD:chen2026-intervention-aware-multiscale-represent",
+    "title": "Intervention-Aware Multiscale Representation Learning from Imaging Phenomics and Perturbation Transcriptomics",
+    "why": "WR-035",
+    "linked": "2026-12-13T12:15:39+08:00"
+  },
+  {
+    "id": "CARD:xiao2020-what-should-not-be",
+    "title": "What Should Not Be Contrastive in Contrastive Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T12:19:14+08:00"
+  },
+  {
+    "id": "CARD:kmen2026-towards-robust-foundation-models",
+    "title": "Towards robust foundation models for digital pathology",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:21:45+08:00"
+  },
+  {
+    "id": "CARD:marza2025-thunder-tile-level-histopathology",
+    "title": "THUNDER: Tile-level Histopathology image UNDERstanding benchmark",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:21:50+08:00"
+  },
+  {
+    "id": "CARD:zhou2026-understanding-pre-training-data",
+    "title": "Understanding pre-training data effects in retinal foundation models using two large fundus cohorts",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:21:54+08:00"
+  },
+  {
+    "id": "CARD:huang2025-knowledge-guided-adaptation-pathology",
+    "title": "Knowledge-guided adaptation of pathology foundation models effectively improves cross-domain generalization and demographic fairness",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:21:59+08:00"
+  },
+  {
+    "id": "CARD:su2026-advdino-domain-adversarial-self",
+    "title": "AdvDINO: Domain-Adversarial Self-Supervised Representation Learning for Spatial Proteomics.",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:22:04+08:00"
+  },
+  {
+    "id": "CARD:vorontsov2024-foundation-model-clinical-grade",
+    "title": "A foundation model for clinical-grade computational pathology and rare cancers detection",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:22:21+08:00"
+  },
+  {
+    "id": "CARD:xu2024-whole-slide-foundation-model",
+    "title": "A whole-slide foundation model for digital pathology from real-world data",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:22:23+08:00"
+  },
+  {
+    "id": "CARD:dancette2025-curia-multi-modal-foundation",
+    "title": "Curia: A Multi-Modal Foundation Model for Radiology",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:22:27+08:00"
+  },
+  {
+    "id": "CARD:he2026-incentivizing-dinov3-adaptation-medical",
+    "title": "Incentivizing DINOv3 Adaptation for Medical Vision Tasks via Feature Disentanglement",
+    "why": "文献分级入库",
+    "linked": "2026-12-13T18:22:53+08:00"
+  },
+  {
+    "id": "CARD:li2025-pathvq-reforming-computational-pathology",
+    "title": "PathVQ: Reforming Computational Pathology Foundation Model for Whole Slide Image Analysis via Vector Quantization",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:34+08:00"
+  },
+  {
+    "id": "CARD:lee2026-mint-molecularly-informed-training",
+    "title": "MINT: Molecularly Informed Training with Spatial Transcriptomics Supervision for Pathology Foundation Models",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:34+08:00"
+  },
+  {
+    "id": "CARD:cheng2026-benchmarking-foundation-models-early",
+    "title": "Benchmarking Foundation Models for Early Multi-retinopathy Detection at National Scale: Performance, Generalization, and Bias",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:34+08:00"
+  },
+  {
+    "id": "CARD:saporta2026-curia-2-scaling-self",
+    "title": "Curia-2: Scaling Self-Supervised Learning for Radiology Foundation Models",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:34+08:00"
+  },
+  {
+    "id": "CARD:liu2025-hasd-hierarchical-adaption-pathology",
+    "title": "HASD: Hierarchical Adaption for Pathology Slide-Level Domain-Shift",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:34+08:00"
+  },
+  {
+    "id": "CARD:kumar2025-single-gpu-task-adaptation",
+    "title": "Single GPU Task Adaptation of Pathology Foundation Models for Whole Slide Image Analysis",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:34+08:00"
+  },
+  {
+    "id": "CARD:lenz2025-unsupervised-foundation-model-agnostic",
+    "title": "Unsupervised Foundation Model-Agnostic Slide-Level Representation Learning",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:karasikov2025-training-state-art-pathology",
+    "title": "Training state-of-the-art pathology foundation models with orders of magnitude less data",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:kim2026-laguadia-language-guided-adaptive",
+    "title": "LaGuadia: Language-Guided Adaptive Distillation from Pathology Foundation Models",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:chen2026-harnessing-adversarial-distillation-cus",
+    "title": "Harnessing Adversarial Distillation to Customise Debiased, Disease-Specific Pathology Foundation Models for Breast Cancer",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:zhao2026-benchmarking-pathology-foundation-model",
+    "title": "Benchmarking Pathology Foundation Models for Spatial Domain Understanding",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:alfasly2024-rotation-agnostic-image-representati",
+    "title": "Rotation-Agnostic Image Representation Learning for Digital Pathology",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:ortega2025-randomized-mlp-regularization-improve",
+    "title": "Randomized-MLP Regularization Improves Domain Adaptation and Interpretability in DINOv2",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:jang2025-revisiting-masked-image-modeling",
+    "title": "Revisiting Masked Image Modeling with Standardized Color Space for Domain Generalized Fundus Photography Classification",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:fecso2025-retfiner-vision-language-refinement",
+    "title": "RetFiner: A Vision-Language Refinement Scheme for Retinal Foundation Models",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:yu2024-urfound-towards-universal-retinal",
+    "title": "UrFound: Towards Universal Retinal Foundation Models via Knowledge-Guided Masked Modeling",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:lu2026-selavpr-towards-seamless-adaptation",
+    "title": "SelaVPR++: Towards Seamless Adaptation of Foundation Models for Efficient Place Recognition",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:zhang2025-efficient-visual-place-recognition",
+    "title": "Efficient Visual Place Recognition Through Multimodal Semantic Knowledge Integration",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:zhang2025-concerto-joint-2d-3d",
+    "title": "Concerto: Joint 2D-3D Self-Supervised Learning Emerges Spatial Representations",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:tian2025-endomamba-efficient-foundation-model",
+    "title": "EndoMamba: An Efficient Foundation Model for Endoscopic Videos via Hierarchical Pre-training",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:lu2026-dino-3dra-leveraging-2d",
+    "title": "DINO-3DRA: Leveraging 2D Foundation Model Semantics for 3D Cerebral Aneurysm Segmentation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:35+08:00"
+  },
+  {
+    "id": "CARD:hu2026-dino-med3d-bridging-dimension",
+    "title": "DINO-Med3D: Bridging Dimension and Domain Gaps in Volumetric Segmentation via Progressive Adaptation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:scholz2025-mm-dinov2-adapting-foundation",
+    "title": "MM-DINOv2: Adapting Foundation Models for Multi-Modal Medical Image Analysis",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:kim2026-brain-specialized-self-supervised",
+    "title": "Brain-Specialized Self-supervised Learning: Neuroanatomy-Aware Spatial Priors for 3D Brain MRI",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:dong2026-resolution-conditioned-representation-l",
+    "title": "Resolution-Conditioned Representation Learning for Unified Brain MRI Modeling",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:li2026-dino-u-net-exploiting",
+    "title": "Dino U-Net: Exploiting High-Fidelity Dense Features from Foundation Models for Medical Image Segmentation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:zhu2026-glasses-adapter-enhanced-dinov3",
+    "title": "Glasses: Adapter-Enhanced DINOv3 with Boundary-Aware Multi-Scale Representations for Medical Image Segmentation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:wu2024-voco-simple-yet-effective",
+    "title": "VoCo: A Simple-yet-Effective Volume Contrastive Learning Framework for 3D Medical Image Analysis",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:he2023-geometric-visual-similarity-learning",
+    "title": "Geometric Visual Similarity Learning in 3D Medical Image Self-Supervised Pre-Training",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:jiang2023-anatomical-invariance-modeling-semanti",
+    "title": "Anatomical Invariance Modeling and Semantic Alignment for Self-supervised Learning in 3D Medical Image Analysis",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:taher2024-representing-part-whole-hierarchies",
+    "title": "Representing Part-Whole Hierarchies in Foundation Models by Learning Localizability, Composability, and Decomposability from Anatomy via Self-Supervision",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:taher2026-autodidactic-dense-anatomical-models",
+    "title": "Autodidactic dense anatomical models",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:lappe2025-register-cls-tokens-induce",
+    "title": "Register and [CLS] tokens induce a decoupling of local and global features in large ViTs",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:wang2024-sinder-repairing-singular-defects",
+    "title": "SINDER: Repairing the Singular Defects of DINOv2",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:moutakanni2024-you-don-t-need",
+    "title": "You Don’t Need Domain-Specific Data Augmentations When Scaling Self-Supervised Learning",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:36+08:00"
+  },
+  {
+    "id": "CARD:yue2024-improving-2d-feature-representations",
+    "title": "Improving 2D Feature Representations by 3D-Aware Fine-Tuning",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:tumanyan2024-dino-tracker-taming-dino",
+    "title": "DINO-Tracker: Taming DINO for Self-Supervised Point Tracking in a Single Video",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:guo2025-dinomaly-less-is-more",
+    "title": "Dinomaly: The Less Is More Philosophy in Multi-Class Unsupervised Anomaly Detection",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:nayal2025-likelihood-ratio-based-approach",
+    "title": "A Likelihood Ratio-Based Approach to Segmenting Unknown Objects",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:feng2025-evolved-hierarchical-masking-self",
+    "title": "Evolved Hierarchical Masking for Self-Supervised Learning",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:izquierdo2024-optimal-transport-aggregation-visu",
+    "title": "Optimal Transport Aggregation for Visual Place Recognition",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:wu2025-sonata-self-supervised-learning",
+    "title": "Sonata: Self-Supervised Learning of Reliable Point Representations",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:wang2023-foundation-model-endoscopy-video",
+    "title": "Foundation Model for Endoscopy Video Analysis via Large-scale Self-supervised Pre-train",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:ambsdorf2025-general-methods-make-great",
+    "title": "General Methods Make Great Domain-specific Foundation Models: A Case-study on Fetal Ultrasound",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:32:37+08:00"
+  },
+  {
+    "id": "CARD:zhang2025-skysense-v2-unified-foundation",
+    "title": "SkySense V2: A Unified Foundation Model for Multi-modal Remote Sensing",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:01+08:00"
+  },
+  {
+    "id": "CARD:yu2026-pointcsp-cross-sample-semantic",
+    "title": "PointCSP: Cross-Sample Semantic Propagation and Stability Preservation in Self-Supervised Point Cloud Learning",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:01+08:00"
+  },
+  {
+    "id": "CARD:yang2024-depth-anything-v2",
+    "title": "Depth Anything V2",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:yang2026-segdino-introducing-multi-scale",
+    "title": "SegDINO: Introducing Multi-Scale Structure into DINO for Efficient Medical Image Segmentation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:song2025-dino-reg-efficient-multimodal",
+    "title": "DINO-Reg: Efficient Multimodal Image Registration With Distilled Features",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:pan2025-structure-aware-semantic-discrepancy",
+    "title": "Structure-aware Semantic Discrepancy and Consistency for 3D Medical Image Self-supervised Learning",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:liu2025-afire-anatomy-driven-self",
+    "title": "AFiRe: Anatomy-Driven Self-Supervised Learning for Fine-Grained Representation in Radiographic Images",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:huang2026-vasomim-vascular-anatomy-aware",
+    "title": "VasoMIM: Vascular Anatomy-Aware Masked Image Modeling for Vessel Segmentation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:wei2026-mitigating-spurious-invariance-contrasti",
+    "title": "Mitigating Spurious Invariance in Contrastive Learning: A Probabilistic Self-Supervised Learning Framework for Medical Image Analysis",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:chen2026-bridging-objective-gap-unified",
+    "title": "Bridging the Objective Gap: A Unified Pre-Training Framework for Few-Shot Medical Image Segmentation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:zhu2026-anatomy-anchored-self-supervision",
+    "title": "Anatomy-Anchored Self-Supervision: Distilling Vision Foundation Models for Invariant Ultrasound Representation",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:cuttano2026-insid3-training-free-context",
+    "title": "INSID3: Training-Free In-Context Segmentation with DINOv3",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:yuan2023-densedino-boosting-dense-self",
+    "title": "DenseDINO: Boosting Dense Self-Supervised Learning with Token-Based Point-Level Consistency",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:pariza2025-near-far-patch-ordering",
+    "title": "Near, far: Patch-ordering enhances vision foundation models' scene understanding",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:zhao2026-learning-sparse-visual-representations",
+    "title": "Learning Sparse Visual Representations via Spatial-Semantic Factorization",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:02+08:00"
+  },
+  {
+    "id": "CARD:kapl2026-are-object-centric-representations",
+    "title": "Are Object-Centric Representations Better at Compositional Generalization?",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:wu2025-simplifying-dino-coding-rate",
+    "title": "Simplifying DINO via Coding Rate Regularization",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:venkataramanan2026-franca-nested-matryoshka-clus",
+    "title": "Franca: Nested Matryoshka Clustering for Scalable Visual Representation Learning",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-fine-grained-dino-tuning",
+    "title": "Fine-Grained DINO Tuning with Dual Supervision for Face Forgery Detection",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:guo2024-skysense-multi-modal-remote",
+    "title": "SkySense: A Multi-Modal Remote Sensing Foundation Model Towards Universal Interpretation for Earth Observation Imagery",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:yang2024-depth-anything-unleashing-power",
+    "title": "Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:scheuplein2025-dino-adapted-x-ray",
+    "title": "DINO Adapted to X-Ray (DAX): Foundation Models for Intraoperative X-Ray Imaging",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:zhou2026-understanding-geometric-representations",
+    "title": "Understanding Geometric Representations in Self-Supervised Vision Transformers via Subspace Intervention",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:you2026-learning-accurate-segmentation-purely",
+    "title": "Learning Accurate Segmentation Purely from Self-Supervision",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:yang2026-towards-foundation-models-3d",
+    "title": "Towards Foundation Models for 3D Scene Understanding: Instance-Aware Self-Supervised Learning for Point Clouds",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:fel2026-into-rabbit-hull-from",
+    "title": "Into the Rabbit Hull: From Task-Relevant Concepts in DINO to Minkowski Geometry",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:tang2026-extra-tokens-matter-disentangled",
+    "title": "The Extra Tokens Matter: Disentangled Representation Learning with Vision Transformers",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:khanna2025-explora-parameter-efficient-extended",
+    "title": "ExPLoRA: Parameter-Efficient Extended Pre-Training to Adapt Vision Transformers under Domain Shifts",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:03+08:00"
+  },
+  {
+    "id": "CARD:lu2024-towards-seamless-adaptation-pre",
+    "title": "Towards Seamless Adaptation of Pre-trained Models for Visual Place Recognition",
+    "why": "WR-036",
+    "linked": "2026-12-13T18:33:04+08:00"
+  },
+  {
+    "id": "CARD:oquab2024-dinov2-learning-robust-visual",
+    "title": "DINOv2: Learning Robust Visual Features without Supervision",
+    "why": "WR-027",
+    "linked": "2026-12-14T00:51:16+08:00"
+  },
+  {
+    "id": "CARD:przewiezlikowski2025-beyond-cls-exploring-true",
+    "title": "Beyond [cls]: Exploring the True Potential of Masked Image Modeling Representations",
+    "why": "文献分级入库",
+    "linked": "2026-12-14T22:43:22+08:00"
+  },
+  {
+    "id": "CARD:chen2023-rankmix-data-augmentation-weakly",
+    "title": "RankMix: Data Augmentation for Weakly Supervised Learning of Classifying Whole Slide Images with Diverse Sizes and Imbalanced Categories",
+    "why": "文献分级入库",
+    "linked": "2026-12-14T22:43:47+08:00"
+  },
+  {
+    "id": "CARD:chen2024-camil-causal-multiple-instance",
+    "title": "CaMIL: Causal Multiple Instance Learning for Whole Slide Image Classification",
+    "why": "文献分级入库",
+    "linked": "2026-12-14T22:44:35+08:00"
+  },
+  {
+    "id": "CARD:su2024-unsqueeze-cls-bottleneck-learn",
+    "title": "Unsqueeze [CLS] Bottleneck to Learn Rich Representations",
+    "why": "文献分级入库",
+    "linked": "2026-12-14T22:44:35+08:00"
+  }
+]

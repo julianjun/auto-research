@@ -16,3 +16,13 @@ scratch/
 *.pth
 *.ckpt
 *.safetensors
+*.onnx
+*.bin
+*.np[yz]
+*.parquet
+*.db
+*.db-wal
+*.db-shm
+*.dcm
+*.svs
+.refresh-*/

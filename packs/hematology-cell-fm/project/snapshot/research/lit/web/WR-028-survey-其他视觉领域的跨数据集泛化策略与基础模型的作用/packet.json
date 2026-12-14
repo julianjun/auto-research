@@ -1,0 +1,37 @@
+{
+  "id": "WR-028",
+  "mode": "survey",
+  "title": "其他视觉领域的跨数据集泛化策略与基础模型的作用",
+  "created": "2026-12-12T16:01:22+08:00",
+  "status": "ingested",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "截至实际检索当天，重点覆盖 2023 年至今，单查最近 12 个月的新结果并向前追溯关键基准、强对照和早期术语",
+  "by": "codex_coder",
+  "replied": "2026-12-12T16:55:41+08:00",
+  "parsed_papers": 50,
+  "parsed_rows": 0,
+  "ingested": "2026-12-12T16:57:16+08:00",
+  "n_papers": 50,
+  "verified": 50,
+  "unverified": 0,
+  "verify_pending": 0,
+  "cards_created": [],
+  "triage_counts": {
+    "full": 16,
+    "partial": 3,
+    "shallow": 0,
+    "inbox": 31,
+    "reject": 0
+  },
+  "active_cards": 16
+}

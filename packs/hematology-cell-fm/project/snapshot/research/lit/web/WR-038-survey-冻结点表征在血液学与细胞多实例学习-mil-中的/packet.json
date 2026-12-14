@@ -1,0 +1,20 @@
+{
+  "id": "WR-038",
+  "mode": "survey",
+  "title": "冻结点表征在血液学与细胞多实例学习（MIL）中的 Token 读出设计、简单聚合算子与模型家族比较",
+  "created": "2026-12-14T20:00:04+08:00",
+  "status": "ready",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "截至检索当天",
+  "by": "human"
+}

@@ -1,0 +1,264 @@
+{
+  "id": "EXP-091",
+  "title": "EXP-090 分数汇总和本地错例排版",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env CUDA_VISIBLE_DEVICES= bash scripts/dense_probe/run.sh scripts/dense_probe/summarize.py 'experiments/EXP-090-全视野骨髓与密集血细胞分割及跨库-0-1-5-张' fov",
+  "params": {
+    "task": "T027",
+    "decision": "D005-A",
+    "split_seed": 20261214,
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "support_seeds": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ],
+    "shots": [
+      1,
+      5
+    ],
+    "steps_support": 20,
+    "lr": [
+      0.0001,
+      0.0003,
+      0.001
+    ],
+    "weight_decay": 0.001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epochs": 2,
+    "min_steps": 100,
+    "batch": 16,
+    "warmup": 0.05,
+    "dropout": 0.1,
+    "input_crop": [
+      448,
+      512
+    ],
+    "input_fov": [
+      504,
+      576
+    ],
+    "norm_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "norm_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "frozen": true,
+    "precision": "float32",
+    "optimizer": "AdamW",
+    "loss": "CE",
+    "ignore": 255,
+    "bootstrap": 2000,
+    "boundary": [
+      2,
+      4
+    ],
+    "wall_budget_s": 5400,
+    "models": [
+      "DINOv2-S",
+      "DinoBloom-S",
+      "RedDino-S",
+      "DINOv3-S",
+      "DINOv2-B",
+      "DinoBloom-B",
+      "RedDino-B",
+      "DINOv3-B"
+    ],
+    "classes.wb": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.wb6": [
+      "cyto",
+      "nuc",
+      "platelet",
+      "rbc",
+      "vacuole"
+    ],
+    "classes.rb": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.ssl1": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.ssl2": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.seg": [
+      "cyto",
+      "nuc"
+    ],
+    "classes.krd": [
+      "cell"
+    ],
+    "classes.bm": [
+      "cell"
+    ],
+    "classes.bm6": [
+      "plasma",
+      "gran",
+      "ery",
+      "lymph",
+      "mono",
+      "mega"
+    ],
+    "classes.bb": [
+      "cell"
+    ],
+    "classes.uni": [
+      "cell"
+    ],
+    "datasets.wb": "WBCAtt+",
+    "datasets.rb": "Raabin-WBC",
+    "datasets.ssl1": "SSL-D1",
+    "datasets.ssl2": "SSL-D2",
+    "datasets.seg": "SegPC",
+    "datasets.krd": "KRD-WBC",
+    "datasets.bm": "BM-Cells49",
+    "datasets.bb": "BBBC041Seg",
+    "datasets.uni": "UNIVALI",
+    "tasks.crop": [
+      "wb",
+      "wb6",
+      "rb",
+      "ssl1",
+      "ssl2",
+      "seg"
+    ],
+    "tasks.fov": [
+      "bm",
+      "bm6",
+      "bb"
+    ],
+    "tasks.depth": [
+      "wb",
+      "rb",
+      "bm",
+      "bb"
+    ],
+    "transfer.crop.wb": [
+      "rb",
+      "ssl1",
+      "ssl2",
+      "seg",
+      "krd"
+    ],
+    "transfer.crop.rb": [
+      "wb",
+      "ssl1",
+      "ssl2",
+      "seg"
+    ],
+    "transfer.fov.bm": [
+      "uni"
+    ],
+    "transfer.depth.wb": [
+      "rb",
+      "seg"
+    ],
+    "transfer.depth.rb": [
+      "wb",
+      "seg"
+    ],
+    "layers.last": [
+      12
+    ],
+    "layers.nobn": [
+      12
+    ],
+    "layers.four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "layers.l6": [
+      6
+    ],
+    "layers.l9": [
+      9
+    ]
+  },
+  "owner": "codex_coder",
+  "task": "T027",
+  "question_ref": "N0030",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-14T18:02:23+08:00",
+  "started": "2026-12-14T18:02:32+08:00",
+  "ended": "2026-12-14T18:11:06+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-14T18:11:47+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "rows": 32,
+      "paired": 32,
+      "conditions": 4,
+      "completed_models": 8
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "需要把训练输出还原成可逐图核对的差值和区间。",
+    "how_brief": "只读取这项实验的固定计数和已存预测，按原图或可追溯组计算并排版。",
+    "guardrails": [
+      "仅做 CPU 汇总，不增加模型训练或实验条件。"
+    ],
+    "takeaway": "核对所有已执行行，UNIVALI 少样本和 Backes 缺项单列。",
+    "headline_metrics": [
+      "rows",
+      "paired",
+      "conditions",
+      "completed_models"
+    ],
+    "display": {}
+  },
+  "purpose": "需要把训练输出还原成可逐图核对的差值和区间。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-14T18:11:47+08:00",
+    "by": "codex_coder",
+    "observed": "32 行分数与 32 行配对差值均由原坐标计数独立复核。8 张拼图共 128 条样本索引。",
+    "attribution": null,
+    "text": "整幅视野比较的主表、分层与逐图附件已核对。",
+    "next": null
+  },
+  "config_snapshot": [
+    {
+      "snapshot": "config/probe.json",
+      "source": "configs/dense_probe/probe.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}

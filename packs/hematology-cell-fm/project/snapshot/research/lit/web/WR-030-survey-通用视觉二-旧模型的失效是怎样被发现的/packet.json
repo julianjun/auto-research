@@ -1,0 +1,20 @@
+{
+  "id": "WR-030",
+  "mode": "survey",
+  "title": "已并入 WR-035 · 通用视觉二 旧模型的失效是怎样被发现的",
+  "created": "2026-12-13T10:47:30+08:00",
+  "status": "merged",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "2020 年至实际检索日，单查最近 12 个月，向前追溯必要的早期工作",
+  "by": "codex_coder"
+}

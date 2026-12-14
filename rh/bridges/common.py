@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from ..util import RHError, now_iso, rel, sha256_file, write_json, atomic_write
+from ..util import RHError, linked_source, now_iso, rel, sha256_file, write_json, atomic_write
 
 READONLY_PURPOSES = {"audit", "debug", "repro", "review", "diagnose", "critique"}
 ALWAYS_WRITABLE = ("experiments/", "scratch/", ".research/")
@@ -183,7 +183,10 @@ def _git_dirty(project: Path) -> Optional[Dict[str, Optional[str]]]:
 def _mtime_snapshot(project: Path, limit: int = 20000) -> Dict[str, float]:
     snap: Dict[str, float] = {}
     skip = {".git", "data", "checkpoints", "node_modules", "__pycache__", ".venv", "venv", ".research"}
-    for root, dirs, files in os.walk(project):
+    # Check versioned code before the walk budget is spent on local artifacts.
+    sources = [project / n for n in ("src", "scripts", "configs", "misc")
+               if linked_source(project, project / n)]
+    for root, dirs, files in (row for start in [*sources, project] for row in os.walk(start)):
         dirs[:] = [d for d in dirs if d not in skip]
         for f in files:
             p = Path(root) / f

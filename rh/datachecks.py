@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import collection, records
 from .planning import _json
-from .util import RHError, file_lock, now_iso, read_json, sha256_file, write_json
+from .util import RHError, file_lock, linked_source, now_iso, read_json, sha256_file, write_json
 
 GUIDE = {
     "pair": "找线索 · 可在获准的开发材料上做同一对象配对、反事实与负对照。按可追溯单位描述，不推断独立泛化。",
@@ -47,7 +47,7 @@ def _digest(project, filename, cache):
             raise RHError("核查来源应为项目内的依据、脚本或实验汇总文件")
         target = Path(project).resolve() / rel
         try:
-            if target.resolve() != target or not target.is_file():
+            if (target.resolve() != target and not linked_source(Path(project), target)) or not target.is_file():
                 raise RHError("核查依据缺失或含符号链接")
             if records.restricted_file(project, target):
                 raise RHError("请使用活动的核查依据文件")

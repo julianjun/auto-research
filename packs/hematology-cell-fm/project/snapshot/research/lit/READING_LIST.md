@@ -1,0 +1,314 @@
+# 文献阅读清单
+
+出处查无此文或待核的条目可在各调研包的 SUSPECTS.md 中查看。
+
+## 完整保留
+
+- ⬜ **DinoBloom: A Foundation Model for Generalizable Cell Embeddings in Hematology**（MICCAI 2024）
+- ⬜ **Uni-Hema: Unified Model for Digital Hematopathology**（CVPR 2026） · needs_code_check
+- ⬜ **RedDino: A foundation model for red blood cell analysis**（MICCAI 2025）
+- ⬜ **Genetically Aligned Patient Representations Improve Hematological Diagnosis**（MICCAI 2026） · needs_code_check
+- ⬜ **WBCAtt+: Fine-Grained Pixel-Level Morphological Annotations for White Blood Cell Images**（Medical Image Analysis 2026） · needs_code_check
+- ⬜ **Integrating Clinical Knowledge into Concept Bottleneck Models**（MICCAI 2024） · needs_code_check
+- ⬜ **Deep generative classification of blood cell morphology**（Nature Machine Intelligence 2025） · needs_code_check
+- ⬜ **An expert-level vision-language model for multitask diagnostic morphology in clinical laboratories**（npj Digital Medicine 2026） · needs_code_check
+- ⬜ **CellSAM: a foundation model for cell segmentation**（Nature Methods 2025） · 跨领域灵感 · needs_code_check
+- ⬜ **QG-MIL: A Gated Transformer Aggregator for Domain-Agnostic Multiple Instance Learning in Medical Imaging**（MICCAI 2026） · needs_code_check
+- ⬜ **Evaluating batch correction methods for image-based cell profiling**（Nature Communications 2024） · 跨领域灵感 · needs_code_check
+- ⬜ **Avoiding Leakage Poisoning: Concept Interventions Under Distribution Shifts**（ICML 2025） · 跨领域灵感 · needs_code_check
+- ⬜ **WILDS: A Benchmark of in-the-Wild Distribution Shifts**（ICML 2021） · 跨领域灵感 · needs_code_check
+- ⬜ **Adaptive Stain Normalization for Cross-Domain Medical Histology**（Medical Image Computing and Computer Assisted Intervention – MICCAI 2025 2025）
+- ⬜ **Rapid multi-species malaria parasite detection using deep learning**（npj Digital Medicine 2026）
+- ⬜ **NuClick: A deep learning framework for interactive segmentation of microscopic images**（Medical Image Analysis 2020） · needs_code_check
+- ⬜ **One-Prompt to Segment All Medical Images**（2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2024） · needs_code_check
+- ⬜ **In Search of Lost Domain Generalization**（ICLR 2021） · needs_code_check
+- ⬜ **DINOv2: Learning Robust Visual Features without Supervision**（Transactions on Machine Learning Research 2024） · needs_code_check
+- ⬜ **Segment Anything**（2023 IEEE/CVF International Conference on Computer Vision (ICCV) 2023） · needs_code_check
+- ⬜ **Single Domain Generalization Benchmark: Current State and Challenges**（International Journal of Computer Vision 2026） · needs_code_check
+- ⬜ **UniCAS: A foundation model for cervical cytology screening**（Cell Reports Medicine 2026） · needs_code_check
+- ⬜ **Robust Fine-Tuning of Zero-Shot Models**（2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2022）
+- ⬜ **Learning Transferable Visual Models From Natural Language Supervision**（ICML 2021） · needs_code_check
+- ⬜ **Test-Time Prompt Tuning for Zero-Shot Generalization in Vision-Language Models**（NeurIPS 2022） · needs_code_check
+- ⬜ **CLIP the Gap: A Single Domain Generalization Approach for Object Detection**（2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2023）
+- ⬜ **KongNet: A multi-headed deep learning model for detection and classification of nuclei in histopathology images**（Medical Image Analysis 2026）
+- ⬜ **PASTA: Proportional Amplitude Spectrum Training Augmentation for Syn-to-Real Domain Generalization**（2023 IEEE/CVF International Conference on Computer Vision (ICCV) 2023） · needs_code_check
+- ⬜ **Stronger, Fewer, & Superior: Harnessing Vision Foundation Models for Domain Generalized Semantic Segmentation**（2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2024）
+- ⬜ **Rein++: Efficient Generalization and Adaptation for Semantic Segmentation With Vision Foundation Models**（IEEE Transactions on Pattern Analysis and Machine Intelligence 2026） · needs_code_check
+- ⬜ **EDAPS: Enhanced Domain-Adaptive Panoptic Segmentation**（2023 IEEE/CVF International Conference on Computer Vision (ICCV) 2023） · needs_code_check
+- ⬜ **A foundation model for generalizable disease detection from retinal images**（Nature 2023） · needs_code_check
+- ⬜ **Measuring Robustness to Natural Distribution Shifts in Image Classification**（NeurIPS 2020） · needs_code_check
+- ⬜ **Is Large-scale Pretraining the Secret to Good Domain Generalization?**（ICLR 2025）
+- ⬜ **What Do We Learn from a Large-Scale Study of Pre-Trained Visual Representations in Sim and Real Environments?**（ICRA 2024） · needs_fulltext
+- ⬜ **Masked Autoencoders Are Scalable Vision Learners**（2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2022）
+- ⬜ **What Do Self-Supervised Vision Transformers Learn?**（ICLR 2023） · needs_code_check
+- ⬜ **Siamese Masked Autoencoders**（NeurIPS 2023）
+- ⬜ **Recurrent Video Masked Autoencoders**（CVPR 2026） · needs_code_check
+- ⬜ **Emerging Properties in Self-Supervised Vision Transformers**（ICCV 2021） · needs_code_check
+- ⬜ **Patch-Level Representation Learning for Self-Supervised Vision Transformers**（2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2022）
+- ⬜ **iBOT: Image BERT Pre-Training with Online Tokenizer**（ICLR 2022） · needs_code_check
+- ⬜ **Teaching Matters: Investigating the Role of Supervision in Vision Transformers**（2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2023） · needs_code_check
+- ⬜ **Unsupervised Learning of Visual Features by Contrasting Cluster Assignments**（NeurIPS 2020）
+- ⬜ **The Hidden Uniform Cluster Prior in Self-Supervised Learning**（ICLR 2023）
+- ⬜ **Improving Self-supervised Learning with Automated Unsupervised Outlier Arbitration**（NeurIPS 2021） · needs_code_check
+- ⬜ **Dense Contrastive Learning for Self-Supervised Visual Pre-Training**（2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2021） · needs_code_check
+- ⬜ **Scaling Laws for Data Filtering-- Data Curation cannot be Compute Agnostic**（CVPR 2024） · needs_code_check
+- ⬜ **Scaling Language-Free Visual Representation Learning**（ICCV 2025） · needs_code_check
+- ⬜ **A Closer Look at Benchmarking Self-supervised Pre-training with Image Classification**（International Journal of Computer Vision 2025） · needs_code_check
+- ⬜ **FastDINOv2: Frequency Based Curriculum Learning Improves Robustness and Training Speed**（NeurIPS 2025） · needs_code_check
+- ⬜ **Vision Transformers Need Registers**（ICLR 2024） · needs_fulltext
+- ⬜ **Vision Transformers Don't Need Trained Registers**（Advances in Neural Information Processing Systems 38 2025）
+- ⬜ **Vision Transformers Need More Than Registers**（CVPR 2026）
+- ⬜ **Denoising Vision Transformers**（Computer Vision – ECCV 2024 2024） · needs_code_check
+- ⬜ **When and why vision-language models behave like bags-of-words, and what to do about it?**（ICLR 2023） · needs_code_check
+- ⬜ **Dense and Aligned Captions (DAC) Promote Compositional Reasoning in VL Models**（Advances in Neural Information Processing Systems 36 2023）
+- ⬜ **The Hard Positive Truth about Vision-Language Compositionality**（Computer Vision – ECCV 2024 2024） · needs_code_check
+- ⬜ **BREPS: Bounding-Box Robustness Evaluation of Promptable Segmentation**（AAAI 2026）
+- ⬜ **Activation Quantization of Vision Encoders Needs Prefixing Registers**（Computer Vision – ECCV 2026 2026） · needs_code_check
+- ⬜ **Fine-Tuning can Distort Pretrained Features and Underperform Out-of-Distribution**（ICLR 2022） · needs_code_check
+- ⬜ **Lipsum-FT: Robust Fine-Tuning of Zero-Shot Models Using Random Text Guidance**（ICLR 2024） · needs_code_check
+- ⬜ **Proxy-FDA: Proxy-based Feature Distribution Alignment for Fine-tuning Vision Foundation Models without Forgetting**（ICML 2025）
+- ⬜ **Harnessing Vision Foundation Models for High-Performance, Training-Free Open Vocabulary Segmentation**（2025 IEEE/CVF International Conference on Computer Vision (ICCV) 2025） · needs_code_check
+- ⬜ **Looking Beyond the Window: Global-Local Aligned CLIP for Training-free Open-Vocabulary Semantic Segmentation**（CVPR 2026） · needs_code_check
+- ⬜ **AM-RADIO: Agglomerative Vision Foundation Model Reduce All Domains Into One**（2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2024） · needs_code_check
+- ⬜ **RADIOv2.5: Improved Baselines for Agglomerative Vision Foundation Models**（CVPR 2025） · needs_code_check
+- ⬜ **TIES-Merging: Resolving Interference When Merging Models**（Advances in Neural Information Processing Systems 36 2023） · needs_code_check
+- ⬜ **TRACER: Persistent Regularization for Robust Multimodal Finetuning**（ICML 2026） · needs_code_check
+- ⬜ **Faster Parameter-Efficient Tuning with Token Redundancy Reduction**（2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2025）
+- ⬜ **CROMA: Remote Sensing Representations with Contrastive Radar-Optical Masked Autoencoders**（Advances in Neural Information Processing Systems 36 2023）
+- ⬜ **R3M: A Universal Visual Representation for Robot Manipulation**（CoRL 2023） · needs_code_check
+- ⬜ **Where are we in the search for an Artificial Visual Cortex for Embodied Intelligence?**（Advances in Neural Information Processing Systems 36 2023） · needs_code_check
+- ⬜ **3D-MVP: 3D Multiview Pretraining for Manipulation**（2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2025） · needs_code_check
+- ⬜ **SciVid: Cross-Domain Evaluation of Video Models in Scientific Applications**（ICCV 2025） · needs_code_check
+- ⬜ **SubspaceAD: Training-Free Few-Shot Anomaly Detection via Subspace Modeling**（CVPR 2026） · needs_code_check
+- ⬜ **Specialized Foundation Models Struggle to Beat Supervised Baselines**（ICLR 2025） · needs_code_check
+- ⬜ **The Surprising Ineffectiveness of Pre-Trained Visual Representations for Model-Based Reinforcement Learning**（Advances in Neural Information Processing Systems 37 2024）
+- ⬜ **MuViT: Multi-Resolution Vision Transformers for Learning Across Scales in Microscopy**（CVPR 2026） · needs_fulltext
+- ⬜ **Intervention-Aware Multiscale Representation Learning from Imaging Phenomics and Perturbation Transcriptomics**（CVPR 2026） · needs_fulltext
+- ⬜ **Making the Most of Text Semantics to Improve Biomedical Vision–Language Processing**（ECCV 2022） · needs_code_check
+- ⬜ **MemSAM: Taming Segment Anything Model for Echocardiography Video Segmentation**（2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2024） · needs_fulltext
+- ⬜ **Semi-supervised Echocardiography Video Segmentation via Anchor Semantic Awareness and Continuous Pseudo-label Reforging**（CVPR 2026） · needs_code_check
+- ⬜ **SF-DINO: Spatial-Frequency Adapted Foundation Model for Multiple Myeloma Diagnosis**（MICCAI 2026）
+- ⬜ **DINOv3**（TMLR 2026） · needs_code_check
+- ⬜ **DataComp: In search of the next generation of multimodal datasets**（NeurIPS (Datasets and Benchmarks Track) 2023） · needs_code_check
+- ⬜ **BiVLC: Extending Vision-Language Compositionality Evaluation with Text-to-Image Retrieval**（NeurIPS Datasets and Benchmarks Track 2024） · needs_code_check
+- ⬜ **PANGAEA: Assessing Geospatial Foundation Models Capabilities through a Global and Inclusive Benchmark**（IEEE Geoscience and Remote Sensing Magazine 2026） · needs_code_check
+- ⬜ **AnomalyDINO: Boosting Patch-based Few-Shot Anomaly Detection with DINOv2**（WACV 2025） · needs_code_check
+- ⬜ **Lost in the Middle: How Language Models Use Long Contexts**（Transactions of the Association for Computational Linguistics 2024） · needs_fulltext
+- ⬜ **When GeoFMs Meet VHR: Benchmarking Foundation Models on Very High Resolution Earth Observation Imagery**（arXiv 2026） · needs_fulltext
+- ⬜ **Learning representations for image-based profiling of perturbations**（Nature Communications 2024） · needs_code_check
+- ⬜ **Cell-DINO: Self-supervised image-based embeddings for cell fluorescent microscopy**（PLOS Computational Biology 2025） · needs_fulltext
+- ⬜ **Advancing morphological profiling with self-supervised learning through comparative insights into representation learning of cellular perturbations**（Nature Methods 2026） · needs_code_check
+- ⬜ **Segment Anything for Microscopy**（Nature Methods 2025） · needs_code_check
+- ⬜ **Towards a general-purpose foundation model for computational pathology**（Nature Medicine 2024） · needs_fulltext
+- ⬜ **Benchmarking foundation models as feature extractors for weakly supervised computational pathology**（Nature Biomedical Engineering 2026） · needs_code_check
+- ⬜ **A benchmark study of vision and pathology foundation models for computational pathology**（Nature Communications 2026） · needs_code_check
+- ⬜ **PathScaleBench: A Multidimensional Benchmark of Cross-Scale Representation Behavior and Magnification-Shift Robustness in Pathology Foundation Models**（Journal of Imaging Informatics in Medicine 2026） · needs_fulltext
+- ⬜ **Can a Natural Image-Based Foundation Model Outperform a Retina-Specific Model in Detecting Ocular and Systemic Diseases?**（Ophthalmology Science 2026） · needs_code_check
+- ⬜ **Comparison of RETFound and a Supervised Convolutional Neural Network for Detection of Referable Glaucoma from Fundus Photographs**（Ophthalmology Science 2026） · needs_fulltext
+- ⬜ **Shifting the retinal foundation models paradigm from slices to volumes for optical coherence tomography**（npj Digital Medicine 2026） · needs_fulltext
+- ⬜ **Enhancing representation in radiography-reports foundation model: a granular alignment algorithm using masked contrastive learning**（Nature Communications 2024） · needs_fulltext
+- ⬜ **Segment anything in medical images**（Nature Communications 2024） · needs_code_check
+- ⬜ **Prompting with the human-touch: evaluating model-sensitivity of foundation models for musculoskeletal CT segmentation**（arXiv 2026） · needs_code_check
+- ⬜ **Foundation versus domain-specific models for left ventricular segmentation on cardiac ultrasound**（npj Digital Medicine 2025） · needs_fulltext
+- ⬜ **What Should Not Be Contrastive in Contrastive Learning**（ICLR 2021） · needs_fulltext
+- ⬜ **Towards robust foundation models for digital pathology**（Nature Communications 2026）
+- ⬜ **THUNDER: Tile-level Histopathology image UNDERstanding benchmark**（NeurIPS Datasets and Benchmarks Track 2025）
+- ⬜ **Understanding pre-training data effects in retinal foundation models using two large fundus cohorts**（Nature Communications 2026）
+- ⬜ **Knowledge-guided adaptation of pathology foundation models effectively improves cross-domain generalization and demographic fairness**（Nature Communications 2025）
+- ⬜ **AdvDINO: Domain-Adversarial Self-Supervised Representation Learning for Spatial Proteomics.**（MIDL 2026）
+- ⬜ **A foundation model for clinical-grade computational pathology and rare cancers detection**（Nature Medicine 2024）
+- ⬜ **A whole-slide foundation model for digital pathology from real-world data**（Nature 2024）
+- ⬜ **PathVQ: Reforming Computational Pathology Foundation Model for Whole Slide Image Analysis via Vector Quantization**（NeurIPS 2025）
+- ⬜ **MINT: Molecularly Informed Training with Spatial Transcriptomics Supervision for Pathology Foundation Models**（MICCAI 2026）
+- ⬜ **Benchmarking Foundation Models for Early Multi-retinopathy Detection at National Scale: Performance, Generalization, and Bias**（MICCAI 2026）
+- ⬜ **Curia-2: Scaling Self-Supervised Learning for Radiology Foundation Models**（MICCAI 2026）
+- ⬜ **SkySense V2: A Unified Foundation Model for Multi-modal Remote Sensing**（ICCV 2025）
+- ⬜ **HASD: Hierarchical Adaption for Pathology Slide-Level Domain-Shift**（MICCAI 2025）
+- ⬜ **Single GPU Task Adaptation of Pathology Foundation Models for Whole Slide Image Analysis**（NeurIPS 2025）
+- ⬜ **Unsupervised Foundation Model-Agnostic Slide-Level Representation Learning**（CVPR 2025）
+- ⬜ **Training state-of-the-art pathology foundation models with orders of magnitude less data**（MICCAI 2025）
+- ⬜ **LaGuadia: Language-Guided Adaptive Distillation from Pathology Foundation Models**（MICCAI 2026）
+- ⬜ **Harnessing Adversarial Distillation to Customise Debiased, Disease-Specific Pathology Foundation Models for Breast Cancer**（MICCAI 2026） · needs_fulltext
+- ⬜ **Benchmarking Pathology Foundation Models for Spatial Domain Understanding**（MICCAI 2026） · needs_fulltext
+- ⬜ **Rotation-Agnostic Image Representation Learning for Digital Pathology**（CVPR 2024）
+- ⬜ **Randomized-MLP Regularization Improves Domain Adaptation and Interpretability in DINOv2**（NeurIPS 2025）
+- ⬜ **Revisiting Masked Image Modeling with Standardized Color Space for Domain Generalized Fundus Photography Classification**（MICCAI 2025）
+- ⬜ **RetFiner: A Vision-Language Refinement Scheme for Retinal Foundation Models**（MICCAI 2025） · needs_fulltext
+- ⬜ **UrFound: Towards Universal Retinal Foundation Models via Knowledge-Guided Masked Modeling**（MICCAI 2024） · needs_fulltext
+- ⬜ **SelaVPR++: Towards Seamless Adaptation of Foundation Models for Efficient Place Recognition**（TPAMI 2026）
+- ⬜ **Efficient Visual Place Recognition Through Multimodal Semantic Knowledge Integration**（ICCV 2025）
+- ⬜ **Concerto: Joint 2D-3D Self-Supervised Learning Emerges Spatial Representations**（NeurIPS 2025）
+- ⬜ **PointCSP: Cross-Sample Semantic Propagation and Stability Preservation in Self-Supervised Point Cloud Learning**（CVPR 2026） · needs_fulltext
+- ⬜ **Depth Anything V2**（NeurIPS 2024）
+- ⬜ **EndoMamba: An Efficient Foundation Model for Endoscopic Videos via Hierarchical Pre-training**（MICCAI 2025）
+- ⬜ **SegDINO: Introducing Multi-Scale Structure into DINO for Efficient Medical Image Segmentation**（MICCAI 2026）
+- ⬜ **DINO-3DRA: Leveraging 2D Foundation Model Semantics for 3D Cerebral Aneurysm Segmentation**（MICCAI 2026）
+- ⬜ **DINO-Med3D: Bridging Dimension and Domain Gaps in Volumetric Segmentation via Progressive Adaptation**（MICCAI 2026）
+- ⬜ **MM-DINOv2: Adapting Foundation Models for Multi-Modal Medical Image Analysis**（MICCAI 2025）
+- ⬜ **Brain-Specialized Self-supervised Learning: Neuroanatomy-Aware Spatial Priors for 3D Brain MRI**（MICCAI 2026）
+- ⬜ **Resolution-Conditioned Representation Learning for Unified Brain MRI Modeling**（MICCAI 2026）
+- ⬜ **Dino U-Net: Exploiting High-Fidelity Dense Features from Foundation Models for Medical Image Segmentation**（MICCAI 2026）
+- ⬜ **Glasses: Adapter-Enhanced DINOv3 with Boundary-Aware Multi-Scale Representations for Medical Image Segmentation**（MICCAI 2026）
+- ⬜ **DINO-Reg: Efficient Multimodal Image Registration With Distilled Features**（IEEE TMI 2025）
+- ⬜ **Structure-aware Semantic Discrepancy and Consistency for 3D Medical Image Self-supervised Learning**（ICCV 2025） · needs_fulltext
+- ⬜ **VoCo: A Simple-yet-Effective Volume Contrastive Learning Framework for 3D Medical Image Analysis**（CVPR 2024） · needs_fulltext
+- ⬜ **Geometric Visual Similarity Learning in 3D Medical Image Self-Supervised Pre-Training**（CVPR 2023） · needs_fulltext
+- ⬜ **Anatomical Invariance Modeling and Semantic Alignment for Self-supervised Learning in 3D Medical Image Analysis**（ICCV 2023） · needs_fulltext
+- ⬜ **Representing Part-Whole Hierarchies in Foundation Models by Learning Localizability, Composability, and Decomposability from Anatomy via Self-Supervision**（CVPR 2024） · needs_fulltext
+- ⬜ **Autodidactic dense anatomical models**（MedIA 2026） · needs_fulltext
+- ⬜ **AFiRe: Anatomy-Driven Self-Supervised Learning for Fine-Grained Representation in Radiographic Images**（AAAI 2025） · needs_fulltext
+- ⬜ **VasoMIM: Vascular Anatomy-Aware Masked Image Modeling for Vessel Segmentation**（AAAI 2026） · needs_fulltext
+- ⬜ **Mitigating Spurious Invariance in Contrastive Learning: A Probabilistic Self-Supervised Learning Framework for Medical Image Analysis**（IEEE TMI 2026） · needs_fulltext
+- ⬜ **Bridging the Objective Gap: A Unified Pre-Training Framework for Few-Shot Medical Image Segmentation**（IJCAI 2026） · needs_fulltext
+- ⬜ **Anatomy-Anchored Self-Supervision: Distilling Vision Foundation Models for Invariant Ultrasound Representation**（MICCAI 2026）
+- ⬜ **Register and [CLS] tokens induce a decoupling of local and global features in large ViTs**（NeurIPS 2025） · needs_fulltext
+- ⬜ **SINDER: Repairing the Singular Defects of DINOv2**（ECCV 2024） · needs_fulltext
+- ⬜ **INSID3: Training-Free In-Context Segmentation with DINOv3**（CVPR 2026）
+- ⬜ **DenseDINO: Boosting Dense Self-Supervised Learning with Token-Based Point-Level Consistency**（IJCAI 2023）
+- ⬜ **Near, far: Patch-ordering enhances vision foundation models' scene understanding**（ICLR 2025） · needs_fulltext
+- ⬜ **Learning Sparse Visual Representations via Spatial-Semantic Factorization**（ICML 2026） · needs_fulltext
+- ⬜ **Are Object-Centric Representations Better at Compositional Generalization?**（ICML 2026） · needs_fulltext
+- ⬜ **Simplifying DINO via Coding Rate Regularization**（ICML 2025） · needs_fulltext
+- ⬜ **You Don’t Need Domain-Specific Data Augmentations When Scaling Self-Supervised Learning**（NeurIPS 2024） · needs_fulltext
+- ⬜ **Franca: Nested Matryoshka Clustering for Scalable Visual Representation Learning**（CVPR 2026） · needs_fulltext
+- ⬜ **Improving 2D Feature Representations by 3D-Aware Fine-Tuning**（ECCV 2024） · needs_fulltext
+- ⬜ **DINO-Tracker: Taming DINO for Self-Supervised Point Tracking in a Single Video**（ECCV 2024） · needs_fulltext
+- ⬜ **Dinomaly: The Less Is More Philosophy in Multi-Class Unsupervised Anomaly Detection**（CVPR 2025） · needs_fulltext
+- ⬜ **Fine-Grained DINO Tuning with Dual Supervision for Face Forgery Detection**（AAAI 2026） · needs_fulltext
+- ⬜ **A Likelihood Ratio-Based Approach to Segmenting Unknown Objects**（IJCV 2025）
+- ⬜ **Evolved Hierarchical Masking for Self-Supervised Learning**（TPAMI 2025） · needs_fulltext
+- ⬜ **SkySense: A Multi-Modal Remote Sensing Foundation Model Towards Universal Interpretation for Earth Observation Imagery**（CVPR 2024） · needs_fulltext
+- ⬜ **Optimal Transport Aggregation for Visual Place Recognition**（CVPR 2024） · needs_fulltext
+- ⬜ **Sonata: Self-Supervised Learning of Reliable Point Representations**（CVPR 2025） · needs_fulltext
+- ⬜ **Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data**（CVPR 2024） · needs_fulltext
+- ⬜ **Foundation Model for Endoscopy Video Analysis via Large-scale Self-supervised Pre-train**（MICCAI 2023） · needs_fulltext
+- ⬜ **General Methods Make Great Domain-specific Foundation Models: A Case-study on Fetal Ultrasound**（MICCAI 2025）
+- ⬜ **DINO Adapted to X-Ray (DAX): Foundation Models for Intraoperative X-Ray Imaging**（MICCAI 2025）
+- ⬜ **Understanding Geometric Representations in Self-Supervised Vision Transformers via Subspace Intervention**（ECCV 2026）
+- ⬜ **Learning Accurate Segmentation Purely from Self-Supervision**（ECCV 2026）
+- ⬜ **Towards Foundation Models for 3D Scene Understanding: Instance-Aware Self-Supervised Learning for Point Clouds**（CVPR 2026） · needs_fulltext
+- ⬜ **Into the Rabbit Hull: From Task-Relevant Concepts in DINO to Minkowski Geometry**（ICLR 2026） · needs_fulltext
+- ⬜ **The Extra Tokens Matter: Disentangled Representation Learning with Vision Transformers**（ICML 2026） · needs_fulltext
+- ⬜ **ExPLoRA: Parameter-Efficient Extended Pre-Training to Adapt Vision Transformers under Domain Shifts**（ICML 2025） · needs_fulltext
+- ⬜ **Towards Seamless Adaptation of Pre-trained Models for Visual Place Recognition**（ICLR 2024） · needs_fulltext
+- ⬜ **Beyond [cls]: Exploring the True Potential of Masked Image Modeling Representations**（2025 IEEE/CVF International Conference on Computer Vision (ICCV) 2025） · needs_fulltext
+- ⬜ **CaMIL: Causal Multiple Instance Learning for Whole Slide Image Classification**（Proceedings of the AAAI Conference on Artificial Intelligence 2024） · needs_fulltext
+- ⬜ **Unsqueeze [CLS] Bottleneck to Learn Rich Representations**（Computer Vision – ECCV 2024 2024） · needs_fulltext
+- ⬜ **RankMix: Data Augmentation for Weakly Supervised Learning of Classifying Whole Slide Images with Diverse Sizes and Imbalanced Categories**（2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2023） · needs_fulltext
+
+## 部分保留
+
+- ⬜ **Can You Trust Frozen Hematology Foundation Models under Acquisition Shift?**（HemaRAI（MICCAI 工作坊） 2026）
+- ⬜ **A Novel Harmonization-Aware Framework for Cross-Center Blast Detection in Peripheral Blood Leukocyte Classification**（Diagnostics 2026）
+- ⬜ **CytoDINO: Risk-Aware and Biologically-Informed Adaptation of DINOv3 for Bone Marrow Cytomorphology**（arXiv 预印本 2025）
+- ⬜ **Benchmarking White Blood Cell Classification Under Domain Shift**（ICASSP 2023）
+- ⬜ **WBCBench 2026: A Challenge for Robust White Blood Cell Classification Under Class Imbalance**（ISBI 2026）
+- ⬜ **Evaluating Cross-Domain Transfer and Adaptation-Free External Generalization of Retinal- and ImageNet-Pretrained Models for White Blood Cell Classification**（Applied Sciences 2026）
+- ⬜ **Task-guided Hierarchical Multi-stain CycleGAN with Contrastive Learning for Robust White Blood Cell Classification**（HemaRAI（MICCAI 工作坊） 2026）
+- ⬜ **Retrieval-Augmented Vision Foundation Models for Robust Leukemia Cell Classification across Multiple Microscopy Datasets**（SPIE · Applications of Machine Learning 2026）
+- ⬜ **WBCAtt: A White Blood Cell Dataset Annotated with Detailed Morphological Attributes**（NeurIPS · Datasets and Benchmarks 2023）
+- ⬜ **A Large-scale Multi Domain Leukemia Dataset for the White Blood Cells Detection with Morphological Attributes for Explainability**（MICCAI 2024）
+- ⬜ **HemBLIP: A Vision-Language Model for Interpretable Leukemia Cell Morphology Analysis**（ISBI（技术日程收录） 2026）
+- ⬜ **WBC-CLIP: A multimodal vision-language framework for morphology aware white blood cell analysis**（Image and Vision Computing 2026）
+- ⬜ **A Curated and Re-annotated Peripheral Blood Cell Dataset Integrating Four Public Resources**（Scientific Data 2025）
+- ⬜ **Explainable AI identifies diagnostic cells of genetic AML subtypes**（PLOS Digital Health 2023）
+- ⬜ **Deep learning for diagnosis of acute promyelocytic leukemia via recognition of genomically imprinted morphologic features**（npj Precision Oncology 2021）
+- ⬜ **Computational analysis of peripheral blood smears detects disease-associated cytomorphologies**（Nature Communications 2023）
+- ⬜ **AI-based hematological malignancy prediction from peripheral blood smears in a large diagnostic laboratory cohort**（Leukemia 2026）
+- ⬜ **Pathology Foundation Models are Scanner Sensitive: Benchmark and Mitigation with Contrastive ScanGen Loss**（International Workshop on Foundation Models for General Medical AI 2025）
+- ⬜ **Synergizing Deep Learning and Biological Heuristics for Extreme Long-Tail White Blood Cell Classification**（2026 IEEE 23rd International Symposium on Biomedical Imaging (ISBI) 2026）
+- ⬜ **DeepHeme, a high-performance, generalizable deep ensemble for bone marrow morphometry and hematologic diagnosis**（Science Translational Medicine 2025）
+- ⬜ **A high-resolution large-scale dataset of pathological and normal white blood cells**（Scientific Data 2023）
+- ⬜ **A large dataset of white blood cells containing cell locations and types, along with segmented nuclei and cytoplasm**（Scientific Reports 2022）
+- ⬜ **Test-Time Augmentation for Cross-Domain Leukocyte Classification via OOD Filtering and Self-Ensembling**（Journal of Imaging 2025）
+- ⬜ **Improving the generalizability of white blood cell classification with few-shot domain adaptation**（Journal of Pathology Informatics 2024）
+- ⬜ **A large expert-annotated single-cell peripheral blood dataset for hematological disease diagnostics**（Scientific Data 2025）
+- ⬜ **Exhaustive white blood cell extraction and profiling across whole-slide images of blood and bone marrow smears**（medRxiv 预印本 2026）
+- ⬜ **Multicentric data challenge for artificial intelligence-based classification of leukocytes: results from the CytologIA consortium**（npj Precision Oncology 2026）
+- ⬜ **TransNet–SAM2: A Transformer–Foundation Model Framework for Prompt-Free Segmentation of White Blood Cells in Microscopic Blood Smear Images**（Diagnostics 2026）
+- ⬜ **Detection-Guided ROI-Constrained Diffusion for Weakly Supervised White Blood Cell Segmentation: A Retrospective Internal and External Dataset Evaluation**（Journal of Clinical Medicine 2026）
+- ⬜ **RedTell: an AI tool for interpretable analysis of red blood cell morphology**（Frontiers in Physiology 2023）
+- ⬜ **SegPC-2021: A challenge & dataset on segmentation of Multiple Myeloma plasma cells from microscopic images**（Medical Image Analysis 2023） · needs_fulltext
+- ⬜ **Stain-Standardized Deep Learning Framework for Robust Leukocyte Segmentation Across Heterogeneous Cytological Datasets**（Information 2026）
+- ⬜ **Advancing instance segmentation and WBC classification in peripheral blood smear through domain adaptation: A study on PBC and the novel RV-PBS datasets**（Expert Systems with Applications 2024）
+- ⬜ **CoNIC Challenge: Pushing the frontiers of nuclear detection, segmentation, classification and counting**（Medical Image Analysis 2024）
+- ⬜ **Domain generalization across tumor types, laboratories, and species — Insights from the 2022 edition of the Mitosis Domain Generalization Challenge**（Medical Image Analysis 2024）
+- ⬜ **A Multi-Organ Nucleus Segmentation Challenge**（IEEE Transactions on Medical Imaging 2020）
+- ⬜ **OCELOT 2023: Cell detection from cell–tissue interaction challenge**（Medical Image Analysis 2025）
+- ⬜ **Impact of tissue staining and scanner variation on the performance of pathology foundation models: a study of sarcomas and their mimics**（The Journal of Pathology Clinical Research 2026）
+- ⬜ **Localizing Objects with Self-Supervised Transformers and no Labels**（BMVC 2021）
+- ⬜ **Zero-Ablation Overstates Register Content Dependence in DINO Vision Transformers**（CVPR Workshops (HOW) 2026）
+- ⬜ **It Takes Two to Probe, Thousands to Retrieve: Putting Vision--Language Probes to the Retrieval Test**（arXiv 2026）
+- ⬜ **Satellite Pretraining Is Not One Thing: A Matched-Pair Study of Generic and Earth-Observation Foundation Models for Scene Classification**（arXiv 2026）
+- ⬜ **ImageNet, RadiologyNET, or RadImageNet? Evaluating Pretraining Across CT, MRI, and X-Ray Classification**（Journal of Imaging 2026）
+- ⬜ **SugarCrepe: Fixing Hackable Benchmarks for Vision-Language Compositionality**（NeurIPS Datasets and Benchmarks Track 2023）
+- ⬜ **Domain Generalization of Histopathology Foundation Models in Multicenter, Multi-Scanner Cohorts: A Comparative Benchmark**（Journal of Imaging 2026）
+- ⬜ **A clinical benchmark of public self-supervised pathology foundation models**（Nature Communications 2025）
+- ⬜ **Towards Effective Surgical Representation Learning with DINO Models**（MIDL 2026）
+- ⬜ **Curia: A Multi-Modal Foundation Model for Radiology**（arXiv 2025）
+- ⬜ **Health system learning enables generalist neuroimaging models**（Nature Medicine 2026）
+- ⬜ **Resolution and tissue context across eight pathology foundation models: A controlled field-of-view study**（Computers in Biology and Medicine 2027） · needs_fulltext
+- ⬜ **Incentivizing DINOv3 Adaptation for Medical Vision Tasks via Feature Disentanglement**（MIDL 2026）
+- ⬜ **A Large-Scale Peripheral Blood Cell Dataset for Automated Hematological Analysis**（Scientific Data 2026） · needs_fulltext
+
+## 浅层备查
+
+<details><summary>展开备查标题</summary>
+
+- ⬜ **Gated Attention-Augmented Double U-Net for White Blood Cell Segmentation**（Journal of Imaging 2025）
+- ⬜ **Foundation-model cell features with multiple instance learning versus a whole-field neural network for leukemia subtyping from microscope-captured blood smear images: internal and external validation**（medRxiv 预印本 2026）
+- ⬜ **Systematic review and meta-analysis of AI methods for immature WBC subtype classification**（Machine Learning with Applications 2026）
+- ⬜ **Multimodal AI in hematology: a systematic review of fusion approaches for automated diagnosis of blood disorders**（The Egyptian Journal of Internal Medicine 2026）
+- ⬜ **Classification of white blood cells (leucocytes) from blood smear imagery using machine and deep learning models: A global scoping review**（PLOS ONE 2024）
+- ⬜ **Robust White Blood Cell Classification with Stain-Normalized Decoupled Learning and Ensembling**（2026 IEEE 23rd International Symposium on Biomedical Imaging (ISBI) 2026）
+- ⬜ **VFM-SSL-BMADCC-Framework: vision foundation model and self-supervised learning based automated framework for differential cell counts on whole-slide bone marrow aspirate smears**（Frontiers in Medicine 2025）
+- ⬜ **Automated bone marrow cell classification using ensemble learning: performance, generalization, and clinical interpretability**（Frontiers in Medicine 2026）
+- ⬜ **Development and multicenter validation of an AI-driven detection system for DLBCL cells in bone marrow smears**（Scientific Reports 2026）
+- ⬜ **Attention-guided fusion of swin transformer and DINOv2 features for peripheral blood cell classification across eight classes**（Discover Artificial Intelligence 2026）
+- ⬜ **Decoupling detection and classification to improve morphological phenotype analysis of sickle red blood cells in full-scope microscopy**（Biomedical Signal Processing and Control（卷期 2027-01，2026-04 已有预印本） 2026）
+- ⬜ **Multi-Stage Fine-Tuning of Pathology Foundation Models with Head-Diverse Ensembling for White Blood Cell Classification**（2026 IEEE 23rd International Symposium on Biomedical Imaging (ISBI) 2026）
+- ⬜ **Ensemble of Small Classifiers For Imbalanced White Blood Cell Classification**（2026 IEEE 23rd International Symposium on Biomedical Imaging (ISBI) 2026）
+- ⬜ **Reliability-Aware Morphology-Based Automated Platelet Analysis for Identification of CBC Unreliability From Peripheral Blood Smear Images**（International Journal of Biomedical Imaging 2026）
+- ⬜ **BloodContourNet: A YOLO-Based Density-Aware Bézier Refinement Framework for Peripheral Blood Cell Detection**（Diagnostics 2026）
+- ⬜ **DWS-YOLO: A Lightweight Detector for Blood Cell Detection**（Applied Artificial Intelligence 2024）
+- ⬜ **YOLOECL a lightweight model for blood cell detection in intelligent medical testing equipment**（Discover Artificial Intelligence 2026）
+- ⬜ **Consistency Regularization and Semi-Supervised Blood Cell Detection Algorithm Based on YOLOv5-ALT**（Algorithms 2026）
+- ⬜ **Blood cell image segmentation and classification: a systematic review**（PeerJ Computer Science 2024）
+- ⬜ **Enhanced Segment Anything Model for Accurate White Blood Cell Segmentation**（Electronics Letters 2025）
+- ⬜ **Shortcomings and areas for improvement in digital pathology image segmentation challenges**（Computerized Medical Imaging and Graphics 2023）
+- ⬜ **A hybrid deep learning framework for platelet detection and counting in blood smear images toward dengue-relevant applications**（Discover Computing 2026）
+- ⬜ **Cross-modal fusion of cytomorphology and 18F-FDG PET/CT for non-invasive bone marrow immune microenvironment decoding in multiple myeloma**（Frontiers in Immunology 2026）
+- ⬜ **Microscopy Cell Segmentation: Review and Benchmarking of Task-Specific and Foundation Models**（Journal of Imaging 2026）
+- ⬜ **ERM++: An Improved Baseline for Domain Generalization**（2025 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) 2025）
+- ⬜ **EarthShift: a benchmark for measuring robustness to real-world distribution shifts in Earth observation**（arXiv 2026）
+- ⬜ **Geometric Subspace Learning for Domain Generalization**（arXiv 2026）
+- ⬜ **High-Rate Mixout: Revisiting Mixout for Robust Domain Generalization**（2026 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) 2026）
+- ⬜ **Sparse Autoencoders enable Robust and Interpretable Fine-tuning of CLIP models**（arXiv 2026）
+- ⬜ **Strong but simple: A Baseline for Domain Generalized Dense Perception by CLIP-based Transfer Learning**（ACCV 2024）
+- ⬜ **Mitosis Detection in the Wild: Multi-Tumor and Context-Aware Generalization in the MIDOG 2025 Challenge**（arXiv 2026）
+- ⬜ **Self-Supervised Visual Prompting for Cross-Domain Road Damage Detection**（IEEE/CVF WACV 2026）
+- ⬜ **RF-DETR for Robust Mitotic Figure Detection: A MIDOG 2025 Track 1 Approach**（MIDOG 2025 工作坊论文集（Springer，2026 出版） 2026）
+- ⬜ **Prototype-Anchored Generalized Manifold Regression for Unknown-Domain Object Detection**（arXiv 2026）
+- ⬜ **GIFT: Representation Geometry Matters for Single-Domain Generalized Object Detection**（arXiv 2026）
+- ⬜ **Exposure-Conditioned Depth-Free Space-Variant Defocus Augmentation for Single Domain-Generalized Detection**（arXiv 2026）
+- ⬜ **A Re-Parameterized Vision Transformer (ReVT) for Domain-Generalized Semantic Segmentation**（ICCV Workshops, OODCV 2023）
+- ⬜ **Do Vision Foundation Models Enhance Domain Generalization in Medical Image Segmentation?**（Computer Vision – ECCV 2024 Workshops 2025）
+- ⬜ **Medical Image Segmentation: Foundation Model Adaptation versus Task-Specific Training**（arXiv 2026）
+- ⬜ **How well do frozen foundation models transfer? A calibration-focused benchmark for diabetic retinopathy grading**（Frontiers in Medicine 2026）
+- ⬜ **FAR-POLYP-SEG: A Prospective Single-Center Colonoscopy Dataset for Colorectal Polyp Segmentation with Patient-Level Metadata and Baseline Cross-Dataset Evaluation**（Journal of Imaging Informatics in Medicine 2026）
+- ⬜ **Assessing generalisability of deep learning-based polyp detection and segmentation methods through a computer vision challenge**（Scientific Reports 2024）
+- ⬜ **CrossEarth-SAR: A SAR-Centric and Billion-Scale Geospatial Foundation Model for Domain Generalizable Semantic Segmentation**（arXiv 2026）
+- ⬜ **NucFuseRank: Dataset Fusion and Performance Ranking for Nuclei Instance Segmentation**（Bioengineering 2026）
+- ⬜ **DeepDRiD: Diabetic Retinopathy—Grading and Image Quality Estimation Challenge**（Patterns 2022）
+- ⬜ **Calibration failure and limited-label recalibration of retinal image classifiers under dataset shift**（Discover Artificial Intelligence 2026）
+- ⬜ **Cross-Sensor and Cross-Population Generalization of Deep Learning Models for Digital Mammography: A Controlled Four-Country Benchmark of Five Backbone Architectures with Statistical Significance Testing**（Sensors 2026）
+- ⬜ **An optimised YOLOv4 deep learning model for efficient malarial cell detection in thin blood smear images**（Parasites & Vectors 2024）
+- ⬜ **Multi-scale Regional Attention Deeplab3+: Multiple Myeloma Plasma Cells Segmentation in Microscopic Images**（MICCAI Workshop on Computational Pathology · PMLR 156 2021）
+- ⬜ **Overview of PlantCLEF 2025: Multi-Species Plant Identification in Vegetation Quadrat Images**（CEUR Workshop Proceedings 2025）
+- ⬜ **Preprocessing Is All You Need: TheHeartOfNoise Submission to PlantCLEF 2025**（CLEF Working Notes, CEUR-WS Vol. 4038 2025）
+- ⬜ **Overview of PlantCLEF 2026: Identify Multi-species Plants in Images of Vegetation Plots**（CLEF Working Notes, CEUR-WS Vol. 4283 2026）
+- ⬜ **Contextual Multi-Label Identification of Plant Species in Multi-Species Plots**（CLEF Working Notes, CEUR-WS Vol. 4283 2026）
+- ⬜ **The 9th AI City Challenge**（IEEE/CVF ICCV Workshops 2025）
+- ⬜ **SUGARCREPE++ Dataset: Vision-Language Model Sensitivity to Semantic and Lexical Alterations**（NeurIPS Datasets and Benchmarks Track 2024）
+</details>
+

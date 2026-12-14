@@ -1,0 +1,20 @@
+{
+  "id": "WR-040",
+  "mode": "survey",
+  "title": "血细胞单图和病例预测中，冻结图像表征的读取方式与跨数据集性能",
+  "created": "2026-12-14T22:27:36+08:00",
+  "status": "ready",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "2023-2026（早期基准可溯源）",
+  "by": "codex_coder"
+}

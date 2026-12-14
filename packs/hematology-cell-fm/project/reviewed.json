@@ -1,0 +1,43 @@
+{
+  "EXP-088": {
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/gaps-DINOv2.png": "16d84c66b6cfbf1bb4ee2f4411fc248930c7113a6e1ffb34fd69679406188419",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/gaps-DINOv3.png": "8b7a1ca54eb8fcecdb8a758256a22c7727172d223e530958162273e7f606e0db",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/scores.csv": "b908a64a0b373cd91a19e3821b9ed4c42413599e3a52a4649185060cecf738e5",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/paired.csv": "3bbed3df1cd801f0cebd3dff0c9b8abf5f6ca7890030dd6b8bf1908593cb521d",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/sources.csv": "7fcc0138c3c5f3044b89cea40135e586ff863af1f1fbc248777b7d3c6a686cea",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/strata.csv": "68745f479e6ea574b8278a51ab998777e56faf37c99d9df434d5f0c2f3b12100",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/lr.csv": "c69a96f772d8719764c59256bd68c6f9d9d383261b29bf8130edab99014e8ca0",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/seeds.csv": "98cc8a2ff19e7b21dcae81526414a232129bd51c75edd45d85cde1772272a239",
+    "experiments/EXP-089-exp-088-分数汇总和本地错例排版/denominators.csv": "8cc27fd9904eea4b6b3c95cb2b5a18ff7cc5fc28a423fe6d1c6bb33bf5a4369c"
+  },
+  "EXP-090": {
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/gaps-DINOv2.png": "e14224d311f20e593f134f933fb5a22d7e891fd693fe79f5e5fc47d86530f7ff",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/gaps-DINOv3.png": "e7c493746ac2ab8de79d380ec5ea9208a7a53dca3f1f094738f3356c0143901a",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/scores.csv": "19fcfd5a812f25481dd1bc44b0091dea21428059ecbd191266cefb27c21324a4",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/paired.csv": "ce5550ac4553edb786decdd4f4bfa0edbddb4d3af01916155cabd7449b482518",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/sources.csv": "667fc7cb26f045342cca005f32ab73330bf9b52a2aef10a101c4ec347380c20d",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/missing.csv": "dd21deb7bb4dc3f63fe5cdf4d61d606aea116bcb5001f8ae9539ce37320c5323",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/strata.csv": "4fbc7f1314eb467a94b1bd66616dbebf6d0e6264b9ad0203a5901d86d8ff2002",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/lr.csv": "a0dca365ff15499260dbd395b5da771bba6ee53849c0d5bc2f071293e668c8c9",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/seeds.csv": "f758b6df85a62e7f3ea591bc980a26a6eaade1b2be37f48f6effe8ea9e049b1e",
+    "experiments/EXP-091-exp-090-分数汇总和本地错例排版/denominators.csv": "8892d0f9fcebf984737107aae4b3178c76fd9510ff1e7d5b4ceeac27b7f62ffe"
+  },
+  "EXP-092": {
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/gaps-DINOv2.png": "426127ba84e91b9c365f3cbbb77507eeb3976997915dbf5548ffdf7f09234caf",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/gaps-DINOv3.png": "d4df5c66a8d89074382eb103e057e659a93faff443d43770a14383d63adda444",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/scores.csv": "fa8f68810e00bb57ffc1762835b2d26b2c89072265deaa1ca669de22c355419a",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/paired.csv": "0e58ea3e15adfb3394f6363537b4d7886bc6c39e9cfb9ff697d3bef9e8c711b9",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/change.csv": "179bb2a44f101564cfc6bb114d0ec1cdc2959d342bc282d4e45913939363bd10",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/sources.csv": "f21463b4f3fe3d1a0dbc75ed95f588f5c3a5ba966bd9febfda43e5612be8cb09",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/diagnostics.csv": "2c0991a437b70f35828063eaa52bde12d680bc9d32b4cd57c94bfccd9d816e81",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/bn.csv": "377e30ef7b7286d92564d50b6a414265d19827e47e91d62999978c2f1abfb9d3",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/strata.csv": "e847fc770d4736bd8bf961b11aab72d5f94d6d834f3a0a8dd74245f967f2550b",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/lr.csv": "0ec56996239a937a30a0d052c0cc7128efaaa61d61843e53d6c5e61d3edafb23",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/seeds.csv": "39cfa7ac0a23b424b75351b95360e2950475c620c084d09028f52a396c97be68",
+    "experiments/EXP-093-exp-092-分数汇总和本地错例排版/denominators.csv": "2b080982b22b04a8883f7cac635327e89295fb19be280c75b6b0d0fa5ac9f974"
+  },
+  "T027": {
+    "scratch/dense-fm-plan/results.md": "733b7b8d555883fb3ea1524ece9bc0d3dcda7796d6baaf7e08dab3614405b7da",
+    "scratch/dense-fm-plan/results.html": "6eda0a57afba4adf5bb0a06a366b9e4f379aa8e577daa708adde65c68a734fbf"
+  }
+}

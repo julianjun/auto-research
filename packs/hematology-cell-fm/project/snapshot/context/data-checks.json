@@ -1,0 +1,1388 @@
+[
+  {
+    "id": "atlas-acevedo-pbc",
+    "name": "Acevedo PBC",
+    "aliases": [
+      "acevedo-pbc"
+    ],
+    "version": "Mendeley Data v1 · 2020 · Acevedo 等",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 17,092 张 · 8 类",
+    "group": "无患者键",
+    "facts": "内层 PBC_dataset_normal_DIB.zip → 8 个类别目录。八个目录，包括五类白细胞、未成熟粒细胞、幼红细胞及血小板。中性粒目录有 SNE、BNE 等前缀。五类合计 10,298 张，尚未去重。 许可记录为 CC BY 4.0。https://data.mendeley.com/datasets/snkd93bnjr/1",
+    "limit": "本次按文件字节重算为 17,076 个唯一内容，发现 1 组跨类冲突。与 Barrera 共享 33 个文件内容。跨库验证应排除重合和所有衍生版本。 图鉴预训练核查范围为 DinoBloom「明确作为外部测试」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/dataset-atlas/v2/cross.log": "d721cd9e51c4d07aa8d12f1c4c68926649ec5ddc63c2ab8673bb68fcc9eb1570"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-ku-optofil-pbc",
+    "name": "KU-Optofil PBC",
+    "aliases": [
+      "ku_optofil_pbc",
+      "KU"
+    ],
+    "version": "Zenodo 17333317 · 2025-10 · 患者划分版",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 31,484 条 · 13 类",
+    "group": "患者",
+    "facts": "raw/metadata_with_patient_level_splits.csv + dataset.zip。CSV 含 cell_type、patient_id 和 split。中性粒分杆状和分叶，另有原始细胞、反应性淋巴、巨大血小板及聚集等。 许可记录为 CC BY 4.0。https://zenodo.org/records/17333317",
+    "limit": "有 unknown 时区分已知身份和未知记录，患者级估计只用身份可追溯部分。 275 个已知 ID，另有 3,204 行 unknown，不能合成一个人。ZIP 多出的 4 个 Copy 不另计。患者划分表优先于旧版文件夹。 图鉴预训练核查范围为 DinoBloom「核对名单未列出」，RedDino「核对名单未列出」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/bloom-audit/manifest.txt": "7dcde5adb223e035bfd39315f3c11c6f8f71451b5be3a3968d94e6a0fd4f4eb7"
+    },
+    "manifests": {
+      "ku_optofil_pbc/raw/metadata_with_patient_level_splits.csv": "71c1bdbe14ff09e99030bff216999bdef2bd311d16ed426dd7d2fb8422c0b44c",
+      "ku_optofil_pbc/raw/dataset.zip.download.json": "fdb7662afc11cd6a5fd5c10f2a9a4aac649025641f1ae7788eaa5f9d7719a647"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-wbcbench2026",
+    "name": "WBCBench 2026",
+    "aliases": [
+      "wbcbench2026"
+    ],
+    "version": "ISBI 2026 挑战 · Hugging Face v1.0 · bb00cc1a",
+    "scope": "图鉴 v2 · 原发布 · 成对视图 · 55,002 原图 · 46,714 退化图",
+    "group": "送检病例键和涂片。patient_hash 不是严格患者身份。",
+    "facts": "README 的 Splits、Changes、How collected，LICENSE §3–6，metadata/labels.csv。13 类含 BL、BNE、SNE、PLY 等。图像字节在 Parquet 内，severity 为退化强度，original_image_id 连接清晰原图。图例按相同序号成对。 许可记录为 个人非商用科研教学，禁止再分发。须引 Tian 等，发表或演示最多 10 张，详见 LICENSE。。https://huggingface.co/datasets/Xin-Tian/wbcbench2026",
+    "limit": "N0019 只用 pristine 的真实原图。 493 张血片。patient_hash 是送检病例键，已知至少 24 人跨分区。赛后改正 257 个标签、删除 10 张，当前测试原图 16,467 张。排行榜用退化版旧标签。 图鉴预训练核查范围为 DinoBloom「核对名单未列出」，RedDino「核对名单未列出」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {
+      "wbcbench2026/metadata/labels.csv": "7050e6c3e7f8c24837f2e6e24a09a5d7d289a8a12a00ffe991daef688144e80b",
+      "wbcbench2026/metadata/label_changes.csv": "0cc951c60913fb14f478437fcc4d0cc4003245fee5a49d12b5c7f749e4bfab29"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-aml-matek",
+    "name": "AML-Matek",
+    "aliases": [
+      "aml-matek"
+    ],
+    "version": "TCIA · 2019 · 10.7937/tcia.2019.36f5o9ld",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 18,365 张 · 15 类",
+    "group": "无患者键",
+    "facts": "TCIA Description、Annotations 与 PKG 内 15 个目录。形态目录包括 MYO、NGS、LYT、MON 等。TCIA 另说明 annotations.dat 的第 2 列为主标注，第 3、4 列仅部分有复标。本机图像包未找到该表。 许可记录为 CC BY 3.0 · 按 TCIA 引用要求。https://www.cancerimagingarchive.net/collection/aml-cytomorphology_lmu/",
+    "limit": "公开图像目录未提供可复现患者分组。名称相近的 AML-Hehr 是病例级任务，不可互换。 图鉴预训练核查范围为 DinoBloom「原文列入来源」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bmc",
+    "name": "BMC · Matek 骨髓",
+    "aliases": [
+      "bmc"
+    ],
+    "version": "TCIA 2021 · 10.7937/TCIA.AXH3-T579",
+    "scope": "图鉴 v2 · 镜像或子集 · 单细胞 · 171,374 行 · 21 类",
+    "group": "无患者键",
+    "facts": "TCIA Description，raw/huggingface/README.md 与分片 schema。除常规谱系，还有 BLA、ART、NIF、OTH 等。后几类不能简单合并为正常白细胞。 许可记录为 TCIA 与 HF 卡均为 CC BY 4.0。https://www.cancerimagingarchive.net/collection/bone-marrow-cytomorphology_mll/",
+    "limit": "本机验收记录有 1 张严格解码失败。当前分片只有 image 与 label，不能用 HF 默认 split 证明患者隔离。 图鉴预训练核查范围为 DinoBloom「原文列入来源，镜像范围另核」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-mll23",
+    "name": "MLL23",
+    "aliases": [
+      "mll23"
+    ],
+    "version": "Zenodo 14277609 · MLL23 · 数据论文 2025",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 41,621 张 · 18 类",
+    "group": "无患者键",
+    "facts": "18 个原始 ZIP，论文关于去重和五名阅片者的段落。18 个 ZIP 各对应一类，含毛细胞、反应性和肿瘤性淋巴细胞、非典型早幼粒、破碎细胞。 许可记录为 CC BY 4.0。https://zenodo.org/records/14277609",
+    "limit": "论文从 41,906 张去重后保留 41,621 张。与 DinoBloom 的 INT 规模和后续发布线索吻合，保守视为有接触风险。与同院病例库不能仅凭机构判断重合。 图鉴预训练核查范围为 DinoBloom「疑似 INT 同队列」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-hrls",
+    "name": "HRLS",
+    "aliases": [
+      "hrls"
+    ],
+    "version": "Figshare 22680517 v1 · Bodzás 等 · 2023",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 16,027 张 · 9 类",
+    "group": "无患者键",
+    "facts": "WBC Dataset.zip → Labelled 目录。含淋巴原始、髓系原始、有核红细胞，以及分叶和杆状中性粒等。杆状仅 99 张。 许可记录为 CC0。https://figshare.com/articles/dataset/22680517",
+    "limit": "高分辨率不代表独立病例多。原包没有可靠患者键，像素尺寸不能直接换算成细胞直径。 图鉴预训练核查范围为 DinoBloom「核对名单未列出」，RedDino「核对名单未列出」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-mds-bm",
+    "name": "MDS-BM",
+    "aliases": [
+      "mds_bm"
+    ],
+    "version": "Figshare 28737170 v1 · 2025",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 25,009 张 · 32 类",
+    "group": "无患者键",
+    "facts": "main/info_main.csv 与 add/info_add.csv。main 22,842 张、add 2,167 张。CSV 含 classification 和 diameter，add 多 camera resolution。含异常红系、异常粒系及微小巨核。 许可记录为 Figshare 许可字段为空，使用前复核。https://doi.org/10.6084/m9.figshare.28737170.v1",
+    "limit": "病例总数有出处，表内没有逐图患者键。main 与 add 不能直接视为互相独立的训练集和外测集。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bmcd-fgcd",
+    "name": "BMCD-FGCD",
+    "aliases": [
+      "bmcd_fgcd"
+    ],
+    "version": "作者项目 SCKansformer · 2024",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 92,335 张 · 32 个实有编号",
+    "group": "无患者键",
+    "facts": "README §3 的实际链接与 BMCD-FGCD 内两层 ZIP。原始 train.zip、test.zip 用数字作目录。保留实际 32 个编号和各自频次。论文描述近 40 类。 许可记录为 作者要求引用，数据授权范围待核。https://github.com/JustlfC03/SCKansformer",
+    "limit": "部分编号与图表计数对不上，不能靠排序补 0–39 字典。README 可见链接文字与实际地址不同，重取时核实目标。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-multi-focus-wbc",
+    "name": "Multi-focus WBC",
+    "aliases": [
+      "multi_focus_wbc"
+    ],
+    "version": "Figshare 26781052 v1 · 2024",
+    "scope": "图鉴 v2 · 原发布 · 焦面栈 · 34,957 栈 · 每栈 10 张",
+    "group": "涂片或病例",
+    "facts": "原 ZIP 内两套 labels.csv 及 slide_number.csv。主集 25,773 栈、18 类。validation 9,184 栈、6 个粗标签。每栈给出 rel_x、rel_y、cell_roi_w、cell_roi_h 和 slide_num。 许可记录为 CC0。https://doi.org/10.6084/m9.figshare.26781052.v1",
+    "limit": "同一人可有多片。至少按子集和涂片分组，并保留整栈。验证集的 neutrophil 粗类与主集细类不宜直接对分。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-cytodata",
+    "name": "CytoData",
+    "aliases": [
+      "cytodata"
+    ],
+    "version": "BioStudies S-BSST2156 · 2025",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 4,994 有标注 · 553,768 bulk",
+    "group": "无患者键",
+    "facts": "BioStudies 文件说明，CytoData、certainty 和 Full 三个 ZIP。CytoData.zip 的 10 类含 artefact、blast、platelet。CytoData_certainty 按 uuid 对接 certainty_average。另有无专家真值的 CytoDataFull。 许可记录为 数据许可待核，论文授权不自动覆盖原图。https://www.ebi.ac.uk/biostudies/studies/S-BSST2156",
+    "limit": "论文写 559,808 图、4,996 标注。这里按两包本机条目计，未将包相加当唯一细胞数。与 Haemorasis 有同院背景，患者交集未知。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-c-nmc-2019",
+    "name": "C-NMC 2019",
+    "aliases": [
+      "c-nmc-2019"
+    ],
+    "version": "TCIA · ISBI 2019 · 10.7937/tcia.2019.dc64i46r",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 15,114 张 · 118 人",
+    "group": "患者",
+    "facts": "TCIA Data Description 与 PKG 三阶段子目录。all 为恶性淋巴母细胞，hem 为正常 B 系前体。训练 10,661 张、初赛 1,867 张，终测 2,586 张未附真值。 许可记录为 CC BY 3.0 · 按 TCIA 要求引用。https://www.cancerimagingarchive.net/collection/c-nmc-2019/",
+    "limit": "训练、初赛、终测为 73、28、17 人。训练三折按受试者组织。须按 UID 分组，终测无标签不能自行算官方 weighted F1。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-lisc",
+    "name": "LISC",
+    "aliases": [
+      "lisc"
+    ],
+    "version": "LISC · 关联研究 CMIG 2011",
+    "scope": "图鉴 v2 · 镜像或子集 · 单细胞 · 257 张基础图 · 5 类",
+    "group": "无患者键",
+    "facts": "LISC_cropped.zip 内 Train、Test 及同名 JSON。Train 180、Test 77。JSON 编码 1–5 依次对应中性粒、淋巴、单核、嗜酸、嗜碱，按本机随包映射展示。 许可记录为 镜像与原作者的许可范围待核。https://users.cecs.anu.edu.au/~hrezatofighi/Data/Leukocyte%20Data.htm",
+    "limit": "Train_Aug 的 2,006 张内含原 180 张和增强图，不能计作新增病例。与 LZF5411 等复用包联动排查。 图鉴预训练核查范围为 DinoBloom「原文列入来源，镜像范围另核」，RedDino「原文列入来源，镜像范围另核」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-neutrophil-abnormalities-barrera-2024",
+    "name": "Barrera · NeuNN",
+    "aliases": [
+      "neutrophil_abnormalities_barrera_2024"
+    ],
+    "version": "Mendeley Data rh3jw43hjs v1 · 2024",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 5,605 张 · 7 种状态",
+    "group": "无患者键",
+    "facts": "发布说明及 Dataset_NeuNN.zip 中的 7 类目录。NEU 常规，HYP 低颗粒，CRY 冷球蛋白，DB Döhle 小体，HJBLI 类 Howell–Jolly 小体包涵体，GBI 绿蓝色包涵体，BAC 吞噬细菌。 许可记录为 CC BY 4.0。https://data.mendeley.com/datasets/rh3jw43hjs/1",
+    "limit": "NEU 占 4,595 张。与 Acevedo PBC 实测 33 个字节完全一致的文件内容。异常类少，不能以总体准确率衡量临床可靠性。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/dataset-atlas/v2/cross.log": "d721cd9e51c4d07aa8d12f1c4c68926649ec5ddc63c2ab8673bb68fcc9eb1570"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-llc-2024-v2",
+    "name": "LLC-2024",
+    "aliases": [
+      "llc_2024_v2"
+    ],
+    "version": "Mendeley Data wydknkk5k2 v2 · 2024",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 17,826 张 · 3 个编码",
+    "group": "无患者键",
+    "facts": "LLC-2024.zip 的 train、val 或验证分区及 test 数字目录。目录 0、1、9999。后续 MTLL 论文描述 ALL、CLL、OTH 三类，未给出可核对的逐码对应，保留原值。 许可记录为 CC BY 4.0。https://data.mendeley.com/datasets/wydknkk5k2/2",
+    "limit": "不能把 9999 自动当噪声或无标签。文件名前缀未认证为患者 ID，数字分类与临床命名要分开。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-blood5-2026",
+    "name": "Blood5",
+    "aliases": [
+      "blood5_2026"
+    ],
+    "version": "Zenodo 21628834 · 2026-07",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 25,872 张 · 5 类",
+    "group": "无患者键",
+    "facts": "data_local/blood_5 的 batches.meta、3 个 data_batch 和 test_batch。batches.meta 定义 0–4 为嗜碱、嗜酸、淋巴、单核、中性粒。原载荷训练 20,697、测试 5,175。 许可记录为 CC BY 4.0。https://zenodo.org/records/21628834",
+    "limit": "发布页 Train 类别数加总与宣称训练数不合。以数据批次标签为准。既往查出精确重复，且无患者键，不作为首选外测。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-warty-pig",
+    "name": "Visayan Warty Pig",
+    "aliases": [
+      "warty-pig"
+    ],
+    "version": "IEEE DataPort 2022 · HF 转存",
+    "scope": "图鉴 v2 · 镜像或子集 · 混合 · 1,407 裁图 · 285 视野",
+    "group": "无患者键",
+    "facts": "README 的三个 split 及 5 个 Parquet。cropped 含五类，另有 1,464 增强图及 285 张原始视野。仅对带标签的裁图解释类别。 许可记录为 CC BY 4.0。https://huggingface.co/datasets/1aurent/WartyPig/tree/main",
+    "limit": "HF 整理版与原版数量不等。增强分支缺淋巴类，不能当独立增加样本或独立测试。 图鉴预训练核查范围为 DinoBloom「原文列入来源，镜像范围另核」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-cytologia",
+    "name": "CytologIA",
+    "aliases": [
+      "cytologia"
+    ],
+    "version": "GFHC · data.gouv.fr · 2025 · 10.60597/9st8-xe88",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 69,168 图 · 75,437 框",
+    "group": "原图",
+    "facts": "cytologia_images.zip、images 与 cytologia_labels.csv。NAME 将图像连至 x1、y1、x2、y2 和 class。23 类含 PNN、BA、EO、LY、MO、MBL、Lysee 等。没有原生像素边界。 许可记录为 DataCite 同列 Etalab 2.0、CC BY 4.0，按发布页条款。https://www.data.gouv.fr/datasets/cytologia",
+    "limit": "同图多个框一起划分。CSV 不含患者和医院键。缩写 PNN 不保证等同另一库的分叶中性粒。论文给出训练 46,479 图、测试 22,689 图，按平衡准确率评分类。全包重划的结果不能直接和榜单比。 图鉴预训练核查范围为 DinoBloom「核对名单未列出」，RedDino「核对名单未列出」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bm-cells49",
+    "name": "BM-Cells49",
+    "aliases": [
+      "bm_cells49",
+      "BMCELLS49"
+    ],
+    "version": "Figshare 33238200 v2 · 2026-08",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 2,466 图 · 27,587 实例",
+    "group": "患者 → 母视野 → 框与轮廓。工作簿五折逐折核过训练和测试患者交集均为零。",
+    "facts": "BMCELLS49.zip、annotation.json 和 five_fold_split.xlsx 的 10 个工作表。COCO 共 49 类，含红、粒、淋、单核、巨核、浆细胞等。bbox 和 segmentation 并存。五折表另有患者编号、疾病及图路径。 许可记录为 CC BY 4.0。https://figshare.com/articles/dataset/BM-Cells49_A_Fine-Grained_Dataset_for_49-ClassInstance_Segmentation_of_Bone_Marrow_Blood_Cells/33238200/2 原始第一折测试 98 人、510 视野，类别 7 和 8 合计 166 个目标、39 名阳性患者。可复用工作簿内分组事实。",
+    "limit": "原表分母与具体任务去重及覆盖筛选后的分母分开。划分或来源组合变化只重核改变的交叉关系。 本次核对每折均覆盖 2,466 张，折内训练与测试患者 ID 交集为零。发布页写 2736×1834，与原包 COCO 两档尺寸不符，按实图对齐。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/dataset-atlas/v2/cross.log": "d721cd9e51c4d07aa8d12f1c4c68926649ec5ddc63c2ab8673bb68fcc9eb1570",
+      "scratch/dense-transfer/metadata.txt": "99bc57bf89725ec1ae7f624531440a7ab0ec8173391e1ce6d6ec3c3a827d5935"
+    },
+    "manifests": {
+      "bm_cells49/raw/figshare_v2.json": "22f9bc79e9ccbc0bc34635017382b27d47615f0102001d5acd331b61869ab9aa",
+      "bm_cells49/metadata/five_fold_split.xlsx": "bb276dfac9a1cdb51d9af52e5ef298710a0445fdd56d5e579f81ad92e6439ab9"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-raabin-wbc",
+    "name": "Raabin-WBC",
+    "aliases": [
+      "raabin-wbc"
+    ],
+    "version": "Raabin Data · Scientific Reports 2022",
+    "scope": "图鉴 v2 · 原发布 · 混合 · 16,633 分类图 · 1,145 对分割",
+    "group": "涂片或病例",
+    "facts": "Cropped_double_labeled、两套 microscope JSON、GroundTruths_bmpformat 和 NucCytSplitter.py。五类 Crop 和 Test A/B。两设备 FOV 的 Cell_* 记录含 Label1、Label2、坐标。927 张可分核质的 BMP 中 100 为核、255 为胞质。另有 218 张嗜碱性粒细胞因颗粒遮挡核界，255 只标整细胞。 许可记录为 原站条款待核，论文开放不等于数据可转发。https://raabindata.com/",
+    "limit": "同涂片、不同镜头及裁图不能分属训练与外测。正常样本中嗜碱少，论文提到来自 CML 阳性样本的嗜碱图，需警惕疾病线索。 图鉴预训练核查范围为 DinoBloom「原文列入来源」，RedDino「原文列入来源」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-leukemiaattri",
+    "name": "LeukemiaAttri",
+    "aliases": [
+      "leukemiaattri"
+    ],
+    "version": "MICCAI 2024 · 作者 Drive",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 11 种组合 · 104,941 条 COCO 框记录",
+    "group": "原图",
+    "facts": "论文写 12 种组合。本机 raw 有 11 个 H/L 目录，未见独立 L_10X_C1，另有 _source_variants。频数覆盖 22 份 train/test JSON，示例各选 1 张 test 完整图，未假定是同一视野。11 个目录合计 25,780 个 PNG 文件，_source_variants 另有 20 个，不能按文件数推算独立视野数。COCO 有 13 种具名细胞及 none。逐框给出细胞大小、核染色质、核形、核仁、胞质、嗜碱性、空泡七项原码。 许可记录为 数据再利用许可待核。https://drive.google.com/drive/folders/1J5ld-tK6cewj9wXWUi3rs6UdlHnDBe8U",
+    "limit": "跨倍率、跨相机会重拍同一视野。两份 JSON 有重复图名。25 行框宽或高为零，24 行为负，余 104,892 行仍需查越界。各属性数值词典未核全，按原码呈现。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-pcmmd",
+    "name": "PCMMD · MMDB",
+    "aliases": [
+      "pcmmd",
+      "MMDB"
+    ],
+    "version": "Mendeley 3v2nrxpr9s v1 · 2024 · 本机为作者 MMDB",
+    "scope": "图鉴 v2 · 原发布 · 混合 · 3,546 裁图 · 10 例另有诊断",
+    "group": "本地作者 MMDB 的 detection/patients 有 10 个病例组。detection/train 和分割轮廓没有可靠患者键，按母视野及重拍簇处理。",
+    "facts": "MMDB-main/data 的 detection/patients、train 与 segmentation。plasma_cell 与 non_plasma_cell。检测 train 有 3,546 框，按患者归档的另有 2,026 框。分割有 3,546 张裁图，其中找到 3,540 份 JSON 多边形。 许可记录为 Mendeley CC BY 4.0，仓库另核。https://data.mendeley.com/datasets/3v2nrxpr9s/1 原包 train 512 图都有浆细胞标记。patients 344 图中 177 图没有浆细胞标记。作者仓库压缩包 LICENSE 为 CC BY 4.0。",
+    "limit": "给定位置的轮廓或同母图配对可单独描述。不能把 10 例身份套给分割裁图或把无标记图当成临床阴性。 Mendeley 说明的第二组为 2,021，当前作者仓库按行数为 2,026。各视图不能相加当作独立新细胞。非浆细胞也未必是白细胞。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/dense-transfer/metadata.txt": "99bc57bf89725ec1ae7f624531440a7ab0ec8173391e1ce6d6ec3c3a827d5935",
+      "scratch/dense-transfer/plan.md": "09dc33724cbc5eac189e4ab3dacff4a84f5a59884f86d51d4d7dcd0cee3c4fd0",
+      "scratch/dataset-atlas/v2/fields.log": "8ab82b325c7199183c2ea8337d176c207e5743f6df83043c002701da7262d864"
+    },
+    "manifests": {
+      "pcmmd/raw/PCMMD-MMDB-main.zip.download.json": "8c1afe44fc5eae74345b97d25a2e40a6ece0c29b08c5510436a70d761f1bc4ad"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-segpc-2021",
+    "name": "SegPC 2021",
+    "aliases": [
+      "segpc_2021"
+    ],
+    "version": "SBILab · Kaggle · IEEE ISBI 2021",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 775 视野 · 2,633 标注实例",
+    "group": "原图",
+    "facts": "TCIA_SegPC_dataset 的 readme.md 与 train、validation 的 x/y 文件。train 298 张、1,643 实例。validation 200 张，199 张找到共 990 个实例。test 277 张无本地真值。每个 y 掩膜只对应一颗目标。 许可记录为 CC BY-NC-SA 4.0。https://www.kaggle.com/datasets/sbilab/segpc2021dataset",
+    "limit": "按人类原话仅在标注实例裁图范围解释边界，未标区域不计作全背景。 只标目标浆细胞。周围其他有核细胞不能一概当作负类。按原图分组，同一母图的多个实例切勿拆分。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/dense-transfer/plan.md": "09dc33724cbc5eac189e4ab3dacff4a84f5a59884f86d51d4d7dcd0cee3c4fd0"
+    },
+    "manifests": {
+      "segpc_2021/raw/author Kaggle archive.download.json": "1bdd0f3697549bc44d222395cd634662a8ba194dc8500875808139d35f78a80b"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-univali-2026",
+    "name": "UNIVALI Leukocyte",
+    "aliases": [
+      "univali_2026"
+    ],
+    "version": "Zenodo 17743609 · 2026",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 11,651 张 · 13,026 个多边形",
+    "group": "原图",
+    "facts": "dataset-yolo.zip → data.yaml 和全体 labels，另有 dataset-vit.zip。YOLO 原行是归一化多边形点列。白细胞以外还含 Restos celulares 986、Artefato 160、Eritroblasto 44。另有 ViT 多热标签版本。 许可记录为 CC BY 4.0。https://zenodo.org/records/17743609",
+    "limit": "原文写标准增强后再划分。父图链接不全，无法排除近重复跨区。已知 11,836 是排除三类后的子数，不能称官方全量。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-allocate-2026-public-subset",
+    "name": "ALLocate",
+    "aliases": [
+      "allocate_2026_public_subset"
+    ],
+    "version": "Zenodo 21895890 · 2026-08",
+    "scope": "图鉴 v2 · 镜像或子集 · 视野 · 20 张 · 1,887 框",
+    "group": "原图",
+    "facts": "ALLocate_deidentified_dataset.zip 的 data.yaml 与 20 份 YOLO 文件。YOLO 的 Normal 992、Artifact 515、Blast 380。保留三类全框和截边目标。 许可记录为 Apache 2.0（Zenodo 记录）。https://zenodo.org/records/21895890",
+    "limit": "20 图没有可验证患者归属。不能用这份公开样例推断整个研究的外测能力。复核细胞时注意同一视野内的相关性。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-krd-wbc",
+    "name": "KRD-WBC",
+    "aliases": [
+      "krd-wbc"
+    ],
+    "version": "Mendeley Data jzdj6h7gms v2 · 2023",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 600 图像掩膜对 · 5 类",
+    "group": "无患者键",
+    "facts": "class labels.csv、Dataset/image、Dataset/mask。每图一条分类 CSV 和一张二值整细胞掩膜。中性粒 300 张，嗜酸仅 11 张。留意 CSV 原字段拼写 Categoriy。 许可记录为 CC BY 4.0。https://data.mendeley.com/datasets/jzdj6h7gms/2",
+    "limit": "部分 Image ID 拼作 Imaeg。若用于研究，应先核对编号、原掩膜灰度和重复图。不能把单目标掩膜当视野内详尽实例标注。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-sslseg",
+    "name": "SSL Seg · WBC",
+    "aliases": [
+      "sslseg"
+    ],
+    "version": "Zheng 等 · GitHub · 2018",
+    "scope": "图鉴 v2 · 原发布 · 单细胞 · 400 对 · 两个采集域",
+    "group": "无患者键",
+    "facts": "README 的 Warning、两个 Dataset 文件夹与 Class Labels 表。成对 BMP 与 PNG。0 为背景，128 为胞质，255 为细胞核。另附两张五类 CSV。 许可记录为 数据许可待核，需按 README 致谢。https://github.com/zxaoyou/segmentation_WBC",
+    "limit": "README 的 Warning 明言部分分类标签由作者补充且未请专家复核。两域尺寸、色调和背景均不同，单一变化的归因有限。 图鉴预训练核查范围为 DinoBloom「原文列入来源」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-wbc-segmentation",
+    "name": "WBC Nuclei · Backes",
+    "aliases": [
+      "wbc-segmentation"
+    ],
+    "version": "GitHub · arbackes · 本机版本 65cc7fe",
+    "scope": "图鉴 v2 · 叠加标注 · 视野 · 367 张 · 白细胞核掩膜",
+    "group": "原图",
+    "facts": "仓库内嵌 BloodImageSetS6NucSeg 与同名 masks 压缩包。JPG 与同名 PNG。白色仅为细胞核区域，可能有分叶或同一视野多个核。无五类形态或胞质标注。 许可记录为 仓库数据授权待核。https://github.com/arbackes/White-Blood-Cell-dataset",
+    "limit": "按原图文件 SHA-256 对照，BCCD 的 364 张全部在此包内。两套标注服务不同任务，但共享照片，不能互作独立外测。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/dataset-atlas/v2/cross.log": "d721cd9e51c4d07aa8d12f1c4c68926649ec5ddc63c2ab8673bb68fcc9eb1570"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-nuclick-wbc",
+    "name": "NuClick WBC",
+    "aliases": [
+      "nuclick-wbc"
+    ],
+    "version": "NuClick 作者仓库 · 2020",
+    "scope": "图鉴 v2 · 合成场景 · 视野 · 1,463 对 · 10,622 个实例",
+    "group": "原图",
+    "facts": "hemato_data.zip → Train、Validation 的 images 与 masks。PNG 整数是图内实例 ID，0 为背景，其他编号各对应一颗目标。没有可靠细胞亚型表。 许可记录为 原包再使用许可待核。https://github.com/navidstuv/NuClick",
+    "limit": "论文描述生成 2,689 张。本地 hemato_data 是 1,213 对训练与 250 对验证，另有重复图。底层细胞可能复用，不代表真实涂片独立病例。 图鉴预训练核查范围为 DinoBloom「原文列入来源」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bccd",
+    "name": "BCCD",
+    "aliases": [
+      "bccd"
+    ],
+    "version": "GitHub · Shenggan · 本机 d272fb1",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 364 张 · 4,888 框",
+    "group": "原图",
+    "facts": "BCCD/JPEGImages + Annotations，逐 XML 统计。Pascal VOC XML 共有 RBC 4,155、Platelets 361、WBC 372 框。WBC 只是一类。 许可记录为 仓库 MIT，转用前核上游图像条款。https://github.com/Shenggan/BCCD_Dataset",
+    "limit": "364 张全与 Backes 核掩膜包重合，也有 TXL-PBC 复用。整幅图保留所有血细胞框，避免只看白细胞子集。 图鉴预训练核查范围为 DinoBloom「原文列入来源」，RedDino「原文列入来源」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/dataset-atlas/v2/cross.log": "d721cd9e51c4d07aa8d12f1c4c68926649ec5ddc63c2ab8673bb68fcc9eb1570"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-aslan-bcdd",
+    "name": "BCDD · Aslan",
+    "aliases": [
+      "aslan-bcdd"
+    ],
+    "version": "GitHub · Aslan · 2020",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 100 张 · 2,339 框",
+    "group": "原图",
+    "facts": "annotations.csv、images 和 README；按实际行数统计。CSV 仅 rbc、wbc。实际 2,236 个红细胞框、103 个白细胞框，README 的 RBC 数为 2,237。 许可记录为 仓库 MIT。https://github.com/draaslan/blood-cell-detection-dataset",
+    "limit": "样本少、缺患者 ID，也被 TXL-PBC 收录。不要因为 BCDD 与 BCCD 名称接近就当成同一发布。 图鉴预训练核查范围为 DinoBloom「原文列入来源」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bbbc041seg",
+    "name": "BBBC041Seg",
+    "aliases": [
+      "bbbc041seg"
+    ],
+    "version": "BBBC041 v1 → Deponker 分割仓库",
+    "scope": "图鉴 v2 · 叠加标注 · 视野 · 1,328 对 · 混合前景",
+    "group": "原图",
+    "facts": "BBBC041Seg.zip → Original 和 Mask；对应研究见仓库 README。Original 与 Mask 同名成对。本包把红细胞、白细胞、感染细胞等合为同一前景。 许可记录为 原 BBBC041 为 CC BY-NC-SA 3.0，二次包另核。https://github.com/Deponker/Blood-cell-segmentation-dataset",
+    "limit": "原站报告 1,364 图，当前二值包为 1,328 对。不同前景定义不能直接比 Dice。原核标注者及二次描边流程有待复核。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-snam",
+    "name": "SN-AM",
+    "aliases": [
+      "snam"
+    ],
+    "version": "TCIA · 2019 · 10.7937/tcia.2019.of2w8lxr",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 202 个文件 · ALL 与 MM",
+    "group": "原图",
+    "facts": "PKG - SN-AM 中原 BMP 与同前缀的各类 mask。按 ALL 与 MM 归档，部分图另有 nucleus、cyto 或 background 颜色采样叠图。文件数包含这些辅助图。 许可记录为 CC BY 3.0 · 按 TCIA 要求引用。https://www.cancerimagingarchive.net/collection/sn-am/",
+    "limit": "病种来自视野目录。圆点大小不能当细胞直径，白圈不能用于计算分割性能。RedDino 列入训练来源。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「原文列入来源」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bonemarrowwsi-pediatric-2026-v6",
+    "name": "Pediatric Leukemia WSI",
+    "aliases": [
+      "bonemarrowwsi_pediatric_2026_v6"
+    ],
+    "version": "NCI IDC v25 · Zenodo 22818005 v6 · 2026",
+    "scope": "图鉴 v2 · 镜像或子集 · 全片 · 发布 245 例 · 47,176 框",
+    "group": "涂片或病例",
+    "facts": "Zenodo 缓存元数据，roi_status、consensus_ann 和 range_cache。未追加网络下载。完整发行含 49 类细胞框、可读单层区 ROI、诊断与检验信息。DICOM ANN 的 RECTANGLE 是框，不能解释成细胞边界。 许可记录为 CC BY 4.0。https://zenodo.org/records/22818005",
+    "limit": "2.37 TB 全量暂未下载。仅 114 个已缓存系列的回执，17,907 是历史筛出的 ROI 行数，不代表官方总框数。按患者与同片关联全部视图。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-haemorasis",
+    "name": "Haemorasis",
+    "aliases": [
+      "Haemorasis"
+    ],
+    "version": "BioStudies S-BIAD440 · 2023 + Figshare P0/P3",
+    "scope": "图鉴 v2 · 原发布 · 全片 · 本机 353 张 TIFF · 另有 190 对分割",
+    "group": "涂片或病例",
+    "facts": "data/*.tiff、官方 P0 的 labels/coarse.csv 与 P3 的 datasets.zip。本机主 TIFF 与 coarse.csv 对上 353 片，MDS 227、贫血 69、正常 57。另有细诊断、血常规与形态特征。P3 有 190 对白细胞掩膜、1 万质控小图和 3,367 个红细胞候选。 许可记录为 Figshare P0、P3 为 CC BY 4.0，原片条款另核。https://www.ebi.ac.uk/biostudies/bioimages/studies/S-BIAD440",
+    "limit": "原始发行量与本机差 1 张。旧项目 QC 的 344 例不作为发布量。先按 slide/case 对表，不能据此保证同一患者没有多张片。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-aml-hehr",
+    "name": "AML-Hehr",
+    "aliases": [
+      "aml-hehr",
+      "Hehr"
+    ],
+    "version": "Hehr 等 · TCIA 2023 · 10.7937/6PPE-4020",
+    "scope": "图鉴 v2 · 原发布 · 病例图包 · 189 例 · 81,214 张",
+    "group": "患者",
+    "facts": "TCIA Description 与 data/疾病/患者/图像。CBFB_MYH11、NPM1、PML_RARA、RUNX1_RUNX1T1 和 control。每位患者的诊断对应一袋图像。 许可记录为 CC BY 4.0 · 按 TCIA 要求引用。https://www.cancerimagingarchive.net/collection/aml-cytomorphology_mll_helmholtz/ TCIA v1 文件名单 189 人，含 60 位对照。其余 129 人中 24 人为 PML_RARA。",
+    "limit": "可分析特定人群的冻结迁移，不等于原论文五分类复现。 有效独立样本单位是患者。同一病例中的正常细胞也可能很多。DinoBloom 已使用该来源，不能作为其未见外域。 图鉴预训练核查范围为 DinoBloom「原文列入来源」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/bloom-audit/manifest.txt": "7dcde5adb223e035bfd39315f3c11c6f8f71451b5be3a3968d94e6a0fd4f4eb7",
+      "research/packs/hematology-cell-fm/DATA_SOURCES.md": "a67e3aa95b38ee80dd4491344eb58a71ad4427191ecbdab5daefcb26d8a13380"
+    },
+    "manifests": {
+      "aml-hehr/AML-Cytomorphology_MLL_Helmholtz_v1.sums": "887b13786bb669f40c9ffdef7940179a8b120c31975917ef454e0f23494a2525"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-apl-aml",
+    "name": "APL–AML · Sidhom",
+    "aliases": [
+      "apl-aml",
+      "DeepAPL",
+      "APL AML",
+      "Sidhom"
+    ],
+    "version": "Figshare 14294675 v1 · Sidhom 等 · 2021",
+    "scope": "图鉴 v2 · 原发布 · 病例图包 · 106 例 · 25,724 个图像文件",
+    "group": "Figshare v1 患者键。Discovery 82 人，Validation 24 人。签发和未签发按人同组。",
+    "facts": "raw/Images_metadata_table.csv 与 Signed slides 目录。Images_metadata_table.csv 给患者诊断。Signed slides 有 21 个形态目录，含未识别和伪影。Unsigned 没有等价的签发标签。 许可记录为 CC0。https://doi.org/10.6084/m9.figshare.14294675.v1 原始 ZIP 内 JPG 的 SHA-256 统计为 25,724 条、17,895 种字节内容。签发与未签发共享 7,793 种，未见跨患者同字节内容。作者 Get_Images 只取签发图。",
+    "limit": "字节核对未证明无重拍，也不保证可解码。固定内容时才能区分复制权重和新增细胞。 同一患者两种版本整组隔离。历史验收记录有坏图。RedDino 引用同研究，不能仅根据下载站不同宣称无接触。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「原文列入来源，镜像范围另核」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/bloom-audit/manifest.txt": "7dcde5adb223e035bfd39315f3c11c6f8f71451b5be3a3968d94e6a0fd4f4eb7",
+      "scratch/bloom-audit/sources/deep-utils.py": "a4e6ebaa093d2f5aaf00651046389c5cd83806a4137416ad3d76d7a446e6b8d8"
+    },
+    "manifests": {
+      "apl-aml/raw/SOURCE_IDENTITY.json": "b36d61099222168a77317df051f5fe0940903a21774e654e15ab020c96622a91",
+      "apl-aml/raw/Images_metadata_table.csv": "8b2dac771b3fce050c40dfae89bf6eb2ea0938664f6da95259d0dfd2f8634408"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-caitomorph",
+    "name": "cAItomorph",
+    "aliases": [
+      "caitomorph"
+    ],
+    "version": "Helmholtz Nefeli · 9bv4e-3ag16",
+    "scope": "图鉴 v2 · 镜像或子集 · 病例图包 · 409 例 · 201,560 张",
+    "group": "患者",
+    "facts": "caitomorph_test_set/patients 与 metadata.csv，作者论文 §2.2。metadata.csv 的 diagnosis_coarse 有 8 组，diagnosis_fine 在本包实际出现 18 种。原文对完整队列的叙述涉及 19 个细类。 许可记录为 Nefeli 的具体使用条款待核。https://nefeli.helmholtz-munich.de/records/9bv4e-3ag16",
+    "limit": "原研究内部留出，可为其他模型提供独立候选。缺公开训练部分。MLL 的样本期可能与 MLL23 相交，尚无逐患者对照。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-raabin-leukemia",
+    "name": "Raabin Leukemia",
+    "aliases": [
+      "raabin-leukemia"
+    ],
+    "version": "Raabin Data · 官网 LeukemiaData.rar",
+    "scope": "图鉴 v2 · 原发布 · 视野 · 12,549 图像成员 · 4 种病",
+    "group": "原图",
+    "facts": "LeukemiaData.rar 和四个病种目录，示例取内层 ZIP。ALL、AML、CLL、CML 及子目录组织。样例标签沿用目录，L1/L2 属 ALL，M 系子目录属 AML。 许可记录为 原站使用条款待核。https://raabindata.com/",
+    "limit": "不能把病种传播给每颗细胞。50 个内层 ZIP/RAR 不是 50 个患者，病例、涂片和设备是否重叠尚不清楚。 图鉴预训练核查范围为 DinoBloom「未作逐源排除」，RedDino「未作逐源排除」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-rv-pbs",
+    "name": "RV-PBS · DATA-CELLSEG",
+    "aliases": [
+      "rv-pbs"
+    ],
+    "version": "Figshare 23804523 v2 · DATA-CELLSEG",
+    "scope": "图鉴 v2 · 混编或缩放 · 混合 · 核心分类包 752 张 · 10 类",
+    "group": "无患者键",
+    "facts": "classification_data.zip 与同记录下 PBC 等各包。classification_data 有 band、blast、myelocyte 等 10 类。另有 PBC 原图、裁图、PBC_8_DA、masked 与 UNSEEN_MIXED。 许可记录为 该版许可字段为空，需另核。https://figshare.com/articles/dataset/23804523/2",
+    "limit": "不得将所有压缩包数相加当独立病例。与 PBC 的关系在各分支不同，连核心 752 张是否完全独立也需逐图检查。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-wbcatt",
+    "name": "WBCAtt",
+    "aliases": [
+      "wbcatt"
+    ],
+    "version": "NeurIPS 2023 · apple2373/wbcatt",
+    "scope": "图鉴 v2 · 叠加标注 · 标注层 · 10,298 张 · 11 项属性",
+    "group": "无患者键",
+    "facts": "submission/pbc_attr_v1_*.csv 与 re-annotation，复核数据见 WBCAtt+ 的 Label Quality。细胞大小、形状、核形、核质比、染色质、空泡、胞质纹理与颜色、颗粒类型与颜色及有无颗粒。另有五类标签。 许可记录为 仓库 MIT，底图 PBC 另受 CC BY 4.0 约束。https://github.com/apple2373/wbcatt",
+    "limit": "训练 6,169、验证 1,030、测试 3,099。与 PBC 共图，若已见 PBC，要区分新任务与新图像迁移。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-wbcatt-plus",
+    "name": "WBCAtt+",
+    "aliases": [
+      "wbcatt_plus"
+    ],
+    "version": "apple2373 · 2026 · HF 10.57967/hf/8143",
+    "scope": "图鉴 v2 · 叠加标注 · 标注层 · 10,298 对 · 5 种前景",
+    "group": "无患者键，按 PBC 原始底图和同源副本关联。可做同图干预和类内配对。",
+    "facts": "pbc_attr_v1_ccrop_all.csv、pbcseg_final_v1.tar 和作者可视化字典。掩膜原值 0 背景、1 胞质、2 核、3 血小板、4 红细胞、5 空泡。另有与 WBCAtt 对应的 11 项属性。 许可记录为 HF 标记 MIT，PBC 原图需另遵守许可。https://github.com/apple2373/wbcattplus 训练标注中 1,876 个嗜酸粒的颗粒色全红，744 个嗜碱粒全紫。单核蓝和紫蓝胞质各 379。",
+    "limit": "颗粒色与类别存在混杂。单用全类高分不能证明模型识别了颗粒。 多类语义图不区分每个红细胞实例。不能用所有非零值当整颗白细胞。同 PBC 与 WBCAtt 联动隔离。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40",
+      "scratch/bloom-audit/manifest.txt": "7dcde5adb223e035bfd39315f3c11c6f8f71451b5be3a3968d94e6a0fd4f4eb7"
+    },
+    "manifests": {
+      "wbcatt_plus/raw/pbcseg_final_v1.tar.download.json": "be5a64331deb42cfb7f597fd701d3587b40a4fbfc3a7ac3b70d723a9b1ff0918",
+      "wbcatt_plus/data/wbcattplus-main/wbcattplus-main/dataset_txt/pbc_attr_v1_ccrop_all.csv": "5061872d1eaef209231895aac66a1af2a201019755ce9d64d9bcb80408f128cd"
+    },
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-wbc-mor-vqa",
+    "name": "WBC-Mor-VQA",
+    "aliases": [
+      "wbc_mor_vqa"
+    ],
+    "version": "Figshare 32727159 · 作者仓库 · 2026",
+    "scope": "图鉴 v2 · 叠加标注 · 标注层 · 107,912 条问答 · 10,803 视图",
+    "group": "无患者键",
+    "facts": "raw/Readme.md、LICENSE.txt、3 个 JSON 以及 images。train 84,161 条，test_english 11,892 条，test_urdu 11,859 条。按 image_id 连 file_name 后，同一路径可以对应多轮问答。 许可记录为 CC BY 4.0，README 注明科研教学用途，底图条款另核。https://github.com/intelligentMachines-ITU/WBC-Mor-VQA-dataset",
+    "limit": "两语言版及同图所有问题须共用分区。训练与测试还应回溯 PBC 和 LeukemiaAttri 父样本，不能按 QA 行随机拆分。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-hemblip-annotation-csv",
+    "name": "HemBLIP",
+    "aliases": [
+      "hemblip_annotation_csv"
+    ],
+    "version": "HemBLIP · arXiv 2601.03915 · 2026",
+    "scope": "图鉴 v2 · 叠加标注 · 标注层 · 主 CSV 14,659 行 · 无自有图",
+    "group": "无患者键",
+    "facts": "raw/eindresultaat_dataset.csv → 唯一源文件名 → PBC 原包。description、varied_descriptions、caption、细胞谱系及两组 VQA 字段。另有 bloodcellatlas.csv，不能混算为主 CSV 图像。 许可记录为 文本与底图分别核许可，论文开放不等于数据开放。https://arxiv.org/abs/2601.03915",
+    "limit": "逐行按完整词组核对，有 5,694 行从 irregular nuclear shape 改成 regular nuclear shape，核形表述相反。这是文本冲突计数，未判定哪句符合照片。改写列不能用作独立临床真值。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bloodmnist",
+    "name": "BloodMNIST",
+    "aliases": [
+      "bloodmnist"
+    ],
+    "version": "MedMNIST+ v3.0 · Zenodo 10519652 · 2024",
+    "scope": "图鉴 v2 · 混编或缩放 · 单细胞 · 17,092 张 · 4 个尺度",
+    "group": "无患者键",
+    "facts": "四个原始 NPZ 的 train、val 和 test 数组。8 类。单一尺度包含 11,959 训练、1,712 验证和 3,421 测试。示例展示各类及同一训练行的不同尺度。 许可记录为 Zenodo CC BY 4.0，遵守 BloodMNIST 子集来源条款。https://zenodo.org/records/10519652",
+    "limit": "四种分辨率复用同一来源。任一尺度参与训练，其他尺度不构成独立外测。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-txl-pbc",
+    "name": "TXL-PBC",
+    "aliases": [
+      "txl-pbc"
+    ],
+    "version": "GitHub · lugan113 · 本机 fd9aadd",
+    "scope": "图鉴 v2 · 混编或缩放 · 视野 · 1,260 图 · 18,143 框",
+    "group": "原图",
+    "facts": "TXL-PBC/data.yaml、classes.txt 与 1,260 个图像标注对。YOLO 的 0 是 WBC，1 是 RBC，2 是 Platelets。原始 1,298 个 WBC 框只是完整标注的一部分。 许可记录为 README 标明 MIT，四个底库另核。https://github.com/lugan113/TXL-PBC_Dataset",
+    "limit": "四个父库及其他重标包都需要追溯。不能根据 train/val/test 文件夹宣称跨医院验证。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-lzf5411-wbc-detection",
+    "name": "LZF5411 · WBC",
+    "aliases": [
+      "lzf5411_wbc_detection"
+    ],
+    "version": "GitHub · LZF5411/dataset · master 快照",
+    "scope": "图鉴 v2 · 混编或缩放 · 视野 · 5,166 框记录 · 5 类",
+    "group": "原图",
+    "facts": "all_annos_folder/*/*_csv.csv 与 all_images_folder。提供 CSV、XML、TXT。CSV 使用 bbox_x、bbox_y、bbox_width、bbox_height 和 label_name。五类为 neut、lymp、baso、mono、eosi。 许可记录为 仓库数据许可待核。https://github.com/LZF5411/dataset",
+    "limit": "不要重复计入三套格式。缺跨库患者键。按父库分组，未确认关系的图像不视为独立外测。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "atlas-bio-net",
+    "name": "Bio-Net",
+    "aliases": [
+      "bio-net"
+    ],
+    "version": "GitHub · usmanalishams · 本机 0b67463",
+    "scope": "图鉴 v2 · 混编或缩放 · 混合 · 2,005 份 XML · 113,862 框",
+    "group": "原图",
+    "facts": "Blood Cell Detection & Counting Dataset 全部 XML 及独立分类分支。检测原标签包括 RBC、WBC、Platelets 和拼写异名，另有 90 个 dog 框。分类目录 4 类，不含嗜碱，部分图是多细胞视野。 许可记录为 仓库数据授权待核。https://github.com/usmanalishams/DeepBioNet_dataset_BCCD_WBC_Classifition",
+    "limit": "先校验图名、方向、框、异名和来源。未解明的异常类保持原码，不能静默映射到 WBC。 图鉴预训练核查范围为 DinoBloom「需回查父图和重合」，RedDino「需回查父图和重合」。未列出不证明独立。",
+    "sources": {
+      "scratch/dataset-atlas/v2/catalog.json": "5bea9cb4f1ae4ad9aad709ab918a52b577cf799a15f61399390e77aa4e6b8e40"
+    },
+    "manifests": {},
+    "recorded": "2026-12-14T12:07:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "wbcatt-plus-jpeg-splits-v1",
+    "name": "WBCAtt+",
+    "aliases": [
+      "wbcatt_plus",
+      "WBCAtt-plus"
+    ],
+    "version": "pbcseg_final_v1.tar 和 pbc_attr_v1_ccrop_all.csv",
+    "scope": "按官方 split 检测同一 JPEG 字节跨区。图像、同名掩膜和 CSV 三方对齐，原 tar 的 SHA-256 与下载清单匹配。",
+    "group": "PBC 裁图，按原 JPEG 字节 SHA-256 合组。患者未知。依据文件 split_and_csv_line 指 all.csv 的分区和从 1 开始的行号（表头为第 1 行）。",
+    "facts": "10,298 对，10,284 个不同 JPEG 内容。14 组双份，其中训练与测试共享 4 组、验证与测试共享 2 组、训练内 7 组、测试内 1 组。原始训练、验证、测试为 6169、1030、3099。",
+    "limit": "只检查精确文件重复，不证明无近重复或患者隔离。相同底图不保证标注相同，PNG 文件字节不同不一定意味着像素不同。保留原划分时仍须隔离重合项。",
+    "sources": {
+      "scratch/dense-fm-plan/split-evidence.json": "975306d02031d78998261454e2e5c8176e982035b4000ea80acb55381f34f759"
+    },
+    "manifests": {
+      "wbcatt_plus/raw/pbcseg_final_v1.tar.download.json": "be5a64331deb42cfb7f597fd701d3587b40a4fbfc3a7ac3b70d723a9b1ff0918",
+      "wbcatt_plus/data/wbcattplus-main/wbcattplus-main/dataset_txt/pbc_attr_v1_ccrop_all.csv": "5061872d1eaef209231895aac66a1af2a201019755ce9d64d9bcb80408f128cd"
+    },
+    "recorded": "2026-12-14T17:05:12+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "raabin-wbc-bmp-splits-v1",
+    "name": "Raabin-WBC",
+    "version": "GroundTruths_bmpformat 第一显微镜 95- 前缀裁图",
+    "scope": "比较原 Train_GT_bmp 和 Test_GT_bmp 的文件名分组，匹配对应图像文件夹与 First_microscope 目录。",
+    "group": "首个下划线前的完整前缀对应第一显微镜文件夹，去掉最后一段细胞序号作母图键。",
+    "facts": "739 与 188 张，图像与掩膜文件名成对。共 54 个前缀，15 个同时在 Train 和 Test，母图键跨区 6 个。发布方将核质真值作为分割开发和评测数据公开，要求引用原文。",
+    "limit": "前缀不是已核验患者键。未检查重拍或近重复。图像级随机分区无法保证母图独立。手工检查网站 https://raabindata.com/ 的 Free Normal WBC Dataset 与 Nucleus and Cytoplasm Ground Truths，仅限本地学术用途，不转发原件。",
+    "sources": {
+      "scratch/dense-fm-plan/split-evidence.json": "975306d02031d78998261454e2e5c8176e982035b4000ea80acb55381f34f759",
+      "scratch/dense-fm-plan/refs/raabin-use.txt": "aada49f9965022a883c635e1ce2cca5d1e35bfbf2a1ab01a5854011b2f1a862f"
+    },
+    "aliases": [],
+    "manifests": {},
+    "recorded": "2026-12-14T17:05:12+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "bm-cells49-testfolds-v2",
+    "name": "BM-Cells49",
+    "aliases": [
+      "bm_cells49"
+    ],
+    "version": "Figshare 33238200 v2",
+    "scope": "核对 five_fold_split.xlsx 的五个 foldNtest 之间的交叉，并与 annotation.json 中图号和标注数对应。",
+    "group": "患者 number 及视野 location，五个测试折两两均无交集。",
+    "facts": "五个测试折依次为 98/97/98/97/97 人、510/481/472/478/525 图。2,466 图与 COCO 文件名一一对应，5 张无实例标注，各折分别为 1/0/2/2/0 张。",
+    "limit": "无实例不等于阴性。类别 1–6、9 不一定能归入六谱系。分组事实不保证每个视野内所有有核细胞均已标全。",
+    "sources": {
+      "scratch/dense-fm-plan/split-evidence.json": "975306d02031d78998261454e2e5c8176e982035b4000ea80acb55381f34f759"
+    },
+    "manifests": {
+      "bm_cells49/raw/figshare_v2.json": "22f9bc79e9ccbc0bc34635017382b27d47615f0102001d5acd331b61869ab9aa",
+      "bm_cells49/metadata/five_fold_split.xlsx": "bb276dfac9a1cdb51d9af52e5ef298710a0445fdd56d5e579f81ad92e6439ab9"
+    },
+    "recorded": "2026-12-14T17:05:12+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "mil-apl-v1-signed",
+    "name": "APL–AML",
+    "version": "Figshare 14294675 v1",
+    "scope": "时间队列和原 ZIP 目录层级",
+    "group": "按最上层患者键，签发图可能位于不同深度。",
+    "facts": "签发共 15,632 个 JPG。95 位患者路径为四段，11 位为五段，一人有两个签发目录。发现 22/60，时间留出 12/12（APL/其他 AML）。CC0。",
+    "limit": "签发专属去重和坏图分母未定。RedDino §2 引用了该训练来源，人员覆盖未知。",
+    "sources": {
+      "scratch/mil-readout/data-review.md": "44faa63ba9b4574940a06c94f543927a1066fb34aec6a660a10812f0171a87e6",
+      "scratch/mil-readout/fig-meta.json": "c87cd280837bf3247e5ed4b65f1969f5b0611c5adb3821f482e15f3b7d41b547",
+      "scratch/mil-readout/apl-utils.py": "a4e6ebaa093d2f5aaf00651046389c5cd83806a4137416ad3d76d7a446e6b8d8",
+      "scratch/mil-readout/rd.txt": "cab82d2e8872ad8cd0c4b800da260a8d99d2c540f562285b44532cb0a5ec901a"
+    },
+    "manifests": {
+      "apl-aml/raw/SOURCE_IDENTITY.json": "b36d61099222168a77317df051f5fe0940903a21774e654e15ab020c96622a91",
+      "apl-aml/raw/Images_metadata_table.csv": "8b2dac771b3fce050c40dfae89bf6eb2ea0938664f6da95259d0dfd2f8634408"
+    },
+    "aliases": [
+      "DeepAPL",
+      "APL-AML"
+    ],
+    "recorded": "2026-12-14T20:19:30+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "mil-hehr-v1-exposure",
+    "name": "AML-Hehr",
+    "version": "TCIA v1 · 10.7937/6PPE-4020",
+    "scope": "标签构成与预训练身份",
+    "group": "疾病目录下患者。",
+    "facts": "五类 37/36/24/32/60，去供者后 24 名 PML_RARA 对 105 名其他三亚型。DinoBloom 论文按患者 80/20。官方仓库 6c5e86d 只查到 bm 两表，Zenodo 10908163 只有权重。CC BY 4.0。",
+    "limit": "后续模型的折表无证据等同原预训练名单，重新分组不能排除接触。",
+    "sources": {
+      "scratch/mil-readout/data-review.md": "44faa63ba9b4574940a06c94f543927a1066fb34aec6a660a10812f0171a87e6",
+      "scratch/mil-readout/db.txt": "e07bb035b5e696a32b90042c5f64d617e34b95ef4445be14f0535ce6f9917459",
+      "scratch/mil-readout/db-tree.json": "ba8af2929cd5b899765616b92347b115d5b9cc8ea1bddda193a3b90127a4cbba",
+      "scratch/mil-readout/db-z.json": "1669dd8f511d8b3f22b15928cdb62ea166d0717c5162315770cae22854fbcc2c",
+      "scratch/mil-readout/gen-split.py": "ca53452f7bd2f7dd6686a8c37bc50e3d90174447d09ee7fbbb7358f342f3bf1f",
+      "scratch/mil-readout/gen-tree.json": "b83c7350847dad73d9532540f40befbb5f2f4c48f9817028c43d82e4b35457b9",
+      "scratch/mil-readout/hehr-tcia.txt": "f320dca97a13ec4287d2f76b5b0b7f81a1f993423871ccea801699b62aa8c98a"
+    },
+    "manifests": {
+      "aml-hehr/AML-Cytomorphology_MLL_Helmholtz_v1.sums": "887b13786bb669f40c9ffdef7940179a8b120c31975917ef454e0f23494a2525"
+    },
+    "aliases": [
+      "AML Hehr"
+    ],
+    "recorded": "2026-12-14T20:19:30+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "mil-caito-409-v1",
+    "name": "cAItomorph",
+    "version": "Nefeli 9bv4e-3ag16 · 10.82296/hmgu-nefeli.9bv4e-3ag16",
+    "scope": "公开测试队列和 DataCite 权利声明",
+    "group": "patient_id 唯一，两个元数据副本一致。",
+    "facts": "DataCite 标 CC BY 4.0。原测试队列 409 人，201,560 张。Acute leukemia 46 中 37 AML。",
+    "limit": "原研究训练队列缺失。与 MLL23 同机构且时间相交，后者文献 16 为 DinoBloom，未证实或排除患者交叉。",
+    "sources": {
+      "scratch/mil-readout/data-review.md": "44faa63ba9b4574940a06c94f543927a1066fb34aec6a660a10812f0171a87e6",
+      "scratch/mil-readout/caito-doi.json": "f1cf2f261ae1a5f4e5be64cc84de1a9f66468cd2b2045f0d171727e8010c305c",
+      "scratch/mil-readout/caito-paper.txt": "e132a8ebba4a09e0fb9fb8f5cbb3c4b249b6fd005dd6721fdc47e941cb2b0dc7",
+      "scratch/mil-readout/mll23.txt": "f24c274ad2d40590fe5c85736b412106eaf033575dc5b96c8b21f80a8ca3d482"
+    },
+    "manifests": {
+      "caitomorph/caitomorph_test_set/metadata.csv": "db0b54da704883d3c6557d176f9b94c0b4cc2eddfaf442a276a2bc4707b3163b"
+    },
+    "aliases": [
+      "CaitoMorph"
+    ],
+    "recorded": "2026-12-14T20:19:30+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "mil-haemo-qc9-v1",
+    "name": "Haemorasis",
+    "version": "S-BIAD440 · haemorasis_qc9_split42_9fe7edcc415062c6",
+    "scope": "当前质控政策与 P0 原诊断表",
+    "group": "仅 slide/case，344 个不同源 MD5，个人链接未知。",
+    "facts": "BioImage Archive 记录为 MLL。无单独许可时据 FAQ 适用 EMBL-EBI 条款。原表 362，发布 354，本地 353，QC 后 344，标签全部对应。MDS/贫血/正常在训练为 155/46/40，验证 22/6/6，测试 45/13/11。",
+    "limit": "历史 295,209 个裁图来自机器定位，不是原发布图，未说明逐患者独立或检测模型接触。",
+    "sources": {
+      "scratch/mil-readout/data-review.md": "44faa63ba9b4574940a06c94f543927a1066fb34aec6a660a10812f0171a87e6",
+      "scratch/mil-readout/bia.json": "8e563fcfb329ec5cc0f22315b3d41e7418fa09d9865f894f1be03f275f7e00a0",
+      "scratch/mil-readout/faq-bia.txt": "f6a93604113d6ed00b85fa547d1dce81fa4f126e6a9317858d2e11c34ce5bf27",
+      "scratch/mil-readout/emb-terms.txt": "b5211016b2845c3071a7549ddf0de506da0d1614645b0237609212fa074d5f4e",
+      "scratch/mil-readout/haemo-paper.txt": "386ae7f394933e9bfe956ef1961f15ef25cdda60afdc0bedb0b1cf62d89ebbb3"
+    },
+    "manifests": {
+      "Haemorasis/quality_control/CURRENT.json": "2a78228478454011b679c923eec9cfdd96f360da290fbb5f2fed3617e203f5ef",
+      "Haemorasis/quality_control/revisions/haemorasis_qc9_split42_9fe7edcc415062c6/policy.json": "8521a6a3c7c0a8ab725083ad54564367ea2237099ea109e5eba478e39035a000",
+      "Haemorasis/quality_control/revisions/haemorasis_qc9_split42_9fe7edcc415062c6/case_split.json": "f79196ba623db780d1b1cc8bef9f8e0622b3d11b8a6372b501910ce086ca5c3a",
+      "Haemorasis/official_assets/P0_morphometric_features/extracted/mile-vice-datasets/labels/coarse.csv": "ea22a7cd5ba5829c19a39beaa9784f0685ff6a283819ac867e9ecd8a295a0118",
+      "_cell_crops/v3/LATEST_DOWNSTREAM_READY.json": "44fa0d4de1ac23ed7fa268c69f2fde767484a917783a02fd5bd1eb4e3c221d4b",
+      "_cell_crops/v3/downstream_releases/mil_haemorasis_1497425eabc2e37b/acceptance.json": "db1a46be804c3f9938df0a3487b4b7f67f12441e302da7f3e34f5873987bd70f"
+    },
+    "aliases": [
+      "S-BIAD440"
+    ],
+    "recorded": "2026-12-14T20:19:30+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "mil-cnmc-uid-v1",
+    "name": "C-NMC 2019",
+    "version": "TCIA · 10.7937/tcia.2019.dc64i46r",
+    "scope": "有标签的训练与初赛受试者",
+    "group": "保留 UID 的 H 前缀，初赛由 Patient_ID 映射 new_names。",
+    "facts": "训练三折 ALL/正常分别为 19/9、11/3、17/14，初赛 13/15。两部分的主体键交集为零。原始标签按主体一致。CC BY 3.0。",
+    "limit": "单类袋。不能代替混合病例。官方终测无逐例标签。键不相交不排除重拍。",
+    "sources": {
+      "scratch/mil-readout/data-review.md": "44faa63ba9b4574940a06c94f543927a1066fb34aec6a660a10812f0171a87e6",
+      "scratch/mil-readout/cnmc.txt": "c337eabd8f2ea7c38773480c47d3737479d73866e38146e19ce719158ccd7cb4"
+    },
+    "manifests": {
+      "c-nmc-2019/PKG - C-NMC 2019/C-NMC_Leukemia.sums": "1516c0de31b66a97b2baa5ea8815a6c8763f13fd822a9fd513364dea37f133ea",
+      "c-nmc-2019/PKG - C-NMC 2019/C-NMC_test_prelim_phase_data/C-NMC_test_prelim_phase_data_labels.csv": "3f5d770a51017f242db857e178de5341f294e38fff82c266a1a8d292c9fc3d0d"
+    },
+    "aliases": [
+      "CNMC",
+      "C-NMC"
+    ],
+    "recorded": "2026-12-14T20:19:30+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "segpc-2021-score-sbilab-v1",
+    "name": "SegPC 2021",
+    "aliases": [
+      "SegPC",
+      "segpc_2021"
+    ],
+    "version": "SBILab Kaggle v1，readme.md 与 evaluate.py 文件指纹 a2a64e0a，2026-12-14 只读核对",
+    "scope": "原包训练标注范围与发布版的 mIoU 计算，未运行评分器。",
+    "group": "一张母视野下有多个单实例文件。患者与片号未知。",
+    "facts": "原包明确只提供所选浆细胞。getScore 以各真值的非零掩膜为单位，合并预测的核与质，每个真值遍历预测取最高 IoU，calcScore 对真值实例取平均。有效输入且保留原候选时，追加独立实例不能降低此 mIoU。Kaggle v1 标为 CC BY-NC-SA 4.0。",
+    "limit": "不约束多报或一对一匹配，不代表全部浆细胞都已标齐。不同于合并前景 Dice、指定细胞裁图和实际线上未核版本。",
+    "sources": {
+      "scratch/t030/segpc-readme.md": "4d981df7f85211cc64e53289ee183d48830ad842302adbaab86596c159d3f8b2",
+      "scratch/t030/segpc-eval.py": "a2a64e0ad5963a9734c3e9fbcc39e103508b7a4a5b88be21fffeeaf289bafab7",
+      "scratch/t030/segmeta.json": "eeab0e94eca8ff9f013cb41dd9cb218799e6f0385f6697d3b290944c786900d8",
+      "scratch/t030/foucart.txt": "6ba674579cf057df7428770ab3631757fa7cc443c977fd60f8b4c672c99826f5"
+    },
+    "manifests": {
+      "segpc_2021/raw/author Kaggle archive.download.json": "1bdd0f3697549bc44d222395cd634662a8ba194dc8500875808139d35f78a80b"
+    },
+    "recorded": "2026-12-14T21:45:39+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "pcmmd-mmdb-labelscope-v1",
+    "name": "PCMMD · MMDB",
+    "aliases": [
+      "PCMMD",
+      "MMDB"
+    ],
+    "version": "本地作者 MMDB-main 和 2025 Scientific Data 的标注说明",
+    "scope": "detection 二类框的适用对象与例外，未逐图复标。",
+    "group": "检测 train 按母视野或已知重拍组。patients 另有 10 例，不向 train 或分割裁图传播。",
+    "facts": "本地 mieloma_final.yaml 定义第 0 类为 plasma_cell、第 1 类为 non_plasma_cell。原文 Cell Labeling 与图 2 说明两组交叉核对，红细胞为背景，边界残缺对象有不标实例。作者仓库 LICENSE 为 CC BY 4.0。",
+    "limit": "仅支持已标两类及给定场景下的可辨对象，不保证逐图穷尽。非浆细胞不等于外周白细胞。论文与本地病例框数量差异沿用 atlas-pcmmd 的边界。",
+    "sources": {
+      "scratch/t030/pcmmd.txt": "153e03461048eead734a108b0b2feff63fc32861409dbcdceabaa4a13b365727",
+      "scratch/t030/pcmmd-yaml.txt": "2a9a69dba903d994e9be51dc1291094a5cb65c55bd859fc488e91ebc7b7fff71"
+    },
+    "manifests": {
+      "pcmmd/raw/PCMMD-MMDB-main.zip.download.json": "8c1afe44fc5eae74345b97d25a2e40a6ece0c29b08c5510436a70d761f1bc4ad"
+    },
+    "recorded": "2026-12-14T21:45:39+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "ku-17333317-five-known",
+    "name": "KU-Optofil PBC",
+    "version": "Zenodo 17333317 患者版",
+    "scope": "普通 LY、MO、BA、EO、分叶中性粒，去 unknown，元数据核查",
+    "group": "已知 patient_id，训练、验证、测试交集为零。",
+    "facts": "双人独立标注，第三人仲裁。五类 16972/2328/4866 图，对应 188/26/55 位患者。CC BY 4.0。",
+    "limit": "未验证重拍和跨库同源，患者版表不含 ZIP 额外副本。",
+    "sources": {
+      "scratch/cls-readout/release-counts.txt": "47537c2ac8b4046cc040ad28c5da30150b5cdb7ec6402879232c4cc5b89fcd8a",
+      "scratch/cls-readout/releases.md": "68289f2a40bd85f66c5a4a434e2722235034319da1bcb95e4de59b39a5507805",
+      "scratch/cls-readout/ku-paper.txt": "d221acf689e9ee5ebda8341de6b9ad9466ac11a22a7de1d6b0ed5a4783da8a70"
+    },
+    "manifests": {
+      "ku_optofil_pbc/raw/metadata_with_patient_level_splits.csv": "71c1bdbe14ff09e99030bff216999bdef2bd311d16ed426dd7d2fb8422c0b44c",
+      "ku_optofil_pbc/raw/dataset.zip.download.json": "fdb7662afc11cd6a5fd5c10f2a9a4aac649025641f1ae7788eaa5f9d7719a647"
+    },
+    "aliases": [],
+    "recorded": "2026-12-14T22:47:06+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "wbc-pristine-five-cases",
+    "name": "WBCBench 2026",
+    "version": "bb00cc1a 赛后标签",
+    "scope": "pristine 的 SNE、LY、MO、EO、BA 与同片类对",
+    "group": "patient_hash 表示涂片或病例，不能按人。",
+    "facts": "专家标注。五类训练 28946、验证 4572、测试 14805 张。测试 148 片，EO 与 BA 同在 62 片，LY 与 SNE 同在 147 片。",
+    "limit": "至少 24 人跨官方分区。只限授权者本地非商业用途，按 LICENSE 署名和限制展示。",
+    "sources": {
+      "scratch/cls-readout/release-counts.txt": "47537c2ac8b4046cc040ad28c5da30150b5cdb7ec6402879232c4cc5b89fcd8a",
+      "scratch/cls-readout/releases.md": "68289f2a40bd85f66c5a4a434e2722235034319da1bcb95e4de59b39a5507805"
+    },
+    "manifests": {
+      "wbcbench2026/metadata/labels.csv": "7050e6c3e7f8c24837f2e6e24a09a5d7d289a8a12a00ffe991daef688144e80b",
+      "wbcbench2026/metadata/label_changes.csv": "0cc951c60913fb14f478437fcc4d0cc4003245fee5a49d12b5c7f749e4bfab29"
+    },
+    "aliases": [],
+    "recorded": "2026-12-14T22:47:06+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "cytologia-five-roster",
+    "name": "CytologIA",
+    "version": "GFHC 2025 完整 CSV 与比赛关联仓库名单",
+    "scope": "LY、MO、EO、BA、PNN 五类，划分名单覆盖检查",
+    "group": "按 NAME 母图隔离。",
+    "facts": "中心标注另四人复核。两名单 48417/20751 原图交集零，覆盖全部原图。五类 15095/6511 框。",
+    "limit": "原文人数不可推。论文划分数不同，名单仅作研究分区依据。PNN 与其他库需检查类别范围。",
+    "sources": {
+      "scratch/cls-readout/release-counts.txt": "47537c2ac8b4046cc040ad28c5da30150b5cdb7ec6402879232c4cc5b89fcd8a",
+      "scratch/cls-readout/releases.md": "68289f2a40bd85f66c5a4a434e2722235034319da1bcb95e4de59b39a5507805",
+      "scratch/cls-readout/cyto.txt": "62f7f19e96ab39cfc77768f0a584549e44c9e4606afee8d0cba853b38ec2438f"
+    },
+    "manifests": {
+      "cytologia/cytologia_labels.csv": "b11a4dc3e5f7b552ff502a9ad7e2957fb6b8a9fd181002d93229e3df4eda9783",
+      "cytologia/_provenance/split_reference/cytologia_original_train.csv": "b51ecd00c4832e33042c690ffef223ae74b77c28ecab20cb80750bb9f2d56c94",
+      "cytologia/_provenance/split_reference/cytologia_original_test.csv": "92084bb631145e8c6a7a8b41df5c8a8dc8738956797dca7a19176ce0c42f735a"
+    },
+    "aliases": [],
+    "recorded": "2026-12-14T22:47:07+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  }
+]

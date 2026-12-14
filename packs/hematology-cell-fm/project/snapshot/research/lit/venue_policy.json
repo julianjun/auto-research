@@ -1,0 +1,36 @@
+{
+  "auto_keep_top": true,
+  "pain_evidence": [
+    "专业学会临床指南与专家共识",
+    "监管机构对 AI 医疗器械的审评报告与指导原则",
+    "大型多中心外部验证研究",
+    "医学影像 AI 报告规范（如 CLAIM、TRIPOD+AI 类清单）",
+    "WHO Classification of Haematolymphoid Tumours（第 5 版）",
+    "International Consensus Classification（ICC）of myeloid neoplasms and acute leukemias",
+    "ICSH 外周血细胞形态学命名与分级标准化建议",
+    "CLSI H20 参考白细胞分类计数方法",
+    "各国血液学会关于外周血涂片复检的规则与共识"
+  ],
+  "whitelist": [
+    "Blood",
+    "Leukemia",
+    "Haematologica",
+    "American Journal of Hematology",
+    "Journal of Hematology & Oncology",
+    "Lancet Haematology"
+  ],
+  "solid": [
+    "Blood Advances",
+    "British Journal of Haematology",
+    "International Journal of Laboratory Hematology",
+    "Cytometry Part A",
+    "Cytometry Part B: Clinical Cytometry"
+  ],
+  "official_hosts": [
+    "ashpublications.org",
+    "haematologica.org",
+    "onlinelibrary.wiley.com",
+    "nature.com",
+    "thelancet.com"
+  ]
+}

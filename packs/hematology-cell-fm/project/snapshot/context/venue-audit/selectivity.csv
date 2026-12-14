@@ -1,0 +1,173 @@
+﻿venue,year,track,tier,labels,comparable,accepted,pct,selection
+AAAI,2021,AI for Social Impact,award,2,2,40,5.0,primary
+AAAI,2021,Main Track,award,10,10,1655,0.6042,primary
+AAAI,2022,AI for Social Impact,oral,15,15,50,30.0,primary
+AAAI,2022,Main Track,award,12,12,1319,0.9098,primary
+AAAI,2022,Main Track,oral,384,384,1319,29.113,primary
+AAAI,2023,AI for Social Impact,award,1,1,66,1.5152,primary
+AAAI,2023,AI for Social Impact,oral,36,36,66,54.5455,common
+AAAI,2023,Main Track,award,11,11,1577,0.6975,primary
+AAAI,2023,Main Track,oral,946,946,1577,59.9873,common
+AAAI,2023,Safe and Robust AI,award,2,2,76,2.6316,primary
+AAAI,2023,Safe and Robust AI,oral,40,40,76,52.6316,common
+AAAI,2024,AI for Social Impact,award,4,4,77,5.1948,primary
+AAAI,2024,AI for Social Impact,oral,20,20,77,25.974,primary
+AAAI,2024,Main Track,award,3,3,2332,0.1286,primary
+AAAI,2024,Main Track,oral,196,196,2332,8.4048,primary
+AAAI,2024,"Safe, Robust and Responsible AI",oral,27,27,109,24.7706,primary
+AAAI,2025,AI Alignment,oral,67,66,66,100.0,common
+AAAI,2025,AI for Social Impact,award,1,1,88,1.1364,primary
+AAAI,2025,AI for Social Impact,oral,23,23,88,26.1364,primary
+AAAI,2025,Main Track,award,6,6,3027,0.1982,primary
+AAAI,2025,Main Track,oral,600,600,3027,19.8216,primary
+AAAI,2026,AAAI Emerging Trends in AI,oral,10,10,10,100.0,common
+AAAI,2026,AI Alignment,award,1,1,106,0.9434,primary
+AAAI,2026,AI Alignment,oral,50,50,106,47.1698,common
+AAAI,2026,AI for Social Impact,award,2,2,162,1.2346,primary
+AAAI,2026,AI for Social Impact,oral,52,52,162,32.0988,primary
+AAAI,2026,Main Track,award,9,9,4149,0.2169,primary
+AAAI,2026,Main Track,oral,1058,1058,4149,25.5001,primary
+ACM-MM,2021,Main,award,2,2,542,0.369,primary
+ACM-MM,2021,Main,oral,179,179,542,33.0258,primary
+ACM-MM,2022,Main,award,13,13,691,1.8813,primary
+ACM-MM,2022,Main,oral,139,139,691,20.1158,primary
+ACM-MM,2023,Brave New Ideas,award,1,1,7,14.2857,primary
+ACM-MM,2023,Main,award,3,3,902,0.3326,primary
+ACM-MM,2023,Main,oral,166,166,902,18.4035,primary
+ACM-MM,2024,Main,award,26,26,1151,2.2589,primary
+ACM-MM,2024,Main,oral,174,174,1151,15.1173,primary
+ACM-MM,2025,Main,award,17,17,1250,1.36,primary
+ACM-MM,2026,BNI,oral,6,6,25,24.0,primary
+ACM-MM,2026,Datasets,oral,6,6,50,12.0,primary
+ACM-MM,2026,Main,award,92,92,1703,5.4022,primary
+ACM-MM,2026,Main,oral,162,162,1703,9.5126,primary
+CVPR,2021,Main,award,7,7,1661,0.4214,primary
+CVPR,2022,Main,award,4,4,2062,0.194,primary
+CVPR,2022,Main,oral,342,342,2062,16.5858,primary
+CVPR,2023,Main,award,12,12,2359,0.5087,primary
+CVPR,2023,Main,highlight,223,223,2359,9.4532,primary
+CVPR,2024,Main,award,24,24,2719,0.8827,primary
+CVPR,2024,Main,highlight,324,324,2719,11.9161,primary
+CVPR,2024,Main,oral,90,90,2719,3.31,primary
+CVPR,2025,Main,award,15,15,2878,0.5212,primary
+CVPR,2025,Main,highlight,388,388,2878,13.4816,primary
+CVPR,2025,Main,oral,95,95,2878,3.3009,primary
+CVPR,2026,Main,award,74,74,4089,1.8097,primary
+CVPR,2026,Main,highlight,575,575,4089,14.0621,primary
+CVPR,2026,Main,oral,141,141,4089,3.4483,primary
+ECCV,2022,Main,award,3,3,1645,0.1824,primary
+ECCV,2022,Main,oral,157,157,1645,9.5441,primary
+ECCV,2024,Main,award,15,15,2387,0.6284,primary
+ECCV,2024,Main,oral,200,200,2387,8.3787,primary
+ECCV,2026,Main,award,3,3,2834,0.1059,primary
+ECCV,2026,Main,oral,28,28,2834,0.988,primary
+ECCV,2026,Main,spotlight,135,135,2834,4.7636,primary
+ICCV,2021,Main,award,6,6,1612,0.3722,primary
+ICCV,2023,Main,award,17,17,2161,0.7867,primary
+ICCV,2023,Main,oral,152,152,2161,7.0338,primary
+ICCV,2025,Main,award,13,13,2701,0.4813,primary
+ICCV,2025,Main,highlight,263,263,2701,9.7371,primary
+ICCV,2025,Main,oral,64,64,2701,2.3695,primary
+ICLR,2021,Main,award,8,8,860,0.9302,primary
+ICLR,2021,Main,oral,53,53,860,6.1628,primary
+ICLR,2021,Main,spotlight,114,114,860,13.2558,primary
+ICLR,2022,Main,award,10,10,1095,0.9132,primary
+ICLR,2022,Main,oral,55,55,1095,5.0228,primary
+ICLR,2022,Main,spotlight,175,175,1095,15.9817,primary
+ICLR,2023,Main,award,9,9,1574,0.5718,primary
+ICLR,2023,Main,oral,91,91,1574,5.7814,primary
+ICLR,2023,Main,spotlight,280,280,1574,17.7891,primary
+ICLR,2024,Main,award,16,16,2260,0.708,primary
+ICLR,2024,Main,oral,86,86,2260,3.8053,primary
+ICLR,2024,Main,spotlight,367,367,2260,16.2389,primary
+ICLR,2025,Main,award,6,6,3705,0.1619,primary
+ICLR,2025,Main,oral,213,213,3705,5.749,primary
+ICLR,2025,Main,spotlight,380,380,3705,10.2564,primary
+ICLR,2026,Main,award,3,3,5353,0.056,primary
+ICLR,2026,Main,oral,224,224,5353,4.1846,primary
+ICML,2021,Main,award,5,5,1183,0.4227,primary
+ICML,2021,Main,oral,166,166,1183,14.0321,primary
+ICML,2021,Main,spotlight,1017,1017,1183,85.9679,common
+ICML,2022,Main,award,15,15,1233,1.2165,primary
+ICML,2022,Main,oral,118,118,1233,9.5702,primary
+ICML,2022,Main,spotlight,1115,1115,1233,90.4298,common
+ICML,2023,Main,award,6,6,1828,0.3282,primary
+ICML,2023,Main,oral,155,155,1828,8.4792,primary
+ICML,2024,Main,award,8,8,2535,0.3156,primary
+ICML,2024,Main,oral,129,129,2535,5.0888,primary
+ICML,2024,Main,spotlight,180,180,2535,7.1006,primary
+ICML,2024,Position,award,2,2,75,2.6667,primary
+ICML,2024,Position,oral,15,15,75,20.0,primary
+ICML,2024,Position,spotlight,11,11,75,14.6667,primary
+ICML,2025,Main,award,6,6,3258,0.1842,primary
+ICML,2025,Main,oral,108,108,3258,3.3149,primary
+ICML,2025,Main,spotlight,212,212,3258,6.5071,primary
+ICML,2025,Position,award,2,2,73,2.7397,primary
+ICML,2025,Position,oral,12,12,73,16.4384,primary
+ICML,2025,Position,spotlight,12,12,73,16.4384,primary
+ICML,2026,Main,award,7,7,6341,0.1104,primary
+ICML,2026,Main,oral,159,159,6341,2.5075,primary
+ICML,2026,Main,spotlight,536,536,6341,8.4529,primary
+ICML,2026,Position,award,2,2,213,0.939,primary
+ICML,2026,Position,oral,9,9,213,4.2254,primary
+ICML,2026,Position,spotlight,38,38,213,17.8404,primary
+IJCAI,2021,Main Track,award,4,4,586,0.6826,primary
+IJCAI,2022,Main Track,award,3,3,679,0.4418,primary
+IJCAI,2023,Main Track,award,3,3,643,0.4666,primary
+IJCAI,2024,Main Track,award,3,3,790,0.3797,primary
+IJCAI,2025,Main Track,award,3,3,1020,0.2941,primary
+IJCAI,2026,Main Track,award,3,3,694,0.4323,primary
+MICCAI,2021,Main,award,5,5,531,0.9416,primary
+MICCAI,2021,Main,oral,60,60,531,11.2994,primary
+MICCAI,2022,Main,award,5,5,573,0.8726,primary
+MICCAI,2022,Main,oral,41,41,573,7.1553,primary
+MICCAI,2023,Main,award,8,8,730,1.0959,primary
+MICCAI,2023,Main,oral,68,68,730,9.3151,primary
+MICCAI,2024,Main,award,8,8,856,0.9346,primary
+MICCAI,2024,Main,oral,78,78,856,9.1121,primary
+MICCAI,2024,Main,spotlight,18,18,856,2.1028,primary
+MICCAI,2025,Main,award,8,8,1027,0.779,primary
+MICCAI,2025,Main,highlight,179,179,1027,17.4294,primary
+MICCAI,2025,Main,oral,76,76,1027,7.4002,primary
+MICCAI,2025,Main,spotlight,36,36,1027,3.5054,primary
+MICCAI,2026,Main,award,8,8,1165,0.6867,primary
+MICCAI,2026,Main,oral,99,99,1165,8.4979,primary
+MICCAI,2026,Main,spotlight,54,54,1165,4.6352,primary
+NeurIPS,2021,Datasets and Benchmarks,award,2,2,174,1.1494,primary
+NeurIPS,2021,Datasets and Benchmarks,oral,16,16,174,9.1954,primary
+NeurIPS,2021,Main,award,6,6,2334,0.2571,primary
+NeurIPS,2021,Main,oral,55,55,2334,2.3565,primary
+NeurIPS,2021,Main,spotlight,260,260,2334,11.1397,primary
+NeurIPS,2022,Datasets and Benchmarks,award,2,2,163,1.227,primary
+NeurIPS,2022,Datasets and Benchmarks,oral,16,16,163,9.816,primary
+NeurIPS,2022,Datasets and Benchmarks,spotlight,25,25,163,15.3374,primary
+NeurIPS,2022,Main,award,13,13,2672,0.4865,primary
+NeurIPS,2022,Main,oral,183,183,2672,6.8488,primary
+NeurIPS,2022,Main,spotlight,490,490,2672,18.3383,primary
+NeurIPS,2023,Datasets and Benchmarks,award,2,2,322,0.6211,primary
+NeurIPS,2023,Datasets and Benchmarks,oral,10,10,322,3.1056,primary
+NeurIPS,2023,Datasets and Benchmarks,spotlight,22,22,322,6.8323,primary
+NeurIPS,2023,Main,award,4,4,3218,0.1243,primary
+NeurIPS,2023,Main,oral,67,67,3218,2.082,primary
+NeurIPS,2023,Main,spotlight,378,378,3218,11.7464,primary
+NeurIPS,2024,Datasets and Benchmarks,award,1,1,459,0.2179,primary
+NeurIPS,2024,Datasets and Benchmarks,oral,11,11,459,2.3965,primary
+NeurIPS,2024,Datasets and Benchmarks,spotlight,56,56,459,12.2004,primary
+NeurIPS,2024,Main,award,4,4,4035,0.0991,primary
+NeurIPS,2024,Main,oral,61,61,4035,1.5118,primary
+NeurIPS,2024,Main,spotlight,326,326,4035,8.0793,primary
+NeurIPS,2025,Datasets and Benchmarks,award,1,1,497,0.2012,primary
+NeurIPS,2025,Datasets and Benchmarks,oral,7,7,497,1.4085,primary
+NeurIPS,2025,Datasets and Benchmarks,spotlight,56,56,497,11.2676,primary
+NeurIPS,2025,Main,award,6,6,5287,0.1135,primary
+NeurIPS,2025,Main,oral,77,77,5287,1.4564,primary
+NeurIPS,2025,Main,spotlight,687,687,5287,12.9941,primary
+NeurIPS,2025,Position,oral,9,9,40,22.5,primary
+NeurIPS,2026,Evaluations and Datasets,award,3,3,970,0.3093,primary
+NeurIPS,2026,Evaluations and Datasets,oral,15,15,970,1.5464,primary
+NeurIPS,2026,Evaluations and Datasets,spotlight,32,32,970,3.299,primary
+NeurIPS,2026,Main,award,6,6,7895,0.076,primary
+NeurIPS,2026,Main,oral,113,113,7895,1.4313,primary
+NeurIPS,2026,Main,spotlight,291,291,7895,3.6859,primary
+NeurIPS,2026,Position,oral,5,5,137,3.6496,primary
+NeurIPS,2026,Position,spotlight,11,11,137,8.0292,primary

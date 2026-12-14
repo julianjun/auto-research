@@ -1,0 +1,20 @@
+dataset,split,images,groups,unique,unit,DinoBloom,RedDino,DINOv2,DINOv3,note
+wb,train,6165,6158,6158,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+wb,val,1028,1028,1028,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+wb,test,3099,3098,3098,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+wb,excluded,6,6,6,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+rb,train,583,27,583,采集前缀,Seen,Seen,Unknown,Unknown,按 54 个采集前缀分区，测试仅 11 组。两种领域模型均列过该来源，具体图像未知。前缀无法证明患者独立。另 218 张仅有整细胞标注。
+rb,val,156,16,156,采集前缀,Seen,Seen,Unknown,Unknown,按 54 个采集前缀分区，测试仅 11 组。两种领域模型均列过该来源，具体图像未知。前缀无法证明患者独立。另 218 张仅有整细胞标注。
+rb,test,188,11,188,采集前缀,Seen,Seen,Unknown,Unknown,按 54 个采集前缀分区，测试仅 11 组。两种领域模型均列过该来源，具体图像未知。前缀无法证明患者独立。另 218 张仅有整细胞标注。
+ssl1,train,192,191,191,同原图组,Seen*,Unknown,Unknown,Unknown,"作者专家掩膜。仅能按原图分组。SSL 来源列入 DinoBloom，原文 300 张与现版两域合计 400 张不同，标 * 表示接触域与具体图片不明。来源为 Jiangxi Tecom Science Corporation, China。"
+ssl1,val,48,48,48,同原图组,Seen*,Unknown,Unknown,Unknown,"作者专家掩膜。仅能按原图分组。SSL 来源列入 DinoBloom，原文 300 张与现版两域合计 400 张不同，标 * 表示接触域与具体图片不明。来源为 Jiangxi Tecom Science Corporation, China。"
+ssl1,test,60,60,60,同原图组,Seen*,Unknown,Unknown,Unknown,"作者专家掩膜。仅能按原图分组。SSL 来源列入 DinoBloom，原文 300 张与现版两域合计 400 张不同，标 * 表示接触域与具体图片不明。来源为 Jiangxi Tecom Science Corporation, China。"
+ssl2,train,64,64,64,同原图组,Seen*,Unknown,Unknown,Unknown,作者专家掩膜。原图分组，测试 20 张。5 张标签中的 304 个额外灰度像素忽略。SSL 接触状态同域 1。来源为 CellaVision blog。
+ssl2,val,16,16,16,同原图组,Seen*,Unknown,Unknown,Unknown,作者专家掩膜。原图分组，测试 20 张。5 张标签中的 304 个额外灰度像素忽略。SSL 接触状态同域 1。来源为 CellaVision blog。
+ssl2,test,20,20,20,同原图组,Seen*,Unknown,Unknown,Unknown,作者专家掩膜。原图分组，测试 20 张。5 张标签中的 304 个额外灰度像素忽略。SSL 接触状态同域 1。来源为 CellaVision blog。
+seg,train,1316,236,1316,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
+seg,val,327,62,327,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
+seg,test,989,199,989,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
+seg,excluded,1,1,1,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
+krd,train,120,119,119,同原图组,Unknown,Unknown,Unknown,Unknown,同原图组隔离，600 张中 120 张用于支持，480 张作共同测试。JPEG 掩膜灰度达到 128 作为前景。先合并核质概率，仅测整细胞。
+krd,test,480,480,480,同原图组,Unknown,Unknown,Unknown,Unknown,同原图组隔离，600 张中 120 张用于支持，480 张作共同测试。JPEG 掩膜灰度达到 128 作为前景。先合并核质概率，仅测整细胞。

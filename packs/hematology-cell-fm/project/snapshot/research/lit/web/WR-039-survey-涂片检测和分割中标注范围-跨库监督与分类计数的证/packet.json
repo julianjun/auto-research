@@ -1,0 +1,20 @@
+{
+  "id": "WR-039",
+  "mode": "survey",
+  "title": "涂片检测和分割中标注范围、跨库监督与分类计数的证据",
+  "created": "2026-12-14T21:33:17+08:00",
+  "status": "ready",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "2018–2026，保留更早临床标准与奠基工作",
+  "by": "codex_coder"
+}

@@ -1,0 +1,326 @@
+"""Build a new snapshot from active readers, never by copying the working directory."""
+from __future__ import annotations
+
+import hashlib
+import re
+import shutil
+from pathlib import Path
+
+from rh import (cards, constraints, consult, datachecks, findings, gradients, ledger,
+                looks, notes, outline, playbook, records, webresearch)
+from rh.lit import search
+from rh.dashboard.server import Views
+from rh.util import read_doc, read_json, write_doc, write_json
+from .corpus import checked
+
+ROOT = Path(__file__).resolve().parents[1]
+REVIEWED = ROOT / "reviewed.json"
+# Only project-authored notes tied to these tasks. Third-party source files, per-image
+# indexes, scratch trees and cached papers are never selected by extension.
+MATERIALS = {
+    "T027": ("dense-fm-plan/protocol.md", "dense-fm-plan/round-1.md",
+             "dense-fm-plan/codex-handoff-T027.md", "dense-fm-plan/agy-plan.json"),
+    "T028": ("mil-readout/plan.md", "mil-readout/data-review.md",
+             "mil-readout/v2/comparisons.md", "mil-readout/v2/analysis.md"),
+    "T030": tuple("t030/" + n + ".md" for n in ("protocol", "literature", "review", "brief", "coverage")),
+    "T032": ("explore/round-cls-readout.md", "cls-readout/releases.md"),
+}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def only(row, fields):
+    return {k: row[k] for k in fields.split() if k in row}
+
+
+def regular(base, rel):
+    path = base / rel
+    if path.resolve() != path or not path.is_relative_to(base) or not path.is_file():
+        raise ValueError("文件缺失或路径不安全 " + str(rel))
+    return path
+
+
+def copy(path, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(path, target)
+
+
+def plain(row):
+    return {k: v for k, v in row.items() if not k.startswith("_")}
+
+
+def write_records(p, out, tasks):
+    board = findings.board(p)
+    shown = board["findings"] + board["folded"] + board["pains"]
+    visible = {r["id"] for r in shown}
+    write_json(out / "context/focus.json", [plain(r) for r in shown])
+    withdrawn = []
+    requests = {}
+    active = {e["id"] for e in ledger.list_exps(p)}
+    index = outline._index(p)
+    for kind in records.KINDS:
+        for row in tasks if kind == "task" else records.list_records(p, kind):
+            rid = row["id"]
+            if kind in ("finding", "pain") and rid not in visible:
+                continue
+            if records.kind_of(rid) != kind or row["status"] == "malformed":
+                raise ValueError("记录不可读 " + rid)
+            data = plain(row)
+            body = ""
+            if row.get("_withdrawn"):
+                withdrawn.append(rid)
+                data = only(row, "id title status created updated")
+                data["dispatch"] = only(row.get("dispatch", {}), "is_dispatch mode root prompt note_id")
+                body = "只保留原问题。原方案和交付已退出活动记录。\n"
+            elif row.get("dispatch"):
+                # The current plan log has source URLs, excerpts and review feedback.
+                body = read_doc(regular(p, row["_path"]))[1]
+                if rid in MATERIALS:
+                    for filename in MATERIALS[rid]:
+                        copy(regular(p, "scratch/" + filename), out / "materials" / filename)
+                if not outline._formal(row) and not row["dispatch"].get("frame"):
+                    source = outline._source(row, index)
+                    if source:
+                        requests[rid] = {"outline": source}
+            elif kind != "task" or rid in ("T033", "T034"):
+                body = read_doc(regular(p, row["_path"]))[1]
+            if kind == "task" and not row.get("_withdrawn"):
+                links = index.get(rid, {}).get("links", {})
+                if links:
+                    requests.setdefault(rid, {})["links"] = {k: v for k, v in links.items() if k in active}
+            write_doc(records.record_dir(out, kind) / (rid + ".md"), data, body)
+    write_json(out / "context/withdrawn.json", withdrawn)
+    write_json(out / "research/requests.json", requests)
+    return withdrawn
+
+
+def experiment(p, out, e, reviewed, live):
+    eid = e["id"]
+    h = ledger.human_view(p, e)
+    target = out / "experiments" / eid
+    row = only(e, "id title kind hypothesis baseline compare_to status command params owner "
+               "task question_ref expectation lens tags created started ended exit_code updated")
+    row["git"] = only(e.get("git") or {}, "commit branch dirty")
+    row["dataset"] = only(e.get("dataset") or {}, "name version")
+    row["metrics"] = only(e.get("metrics") or {}, "overall")
+    # Slice labels can be individual cases. Only registered aggregate tables leave the server.
+    if (e.get("metrics") or {}).get("slices") == {}:
+        row["metrics"]["slices"] = {}
+    row["human_digest"] = only(h, "category why_human how_brief guardrails takeaway headline_metrics display")
+    row["human_digest"]["display"].pop("report", None)
+    row["purpose"] = h["why_human"]
+    if e.get("conclusion"):
+        row["conclusion"] = only(e["conclusion"], "verdict at by observed attribution text next")
+    original = Path(e["_dir"])
+    edits = read_json(p / original / "reader.json", {}) or {}
+    if edits:
+        write_json(target / "reader.json", only(edits, "why_human how_brief guardrails takeaway title no_chart off_home"))
+        if "title" in edits:
+            row["title"] = edits["title"] or eid
+        if "takeaway" in edits and row.get("conclusion"):
+            row["conclusion"] = only(row["conclusion"], "verdict at by")
+    if h["no_chart"]:
+        row["metrics"] = {}
+    row["config_snapshot"] = []
+    for f in e.get("config_snapshot") or []:
+        name = f.get("snapshot", "")
+        if re.fullmatch(r"config/[\w.-]+\.(?:json|yaml|yml|toml)", name):
+            copy(regular(p, original / name), target / name)
+            row["config_snapshot"].append(only(f, "snapshot source"))
+    if (p / original / "fingerprints.json").is_file():
+        stamps = read_json(regular(p, original / "fingerprints.json"))
+        write_json(target / "fingerprints.json", {k: v for k, v in stamps.items()
+                   if k.startswith(("src/", "scripts/", "configs/", "scratch/dense-fm-plan/"))
+                   and re.fullmatch("[a-f0-9]{64}", str(v))})
+    assets = {"figures": [], "tables": [], "badcases": []}
+    for category in ("figures", "tables"):
+        for name in h[category]:
+            if name not in reviewed.get(eid, {}):
+                continue
+            rel = Path(name)
+            if len(rel.parts) != 3 or str(rel.parent) not in live or rel.suffix not in (".png", ".csv", ".tsv"):
+                raise ValueError("只允许活动实验下已核对的汇总附件 " + name)
+            path = regular(p, name)
+            if digest(path) != reviewed[eid][name]:
+                raise ValueError("附件内容已变化，需要重新核对 " + name)
+            relative = "experiments/" + eid + "/" + path.name
+            if (out / relative).exists():
+                relative = "experiments/" + eid + "/run-" + path.name
+            copy(path, out / relative)
+            assets[category].append(relative)
+    row["artifacts"] = assets
+    write_json(target / "meta.json", row)
+    return row
+
+
+def report(p, out, reviewed, runs):
+    ids = ("EXP-088", "EXP-090", "EXP-092")
+    if not all(k in runs and len(runs[k]["artifacts"]["figures"]) == 2 and
+               "experiments/" + k + "/scores.csv" in runs[k]["artifacts"]["tables"]
+               and not (out / "experiments" / k / "reader.json").exists() for k in ids):
+        return
+    folder = out / "materials/dense-fm-plan"
+    for name, sha in reviewed["T027"].items():
+        f = regular(p, name)
+        if digest(f) != sha:
+            raise ValueError("本地报告有变化，需要复核 " + name)
+        text = f.read_text(encoding="utf-8")
+        for src, dst in zip(("089", "091", "093"), ids):
+            text = re.sub(r"experiments/EXP-" + src + r"-[^/]+/", "experiments/" + dst + "/", text)
+        if f.suffix == ".html":
+            text = re.sub(r" const gallery=.*?\n \}\n", " $('galleries').textContent='逐图错例仅在本地查看。';\n",
+                          text, count=1, flags=re.S)
+            text = text.replace("['index.html','完整报告'],", "")
+            text = text.replace("仅供本地研究", "课题复核版").replace("原始表和错例", "汇总表和分差图")
+            text = text.replace("图像与报告请留在本地。", "医学图像仅在服务器查看。")
+            text = re.sub(r"<p>各项报告提供.*?</p>", "<p>可查看每个模型的分数、成对差值与区间。"
+                          "同目录还保留了计数、分组和逐种子结果。</p>", text)
+            if "cases/" in text or "index.html" in text:
+                raise ValueError("请核对本轮交互页")
+        else:
+            text = re.sub(r"\[[^\]]+\]\((\.\./\.\./experiments/EXP-\d+/)index.html\)",
+                          r"[全部汇总表](\1)", text)
+            text = re.sub(r"\[([^\]]+)\]\((?:refs/|[^)]*cases/)[^)]*\)", r"\1（本地）", text)
+            text = text.replace("../../scripts/", "../../../scripts/")
+        (folder / f.name).write_text(text, encoding="utf-8")
+
+
+def knowledge(p, out):
+    lit = out / "research/lit"
+    for name in ("library.json", "inbox.json", "venue_policy.json", "cards.json",
+                 "transfer-audit.tsv", "transfer-review.md", "transfer-index.html",
+                 "PRACTICES.md", "DOMAIN_TAKEAWAYS.md", "DOUBTS.md", "READING_LIST.md"):
+        copy(regular(p, "research/lit/" + name), lit / name)
+    for row in webresearch.list_packets(p):
+        if not re.fullmatch(r"WR-\d+", row["id"]):
+            raise ValueError("网页调研编号有误")
+        folder = webresearch.web_root(out) / Path(row["dir"]).name
+        write_json(folder / "packet.json", only(row, "id mode title created status idea papers venues years "
+                   "by replied parsed_papers parsed_rows ingested n_papers verified unverified verify_pending "
+                   "cards_created source_review triage_counts active_cards"))
+        for name in ("PROMPT.md", "FULL_PROMPT.md", "README.md", "SUSPECTS.md", "reply.md"):
+            rel = Path(row["dir"]) / name
+            if (p / rel).is_file():
+                copy(regular(p, rel), folder / name)
+    for log in search.list_logs(p):
+        for name in ("log.md", "results.jsonl"):
+            rel = Path(log["_dir"]) / name
+            if (p / rel).exists():
+                copy(regular(p, rel), out / rel)
+    for link in read_json(lit / "cards.json"):
+        slug = link["id"].removeprefix("CARD:")
+        if not re.fullmatch(r"[\w-]+", slug):
+            raise ValueError(slug)
+        meta, body = read_doc(cards.card_path(slug))
+        meta["projects"] = ["."]
+        write_doc(out / "cards" / (slug + ".md"), meta, body)
+    for path in sorted((p / "research/playbook").glob("*.md")):
+        copy(regular(p, path.relative_to(p)), out / path.relative_to(p))
+    write_json(out / "context/packs.json", playbook.applied(p))
+    archive = Path.home() / ".research-atlas/methods-2021-2026"
+    for name in ("audit.md", "sample-evidence.csv", "coverage.csv", "by-edition.csv", "edition-decisions.csv",
+                 "exceptions.csv", "selectivity.csv", "conflicting.csv", "unconfirmed.csv", "winners.csv"):
+        copy(regular(archive.resolve(), name), out / "context/venue-audit" / name)
+
+
+def resources(p, out, data, models, live_tasks):
+    checks = datachecks.find(p, "", base=data)["checks"]
+    write_json(out / "context/data-checks.json", checks)
+    guide = regular(data, "README.md").read_text(encoding="utf-8")
+    start = guide.index("## 当前有哪些数据")
+    end = guide.index("## 复用已有数据", start)
+    (out / "context/data-guide.md").write_text(
+        "# 共享数据目录说明节选\n\n目录名相对服务器数据根目录。现行协议见对应轮次。\n\n" + guide[start:end],
+        encoding="utf-8")
+    registry = read_json(regular(data, "_cell_crops/v1/registry.json"))
+    fields = ("dataset aliases source status rows default_rows unique_pixel_crops images_referenced patients "
+              "cases labelled_cell_rows mask_rows labels min_side max_side annotation_targets manifest_sha256 "
+              "quality_flags failures variants reason")
+    catalog = only(registry, "created protocol_version totals validation_status")
+    catalog["datasets"] = [only(r, fields) for r in registry["datasets"]]
+    write_json(out / "context/crop-registry.json", catalog)
+    entries = read_json(regular(p, "scratch/dataset-atlas/v2/catalog.json"))
+    fields = ("name role tissue form native derived group trust scale res lead clinical labels crop risk "
+              "release license linkLabel link id url extra bloom red names counts")
+    write_json(out / "context/datasets.json", [only(r, fields) for r in entries])
+    if "T027" in live_tasks:
+        weights = read_json(regular(p, "scratch/dense-fm-plan/weights.json"))
+        info = read_json(regular(models, "dinobloom/ASSET_INDEX.json"))
+        bundle = only(weights, "date task")
+        bundle["models"] = [only(w, "model size sha256 patch width verified") for w in weights["models"]]
+        bundle["DinoBloom"] = only(info, "hf_revision author_commit license")
+        write_json(out / "materials/dense-fm-plan/weights.json", bundle)
+
+
+def feedback(p, out, tasks, exps):
+    handoffs = [only(h, "id tier persona model effort access purpose task caller status started duration_sec "
+                     "scope_violations") for h in Views(p).handoffs() if not h.get("task") or h["task"] in tasks]
+    write_json(out / "context/handoffs.json", handoffs)
+    packets = [c for c in consult.list_consults(p) if c["task"] in tasks]
+    for packet in packets:
+        cid = packet["id"]
+        folder = consult.root(out) / cid
+        source = consult.find(p, cid)
+        write_json(folder / "consult.json", {k: v for k, v in packet.items()
+                   if k not in ("dir", "review", "parsed", "issues", "followups")})
+        if packet.get("review"):
+            write_json(folder / "review.json", packet["review"])
+        detail = consult.detail(p, cid)
+        (folder / "PROMPT.md").write_text(detail["prompt"], encoding="utf-8")
+        if detail.get("followup"):
+            (folder / "FOLLOWUP-1.md").write_text(detail["followup"], encoding="utf-8")
+        for name in packet.get("replies", []):
+            if not re.fullmatch(r"\d+\.md", name):
+                raise ValueError("顾问回贴路径异常")
+            copy(regular(p, source.relative_to(p) / "replies" / name), folder / "replies" / name)
+    hints = gradients.entries(p, exps=exps, tasks=list(tasks.values()), packets=packets)
+    write_json(out / "context/gradients.json", hints)
+    for row in hints:
+        if re.fullmatch(r"G\d+", row["id"]):
+            write_json(out / "research/gradients" / (row["id"] + ".json"), row)
+    for row in looks.list_looks(p):
+        if re.fullmatch(r"LOOK-\d+", row["id"]):
+            write_json(looks.root(out) / (row["id"] + ".json"), dict(row, figure=""))
+
+
+def build(project, out, data, models):
+    p = project.resolve()
+    if not (p / ".research/project.json").is_file() or (p / "snapshot").exists():
+        raise ValueError("需要本机原始课题")
+    tasks = records.list_records(p, "task")
+    exps = ledger.list_exps(p)
+    withdrawn = write_records(p, out, tasks)
+    live = {r["id"]: r for r in tasks if r["id"] not in withdrawn}
+    for name in ("project.md", "DIRECTION.md", "shared.md", "CONSTRAINTS.md"):
+        dst = "charter.md" if name == "project.md" else name
+        copy(regular(p, "research/" + name), out / "research" / dst)
+    write_json(out / "research/constraints.json", constraints.active(p))
+    write_json(out / "context/notes.json", [{k: v for k, v in n.items() if k != "history"}
+                                             for n in notes.list_notes(p)])
+    write_json(out / "context/project.json", only(read_json(p / ".research/project.json"),
+                                                   "name created rh_version confirm_batches"))
+    reviewed = read_json(REVIEWED)
+    active_dirs = {e["_dir"] for e in exps}
+    runs = {e["id"]: experiment(p, out, e, reviewed, active_dirs) for e in exps}
+    if "T027" in live and all(r["task"] == "T027" for r in runs.values() if r["id"] in reviewed):
+        report(p, out, reviewed, runs)
+    feedback(p, out, live, exps)
+    knowledge(p, out)
+    resources(p, out, data.resolve(), models.resolve(), live)
+    for f in sorted(out.rglob("*")):
+        if not f.is_file() or f.suffix == ".png":
+            continue
+        text = f.read_text(encoding="utf-8")
+        if f != out / "context/notes.json":
+            text = text.replace(str(p) + "/", "").replace(str(p), ".")
+            text = text.replace(str(data), "$HEMA_DATA_ROOT").replace(str(Path.home()), "~")
+            text = re.sub(r"/memory/[^/\s]+/conda_envs/DL", "$CONDA_PREFIX", text)
+        if f.name == "reply.md":
+            text = text.replace("../../../../misc/", "../../../../../misc/")
+        try:
+            checked(text)
+        except ValueError as error:
+            raise ValueError(str(f.relative_to(out))) from error
+        f.write_text(text, encoding="utf-8")

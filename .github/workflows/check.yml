@@ -18,3 +18,5 @@ jobs:
           persist-credentials: false
       - name: Check CLI, dashboard and unit tests
         run: python3 tools/dev.py check
+      - name: Verify offline review data, result arithmetic and literature search
+        run: ./bin/cloud check

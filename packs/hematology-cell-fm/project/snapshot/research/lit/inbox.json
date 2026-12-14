@@ -1,0 +1,36 @@
+[
+  {
+    "key": "doi:10.52202/079017-2716",
+    "title": "A Closer Look at the CLS Token for Cross-Domain Few-Shot Learning",
+    "year": 2024,
+    "venue": "Advances in Neural Information Processing Systems 37",
+    "url": "https://doi.org/10.52202/079017-2716",
+    "doi": "10.52202/079017-2716",
+    "authors": [
+      "Yixiong Zou",
+      "Shuai Yi",
+      "Yuhua Li",
+      "Ruixuan Li"
+    ],
+    "code": "none",
+    "paper_category": "med-algo",
+    "verify": "verified",
+    "gate": "auto_accept",
+    "badge": "tier_a",
+    "badge_label": "🟢 顶会主会 / 旗舰期刊",
+    "reason": "核心顶会主会或旗舰期刊: Advances in Neural Information Processing Systems 37",
+    "read_depth": "abstract-only",
+    "evidence_loc": "书目与摘要",
+    "retention_tier": "inbox",
+    "by": "codex_coder",
+    "via": "cli",
+    "decision_source": "manual",
+    "decision_at": "2026-12-14T22:28:03+08:00",
+    "note": "T031 用户点名，需要核实目标域支持样本、颜色和亮度。",
+    "ask_human": false,
+    "takeaway_algo": "",
+    "takeaway_domain_data": "",
+    "abstract": "Vision Transformer (ViT) has shown great power in learning from large-scale datasets. However, collecting sufficient data for expert knowledge is always difficult. To handle this problem, Cross-Domain Few-Shot Learning (CDFSL) has been proposed to transfer the source-domain knowledge learned from sufficient data to target domains where only scarce data is available. In this paper, we find an intriguing phenomenon neglected by previous works for the CDFSL task based on ViT: leaving the CLS token to random initialization, instead of loading source-domain trained parameters, could consistently improve target-domain performance. We then delve into this phenomenon for an interpretation. We find the CLS token naturally absorbs domain information due to the inherent structure of the ViT, which is represented as the low-frequency component in the Fourier frequency space of images. Based on this phenomenon and interpretation, we further propose a method for the CDFSL task to decouple the domain information in the CLS token during the source-domain training, and adapt the CLS token on the target domain for efficient few-shot learning. Extensive experiments on four benchmarks validate our rationale and state-of-the-art performance. Our codes are available at https://github.com/Zoilsen/CLS Token CDFSL.",
+    "venue_type": "conference-main"
+  }
+]

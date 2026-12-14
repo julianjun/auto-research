@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-14",
+  "task": "T027",
+  "models": [
+    {
+      "model": "DinoBloom-S",
+      "size": 86574409,
+      "sha256": "76d40c40ef74867e507783f3d5d341b5d0d65a7efc40b03d526795f07882367d",
+      "patch": 14,
+      "width": 384,
+      "verified": "SHA-256 recomputed, matches handoff prefix"
+    },
+    {
+      "model": "RedDino-S",
+      "size": 86530944,
+      "sha256": "848aa4aa10122d211e486314c6e4bb3f39ac071a5ff221ca3245a90a29bfd9a3",
+      "patch": 14,
+      "width": 384,
+      "verified": "SHA-256 recomputed, matches handoff prefix"
+    },
+    {
+      "model": "DINOv2-S",
+      "size": 88249960,
+      "sha256": "ae1e99fcefd534ed978cdeb8326f08030c96e28b7a81ffcbc98a857c84d14be1",
+      "patch": 14,
+      "width": 384,
+      "verified": "SHA-256 recomputed, matches handoff prefix"
+    },
+    {
+      "model": "DINOv3-S",
+      "size": 86401352,
+      "sha256": "71aedea5ea914657b8fd641beadbd97c012f87e3116d4d081eb143aa520ab53c",
+      "patch": 16,
+      "width": 384,
+      "verified": "HF LFS SHA-256, bytes, Git config and model card IDs, tensor header only"
+    },
+    {
+      "model": "DinoBloom-B",
+      "size": 342960457,
+      "sha256": "fdd8e51fd9831858c96cb241a694dd9d64cc28941ec2a923f1fa1e9b5c610a3f",
+      "patch": 14,
+      "width": 768,
+      "verified": "SHA-256 recomputed, matches handoff prefix"
+    },
+    {
+      "model": "RedDino-B",
+      "size": 342915736,
+      "sha256": "e7f8a3ab93062ab14b8723f0f2cbc264e2175623bd68f608363789c0a7bf39c2",
+      "patch": 14,
+      "width": 768,
+      "verified": "SHA-256 recomputed, matches handoff prefix"
+    },
+    {
+      "model": "DINOv2-B",
+      "size": 346345912,
+      "sha256": "d73036b56966966d07975d696bde331762f37297e2f095de8cea0040c3aa0841",
+      "patch": 14,
+      "width": 768,
+      "verified": "SHA-256 recomputed, matches handoff prefix"
+    },
+    {
+      "model": "DINOv3-B",
+      "size": 342655600,
+      "sha256": "c70aebcfbe6ad4b504aadf274feb4eebaf9af6b649c66de6c6e1670c81810fc9",
+      "patch": 16,
+      "width": 768,
+      "verified": "HF LFS SHA-256, bytes, Git config and model card IDs, tensor header only"
+    }
+  ],
+  "DinoBloom": {
+    "hf_revision": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "author_commit": "6c5e86de45a1c40649b61ed0b8b6d50afa363bfc",
+    "license": "Apache-2.0"
+  }
+}

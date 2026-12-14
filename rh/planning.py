@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from . import records
 from .lit.sources import norm_title, paper_key
-from .util import RHError, read_json
+from .util import RHError, linked_source, read_json
 
 
 def chat_dispatch(project, prompt, *, title, budget, owner, related, root=None, mainline=False):
@@ -34,7 +34,9 @@ def _text(row, key):
 def _read(project, name, roots):
     """Keep sources inside the project and never probe hidden state or arbitrary devices."""
     try:
-        path = (project / name).resolve()
+        path = project.resolve() / name
+        if not linked_source(project, path):
+            path = path.resolve()
         rel = path.relative_to(project.resolve())
         if (not rel.parts or rel.parts[0] not in roots or any(p.startswith(".") for p in rel.parts)
                 or not path.is_file() or records.restricted_file(project, path)

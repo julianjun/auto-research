@@ -2,6 +2,10 @@
 
 [开始使用](docs/USER_GUIDE.md) · [云端与本地开发](AGENTS.md) · [设计灵魂（改代码前必读）](docs/DESIGN_SOUL.md) · [研究问题与证据示例](skills/research-copilot/references/research_taste.md) · [安装验收](docs/ACCEPTANCE_CHECKLIST.md)
 
+**[打开当前课题和真实结果](packs/hematology-cell-fm/project/snapshot/README.md)** · [云端计划、复核和同步说明](packs/hematology-cell-fm/project/README.md)
+
+克隆后运行 `./bin/cloud` 看主线索引，`./bin/cloud dash` 打开研究看板，`./bin/cloud check` 离线核对汇总计数、实验表和文献库。无需模型或 GPU。当前仓库包含真实研究资料，分享前请核对访问范围。
+
 在课题目录对 Codex 或 Agy 说 **“开工。现在最值得追问什么？给我证据和选项，等我选。”** 网页端查原始事实，本地助手提出可区分的问题。你决定方向和资源。实验结果可以引出新分支，旧判断和反例仍可回查。
 
 **日常不用背命令。** 打开看板的「指南」可以直接复制话术。默认自己转发两端的委托。只问建议不会启动实验或调用另一个助手。

@@ -1,0 +1,18 @@
+dataset,split,images,groups,unique,unit,DinoBloom,RedDino,DINOv2,DINOv3,note
+wb,train,6165,6158,6158,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+wb,val,1028,1028,1028,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+wb,test,3099,3098,3098,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+wb,excluded,6,6,6,同原图组,Held-out,Unknown,Unknown,Unknown,"按官方名单。删除训练 4 张、验证 2 张与测试完全相同的底图。测试 3,099 张、3,098 组。分区内重复底图计分总权重为 1。PBC 底图是 DinoBloom 明确留出来源。"
+rb,train,583,27,583,采集前缀,Seen,Seen,Unknown,Unknown,按 54 个采集前缀分区，测试仅 11 组。两种领域模型均列过该来源，具体图像未知。前缀无法证明患者独立。另 218 张仅有整细胞标注。
+rb,val,156,16,156,采集前缀,Seen,Seen,Unknown,Unknown,按 54 个采集前缀分区，测试仅 11 组。两种领域模型均列过该来源，具体图像未知。前缀无法证明患者独立。另 218 张仅有整细胞标注。
+rb,test,188,11,188,采集前缀,Seen,Seen,Unknown,Unknown,按 54 个采集前缀分区，测试仅 11 组。两种领域模型均列过该来源，具体图像未知。前缀无法证明患者独立。另 218 张仅有整细胞标注。
+bm,train,1471,292,1471,患者,Unknown,Unknown,Unknown,Unknown,作者五折第 1 折测、第 2 折验、其余训练。5 张无实例图不作阴性。按患者重抽样。前景为标注实例并集，六谱系另拟合且忽略部分类型及冲突像素。
+bm,val,481,97,481,患者,Unknown,Unknown,Unknown,Unknown,作者五折第 1 折测、第 2 折验、其余训练。5 张无实例图不作阴性。按患者重抽样。前景为标注实例并集，六谱系另拟合且忽略部分类型及冲突像素。
+bm,test,509,98,509,患者,Unknown,Unknown,Unknown,Unknown,作者五折第 1 折测、第 2 折验、其余训练。5 张无实例图不作阴性。按患者重抽样。前景为标注实例并集，六谱系另拟合且忽略部分类型及冲突像素。
+bb,train,930,930,930,同原图组,Unknown,Unknown,Unknown,Unknown,原图组隔离，混合红细胞、白细胞和感染细胞，不能解释为红细胞单项结果。无患者隔离证据。原图 CC BY-NC-SA 3.0，仅供本地非商业研究。
+bb,val,199,199,199,同原图组,Unknown,Unknown,Unknown,Unknown,原图组隔离，混合红细胞、白细胞和感染细胞，不能解释为红细胞单项结果。无患者隔离证据。原图 CC BY-NC-SA 3.0，仅供本地非商业研究。
+bb,test,199,199,199,同原图组,Unknown,Unknown,Unknown,Unknown,原图组隔离，混合红细胞、白细胞和感染细胞，不能解释为红细胞单项结果。无患者隔离证据。原图 CC BY-NC-SA 3.0，仅供本地非商业研究。
+seg,train,1316,236,1316,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
+seg,val,327,62,327,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
+seg,test,989,199,989,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
+seg,excluded,1,1,1,母视野,Unknown,Unknown,Unknown,Unknown,作者验证集是本轮留出，按母视野隔离。给定实例框长边的 1.5 倍方形裁图。框外和其他实例忽略，1 个完全重叠目标无可评前景。只测已知位置，不测检出。RedDino 所列 MiMM_SBILab 与此库是否重合未知。
