@@ -119,6 +119,8 @@ def list_looks(project: Path, exp: Optional[str] = None, open_only: bool = False
         if not isinstance(row, dict) or row.get("exp") not in active or (exp and row.get("exp") != exp):
             continue
         row["answer"] = answers.get(row.get("id"))
+        if not row["answer"] and row.pop("ai_view", ""):
+            row["has_ai_view"] = True
         if open_only and row["answer"]:
             continue
         rows.append(row)

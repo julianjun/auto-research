@@ -49,6 +49,7 @@ rh status                     # 阶段、当前方向、置顶笔记、阻塞决
 rh note list --status open    # 人类的待办与疑问：优先级高于你自己的计划
 ```
 
+- 只解读本轮或看到待归纳标记，按 `references/advisor.md` 处理，限于已有结果。
 - 读 `research/CONSTRAINTS.md`、`research/HUMAN_FOCUS.md`、`research/notes/HUMAN_NOTES.md`、`research/DIRECTION.md`、`research/shared.md` 和相关任务。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
 - 优先检查 `awaiting_frame`、`awaiting_plan`、`changes_requested`。主线先定调，等待研究员要设计一轮。轮次先读原话和已有问答。只在关键歧义未消除时集中问一次。AI 负责检索和技术选择，知识库、原文、实现及反例缺口要说清。证据不足时保留草案，等人类审阅批准后再执行。只读角色仅返回查证与建议，不写记录。
 - `rh status` 报 “not inside a research project” → 第 1 节。

@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List
 
-from . import collection, gates, ledger, notes, records, outline
+from . import collection, gates, gradients, ledger, notes, records, outline
 from .util import RHError, as_list, read_doc, read_json
 
 
@@ -97,12 +97,15 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         nsum = {"open_todos": [], "pinned": [], "recent": [], "total": 0}
     questions = records.list_records(project, "why")
     funnel = _funnel(project, exps, method_ok)
+    pending = []
     try:
         requests = outline.summary(outline.trees(project, dispatches, exps))
+        pending = gradients.entries(project, tasks=all_tasks, exps=exps, pending=True)
     except RHError as exc:
         requests = ["  问题索引待核　" + str(exc)]
     return {
         "request_summary": requests,
+        "gradient_requests": pending,
         "confirm_batches": outline.confirm_batches(project),
         "data_checks": (project / "research/data-checks.json").is_file(),
         "funnel": funnel,
@@ -179,6 +182,9 @@ def render(st: Dict[str, Any]) -> str:
         L.append("🧭 当前方向（%s）：%s" % ("探索期" if st.get("stage_mode") == "exploring" else "已收敛", st["direction"]))
     L.append("")
     nts = st.get("notes") or {}
+    if st.get("gradient_requests"):
+        L.append("研究员已标记，接手时请先归纳这些线索。只解释已有结果，用 rh gradient finish G编号 --text '…' 记录。")
+        L.extend("  " + gradients.render(row) for row in st["gradient_requests"])
     if nts.get("pinned") or nts.get("open_todos"):
         L.append("📌 人类笔记（Agent 必须遵从；全文 research/notes/HUMAN_NOTES.md）：")
         for n in (nts.get("pinned") or []) + [t for t in nts.get("open_todos") or [] if not t.get("pinned")]:

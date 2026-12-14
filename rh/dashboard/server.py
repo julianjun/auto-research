@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
 from .. import inquiry, collection, constraints, findings, playbook, outline
-from .. import consult, looks, story as linestory
+from .. import consult, gradients, looks, story as linestory
 from ..lit import library, intake, venues
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
@@ -163,7 +163,7 @@ class Views:
         for c in self._consults():
             if c["status"] == "built" and not c.get("replies"):
                 attention.append({"kind": "advisor_courier", "level": "warning", "id": c["id"], "task": c["task"],
-                                  "title": "把 %s 的提示词交给%s" % (c["task"], c["advisor"]),
+                                  "title": "把 %s 的%s交给%s" % (c["task"], "结果解读提示词" if c.get("mode") == "results" else "方案提示词", c["advisor"]),
                                   "action": "复制提示词，粘贴到%s；拿到回复后回到这里粘贴保存" % c["advisor"]})
             elif c["status"] == "replied":
                 attention.append({"kind": "advisor_review", "level": "info", "id": c["id"], "task": c["task"],
@@ -402,7 +402,7 @@ class Views:
                 "human_notes": note_by_exp.get(e["id"], []),
             })
             rows.append(row)
-        return {"metrics": metrics, "slices": slices, "category_counts": cat_counts,
+        return {**self._reflections(exps, tasks), "metrics": metrics, "slices": slices, "category_counts": cat_counts,
                 "directions": {k: metric_direction(k, overrides) for k in metrics}, "rows": rows}
 
     def _parse_table_preview(self, relpath: str, max_rows: int = 30) -> Optional[Dict[str, Any]]:
@@ -446,6 +446,7 @@ class Views:
             if parsed:
                 table_previews.append(parsed)
         return {"meta": meta, "human": hv, "table_previews": table_previews,
+                "reflections": self._reflections(),
                 "log_tail": _tail(d / "run.log"), "summary_md": summary, "files": files,
                 "looks": [x for x in self._looks() if x["exp"] == meta["id"]]}
 
@@ -572,6 +573,8 @@ class Views:
                 ai_tasks.append(item)
         result = {"dispatches": dispatched, "tasks": ai_tasks, "outlines": {}, "lines": [],
                   "consults": self._consults(), "looks": self._looks()}
+        result.update(self._reflections(exps, all_tasks, result["consults"]))
+        result["consults"] = [c for c in result["consults"] if c.get("mode") != "results"]
         by_id = {item["id"]: item for item in dispatched}
         try:
             for tree in outline.trees(self.project, all_tasks, exps):
@@ -601,6 +604,25 @@ class Views:
 
     def story(self, exp_id: str) -> Dict[str, Any]:
         return timeline.exp_story(self.project, exp_id)
+
+    def _reflections(self, exps=None, tasks=None, packets=None):
+        exps = self._exps() if exps is None else exps
+        tasks = records.list_records(self.project, "task") if tasks is None else tasks
+        active = outline._tasks(tasks)
+        completed = {}
+        for e in exps:
+            if e.get("task") in active and gradients.eligible(e):
+                completed.setdefault(e["task"], []).append(e["id"])
+        results = [{k: c.get(k) for k in ("id", "line", "mode", "task", "advisor", "experiments", "analysis", "replied")}
+                   for c in (self._consults() if packets is None else packets) if c.get("mode") == "results"]
+        titles = {e["id"]: collection.reader_view(self.project, e, {})["display"].get("title") or e["title"]
+                  for e in exps if gradients.eligible(e) and e.get("task") in completed}
+        for c in results:
+            c["titles"] = {eid: titles.get(eid, "") for eid in c["experiments"]}
+        rows = gradients.entries(self.project, tasks=tasks, exps=exps, packets=results)
+        for row in rows:
+            row["title"] = titles.get(row["exp"], "")
+        return {"completed": completed, "result_packets": results, "gradients": rows}
 
     def _consults(self) -> List[Dict[str, Any]]:
         try:
@@ -758,7 +780,9 @@ class Writes:
                                             by="human", via="dashboard", client=client)
         if parts == ["api", "consult", "build"]:
             return consult.build(p, str(body.get("task") or ""), extra=str(body.get("extra") or ""),
-                                 advisor=str(body.get("advisor") or ""), via="dashboard")
+                                 advisor=str(body.get("advisor") or ""), via="dashboard", results=body.get("results") is True)
+        if parts == ["api", "gradients"]:
+            return gradients.record(p, body.get("subject"), body.get("text", ""), body.get("request") is True, human=True)
         if len(parts) == 4 and parts[1] == "consult" and parts[3] == "reply":
             return consult.save_reply(p, parts[2], str(body.get("text") or ""), via="dashboard")
         if len(parts) == 4 and parts[1] == "looks" and parts[3] == "answer":
@@ -852,6 +876,8 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                                                 include_infra=bool(q.get("infra") and q["infra"][0] not in ("0", ""))))
                 elif path == "/api/dispatches":
                     self._json(views.dispatches())
+                elif path == "/api/reflections":
+                    self._json(views._reflections())
                 elif path == "/api/consults":
                     self._json(views.consults())
                 elif path.startswith("/api/consult/"):

@@ -142,6 +142,7 @@ function runResults(exps){
     e.how?h("div",{class:"small"},h("strong",{},"实际怎么做的　"),e.how):null,
     e.expect?h("div",{class:"small muted"},"跑之前的预期　",e.expect):null,
     h("p",{class:"result-takeaway"},e.takeaway||"还没有人话结论。"),
+    experimentInsights(e.id,DISPATCHES),
     looks.filter(x=>x.exp===e.id).map(x=>h("div",{class:"small"},marker("看图 "+x.id),"　",x.ask,"　",
       x.answer?"你的判断："+LOOK_CHOICE[x.answer.choice]:"等你看"))));
 }
@@ -175,6 +176,7 @@ function consultBlock(c){
     "按 research-copilot/references/advisor.md 写回应并运行 rh consult review。小瑕疵可以改但要写明改了什么，重大分歧不要自己定，交我裁决。";
   return h("section",{class:"consult"},
     h("div",{class:"row"},marker(c.id,"teal"),h("strong",{},c.advisor),h("span",{class:"small muted"},consultState(c))),
+    promptPreview(c.id),
     h("ol",{class:"consult-steps"},
       h("li",{},"复制提示词，粘贴给"+c.advisor+"。粘贴前可以扫一眼，删掉不想外发的内容。　",button("复制提示词",()=>copyPrompt(c.id),"btn small")),
       h("li",{},"把回复贴回来保存。",WRITABLE?h("div",{class:"consult-reply"},reply,button("保存回复",save,"btn small primary")):null),
@@ -230,7 +232,7 @@ function lookCard(x,onDone){
         button("我看到了反常",()=>send("unusual"),"btn small primary"),button("看起来正常",()=>send("normal"),"btn small"),
         button("说不准",()=>send("unsure"),"btn small")))
      :h("div",{class:"small muted"},"只读模式下不能作答。"),
-    x.ai_view?(a?h("details",{class:"reveal"},h("summary",{},"AI 自己的看法"),h("p",{},x.ai_view))
+    x.ai_view||x.has_ai_view?(a?h("details",{class:"reveal"},h("summary",{},"AI 自己的看法"),h("p",{},x.ai_view))
       :h("div",{class:"small muted"},"AI 也写了自己的看法，你回答后才展开，免得被带偏。")):null);
 }
 
@@ -256,7 +258,8 @@ function renderStory(s){
       quote("你当时说",r.prompt),
       r.feedback.map(f=>quote("你对方案的意见",f)),
       r.reason?h("div",{},h("strong",{},"为什么这样设计　"),r.reason):null,
-      r.consults.map(c=>h("div",{class:"small"},marker("网页顾问 "+c.id),"　",c.state)),
+      r.consults.map(c=>h("div",{class:"small"},marker("网页顾问 "+c.id),"　",c.state,
+        c.summary?h("p",{},c.summary):null)),
       r.runs.length?h("ul",{class:"story-runs"},r.runs.map(run=>h("li",{class:run.chosen===false?"skipped":""},
         h("div",{class:"row"},h("strong",{},glossed(run.title,r.glossary)),
           run.lane?marker(LANE_LABEL[run.lane],"lane lane-"+run.lane):null,
@@ -303,6 +306,7 @@ function mainlineCard(t, line, rounds){
     h("details",{class:"reveal"},h("summary",{},"最初的原话与补充"),h("div",{},d.prompt),
         (d.feedback||[]).map(fb=>h("p",{},fb.text))),
     rounds.length?storySection(t.id):null,
+    gradientPanel(t.id,DISPATCHES),
     d.stage==="framed"?advisorPanel(t):null,
     h("div",{class:"row mainline-tools"},
       d.stage==="framed"&&WRITABLE?button("设计一轮",()=>openDispatchModal("","",t.id),"btn primary small"):null,
@@ -540,6 +544,8 @@ function experimentLines(rows, byId, scope, base, query){
     const head=h("summary",{},h("span",{class:"line-tag"},label),
       h("strong",{},line.goal),h("span",{class:"small muted"},meta.join(" · ")));
     const body=h("div",{class:"exp-line-body"},
+      root!=="infra" && root!=="loose" ? gradientPanel(root,EXPS) : null,
+      root!=="infra" ? Array.from(rounds,tid=>resultPanel(tid,EXPS)) : null,
       h("div",{class:"row exp-line-tools"},
         /^T\d+$/.test(root)?button("查看原话与方案",()=>jump(root),"link"):null,
         h("span",{class:"small muted"},query?"仅显示搜索命中的实验":"展开子问题查看实验"),
@@ -570,6 +576,7 @@ function renderExpCard(r, byId, scope, baseId) {
       v.task?button("关联 "+v.task,()=>jump(v.task),"link push"):null),
     h("h3",{class:"result-name"},displayTitle(r)),
     briefText(v.takeaway),
+    experimentInsights(r.id,EXPS),
     (scope||ref)&&changes.length?h("div",{class:"small muted"},
       (scope?scope+" · ":"")+(ref?"与 "+ref.id+" 的差值  ":""),changes.slice(0,4).map(k=>
         k+"  "+fmt(metricOf(r,scope,k)-(ref?metricOf(ref,scope,k):0))).join(" · ")):null,
@@ -830,4 +837,150 @@ function bootReader(){
     for(const sel of ["#f-text","#f-kind","#f-status","#f-base","#f-scope"]) $(sel).value="";
     $("#order").value="new";renderExps();
   };
+}
+
+/* A result packet can only add commentary. It has no proposal or approval controls. */
+function promptPreview(id){
+  const text=h("pre",{class:"consult-raw"},"正在读取…");
+  const box=h("details",{class:"reveal"},h("summary",{},"预览提示词 · 转交前请核对隐私"),text);
+  box.addEventListener("toggle",async()=>{
+    if(!box.open)return;
+    try{text.textContent=(await api("/api/consult/"+encodeURIComponent(id))).prompt;}
+    catch(e){text.textContent=e.message;}
+  });
+  return box;
+}
+
+function reflectionWidget(draw,data){
+  const node=h("div",{"data-reflection":"true"});
+  node.redraw=fresh=>{
+    const open=node.firstElementChild?.open;
+    put(node,draw(fresh));
+    if(open&&node.firstElementChild)node.firstElementChild.open=true;
+  };
+  node.redraw(data);
+  return node;
+}
+
+async function refreshReflections(){
+  const fresh=await api("/api/reflections");
+  for(const data of [EXPS,DISPATCHES])if(data)Object.assign(data,fresh);
+  for(const node of document.querySelectorAll("[data-reflection]")){
+    if(![...node.querySelectorAll("textarea")].some(el=>el.value.trim()))node.redraw(fresh);
+  }
+  SUMMARY=null;
+}
+
+function interpretation(c,eid){
+  const row=c.analysis.items[eid];
+  return h("section",{class:"interpretation"},
+    c.titles?.[eid]?h("strong",{},c.titles[eid]):null,
+    h("div",{class:"row"},marker(c.advisor,"teal"),h("span",{class:"small muted"},c.id+" · 顾问解读，未经独立核实"),
+      button(eid,()=>navigate("exps",eid),"link push")),
+    h("p",{},row.explanation),
+    h("p",{},h("strong",{},"与预期相比　"),row.surprise),
+    row.gradient?h("p",{class:"signal"},h("strong",{},"潜在线索　"),row.gradient):null,
+    h("p",{class:"small muted"},"还不能确定　",row.limit));
+}
+
+function resultPacket(c){
+  if(c.analysis)return h("section",{class:"result-imported"},
+    h("div",{class:"row"},marker("本轮解读","teal"),h("strong",{},c.advisor),h("span",{class:"small muted"},c.id)),
+    h("p",{},c.analysis.summary),
+    h("details",{class:"reveal"},h("summary",{},"逐项查看 · "+c.experiments.length+" 项"),
+      c.experiments.map(eid=>interpretation(c,eid))));
+  const reply=h("textarea",{rows:4,placeholder:"把整份回复贴在这里，包括所有实验。不用逐项复制。"});
+  const error=h("div",{class:"small","role":"alert"});
+  const save=button("按实验一键导入",async()=>{
+    if(!reply.value.trim()){reply.focus();return;}
+    save.disabled=true;
+    try{
+      const r=await post("/api/consult/"+encodeURIComponent(c.id)+"/reply",{text:reply.value});
+      reply.value="";
+      await refreshReflections();
+      toast("已导入 "+r.n_items+" 项解读，归入 "+r.n_gradients+" 条线索");
+    }catch(e){error.textContent=e.message;}
+    finally{save.disabled=false;}
+  },"btn primary small");
+  return h("section",{class:"result-import"},
+    h("div",{class:"row"},marker(c.id),h("span",{class:"small"},c.experiments.join(" · ")),
+      button("复制给"+c.advisor,()=>copyPrompt(c.id),"btn small push")),
+    promptPreview(c.id),WRITABLE?reply:null,WRITABLE?save:null,error);
+}
+
+function resultPanel(tid,data){
+  if(!data?.completed?.[tid]?.length)return null;
+  return reflectionWidget(fresh=>{
+    const packets=fresh.result_packets.filter(c=>c.task===tid).reverse();
+    const size=fresh.completed[tid]?.length||0;
+    const make=button(packets.length?"另生成一份":"生成结果解读提示词",async()=>{
+      make.disabled=true;
+      try{
+        const r=await post("/api/consult/build",{task:tid,results:true});
+        await refreshReflections();
+        toast(r.id+" 已生成。复制给 Gemini，回贴整份回复即可。");
+      }catch(e){alert(e.message);}finally{make.disabled=false;}
+    },"btn small");
+    return h("details",{class:"reflection-panel result-review"},
+      h("summary",{},h("strong",{},"只解读本轮结果"),"　"+tid+" · "+size+" 项",
+        packets.length?marker(packets.some(c=>!c.analysis)?"待回贴":"已导入","teal"):null),
+      h("p",{class:"small muted"},"汇总本轮全部已结束的研究实验，含不符合预期和运行失败的情况。只分析结果和意外，不安排下一轮。"),
+      packets.map(resultPacket),WRITABLE?make:null);
+  },data);
+}
+
+function gradientEditor(subject,waiting){
+  if(!WRITABLE)return null;
+  const note=h("textarea",{rows:2,maxlength:1200,placeholder:"哪一点出乎你的预料？也可留空，直接让本地 GPT 归纳。"});
+  const save=async request=>{
+    if(!request&&!note.value.trim()){note.focus();return;}
+    write.disabled=mark.disabled=true;
+    try{
+      await post("/api/gradients",{subject,text:note.value.trim(),request});
+      note.value="";
+      await refreshReflections();
+      toast(request?"已标记，本地 GPT 下次接手时归纳":"线索已归入主线");
+    }catch(e){alert(e.message);}
+    finally{write.disabled=false;mark.disabled=waiting;}
+  };
+  const write=button("保存我的线索",()=>save(false),"btn small");
+  const mark=button(waiting?"已标给 GPT":"请 GPT 归纳",()=>save(true),"btn small",{disabled:waiting});
+  return h("div",{class:"gradient-editor"},note,h("div",{class:"row"},write,mark,
+    h("span",{class:"small muted"},"标记后等本地助手接手，无需手动抄写。")));
+}
+
+function gradientRow(g){
+  return h("div",{class:"gradient-row"},
+    h("div",{class:"row"},marker(g.status==="pending"?"待 GPT 归纳":g.source,"teal"),
+      h("span",{class:"small muted"},g.task+" · "+g.at.slice(0,10)),
+      g.exp?button(g.exp,()=>navigate("exps",g.exp),"link push"):null),
+    g.title?h("strong",{},g.title):null,
+    g.hint?h("div",{class:"small muted"},"标记时写下　",g.hint):null,
+    g.text?h("p",{},g.text):null,g.limit?h("div",{class:"small muted"},"局限　",g.limit):null);
+}
+
+function gradientPanel(root,data){
+  return reflectionWidget(fresh=>{
+    const rows=(fresh.gradients||[]).filter(x=>x.line===root);
+    const pending=rows.filter(g=>g.status==="pending").length;
+    return h("details",{class:"reflection-panel gradient-panel"},
+      h("summary",{},h("strong",{},"主线线索"),"　"+(rows.length-pending)+" 条",
+        pending?marker(pending+" 条待 GPT 归纳"):null),
+      h("p",{class:"small muted"},"把反常的成功、失败和没变化的结果放在一起。以下是可能的解释，尚未验证。"),
+      rows.map(gradientRow),gradientEditor(root,rows.some(x=>!x.exp&&x.task===root&&x.status==="pending")));
+  },data);
+}
+
+function experimentInsights(eid,data){
+  if(!data||!Object.values(data.completed||{}).some(ids=>ids.includes(eid)))return null;
+  return reflectionWidget(fresh=>{
+    const packets=fresh.result_packets.filter(c=>c.analysis?.items?.[eid]);
+    const notes=fresh.gradients.filter(g=>g.exp===eid&&!g.id.includes("#"));
+    if(!WRITABLE&&!packets.length&&!notes.length)return null;
+    return h("details",{class:"reflection-panel experiment-insights"},
+      h("summary",{},packets.length?"顾问解读 · "+packets.length+" 份":"记录意外线索",
+        notes.length?"　"+notes.length+" 条记录":null,WRITABLE?"　/　请 GPT 归纳":null),
+      packets.map(c=>interpretation(c,eid)),notes.map(gradientRow),
+      gradientEditor(eid,notes.some(g=>g.status==="pending")));
+  },data);
 }

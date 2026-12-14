@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rh import bridges, cards, cli, constraints, consult, drpack, findings, looks, notes, playbook, timeline, webresearch
+from rh import bridges, cards, cli, constraints, consult, drpack, findings, gradients, looks, notes, playbook, timeline, webresearch
 from rh.atlas import cli as atlas_cli
 from rh.lit import cli as lit_cli
 from rh.yamlish import load as yaml_loads
@@ -57,7 +57,8 @@ def parse_rh(line: str) -> str:
                "note": notes.build_parser, "direction": lambda: notes.build_parser(True),
                "timeline": timeline.build_parser, "constraint": constraints.build_parser,
                "finding": lambda: findings.build_parser("finding"), "pain": lambda: findings.build_parser("pain"),
-               "playbook": playbook.build_parser, "consult": consult.build_parser, "look": looks.build_parser}
+               "playbook": playbook.build_parser, "consult": consult.build_parser, "look": looks.build_parser,
+               "gradient": gradients.build_parser}
     if cmd in ("dash", "doctor"):
         return ""
     if cmd == "pack":

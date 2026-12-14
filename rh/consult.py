@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import records
+from . import gradients, records
 from .util import RHError, atomic_write, file_lock, find_project, next_id, now_iso, read_doc, read_json, rel, slugify, write_json
 
 DEFAULT_ADVISOR = "Gemini 网页版"
@@ -30,10 +30,9 @@ FIELDS = {"一句话": "plain", "为什么做": "why", "为什么可能是痛点
           "大概怎么做": "how", "怎么做": "how", "看到什么算意外": "surprise", "什么算意外": "surprise",
           "胆量": "boldness", "参考": "refs"}
 SECTIONS = ("检索记录", "第一印象", "痛点与方向", "实验建议", "我不确定的地方", "给本地助手的提醒")
-ITEM = re.compile(r"^\s{0,3}(?:#{2,6}\s*|\*\*\s*)([DE])\s?(\d{1,2})(?![\d])\s*(?:\*\*)?\s*[.:：、)）\-—]*\s*(.*?)\s*(?:\*\*)?\s*$")
-PLAIN_ITEM = re.compile(r"^([DE])(\d{1,2})\s*[.:：、)）]\s*(.+)$")
+ITEM = re.compile(r"^([DE])\s?(\d{1,2})(?=$|[\s.:：、)）\-—])[\s.:：、)）\-—]*(.*)$")
 FIELD = re.compile(r"^\s*[-*]?\s*\**\s*(%s)\s*\**\s*[:：]\s*\**\s*(.*)$" % "|".join(sorted(FIELDS, key=len, reverse=True)))
-SECTION = re.compile(r"^\s{0,3}#{1,4}\s*(?:[一二三四五六七八九十\d]+[.、．]\s*)?(%s)" % "|".join(SECTIONS))
+SECTION = re.compile(r"^(?:[一二三四五六七八九十\d]+[.、．]\s*)?(%s)(?=$|[\s（(:：])" % "|".join(SECTIONS))
 URL = re.compile(r"https?://[^\s)\]>，。、；\"'<]+")
 
 
@@ -145,14 +144,30 @@ def _project_facts(project: Path) -> List[str]:
     pm = Path(project) / "research" / "project.md"
     meta = read_doc(pm)[0] if pm.is_file() else {}
     facts = []
-    for key, label in (("domain", "领域"), ("task", "任务"), ("target_venues", "目标会议"), ("compute", "算力"),
-                       ("data_access", "数据"), ("deadline", "时间")):
+    # Legacy project fields may also be imported as private constraints.
+    # Budgets, deadlines, data access and venue goals need explicit publication.
+    for key, label in (("domain", "领域"), ("task", "任务")):
         value = meta.get(key)
         value = "、".join(str(v) for v in value) if isinstance(value, list) else str(value or "").strip()
         if value and value not in ("待定", "undecided"):
             facts.append("- %s：%s" % (label, value))
     facts += ["- 硬约束：" + c for c in constraints.brief(project, public_only=True)]
     return facts
+
+
+def _for_web(project: Path, text: str) -> str:
+    """Filter the finished text, including repeated quotes in the story and old packets."""
+    from . import constraints
+    hidden = {c["text"] for c in constraints.load(project) if not c["public"]}
+    for value in sorted(hidden, key=len, reverse=True):
+        pattern = r"\s+".join(re.escape(part) for part in value.split())
+        if pattern:
+            text = re.sub(pattern, "〔仅本地〕", text)
+    text = re.sub(r"(?i)(?:file:///|~/|/(?:public|home|Users|mnt|data|root|tmp|srv|opt|scratch)/|[A-Z]:\\)"
+                  r"[^\s，。；、！？：）》」【】<>\"']*", "〔本机路径〕", text)
+    text = re.sub(r"(?i)\b(?:api[_-]?key|access[_-]?token|password|token)\s*[:=]\s*[A-Za-z0-9_./+=-]{8,}"
+                  r"|\b(?:gh[pousr]_|github_pat_|sk-)[A-Za-z0-9_-]{16,}", "〔凭据已隐藏〕", text)
+    return text
 
 
 def _prompt(meta: Dict[str, Any], words: List[Dict[str, str]], facts: List[str], frame: Dict[str, Any],
@@ -248,14 +263,17 @@ def _prompt(meta: Dict[str, Any], words: List[Dict[str, str]], facts: List[str],
 
 
 def build(project: Path, task_id: str, ask: str = "", advisor: str = "", extra: str = "",
-          via: str = "cli") -> Dict[str, Any]:
+          via: str = "cli", *, results: bool = False) -> Dict[str, Any]:
     from . import outline
     project = Path(project)
     task = records.load(project, task_id)[0]
+    if results:
+        task = gradients.round_for(project, task)
+        task_id = task["id"]
     disp = task.get("dispatch") or {}
     if not disp.get("is_dispatch") or disp.get("mode") not in ("mainline", "plan_first"):
         raise RHError("顾问包只对研究主线或其中一轮生成")
-    if task.get("status") in ("done", "cancelled"):
+    if task.get("status") == "cancelled" or (task.get("status") == "done" and not results):
         raise RHError("%s 已结束，请在主线下新开一轮再请顾问" % task_id)
     if not isinstance(ask, str) or len(ask) > 3000 or not isinstance(extra, str) or len(extra) > 3000:
         raise RHError("补充说明最多 3000 字")
@@ -265,23 +283,29 @@ def build(project: Path, task_id: str, ask: str = "", advisor: str = "", extra: 
     if not frame:
         trees = outline.trees(project, tid=line)
         frame = {"goal": trees[0]["goal"] if trees else task.get("title")}
-    words = human_words(project, task_id, extra)
-    story_text = _story(project, line)
-    first_round = not any(e for e in (_story_runs(project, line)))
+    if not results:
+        words = human_words(project, task_id, extra)
+        story_text = _story(project, line)
+        first_round = not _story_runs(project, line)
     with file_lock(project / ".research" / "locks" / "consult.lock"):
         d = root(project)
         d.mkdir(parents=True, exist_ok=True)
         cid = next_id(d, "C", 3)
         pd = d / ("%s-%s" % (cid, slugify(task.get("title") or task_id, 30)))
-        pd.mkdir()
         meta = {"id": cid, "task": task_id, "line": line, "advisor": (advisor or "").strip()[:40] or DEFAULT_ADVISOR,
                 "ask": ask.strip(), "extra": extra.strip(), "status": "built", "created": now_iso(),
                 "by": "human" if via == "dashboard" else (os.environ.get("RH_AGENT") or "ai"), "via": via,
                 "replies": [], "decisions": {}}
-        prompt = _prompt(meta, words, _project_facts(project), frame, story_text, ask, first_round)
+        if results:
+            prompt = gradients.prompt(project, meta, task, line_task, "\n".join(filter(None, [ask, extra])))
+        else:
+            prompt = _prompt(meta, words, _project_facts(project), frame, story_text, ask, first_round)
+        prompt = _for_web(project, prompt)
+        pd.mkdir()
         atomic_write(pd / "PROMPT.md", prompt)
         write_json(pd / "consult.json", meta)
-    records.update(project, task_id, log="生成网页顾问包 %s（%s），等研究员转交" % (cid, meta["advisor"]))
+    if not results:
+        records.update(project, task_id, log="生成网页顾问包 %s（%s），等研究员转交" % (cid, meta["advisor"]))
     return dict(meta, dir=rel(pd, project), chars=len(prompt))
 
 
@@ -302,12 +326,14 @@ def parse(text: str) -> Dict[str, Any]:
     section = ""
     for raw in text.splitlines():
         line = raw.rstrip()
-        m_sec = SECTION.match(line)
+        # Browser clipboard text often loses Markdown headings and table pipes.
+        heading = re.sub(r"^(?:#{1,6}\s*|[-*•]\s+|\d+[.)、]\s+)", "", line.strip()).replace("**", "").strip()
+        m_sec = SECTION.match(heading)
         if m_sec:
             section, current_item, current_field = m_sec.group(1), None, None
             sections.setdefault(section, [])
             continue
-        m = ITEM.match(line) or (PLAIN_ITEM.match(line.strip()) if not line.lstrip().startswith(("-", "*", "|")) else None)
+        m = ITEM.match(heading)
         if m:
             iid = m.group(1) + str(int(m.group(2)))
             title = re.sub(r"[*#`]+", "", m.group(3)).strip(" ：:")
@@ -317,7 +343,7 @@ def parse(text: str) -> Dict[str, Any]:
             continue
         if current_item is not None:
             current_item["text"].append(line)
-            mf = FIELD.match(line)
+            mf = FIELD.match(line.lstrip(" \t•"))
             if mf:
                 current_field = FIELDS[mf.group(1)]
                 current_item["fields"][current_field] = mf.group(2).strip()
@@ -325,19 +351,24 @@ def parse(text: str) -> Dict[str, Any]:
                 current_item["fields"][current_field] = (current_item["fields"][current_field] + " " + line.strip()).strip()
         elif section:
             sections[section].append(line)
-    searches = 0
+    queries = set()
     for line in sections.get("检索记录", []):
         s = line.strip()
-        if s.startswith("|") and not re.match(r"^\|[\s:|-]+\|?$", s) and "查询词" not in s:
-            searches += 1
-        elif re.match(r"^(?:[-*]|\d+[.、])\s+\S", s):
-            searches += 1
+        cells = [c.strip() for c in re.split(r"[|\t]", s.strip("|"))]
+        if len(cells) > 1 and cells[0].rstrip(".、").isdigit():
+            q = cells[1]
+        elif re.match(r"^(?:[-*•]|\d+[.、])\s+\S", s):
+            q = re.sub(r"^\S+\s+", "", s)
+        else:
+            continue
+        if q:
+            queries.add(" ".join(q.casefold().split()))
     for item in items.values():
         item["text"] = "\n".join(item["text"]).strip()
         item["fields"] = {k: re.sub(r"\*\*", "", v).strip() for k, v in item["fields"].items()}
         item["bold"] = "大胆" in item["fields"].get("boldness", "")
     return {"items": items, "sections": {k: "\n".join(v).strip() for k, v in sections.items()},
-            "searches": searches, "urls": sorted(set(URL.findall(text))),
+            "searches": len(queries), "queries": sorted(queries), "urls": sorted(set(URL.findall(text))),
             "read": text.count("[读过原文]"), "abstract": text.count("[只看了摘要]"), "memory": text.count("[凭记忆")}
 
 
@@ -345,7 +376,7 @@ def merged(pd: Path) -> Dict[str, Any]:
     """Every reply counts. A follow-up may only add or refine numbered items."""
     meta = _meta(pd)
     result: Dict[str, Any] = {"items": {}, "sections": {}, "searches": 0, "urls": [], "read": 0, "abstract": 0, "memory": 0}
-    urls = set()
+    urls, queries = set(), set()
     for name in meta.get("replies") or []:
         f = pd / "replies" / name
         if not f.is_file():
@@ -361,9 +392,11 @@ def merged(pd: Path) -> Dict[str, Any]:
             old["text"] = (old["text"] + "\n\n" + item["text"]).strip()
             old["bold"] = "大胆" in old["fields"].get("boldness", "")
         result["sections"].update({k: v for k, v in part["sections"].items() if v})
-        for key in ("searches", "read", "abstract", "memory"):
+        queries.update(part["queries"])
+        for key in ("read", "abstract", "memory"):
             result[key] += part[key]
         urls.update(part["urls"])
+    result["searches"] = len(queries)
     result["urls"] = sorted(urls)
     return result
 
@@ -380,10 +413,12 @@ def quality(parsed: Dict[str, Any]) -> List[str]:
     elif not any(i["bold"] for i in exps):
         issues.append("没有标为“大胆”的实验")
     for i in exps:
-        missing = [label for key, label in (("plain", "一句话"), ("how", "大概怎么做"), ("surprise", "看到什么算意外"))
+        missing = [label for key, label in (("plain", "一句话"), ("why", "为什么做"), ("how", "大概怎么做"), ("surprise", "看到什么算意外"))
                    if not i["fields"].get(key)]
         if missing:
             issues.append("%s 缺少：%s" % (i["id"], "、".join(missing)))
+    if not parsed["sections"].get("我不确定的地方"):
+        issues.append("缺少“我不确定的地方”，请说明证据边界")
     if not parsed["sections"].get("第一印象"):
         issues.append("缺少“第一印象”：先独立想，再看往轮记录")
     if parsed["memory"] >= 3 and parsed["memory"] > parsed["read"] + parsed["abstract"]:
@@ -399,6 +434,8 @@ def save_reply(project: Path, cid: str, text: str, via: str = "cli") -> Dict[str
     pd = find(project, cid)
     with file_lock(Path(project) / ".research" / "locks" / "consult.lock"):
         meta = _meta(pd)
+        if meta.get("mode") == "results":
+            return gradients.import_reply(project, pd, meta, text)
         (pd / "replies").mkdir(exist_ok=True)
         name = "%d.md" % (len(meta.get("replies") or []) + 1)
         atomic_write(pd / "replies" / name, text if text.endswith("\n") else text + "\n")
@@ -548,7 +585,7 @@ def check_plan(project: Path, task: Dict[str, Any], spec: Dict[str, Any]) -> Dic
     for run in runs:
         if run.get("from_advisor"):
             refs.setdefault(run["from_advisor"], []).append(run["title"])
-    consults = {m["id"]: m for m in list_consults(project)}
+    consults = {m["id"]: m for m in list_consults(project) if m.get("mode") != "results"}
     bound = [c for c in consults.values() if c["task"] == task["id"]]
     for c in bound:
         if c["status"] == "replied":
@@ -559,10 +596,12 @@ def check_plan(project: Path, task: Dict[str, Any], spec: Dict[str, Any]) -> Dic
         c = consults.get(cid)
         if not c or c["status"] != "reviewed":
             raise RHError("方案引用的顾问包 %s 不存在或尚未逐条回应" % cid)
+        if c["line"] != _line_of(project, task):
+            raise RHError("顾问包 %s 不属于当前主线，请核对来源" % cid)
         for item in c["review"]["items"]:
             ref = "%s#%s" % (cid, item["id"])
             stance = item["stance"]
-            if stance == "disagree":
+            if item.get("decision"):
                 d = _decision(project, item.get("decision", ""))
                 if d.get("status") == "open":
                     if ref in refs:
@@ -570,6 +609,8 @@ def check_plan(project: Path, task: Dict[str, Any], spec: Dict[str, Any]) -> Dic
                     stances[ref] = "等研究员裁决"
                     continue
                 chosen = d.get("decided_option") or ""
+                if item["id"].startswith("E") and chosen == _options(c["advisor"])[2] and len(refs.get(ref, [])) < 2:
+                    raise RHError("%s 研究员要求两种都做，请分别列出两项实验" % ref)
                 stance = "defer" if d.get("status") != "decided" or chosen == _options(c["advisor"])[3] else "adopt"
                 stances[ref] = "研究员裁决：" + (chosen or "已撤回")
             else:
@@ -592,6 +633,7 @@ def check_plan(project: Path, task: Dict[str, Any], spec: Dict[str, Any]) -> Dic
 def list_consults(project: Path) -> List[Dict[str, Any]]:
     d = root(project)
     out = []
+    live = None
     for pd in sorted(d.iterdir()) if d.is_dir() else []:
         if not pd.is_dir() or not re.fullmatch(r"C\d{3,}(-.*)?", pd.name):
             continue
@@ -599,6 +641,12 @@ def list_consults(project: Path) -> List[Dict[str, Any]]:
             meta = _meta(pd)
         except RHError:
             continue
+        if meta.get("mode") == "results":
+            if live is None:
+                from . import ledger
+                live = {e["id"]: e.get("task") for e in ledger.list_exps(project) if gradients.eligible(e)}
+            if any(live.get(eid) != meta["task"] for eid in meta["experiments"]):
+                continue
         parsed = merged(pd) if meta.get("replies") else None
         meta.update(dir=rel(pd, project), review=read_json(pd / "review.json", None) if meta["status"] == "reviewed" else None,
                     parsed=parsed, issues=quality(parsed) if parsed else [],
@@ -608,6 +656,8 @@ def list_consults(project: Path) -> List[Dict[str, Any]]:
 
 
 def state_label(c: Dict[str, Any]) -> str:
+    if c.get("mode") == "results":
+        return "仅解读结果 · " + ("已按实验导入" if c.get("analysis") else "等待转交和回贴")
     if c["status"] == "built":
         return "提示词已生成，等研究员转交给%s" % c["advisor"]
     if c["status"] == "replied":
@@ -619,13 +669,15 @@ def state_label(c: Dict[str, Any]) -> str:
 
 def brief(c: Dict[str, Any]) -> Dict[str, Any]:
     return {"id": c["id"], "advisor": c["advisor"], "status": c["status"], "state": state_label(c),
-            "summary": (c.get("review") or {}).get("summary") or ""}
+            "summary": (c.get("analysis") or c.get("review") or {}).get("summary") or ""}
 
 
 def detail(project: Path, cid: str) -> Dict[str, Any]:
     pd = find(project, cid)
-    row = next(c for c in list_consults(project) if c["id"] == _meta(pd)["id"])
-    row["prompt"] = (pd / "PROMPT.md").read_text(encoding="utf-8")
+    row = next((c for c in list_consults(project) if c["id"] == cid), None)
+    if not row:
+        raise RHError("该顾问包已经退出活动记录")
+    row["prompt"] = _for_web(project, (pd / "PROMPT.md").read_text(encoding="utf-8"))
     followups = sorted(pd.glob("FOLLOWUP-*.md"), key=lambda p: int(p.stem.split("-")[1]))
     row["followup"] = followups[-1].read_text(encoding="utf-8") if followups else ""
     return row
@@ -633,6 +685,10 @@ def detail(project: Path, cid: str) -> Dict[str, Any]:
 
 def render(c: Dict[str, Any]) -> str:
     L = ["%s　%s　%s" % (c["id"], c["advisor"], state_label(c)), "  任务 %s　目录 %s" % (c["task"], c["dir"])]
+    if c.get("analysis"):
+        L.append(c["analysis"]["summary"])
+        for eid, row in c["analysis"]["items"].items():
+            L.append("%s　%s　%s　%s　%s" % (eid, row["explanation"], row["surprise"], row["gradient"], row["limit"]))
     for issue in c.get("issues") or []:
         L.append("  ⚠ " + issue)
     review_items = {i["id"]: i for i in ((c.get("review") or {}).get("items") or [])}
@@ -648,6 +704,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = p.add_subparsers(dest="action", required=True)
     b = s.add_parser("build", help="为主线或某一轮生成给网页顾问的完整提示词，含研究员原话")
     b.add_argument("task", help="主线或轮次编号，如 T002")
+    b.add_argument("--results", action="store_true", help="只解读本轮结果，主线编号默认取最近有结果的一轮")
     b.add_argument("--ask", default="", help="本地助手对这次需求的理解，会标明可能有误、以原话为准")
     b.add_argument("--advisor", default="", help="网页端模型名，默认 %s" % DEFAULT_ADVISOR)
     b.add_argument("--json", action="store_true")
@@ -672,7 +729,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     project = find_project()
     if args.action == "build":
-        meta = build(project, args.task, args.ask, args.advisor)
+        meta = build(project, args.task, args.ask, args.advisor, results=args.results)
         if args.json:
             print(json.dumps(meta, ensure_ascii=False, indent=2))
         else:
@@ -683,6 +740,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not path.is_file():
             raise RHError("找不到回复文件 %s" % args.file)
         meta = save_reply(project, args.id, path.read_text(encoding="utf-8"))
+        if meta["status"] == "imported":
+            print("%s 已按编号导入 %d 项解读，%d 条候选线索。原结果与方案不变。" %
+                  (args.id, meta["n_items"], meta["n_gradients"]))
+            return 0
         print("已保存 %s 的第 %d 份回复，解析到 %d 条编号建议" % (args.id, len(meta["replies"]), meta["n_items"]))
         for issue in meta["issues"]:
             print("  ⚠ " + issue)

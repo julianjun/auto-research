@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from . import findings, ledger, looks, notes, outline, readable, records
+from . import findings, gradients, ledger, looks, notes, outline, readable, records
 from .util import RHError
 
 VERDICTS = {"supports": "支持", "refutes": "反驳", "inconclusive": "未定", "n/a": "未判定"}
@@ -42,6 +42,7 @@ def line(project, root: str) -> Dict[str, Any]:
     look_rows = looks.list_looks(project)
     from . import consult
     consults = consult.list_consults(project)
+    hints = gradients.entries(project, exps=exps, tasks=tasks, packets=consults)
     frame = tree.get("frame") or {}
     result = {"root": tree["root"], "goal": tree["goal"], "decision": frame.get("decision") or "",
               "boundary": frame.get("boundary") or "", "prompt": frame.get("prompt") or "",
@@ -49,7 +50,7 @@ def line(project, root: str) -> Dict[str, Any]:
               "angles": outline.overview(tree)["angles"] if frame or tree["rounds"] else [],
               "notes": [_note(n) for n in all_notes if tree["root"] in (n.get("about") or [])],
               "consults": [consult.brief(c) for c in consults if c.get("task") == tree["root"]],
-              "rounds": []}
+              "gradients": [x for x in hints if x["line"] == tree["root"]], "rounds": []}
     for number, row in enumerate(tree["rounds"], 1):
         task = by_id.get(row["id"], {})
         plan = task.get("human_plan") or {}
@@ -126,6 +127,9 @@ def render(story: Dict[str, Any], compact: bool = False) -> str:
         L.append("范围：%s" % story["boundary"])
     if story["angles"]:
         L.append("关心的角度：" + "；".join("%s（已复盘 %d 项）" % (a["question"], a["reviewed"]) for a in story["angles"]))
+    if story.get("gradients"):
+        L.append("候选线索与标记（按来源区分，尚非验证结论）")
+        L.extend("  " + gradients.render(x) for x in story["gradients"])
     for n in story["notes"]:
         L.append("研究员笔记 %s：「%s」" % (n["at"], n["text"]))
     if not story["rounds"]:
@@ -142,6 +146,8 @@ def render(story: Dict[str, Any], compact: bool = False) -> str:
                 L.append("  · %s：%s" % (label, r["lanes"][key]))
         for c in r["consults"]:
             L.append("网页顾问 %s（%s）：%s" % (c["id"], c["advisor"], c["state"]))
+            if c.get("summary"):
+                L.append("  解读或回应（非实测）：" + c["summary"])
         if not r["runs"] and not r["other_exps"]:
             L.append("（本轮还没有具体实验）")
         for run in r["runs"]:

@@ -570,6 +570,7 @@ def build_parser() -> argparse.ArgumentParser:
                       ("web", "网页版 GPT 调研任务包（人类当信使）"), ("atlas", "顶会荣誉论文资产库"),
                       ("consult", "网页顾问（默认 Gemini 网页版）出方向和实验建议，本地助手逐条回应"),
                       ("look", "请研究员看图：AI 说清正常和反常的样子，研究员判断"),
+                      ("gradient", "按主线查看、记录或归纳意外线索"),
                       ("note", "人类笔记（持久、Agent 会读）"), ("direction", "研究方向演化"),
                       ("timeline", "研究时间线（想了什么→做了什么→学到什么）"),
                       ("dash", "Web 看板"), ("doctor", "环境自检"),
@@ -583,7 +584,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "consult", "look", "atlas", "note", "direction", "timeline", "dash", "doctor",
+PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "consult", "look", "gradient", "atlas", "note", "direction", "timeline", "dash", "doctor",
                "constraint", "finding", "pain", "playbook", "pack")
 
 
@@ -612,6 +613,9 @@ def _passthrough(cmd: str, rest: List[str]) -> int:
         from . import consult
 
         return consult.main(rest)
+    if cmd == "gradient":
+        from . import gradients
+        return gradients.main(rest)
     if cmd == "look":
         from . import looks
 

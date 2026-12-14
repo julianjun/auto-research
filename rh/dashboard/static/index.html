@@ -1827,6 +1827,7 @@ function renderTaskCard(t, isDispatch = true) {
     ) : null,
     t.delivery ? h("div",{class:"panel"},marker("交付结果","teal"),briefText(t.delivery,"short-result",240)) : null,
     tree,
+    isDispatch && !cleared ? resultPanel(t.id, DISPATCHES) : null,
     isDispatch && disp.mode === "plan_first" && !cleared ? advisorPanel(t) : null,
     plan ? h("div", { class: "plan-box" },
       h("div", {}, h("strong", {}, stage==="changes_requested"?"上一版方案（待修订）　":"方案　"), plan.summary || ""),
@@ -2194,6 +2195,7 @@ async function openExp(id) {
 
     readerActions({id:m.id,status:m.status,human:hv,title:m.title}),
     digestContent(hv),
+    experimentInsights(m.id, d.reflections),
     resultChart({id:m.id,human:hv}),
     hv.display?.caption?h("p",{class:"small muted chart-caption"},hv.display.caption):null,
     hv.display?.report?h("a",{href:"/reports/"+m.id,target:"_blank",rel:"noopener noreferrer"},"交互报告 ↗"):null,
