@@ -301,7 +301,7 @@ Oral/Spotlight（OpenReview `venue` 字段；未知就是 `unknown`，**不编�
 | 研究脉络 | 不落盘，从任务、实验、笔记、发现、顾问和看图回答派生 | `rh/story.py`：排除派活自动回显的笔记，只引用活动证据 |
 | 请人看图 | `research/looks/LOOK-*.json`，回答只追加到 `.research/look_answers.jsonl` | `rh/looks.py`：图须在实验目录内；回答只能由人在看板或独立终端给出 |
 
-严谨分轻重和网页顾问分工的理由见 `docs/DESIGN_SOUL.md` ⑪⑫。
+严谨分轻重、执笔方与本地助手的接力分工和公开仓库的理由见 `docs/DESIGN_SOUL.md` ⑪⑫⑬。
 
 ### 结果解读与主线线索
 

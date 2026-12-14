@@ -45,7 +45,7 @@ FIELD_LABELS = {
     "look_for": "看什么：什么结果说明什么，什么算意外",
     "lane": "来自哪一路：human / gradient / bold",
     "cost": "大约花多少时间和算力",
-    "from_advisor": "来自网页顾问哪一条建议，如 C001#E2",
+    "from_advisor": "来自执笔方哪一条建议，如 C001#E2",
     "changes": "对顾问原建议改了什么、为什么，原样采用写“原样采用”",
 }
 
@@ -79,12 +79,12 @@ def clean_run(item: Dict[str, Any], strict: bool) -> Dict[str, Any]:
         elif key == "from_advisor":
             ref = item["from_advisor"]
             if not isinstance(ref, str) or not ADVISOR_REF.fullmatch(ref.strip()):
-                raise RHError("from_advisor 写顾问回复里的编号，如 C001#E2")
+                raise RHError("from_advisor 写执笔方回复里的编号，如 C001#E2")
             out["from_advisor"] = ref.strip()
         else:
             out[key] = _text(item, key, LIMITS[key])
     if "from_advisor" in out and "changes" not in out:
-        raise RHError("来自顾问建议的实验要写 changes：原样采用，或改了什么、为什么。不要悄悄改动")
+        raise RHError("来自执笔方建议的实验要写 changes：原样采用，或改了什么、为什么。不要悄悄改动")
     if out.get("lane") == "gradient" and not item.get("depends_on"):
         raise RHError("gradient 一路要在 depends_on 写出它顺着的往轮实验编号")
     return out

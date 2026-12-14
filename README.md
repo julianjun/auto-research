@@ -12,6 +12,16 @@
 
 适用于 Linux 上的 AI 研究课题。核心与看板使用 Python ≥ 3.9 标准库，15 个技能支持 Codex、Antigravity 和 Claude Code。只使用一个助手也能维护记录。
 
+## 接力协作：执笔方出点子，Codex 落地，你拍板
+
+每轮的方案和小结由你挑的执笔方来写：Gemini 网页版、Claude 云端或本机 Agy。服务器上的 Codex 负责打包你的原话、查证审稿、执行实验和核对事实。你是唯一的传话人，看板上每一步都有“复制给 …”按钮，复制到的就是要发的原话。
+
+- Codex 审稿先说值得做的地方。分歧最多 3 条，理想条件做不到不算分歧。有分歧退回执笔方一次，它可以反驳，剩下的并排交你拍板。
+- Codex 不把执笔方的话改成术语。小结里读错的数字按原口吻就地改正，原文留档。
+- 研究记录（除数据外）自动推到公开 GitHub 仓库，Gemini 网页版导入仓库就能读到全部背景。
+
+一页说明见 [docs/RELAY.md](docs/RELAY.md)。
+
 ## 0.3：研究漏斗
 
 ```
@@ -161,9 +171,12 @@ cd ~/my-project && rh init --title "small-lesion-seg"
 | `rh referee --question … --claim-a … --claim-b …` | 分歧 → 裁判实验 |
 | `rh lit search/pick/check/verify` | 三路检索与核验 |
 | `rh web build/save-reply/ingest/followup/reading/mark` | 网页版 GPT 调研：任务包 → 人类信使 → 核验入库 → 阅读清单 |
-| `rh consult build T002 --results` | 只解读这一轮。网页回复整份贴回，按实验查看解读，线索归入主线 |
-| `rh gradient list T001` | 汇总研究员、网页顾问和本地助手的意外线索。加 `--pending` 查看待整理标记 |
-| `rh consult build/save/followup/review/show/list` | 网页顾问（默认 Gemini 网页版）出方向和实验：带研究员原话的提示词 → 人类转交 → 本地助手逐条表态，分歧交人拍板 |
+| `rh consult build T003 [--to gemini\|claude\|agy]` | 请执笔方出方案：带研究员原话、全部约束和公开仓库链接的提示词 |
+| `rh relay [C003] [--to …]` / `rh relay author agy` | 现在轮到谁、要转发的原话；换执笔方；设默认执笔方 |
+| `rh consult save/review/draft/check/show/list` | 带回回复（粘贴、`--from-branch`、`--inbox`）→ 审稿（分歧退回一次）→ 保留原话起草方案 → 收获核对事实 |
+| `rh consult build T002 --results` | 请执笔方做本轮收获与小结，本地助手只核对事实 |
+| `rh gradient list T001` | 汇总研究员、执笔方和本地助手的意外线索。加 `--pending` 查看待整理标记 |
+| `rh hub setup/push/status/links` | 公开仓库：除数据外的研究记录和看板全文推上 GitHub，数据、图像、权重自动拦下 |
 | `rh task story T001` · `rh look new/list` | 主线研究脉络（每轮原话、为什么、结果）· 请研究员看图（写清正常和反常的样子） |
 | `rh atlas status/search/transfer/gaps/show/note/card/digest` | 顶会荣誉论文资产库（建库见 [`docs/ATLAS_PLAYBOOK.md`](docs/ATLAS_PLAYBOOK.md)） |
 | `rh note add/list/done/pin` · `rh direction set/show` · `rh timeline` | 人类笔记 · 方向演化 · 研究时间线 |

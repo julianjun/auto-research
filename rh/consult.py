@@ -56,18 +56,18 @@ def root(project: Path) -> Path:
 
 def find(project: Path, cid: str) -> Path:
     if not isinstance(cid, str) or not re.fullmatch(r"C\d{3,}", cid):
-        raise RHError("顾问包编号形如 C001")
+        raise RHError("接力包编号形如 C001")
     d = root(project)
     for p in sorted(d.iterdir()) if d.is_dir() else []:
         if p.is_dir() and (p.name == cid or p.name.startswith(cid + "-")):
             return p
-    raise RHError("找不到顾问包 %s（rh consult list）" % cid)
+    raise RHError("找不到接力包 %s（rh consult list）" % cid)
 
 
 def _meta(pd: Path) -> Dict[str, Any]:
     meta = read_json(pd / "consult.json")
     if not isinstance(meta, dict) or not meta.get("id"):
-        raise RHError("顾问包 %s 记录损坏" % pd.name)
+        raise RHError("接力包 %s 记录损坏" % pd.name)
     return meta
 
 
@@ -655,13 +655,13 @@ def review(project: Path, cid: str, filename: str, final: bool = False) -> Dict[
             raise RHError("items 逐条回应顾问的每一个编号")
         expected = set(parsed["items"])
         if not expected:
-            raise RHError("顾问回复里没有 D1、E1 这样的编号，先请研究员发补做要求（rh consult followup %s）" % cid)
+            raise RHError("执笔方的回复里没有 D1、E1 这样的编号，先请研究员发补做要求（rh consult followup %s）" % cid)
         old = read_json(pd / "review.json", {}) or {}
         old_stance = {r["id"]: r["stance"] for r in old.get("items", [])}
         clean, seen = [], set()
         for row in rows:
             if not isinstance(row, dict) or row.get("id") not in expected or row["id"] in seen:
-                raise RHError("每条回应写顾问回复里的编号，且只写一次")
+                raise RHError("每条回应写执笔方回复里的编号，且只写一次")
             seen.add(row["id"])
             stance = row.get("stance")
             if stance not in STANCES:
@@ -827,9 +827,9 @@ def check_plan(project: Path, task: Dict[str, Any], spec: Dict[str, Any]) -> Dic
     for cid in sorted(used | {c["id"] for c in bound if c["status"] == "reviewed"}):
         c = consults.get(cid)
         if not c or c["status"] != "reviewed":
-            raise RHError("方案引用的顾问包 %s 不存在或尚未逐条回应" % cid)
+            raise RHError("方案引用的接力包 %s 不存在或尚未审稿" % cid)
         if c["line"] != _line_of(project, task):
-            raise RHError("顾问包 %s 不属于当前主线，请核对来源" % cid)
+            raise RHError("接力包 %s 不属于当前主线，请核对来源" % cid)
         for item in c["review"]["items"]:
             ref = "%s#%s" % (cid, item["id"])
             stance = item["stance"]
@@ -856,7 +856,7 @@ def check_plan(project: Path, task: Dict[str, Any], spec: Dict[str, Any]) -> Dic
                               "或回到回应改成 defer 并说明理由" % (cid, item["id"], item["title"]))
     for ref in refs:
         if ref not in stances:
-            raise RHError("找不到顾问建议 %s，请核对编号" % ref)
+            raise RHError("找不到执笔方建议 %s，请核对编号" % ref)
     _faithful(consults, runs)
     return {"refs": {ref: stances[ref] for ref in refs}, "consults": sorted(used | {c["id"] for c in bound})}
 
@@ -1119,7 +1119,7 @@ def detail(project: Path, cid: str) -> Dict[str, Any]:
     pd = find(project, cid)
     row = next((c for c in list_consults(project) if c["id"] == cid), None)
     if not row:
-        raise RHError("该顾问包已经退出活动记录")
+        raise RHError("该接力包已经退出活动记录")
     row["prompt"] = _for_web(project, (pd / "PROMPT.md").read_text(encoding="utf-8"))
     followups = sorted(pd.glob("FOLLOWUP-*.md"), key=lambda p: int(p.stem.split("-")[1]))
     row["followup"] = followups[-1].read_text(encoding="utf-8") if followups else ""

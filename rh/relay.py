@@ -196,9 +196,26 @@ def render(b: Dict[str, Any], full: bool = True) -> str:
     return "\n".join(L)
 
 
+class _Parser(argparse.ArgumentParser):
+    """rh relay [ID] [--to …] [--json] | rh relay author gemini|claude|agy"""
+
+    def parse_args(self, args=None, namespace=None):  # type: ignore[override]
+        args = list(args or [])
+        if args[:1] == ["author"]:
+            a = argparse.ArgumentParser(prog="rh relay author",
+                                        description="默认执笔方：gemini（网页版，默认）、claude（云端）或 agy（本机，额度有限）")
+            a.add_argument("channel", choices=sorted(consult.CHANNELS))
+            ns = a.parse_args(args[1:])
+            ns.action = "author"
+            return ns
+        ns = super().parse_args(args, namespace)
+        ns.action = "show"
+        return ns
+
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="rh relay", description="接力进度：现在轮到谁、研究员要转发的原话。"
-                                "设定默认执笔方：rh relay author gemini|claude|agy")
+    p = _Parser(prog="rh relay", description="接力进度：现在轮到谁、研究员要转发的原话。"
+                "设定默认执笔方：rh relay author gemini|claude|agy")
     p.add_argument("id", nargs="?", default="", help="接力包编号，如 C003；不写则列出所有进行中的")
     p.add_argument("--to", choices=sorted(consult.CHANNELS), help="把这个包改交给另一位执笔方（只在等执笔方时可用）")
     p.add_argument("--json", action="store_true")
@@ -206,16 +223,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    argv = list(argv or [])
+    args = build_parser().parse_args(list(argv or []))
     project = find_project()
-    if argv[:1] == ["author"]:
-        a = argparse.ArgumentParser(prog="rh relay author", description="默认执笔方：gemini（网页版，默认）、claude（云端）或 agy（本机，额度有限）")
-        a.add_argument("channel", choices=sorted(consult.CHANNELS))
-        channel = a.parse_args(argv[1:]).channel
-        consult.set_default_channel(project, channel)
-        print("以后默认由 %s 执笔。单次可用 rh consult build T… --to gemini|claude|agy 改。" % consult.CHANNELS[channel])
+    if args.action == "author":
+        consult.set_default_channel(project, args.channel)
+        print("以后默认由 %s 执笔。单次可用 rh consult build T… --to gemini|claude|agy 改，"
+              "已发出的包用 rh relay C… --to … 换人。" % consult.CHANNELS[args.channel])
         return 0
-    args = build_parser().parse_args(argv)
     if args.to and not args.id:
         raise RHError("--to 要跟接力包编号，例如 rh relay C003 --to gemini；改默认执笔方用 rh relay author")
     if args.id:

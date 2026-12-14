@@ -317,6 +317,15 @@ class HubTest(RelayCase):
         again = hub.push(p)
         self.assertFalse(again["pushed"])
 
+    def test_a_plan_sent_for_review_reaches_the_hub_without_being_asked(self):
+        from tests.test_consult import card
+        write_json(self.project / "scratch/plan.json", self.evidence([card("逐层对比")]))
+        self.cli("task", "plan", self.round, "--summary", "比较几种读出方式", "--design", "同一冻结模型",
+                 "--cost", "单卡两小时", "--guardrail", "测试集不调参", "--evidence", "scratch/plan.json")
+        self.assertIn("方案送审", git("log", "-1", "--format=%s", "origin/main", cwd=self.co))
+        board = (self.co / "projects/demo/BOARD.md").read_text(encoding="utf-8")
+        self.assertIn("批准方案 " + self.round, board)
+
     def test_secrets_and_data_files_stop_the_push(self):
         p = self.project
         (p / "research" / "leak.md").write_text("token ghp_" + "a" * 36 + "\n", encoding="utf-8")

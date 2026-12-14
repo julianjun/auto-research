@@ -270,6 +270,7 @@ def handle_record(args: argparse.Namespace) -> int:
         _emit(updated, args.json, "%s 人话方案已提交到看板，等待人类确认批准" % args.id)
         if updated.get("dispatch") and not (updated["human_plan"].get("review") or {}).get("outline"):
             print("本版未附问题分支。多轮委托请用 rh task tree 核对总问题与未覆盖项，补关联可用 rh task map。", file=sys.stderr)
+        _milestone(project, "%s 方案送审" % args.id)
         return 0
     if a == "resolve":
         records.require_human("决策拍板")
@@ -284,6 +285,14 @@ def handle_record(args: argparse.Namespace) -> int:
 
 
 # ─── referee ───────────────────────────────────────────────────────────────
+
+def _milestone(project: Path, reason: str) -> None:
+    """Relay milestones reach the public hub without the researcher asking. Never fails the command."""
+    from . import hub
+    note = hub.after(project, reason)
+    if note:
+        print(note, file=sys.stderr)
+
 
 def handle_referee(args: argparse.Namespace) -> int:
     """Turn an unresolved Carbon/Neon×Astra disagreement into a falsifiable probe."""
@@ -446,6 +455,10 @@ def handle_exp(args: argparse.Namespace) -> int:
         hd = meta.get("human_digest") or {}
         if ledger.infer_category(meta) == "research" and not hd.get("takeaway"):
             print("提示（看板人类友好约束）：建议补充 `rh exp digest %s --why-human \"…\" --how-brief \"…\" --guardrail \"…\" --takeaway \"…\"` 让人类一眼看懂本次实验来龙去脉。" % meta["id"])
+        task = meta.get("task")
+        if task and not any(e.get("task") == task and e.get("status") in ("planned", "running")
+                            for e in ledger.list_exps(project)):
+            _milestone(project, "%s 本轮实验全部复盘" % task)  # the author can now read the round for its harvest
         return 0
     if a == "digest":
         display = None

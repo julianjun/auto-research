@@ -1,6 +1,6 @@
 ---
 name: research-copilot
-description: Research Harness entry point for chat and dashboard requests ("开条主线", "帮我验证", "设计一轮", "给 AI 派活", "接一下 T…", "修改方案", "问问 Gemini", "回顾这条主线"), project intake, literature, experiments, notes, progress and advice. Frame the research question, check evidence and seek human review of independent experiments before execution.
+description: Research Harness entry point for chat and dashboard requests ("开条主线", "帮我验证", "设计一轮", "给 AI 派活", "接一下 T…", "修改方案", "问问 Gemini", "收获", "回顾这条主线"), project intake, literature, experiments, notes, progress and advice. Frame the research question, check evidence and seek human review of independent experiments before execution.
 ---
 
 # research-copilot：听懂人话的科研副驾
@@ -49,7 +49,7 @@ rh status                     # 阶段、当前方向、置顶笔记、阻塞决
 rh note list --status open    # 人类的待办与疑问：优先级高于你自己的计划
 ```
 
-- 只解读本轮或看到待归纳标记，按 `references/advisor.md` 处理，限于已有结果。
+- 只解读本轮或看到待归纳标记，按 `references/relay.md` 处理，限于已有结果。
 - 读 `research/CONSTRAINTS.md`、`research/HUMAN_FOCUS.md`、`research/notes/HUMAN_NOTES.md`、`research/DIRECTION.md`、`research/shared.md` 和相关任务。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
 - 优先检查 `awaiting_frame`、`awaiting_plan`、`changes_requested`。主线先定调，等待研究员要设计一轮。轮次先读原话和已有问答。只在关键歧义未消除时集中问一次。AI 负责检索和技术选择，知识库、原文、实现及反例缺口要说清。证据不足时保留草案，等人类审阅批准后再执行。只读角色仅返回查证与建议，不写记录。
 - `rh status` 报 “not inside a research project” → 第 1 节。
@@ -96,7 +96,8 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 | “开始设计方法 / loss” | 必须基于研究员裁决“立得住”的痛点。先抽象到数学层面，用 `venue-atlas` 借鉴 → `method-design` 生长链 |
 | “跑主实验 / 消融” | `exp-ledger` |
 | “回顾一下 / 当时为什么这么做” | 主线用 `rh task story T001`：每轮原话、为什么、做了什么、结果。全项目用 `rh timeline` |
-| “问问 Gemini / 让网页端定方向” | 按 `references/advisor.md` 用 `rh consult build` 打包，回复逐条表态，分歧交研究员 |
+| “设计一轮 / 问问 Gemini / 请 Claude 或 Agy 写” | 按 `references/relay.md` 打包原话请执笔方出方案，你审稿，保留原话起草 |
+| “收获 / 小结这一轮” | 同上，加 `--results`，你只核对事实 |
 | “我想试试 X，帮我看看 / 给 AI 派活 / 接一下 T00x” | 按 `references/dispatch.md` 登记或复用原任务，查证后用 `rh task plan` 附 `--evidence` 送审。只读摸底直接答复 |
 | “记一下：…” | `rh note add "…" --type insight`（类型：idea / insight / todo / question / note） |
 | “方向变了 / 导师说换个角度” | `rh direction set "…" --why "…"`，再跑 `rh status` |
@@ -110,7 +111,7 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 ## 4. 只有人类能做的事（你不能代劳，也不许绕过）
 
 - 批准任务、拍板决策：看板「总览 → 需要你处理」里点按钮（或终端 `rh task approve` / `rh decide resolve`）。
-- 把提示词送到网页顾问（Gemini 等），再把回复带回来。
+- 选谁执笔，在执笔方和你之间传话。你只把要转发的原话交给研究员。
 - 亲自读你推荐的 Baseline 论文（至少摘要、方法图、主实验表）。
 - **禁止**：调用看板的写接口、伪造人类批准、直接改 `research/notes/journal.jsonl`、删改人类写的笔记。
 - 打开看板：你在后台运行 `rh dash`；远程服务器上请人类在自己电脑执行

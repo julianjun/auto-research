@@ -74,7 +74,7 @@ function batchReview(plan, task){
         picking?h("input",{type:"checkbox",value:r.title,disabled:!WRITABLE,onchange:update}):null,
         h("strong",{},glossed(r.title,terms))),
         r.lane?marker(LANE_LABEL[r.lane]||r.lane,"lane lane-"+r.lane):null,
-        r.from_advisor?marker("顾问建议 "+r.from_advisor.replace("#"," · "),"lane advisor"):null,
+        r.from_advisor?marker("执笔方建议 "+r.from_advisor.replace("#"," · "),"lane advisor"):null,
         selected?marker(flag?"已选":"未选 · 不执行",flag?"teal":""):null,
         WRITABLE&&(picking||task.dispatch?.stage==="approved")?
           button("改这一项",()=>askRevision(task,r.title),"link push"):null),
@@ -128,7 +128,7 @@ function runFacts(r,terms){
       h("dt",{},"怎么做"),h("dd",{},h("ol",{class:"run-steps"},(r.steps||[]).map(x=>h("li",{},glossed(x,terms))))),
       h("dt",{},"看什么"),h("dd",{},glossed(r.look_for,terms)),
       r.cost?h("dt",{},"代价"):null,r.cost?h("dd",{},r.cost):null,
-      r.from_advisor?h("dt",{},"顾问原建议"):null,
+      r.from_advisor?h("dt",{},"来自执笔方"):null,
       r.from_advisor?h("dd",{},"本地助手的改动：",r.changes||"未说明"):null)];
 }
 

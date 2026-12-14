@@ -56,7 +56,7 @@ def _snapshot(project, task_id, ids=None):
             row["汇总表"] = {k: display[k] for k in ("columns", "rows", "unit", "label", "caption") if k in display}
         rows.append(row)
     if ids is not None and {r["exp"] for r in rows} != set(ids):
-        raise RHError("顾问包包含已收起或不再属于本轮的实验，未导入。请针对当前结果重新生成。")
+        raise RHError("接力包包含已收起或不再属于本轮的实验，未导入。请针对当前结果重新生成。")
     if not rows:
         raise RHError("本轮暂无已完成或运行失败的研究实验，准备和计时不送顾问")
     return rows
