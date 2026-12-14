@@ -12,11 +12,13 @@ description: Register, run, compare and close experiments with the research-harn
 
 ## 1. 登记（先写清人话起因与关键防误解设定，再写命令）
 
+研究派活先读 `rh task tree T001 --overview`，再用 `rh task tree T001` 核对本轮清单、最新审批和原话。按批确认时逐字使用人类选中的标题，传轮次的 `--task`，系统会补入原话笔记和对应分支，也可显式传 `--question`、`--tag branch:短名`。每项独立可执行，不能把其他实验塞进同一命令。已登记的失败项按原编号重试，先查批准是否仍有效。未选、待改、撤回和未批准的实验不启动。准备与计时归 `--kind other --category infra`。旧实验补关联用 `rh task map`。
+
 看板前端是给人类看的，后端才是给 AI 复查的。登记实验时除底层 `--purpose` 外，务必提供**人话速读字段**，只把会影响人类理解结论的关键设定写进 `--guardrail`，详细超参留给 `--config` 自动归档到后端抽屉：
 
 ```bash
 rh exp new --title "探针：输入分辨率×2" --kind probe --hypothesis H003 --compare-to EXP-007 \
-  --task T012 --question Q001 \
+  --task T012 --question Q001 --tag branch:scale \
   --purpose "若下采样是主因，<16像素 目标 Dice 应提升 >0.1；否则假设被推翻" \
   --why-human "检验小目标漏检是不是因为默认缩放把细微结构压没了" \
   --how-brief "固定同一套权重与划分，只把输入从 256 提到 512 对比小目标 Dice" \
@@ -106,7 +108,9 @@ rh exp digest EXP-012 --why-human "检验输入缩放是否压丢了小目标细
 {"priority":"main","title":"对比的研究问题","label":"宏 F1","unit":"%","columns":["外测一","外测二"],"rows":[["模型甲",null,null],["模型乙",null,null]],"caption":"注明数据来源、对照方式、反例或局限"}
 ```
 
-只看活动实验。研究员点名才可用 `rh exp archive EXP-xxx` 或 `rh exp restore EXP-xxx`。不要自动恢复旧版、扫描回收目录或删除实验。永久删除只由研究员在看板确认。
+一轮交付前重读 `rh task tree T001`。逐项区分有判别力的结果、未定、缺测和条件未触发，保留反向结果与边界。用原话回答这一轮能解决哪一部分。一次成功运行、一个子结论和整项委托分开记录。
+
+只看活动实验。研究员点名才可用 `rh exp archive --keep-protected EXP-xxx` 或 `rh exp restore EXP-xxx`。不扫描磁盘实验目录、旧交付、临时结果或回收目录。保留的资源不构成活动证据。永久删除只由研究员在看板确认。
 
 ## 6. 查询与续接
 

@@ -121,6 +121,8 @@ def call(cli: str, tier_name: str, prompt: str, project: Optional[Path] = None, 
     if task_id:
         tm, tb, tp = records.load(project, task_id)
         task_meta, task_body, task_rel = tm, tb, rel(tp, project)
+        if records.restricted_file(project, tp):
+            task_body, task_rel = "仅查 rh task tree %s 的活动证据。旧日志与交付已收起。" % task_id, None
     access = decide_access(tier, want_write, purpose, task_meta, task_id,
                            records.approved_scope(project, task_id) if task_id else None)
     resume_thread = None
@@ -132,6 +134,11 @@ def call(cli: str, tier_name: str, prompt: str, project: Optional[Path] = None, 
             raise RHError("cannot resume %s with a different tier (%s ≠ %s)" % (resume, prev.get("tier"), tier_name))
         resume_thread = prev["thread_id"]
     file_list = list(files or [])
+    for filename in file_list:
+        target = (project / filename).resolve()
+        if project in target.parents and (records.restricted_file(project, target)
+                                           or project / ".research/recycle" in target.parents):
+            raise RHError("交接只使用活动记录")
     if task_rel and task_rel not in file_list:
         file_list.append(task_rel)
     manifest = context_manifest(project, file_list, task_id, purpose, caller, tier_name)

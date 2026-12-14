@@ -421,14 +421,43 @@ def curate(project: Path, ids: List[str], op: str, origin: Optional[str] = None)
     return {"ids": sorted(selected), "op": op}
 
 
+EVIDENCE_FIELDS = {"obs":"source_exps", "why":"sources", "finding":"exps", "pain":"verified_by"}
+
+
+def withdrawn_source(project, kind, meta):
+    from .collection import inactive_evidence
+    return kind in EVIDENCE_FIELDS and inactive_evidence(project, as_list(meta.get(EVIDENCE_FIELDS[kind])))
+
+
+def restricted_file(project, target):
+    """Raw logs and old composite results must not bypass the activity filters."""
+    from .collection import retained, visibility
+    relpath = target.relative_to(Path(project).resolve())
+    if len(relpath.parts) < 2:
+        return False
+    if relpath.parts[0] == 'experiments':
+        return retained(project, relpath.parts[1])
+    if relpath.as_posix() in ('research/data-checks.json', 'research/requests.json', 'research/notes/journal.jsonl'):
+        # Raw indexes can contain references to inactive records. Use the filtered views.
+        return True
+    if relpath.parts[0] != 'research' or target.suffix != '.md':
+        return False
+    if relpath.parts[1] == 'tasks':
+        return target.stem.split('-')[0] in visibility(project)['withdrawn']
+    for kind in EVIDENCE_FIELDS:
+        if relpath.parts[1] == KINDS[kind]['dir']:
+            return withdrawn_source(project, kind, read_doc(target)[0])
+    return False
+
+
 def list_records(project: Path, kind: str, status: Optional[str] = None, *,
                  include_deleted: bool = False) -> List[Dict[str, Any]]:
     d = record_dir(project, kind)
     out = []
     if not d.is_dir():
         return out
-    from .collection import filed, inactive_evidence
-    source_field = {"obs":"source_exps", "why":"sources", "finding":"exps", "pain":"verified_by"}.get(kind)
+    from .collection import filed, visibility
+    withdrawn = visibility(project)['withdrawn'] if kind == 'task' else {}
     settings = thought_settings(project) if kind in THOUGHT_KINDS else {}
     if kind in ("obs","task","decision"):
         settings = {k: {"deleted_at":v} for k,v in filed(project).items()}
@@ -439,8 +468,11 @@ def list_records(project: Path, kind: str, status: Optional[str] = None, *,
             meta = {"id": p.stem.split("-")[0], "title": p.stem, "status": "malformed", "error": str(exc)}
         if not isinstance(meta.get("id"), str) or not meta.get("id"):
             continue
-        if not include_deleted and source_field and inactive_evidence(project, as_list(meta.get(source_field))):
+        if not include_deleted and withdrawn_source(project, kind, meta):
             continue
+        if meta["id"] in withdrawn:
+            meta.pop("delivery", None)
+            meta["_withdrawn"] = True
         flags = settings.get(meta["id"], {})
         if flags.get("deleted_at"):
             if not include_deleted:
@@ -508,7 +540,7 @@ def _journal(project: Path) -> Path:
 
 
 def journal_approval(project: Path, task_id: str, write_scope: List[Any], note: Optional[str] = None,
-                     by: Optional[str] = None, via: str = "cli", client: str = "") -> Dict[str, Any]:
+                     by: Optional[str] = None, via: str = "cli", client: str = "", batch=None) -> Dict[str, Any]:
     """Append-only record of a human approval; write access is checked against it, not only frontmatter."""
     import json as _json
 
@@ -516,6 +548,8 @@ def journal_approval(project: Path, task_id: str, write_scope: List[Any], note: 
              "by": by or os.environ.get("USER", "human"), "at": now_iso(), "note": note or "", "via": via}
     if client:
         entry["client"] = client[:200]
+    if batch:
+        entry["batch"] = batch
     _journal_write(project, entry)
     return entry
 
@@ -544,7 +578,7 @@ def check_review(task, version):
 
 
 def approve_task(project: Path, task_id: str, note: Optional[str] = None, by: Optional[str] = None,
-                 via: str = "cli", client: str = "", version: str = "") -> Dict[str, Any]:
+                 via: str = "cli", client: str = "", version: str = "", selected=None) -> Dict[str, Any]:
     """Human approval of a task (callers must have established that a human is acting)."""
     meta, _, _ = load(project, task_id)
     from .collection import filed
@@ -563,6 +597,19 @@ def approve_task(project: Path, task_id: str, note: Optional[str] = None, by: Op
         if (meta["status"] not in ("todo","blocked") or disp.get("stage") != "plan_ready"
                 or not disp.get("plan") or disp.get("plan") != meta.get("human_plan")):
             raise RHError("请先等 AI 提交最新方案，再审阅批准")
+        from . import outline
+        review = disp["plan"].get("review", {})
+        if outline.confirm_batches(project):
+            outline.check_batch(project, meta, review, selected=selected)
+            titles = [r["title"] for b in review["outline"]["branches"] for r in b.get("runs", [])]
+            if selected is None and via == "cli":
+                selected = titles
+            if (not isinstance(selected, list) or not selected or not all(t in titles for t in selected)
+                    or len(selected) != len(set(selected))):
+                raise RHError("请逐项勾选本轮要执行的实验。未选项不获授权。")
+            disp["selected"] = [x for x in titles if x in selected]
+        elif selected is not None:
+            raise RHError("该课题未开启按项确认，请刷新看板")
         disp["stage"] = "approved"
         disp["approved_at"] = fields["approved_at"]
         if note:
@@ -570,18 +617,27 @@ def approve_task(project: Path, task_id: str, note: Optional[str] = None, by: Op
         fields["dispatch"] = disp
     update(project, task_id, fields=fields, expected_task=meta,
            log="人类批准（%s；write_scope=%s）" % (via, ", ".join(str(x) for x in scope)) + ("：" + note if note else ""))
-    return journal_approval(project, task_id, scope, note, who, via, client)
+    batch = review_version(dict(meta, **fields)) if fields.get("dispatch", {}).get("selected") else None
+    return journal_approval(project, task_id, scope, note, who, via, client, batch)
 
 
 def create_dispatch(project: Path, prompt: str, *, title: Optional[str] = None,
                     mode: str = "plan_first", assignee: str = "auto",
                     budget_hint: str = "", about: Optional[List[str]] = None,
-                    by: str = "human", via: str = "dashboard") -> Dict[str, Any]:
+                    by: str = "human", via: str = "dashboard", root=None) -> Dict[str, Any]:
     """Chat and board share an idempotent intake, including concurrent double-clicks."""
     with file_lock(Path(project)/".research/locks/dispatch.lock"):
+        if root:
+            from .outline import require_root
+            if mode != "plan_first":
+                raise RHError("仅实验轮次指定所属主线")
+            require_root(project, root)
+            about = list(dict.fromkeys([root] + (about or [])))
         for task in reversed(list_records(project, "task")):
             disp = task.get("dispatch") or {}
-            if (task.get("status") in ("done", "cancelled") or disp.get("mode") != mode
+            if (task.get("status") in ("done", "cancelled") or (task.get("_withdrawn") and task.get("status") == "review")
+                    or disp.get("mode") != mode or disp.get("root") != root
+                    or (root and task.get("status") == "review")
                     or disp.get("prompt") != (prompt or "").strip()):
                 continue
             if ((budget_hint and disp.get("budget_hint") != budget_hint.strip())
@@ -591,17 +647,17 @@ def create_dispatch(project: Path, prompt: str, *, title: Optional[str] = None,
             return {"task_id":task["id"], "note_id":disp.get("note_id"), "task":task,
                     "path":str(Path(project)/task["_path"]), "reused":True}
         return _create_dispatch(project, prompt, title=title, mode=mode, assignee=assignee,
-                                budget_hint=budget_hint, about=about, by=by, via=via)
+                                budget_hint=budget_hint, about=about, by=by, via=via, root=root)
 
 
-def _create_dispatch(project, prompt, *, title, mode, assignee, budget_hint, about, by, via):
+def _create_dispatch(project, prompt, *, title, mode, assignee, budget_hint, about, by, via, root):
     from . import notes as _notes
 
     prompt = (prompt or "").strip()
     if not prompt:
         raise RHError("请写下你想让 AI 探索的问题或实验想法")
-    if mode not in ("plan_first", "explore_only"):
-        raise RHError("mode must be plan_first or explore_only")
+    if mode not in ("plan_first", "explore_only", "mainline"):
+        raise RHError("请选择研究主线、设计一轮或只读摸底")
     if assignee not in ("auto", "codex_coder", "agy_brain", "agy_coder", "codex_critic"):
         raise RHError("未知的指派对象：%s" % assignee)
     short_title = (title or "").strip()
@@ -626,14 +682,22 @@ def _create_dispatch(project, prompt, *, title, mode, assignee, budget_hint, abo
         "feedback": [],
     }
     plan_first = mode == "plan_first"
+    if root:
+        dispatch_meta["root"] = root
     mode_desc = "先查证并提交方案，研究员批准后执行" if plan_first else "只读摸底，汇报证据，不改代码、不跑实验"
     instructions = (
         "1. 读 research-copilot 的 references/dispatch.md。复用已有回答，只问会改变结论或范围的关键问题，记录人类回答和 AI 假设。\n"
-        "2. 只读核查数据和基线，实查知识库、相关论文原文和公开实现，记录证据、反例与技术取舍。\n"
+        "2. 用 rh task tree 读总问题，rh data find 复用核查。按用途补查，实查知识库、原文、实现与反例。取证 JSON 的 outline 分清本轮覆盖、条件分支与缺口。\n"
         "3. 用 `rh task plan <本任务ID> --evidence <取证JSON> --summary … --design … --guardrail … --cost …` 提交人话方案。\n"
-        "4. 等人类批准后按 `rh exp` 登记执行，复盘时直接回答原问题。"
+        "4. 只详细设计本轮互不依赖的实验。等人类逐项确认后按 `rh exp` 登记所选项，复盘时直接回答原问题。"
         if plan_first else "核对上下文和外部依据后直接答复，记录来源和局限，不转成实验。"
     )
+    if mode == "mainline":
+        dispatch_meta["stage"] = "awaiting_frame"
+        mode_desc = "先定主线，暂不设计或运行实验"
+        instructions = "用 rh task frame 记录总问题、要做的判断、边界与不同角度。等研究员提出设计一轮再开独立任务。"
+    elif root:
+        instructions = "先读 rh task tree %s --overview，比对未覆盖角度、未完成项和有价值的深入方向。\n" % root + instructions
     body = (
         f"## 人类派活原话\n{prompt}\n\n"
         f"## 推进方式\n- 模式：{mode_desc}\n"
@@ -646,7 +710,7 @@ def _create_dispatch(project, prompt, *, title, mode, assignee, budget_hint, abo
         "owner": owner,
         "proposed_by": "human",
         "write_scope": [],
-        "acceptance": ["审阅方案并获批后完成验证，回答原问题并说明证据边界" if plan_first else "只读答复，附依据和不确定性"],
+        "acceptance": ["审阅方案并获批后完成验证，回答原问题并说明证据边界" if plan_first else mode_desc],
         "related": rel_ids,
         "dispatch": dispatch_meta,
     }, body=body)
@@ -656,7 +720,8 @@ def _create_dispatch(project, prompt, *, title, mode, assignee, budget_hint, abo
         note_txt += " 预算提示 " + budget_hint.strip()
     if len(note_txt) > _notes.MAX_TEXT:
         note_txt = note_txt[:500] + "… 原话全文见 " + tid
-    n = _notes.add(project, note_txt, "todo", [tid] + rel_ids, via=via, by=by)
+    n = _notes.add(project, note_txt, "note" if mode == "mainline" else "todo",
+                   [tid] + rel_ids, via=via, by=by)
     dispatch_meta["note_id"] = n["id"]
     update(project, tid, fields={"dispatch": dispatch_meta})
     meta, _, _ = load(project, tid)
@@ -748,33 +813,44 @@ def feedback_task(project: Path, task_id: str, feedback_text: str, *,
             fields[k] = None
     disp.pop("approved_at", None)
     disp.pop("approval_note", None)
+    disp.pop("selected", None)
     if meta.get("status") in ("approved", "in_progress", "review"):
         fields["status"] = "todo"
     update(project, task_id, fields=fields, expected_task=meta,
            log="人类补充/修改意见（%s）：%s" % (via, feedback_text))
-    _notes.add(project, "【方案修改意见 %s】%s" % (task_id, feedback_text), "todo", [task_id], via=via, by=by)
+    _notes.add(project, "【方案修改意见 %s】%s" % (task_id, feedback_text),
+               "note" if disp.get("mode") == "mainline" else "todo", [task_id], via=via, by=by)
     updated_meta, _, _ = load(project, task_id)
     return updated_meta
 
 
 def complete_task(project: Path, task_id: str, note: Optional[str] = None, *,
-                  by: str = "human", via: str = "dashboard") -> Dict[str, Any]:
+                  by: str = "human", via: str = "dashboard", skip_version=None) -> Dict[str, Any]:
     """Allow human to accept & archive a finished/review task directly on the dashboard."""
     from . import notes as _notes
 
     meta, _, _ = load(project, task_id)
+    skip = skip_version is not None
+    if skip:
+        check_review(meta, skip_version)
+        if (via != "dashboard" or meta.get("status") not in ("todo","blocked")
+                or (meta.get("dispatch") or {}).get("stage") != "plan_ready"):
+            raise RHError("只能略过当前待审轮次")
     if meta.get("status") == "done":
         return meta
     fields: Dict[str, Any] = {"status": "done"}
     note_id = None
     if isinstance(meta.get("dispatch"), dict):
         disp = dict(meta["dispatch"])
-        disp["stage"] = "done"
+        disp["stage"] = "skipped" if skip else "done"
+        if skip:
+            disp["selected"] = []
         disp["completed_at"] = now_iso()
         note_id = disp.get("note_id")
         fields["dispatch"] = disp
     update(project, task_id, fields=fields, expected_task=meta,
-           log="人类验收归档（%s）%s" % (via, ("：" + note.strip()) if note and note.strip() else ""))
+           log="研究员略过本轮，不执行任何实验" if skip else
+               "人类验收归档（%s）%s" % (via, ("：" + note.strip()) if note and note.strip() else ""))
     # Close only the generated dispatch reminders. Preserve human notes and the original wording.
     if meta.get("dispatch"):
         for n in _notes.list_notes(project, ntype="todo", about=task_id, status="open"):
@@ -804,22 +880,25 @@ def resolve_decision(project: Path, decision_id: str, option: str, note: Optiona
     return entry
 
 
-def approved_scope(project: Path, task_id: str) -> Optional[List[str]]:
-    """write_scope of the latest journaled human approval of task_id, or None if never approved."""
-    import json as _json
-
+def _latest_approval(project, task_id):
     j = _journal(project)
-    found: Optional[List[str]] = None
+    found = None
     if not j.is_file():
         return None
     for line in j.read_text(encoding="utf-8").splitlines():
         try:
-            e = _json.loads(line)
+            e = json.loads(line)
         except ValueError:
             continue
         if e.get("task") == task_id:
-            found = list(e.get("write_scope") or [])
+            found = e
     return found
+
+
+def approved_scope(project: Path, task_id: str) -> Optional[List[str]]:
+    """write_scope of the latest journaled human approval of task_id, or None if never approved."""
+    approval = _latest_approval(project, task_id)
+    return list(approval.get("write_scope") or []) if approval else None
 
 
 def check_dispatch_approval(project: Path, task_id: Optional[str]) -> None:
@@ -835,7 +914,10 @@ def check_dispatch_approval(project: Path, task_id: Optional[str]) -> None:
     disp = task.get("dispatch")
     if not disp:
         return
-    scope = approved_scope(project, task_id)
+    approval = _latest_approval(project, task_id) or {}
+    scope = approval.get("write_scope")
+    if (approval.get("batch") or disp.get("selected")) and approval.get("batch") != review_version(task):
+        raise RHError("方案或勾选项与人类批准记录不一致，请重新确认")
     if (disp.get("mode") != "plan_first" or disp.get("stage") != "approved" or not disp.get("plan")
             or task.get("status") not in ("approved", "in_progress") or not task.get("approved_by")
             or scope is None or any(str(path) not in scope for path in as_list(task.get("write_scope")))):

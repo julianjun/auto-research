@@ -1,6 +1,6 @@
 """Exercise curation on disposable projects without using the browser write channel."""
 from unittest.mock import patch
-from rh import collection, ledger, notes, records, status, timeline
+from rh import collection, ledger, notes, records, status, timeline, datachecks, outline
 from rh.dashboard.server import Views
 from rh.util import RHError, write_json
 from tests._util import ProjectCase
@@ -81,6 +81,76 @@ class CollectionTest(ProjectCase):
         with self.assertRaises(RHError):
             collection.change_experiments(self.project,['EXP-001'],'archive')
         self.assertTrue(self.path.exists())
+
+    def test_mixed_recycle_preserves_assets_hides_evidence_and_restores(self):
+        p = self.project
+        tid = records.create_dispatch(p, '保留最早的问题')['task_id']
+        records.update(p, tid, fields={'status':'review', 'delivery':'旧的交付内容'}, log='旧的交付内容')
+        eid, other = self.exp['id'], self.new()['id']
+        ledger.set_digest(p, eid, task=tid, takeaway='已撤回的实验')
+        asset = self.path / 'model.pt'
+        asset.write_text('weights')
+        notes.add(p, '旧批注', about=[eid])
+        fid, fp = records.create(p, 'finding', '原实验归纳', {'exps':[eid]})
+        table = self.path / 'evidence.csv'
+        table.write_text('x')
+        write_json(p/'scratch/checks.json', {'checks':[dict(id='example', name='release', version='v1',
+                   scope='scope', group='same', facts='fact', limit='limit', sources=[str(table.relative_to(p))])]})
+        datachecks.record(p, 'scratch/checks.json')
+        ids = [eid, other]
+        before = notes.journal_path(p).read_bytes()
+        result = collection.change_experiments(p, ids, 'archive', keep_protected=True)
+        self.assertEqual(result['kept'], [eid])
+        self.assertEqual(asset.read_text(), 'weights')
+        self.assertEqual([r['kept'] for r in collection.recycled_experiments(p)], [False, True])
+        self.assertEqual(ledger.list_exps(p), [])
+        self.assertEqual(datachecks.find(p)['checks'], [])
+        self.assertEqual(self.view.trail(fid)['nodes'][0]['kind'], 'deleted')
+        self.assertNotIn('旧批注', notes.md_path(p).read_text())
+        self.assertNotIn('原实验归纳', str(self.view.findings_view()))
+        self.assertIn('保留最早的问题', outline.render(outline.trees(p)))
+        for data in [self.view.dispatches(), self.view.summary(), self.view.research(), self.view.milestones(),
+                     self.view.experiments(), self.view.notes(), status.compute(p, refresh=False), outline.trees(p)]:
+            self.assertNotIn('旧的交付内容', str(data))
+            self.assertNotIn('已撤回的实验', str(data))
+        for path in (table, fp, records.find_record(p, tid)):
+            with self.assertRaises(PermissionError):
+                self.view.file(str(path.relative_to(p)))
+        for name in (eid, eid.lower(), self.path.name):
+            with self.assertRaises(RHError):
+                ledger.load_meta(p, name)
+        with self.assertRaises(RHError):
+            collection.edit_summary(p, eid, {'title':'已移除'})
+        for source in ('active','bin'):
+            with self.assertRaises(RHError):
+                collection.change_experiments(p, [eid], 'purge', source=source, confirm='永久删除 '+eid, keep_protected=True)
+        self.assertEqual(self.new()['id'], 'EXP-003')
+        collection.change_experiments(p, ids, 'restore', source='bin')
+        self.assertEqual(asset.read_text(), 'weights')
+        self.assertEqual(notes.journal_path(p).read_bytes(), before)
+        self.assertIn('旧批注', notes.md_path(p).read_text())
+        self.assertIn('原实验归纳', str(self.view.findings_view()))
+        self.assertEqual(len(datachecks.find(p)['checks']), 1)
+        self.assertIn('旧的交付内容', str(self.view.summary()))
+        self.assertEqual(len(ledger.list_exps(p)), 3)
+
+    def test_keep_protected_does_not_override_running_or_break_rollback(self):
+        p = self.project
+        (self.path / 'weights.npy').write_text('array')
+        other = self.new()
+        ids = [self.exp['id'], other['id']]
+        other['status'] = 'running'
+        ledger.save_meta(p, other)
+        with self.assertRaises(RHError):
+            collection.change_experiments(p, ids, 'archive', keep_protected=True)
+        self.assertEqual(len(ledger.list_exps(p)), 2)
+        other['status'] = 'failed'
+        ledger.save_meta(p, other)
+        collection.sequence(p, 2)
+        with patch('rh.collection.write_json', side_effect=OSError('full')), self.assertRaises(RHError):
+            collection.change_experiments(p, ids, 'archive', keep_protected=True)
+        self.assertEqual(len(ledger.list_exps(p)), 2)
+        self.assertEqual(collection.recycled_experiments(p), [])
 
     def test_cleanup_and_edits_are_sticky(self):
         p=self.project

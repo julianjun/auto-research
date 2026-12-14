@@ -16,10 +16,11 @@ from .lit.sources import norm_title, paper_key
 from .util import RHError, read_json
 
 
-def chat_dispatch(project, prompt, *, title, budget, owner, related):
+def chat_dispatch(project, prompt, *, title, budget, owner, related, root=None, mainline=False):
     """Use the board's task/note pair. A repeated message must not create another pair."""
     return records.create_dispatch(project, prompt, title=title, budget_hint=budget, about=related,
-                                   assignee=owner, via="chat", by=os.environ.get("RH_AGENT") or "ai")
+                                   assignee=owner, via="chat", by=os.environ.get("RH_AGENT") or "ai",
+                                   mode="mainline" if mainline else "plan_first", root=root)
 
 
 def _text(row, key):
@@ -36,7 +37,8 @@ def _read(project, name, roots):
         path = (project / name).resolve()
         rel = path.relative_to(project.resolve())
         if (not rel.parts or rel.parts[0] not in roots or any(p.startswith(".") for p in rel.parts)
-                or not path.is_file() or path.stat().st_size > 16 * 1024 * 1024):
+                or not path.is_file() or records.restricted_file(project, path)
+                or path.stat().st_size > 16 * 1024 * 1024):
             raise RHError("请提供 %s 下可读的文本或原文片段（最大 16 MiB）" % "、".join(roots))
         data = path.read_bytes()
         return str(rel), data.decode("utf-8"), hashlib.sha256(data).hexdigest()
@@ -99,6 +101,8 @@ def _url(row):
 def check_plan(project, task, filename, design, guards, cost):
     """Return a short card rationale and durable audit notes, or fail before any writes."""
     disp = task.get("dispatch") or {}
+    if disp.get("mode") == "mainline":
+        raise RHError("研究主线用 task frame 定方向。收到设计委托再用 task dispatch --root 开一轮。")
     if disp.get("mode") == "explore_only":
         raise RHError("这是只读摸底，请直接答复并记入任务日志，不提交执行方案")
     if not filename and not disp:
@@ -116,6 +120,29 @@ def check_plan(project, task, filename, design, guards, cost):
     lines = ["验证问题　" + _text(evidence, "question"), "检索记录　" + _text(evidence, "search"),
              "判定和停止条件　" + _text(evidence, "criteria"),
              "分析办法　" + _text(evidence, "analysis"), "反例与局限　" + _text(evidence, "challenge")]
+    if "outline" in evidence:
+        from . import outline
+        spec = outline.validate(project, task, evidence["outline"])
+        review["outline"] = spec
+        lines.append("原问题　%s　%s" % (spec.get("root", task["id"]), spec["goal"]))
+        lines.extend("  [%s · %s] %s　%s" % (b["key"], outline.SCOPES[b["scope"]], b["question"], b["contrast"])
+                     for b in spec["branches"])
+    elif (task.get("human_plan") or {}).get("review", {}).get("outline"):
+        raise RHError("修订时请保留原问题 outline，写明哪些分支本轮未覆盖")
+    if disp:
+        from . import outline
+        if outline.confirm_batches(project):
+            review["selection"] = outline.selection(evidence.get("selection"))
+            root = (review.get("outline") or {}).get("root")
+            if root:
+                brief = outline.require_root(project, root)["dispatch"].get("frame")
+                if brief:
+                    review["frame"] = brief
+            outline.check_batch(project, task, review)
+            lines.append("全局取舍　" + json.dumps(review["selection"], ensure_ascii=False))
+    for branch in review.get("outline", {}).get("branches", []):
+        lines.extend("  本批实验 [%s] %s" % (branch["key"], json.dumps(run, ensure_ascii=False))
+                     for run in branch.get("runs", []))
     feedback_count = len(disp.get("feedback") or [])
     if type(evidence.get("feedback_count", 0)) is not int or evidence.get("feedback_count", 0) != feedback_count:
         raise RHError("请核对最新修改意见，本版需填写 feedback_count=%d 和 response" % feedback_count)

@@ -1,29 +1,27 @@
 ---
 name: explore
-description: Hypothesis-free exploration on strong baselines to discover real pain points. Use when the researcher says "随便跑跑看有什么问题", "探索一下", "找找痛点", "baseline 跑通了然后呢", or when a new round of small diverse experiments is needed. Blind-first ideation, lens coverage from the playbook, external search for out-of-field analysis tools, pre-registered expectations, deep analysis of surprises, and findings without next steps for the human to curate.
+description: Plan one researcher-controlled round of exploration on strong baselines. Use for "探索一下", "找找痛点", or a request for a new experimental round. Compare open questions, unfinished work and evidence for deeper investigation across the research line. Design independent experiments, wait for human selection and report findings within the approved scope.
 ---
 
 # explore：无假设探索，从实验里撞出痛点
 
-> 好 idea 多半来自实验里的“意外”，事先想不到。你的任务是**广而深地做小实验**，把和预期不一样的地方记成发现，
-> 交给研究员标红或删除。不要急着提方法，不要替研究员决定下一步。原则见 docs/DESIGN_SOUL.md ①②③⑧。
+> 先广泛考虑可能的解释，挑出最能改变判断的比较。把观察与预期的差异留给研究员判断，不自动安排追查。原则见 docs/DESIGN_SOUL.md ①②③⑧。
 
 ## 开工前（静默）
 
 ```bash
 rh status
 rh constraint list
-rh finding list
 rh playbook coverage
 ```
 
 读 `research/CONSTRAINTS.md`（算力、数据、选题范围是硬边界）、`research/HUMAN_FOCUS.md`（⭐ 优先，🗑 不碰）、
-此时先记录研究员的问题和已知限制。第二步再打开 `research/lit/DOUBTS.md`，防止文献主张影响首轮发散。
+先用 `rh task tree T001 --overview` 看主线、未覆盖角度与未完项。把上轮结论遮住，独立想一遍最有价值的问题。第二步再看 `rh task tree T001`、`rh finding list` 和 `research/lit/DOUBTS.md`。按 research-copilot 的派活规则用 `rh data find 库名` 核对已有事实和适用单位。
 
 ## 一轮探索：五步
 
 ### 1. 先盲想（不看文献结论）
-只看任务定义、数据和已有基线的活动结果，写 15 个以上候选实验。确实未看文献结论时标 `origin: blind`，已读过就注明上下文影响并区分任务发散与论文启发，存到本轮草稿
+只看主线、任务定义与数据。从不同角度写值得区分的解释，先不铺开具体实验。确实未看文献结论时标 `origin: blind`，已读过就注明上下文影响并区分任务发散与论文启发，存到本轮草稿
 `scratch/explore/round-N.md`。问自己：数据是怎么产生的？测量过程哪里会引入与标签无关的信号？
 真实使用时和评测时有什么不同？两代 baseline 共享了哪些没人质疑的设定？
 
@@ -47,28 +45,27 @@ rh web build --mode crossdomain --topic "用于量化表征中混杂来源信号
 
 ### 3. 去重、两两比较、挑多样的
 合并同一镜头、同一对照的候选。两两比较（信息量、成本、是否触犯约束），打乱顺序再比，不要一次性打分。
-用独立留出样本重验探索中找出的子群。先写能排除哪种解释、代价和失败时如何收缩结论。若标注或分组无法支持该判断，在清单标出缺口。按镜头家族挑 5–8 个，**覆盖至少 4 个家族**，至少 1 个来自外部检索的新工具，至少 1 个针对 DOUBTS.md 的前提。
-两个 baseline（如前一年与后一年的代表模型）都要跑，才能区分“某个实现的问题”和“领域没解决的问题”。
+考虑至少四个镜头家族，包括领域外工具和可疑前提。先比较尚未覆盖的角度、有价值的未完项和深入异常各能排除什么解释。列举角度不设实验数量指标。只有上轮证据足以改变判断、且比其他角度更值得时才深挖。子群线索最终用独立材料复验。
+把不同解释预测相反的对照排到首轮，写明最能动摇默认做法的结果与反例。候选按原问题分支归并，预算内共用输入和计算，避免全选最容易跑的同类测量。保留有信息价值的强参照和超出本轮预算的问题。区分实现与领域问题需要两个 baseline 对照。只有一个时可以先找线索，不能据此推断领域共性。
 
 ### 4. 写预期，送审，再跑
-跑前记录参照来源、预期范围和相反预测。没有数值依据时先写可证伪的排序或置换参照，不编造精确数字。锁定发现集与独立复核集，同一实体的所有派生样本不跨组。候选较多时记录全部比较，用未参与发现的样本复验，避免把偶然的极值当成结论。示例如下。
+跑前记录参照来源、预期范围和相反预测。没有数值依据时先写可证伪的排序或置换参照，不编造精确数字。发现只用获准的开发材料。主体分组缺失可在同一对象上做配对诊断，标注残缺可看已标区域。已知同源样本不跨组。独立性无法核实时不报告独立泛化。候选较多时记录全部比较，用未参与发现的样本复验，避免把偶然的极值当成结论。示例如下。
 
 ```bash
-rh exp new --title "来源指纹：线性探针预测数据来源" --kind explore --purpose "检验冻结表征里是否含可读出的来源信号" --expect "来源预测准确率接近随机，最多高 10 个点" --lens lens.site-signature --why-human "看模型是不是记住了数据来自哪里" --how-brief "冻结两个 baseline，用线性探针分别预测来源和类别" -- python scripts/probe_source.py
+rh exp new --task T002 --title "线性探针预测数据来源" --kind explore --purpose "检验冻结表征里是否含可读出的来源信号" --expect "来源预测准确率接近置换参照" --lens lens.site-signature --why-human "看模型是不是记住了数据来自哪里" --how-brief "冻结两个 baseline，用线性探针分别预测来源和类别" -- python scripts/probe_source.py
 ```
 
-整轮清单按 research-copilot 的派活流程用 `rh task plan` 送研究员批准（算力预算对照硬约束）。批准后再跑。
+按 research-copilot 的派活流程填 selection 和 outline。只设计这一轮，任何一项单独执行都能回答自己的问题。一项就够时不加量。用 `rh task plan` 送审，逐项确认后按原题名和轮次号登记。复盘后停止。深挖中需要新增实验时留到单独获批的下一轮。
 
-### 5. 深挖意外，记成发现
-对每个偏离预期的结果，按 [references/deep_analysis.md](references/deep_analysis.md) 深挖：看原始样本、
-做剂量-反应、做干预、换 baseline 复现、量化影响。**深挖完才记**：
+### 5. 区分观察、波动和有判断价值的发现
+在已批范围内核对偏差、样本和反例。先判断幅度是否超过合理波动，能否改变对原问题的判断。普通波动只留在本项复盘，证据不足写明未定。明确且有解释价值的意外可记为发现，注明是否复现。新增干预、复验或更换模型等留到人类要求设计新轮次时，与其他角度比较后再决定是否采用 [深入分析办法](references/deep_analysis.md)。
 
 ```bash
 rh finding new --title "两个 baseline 的表征都能以 0.93 准确率读出数据来源，远超预期" --exp EXP-012 --observed "来源探针 0.93，类别探针 0.88" --surprise "预期接近随机" --lens lens.site-signature --replicated "两个 baseline 同向" --magnitude "跨来源宏 F1 掉 15 个点" --salience high
 ```
 
 - 发现只写事实、偏差、复现情况和还不能排除的解释。**不写下一步、不写建议**（系统会拒绝）。
-- 不重要的也记，标 `--salience low`，看板会自动折叠。研究员删掉（🗑）的，不要换个说法重新提。
+- 有价值但次要的发现可标 `--salience low`，看板会自动折叠。研究员删掉（🗑）的，不要换个说法重新提。
 - 符合预期的结果在实验复盘里写一句即可，不记成发现。
 
 ## 套路库增长
@@ -85,7 +82,7 @@ rh playbook add --title "用 kBET 量化表征中的来源混杂" --kind tool --
 ## 不够深、不够巧的典型症状（自查）
 
 - 只看总指标，没看原始样本和切片。
-- 所有实验都是“换个模型/换个超参”，镜头家族只有 1–2 个。
+- 只考虑换模型或换超参，忽略可能推翻当前解释的不同角度。
 - 解释只有一个，没有构造能区分两个解释的对照。
 - 没有用过任何外领域的分析工具。
 - 只在一个 baseline 上看到就下结论。
@@ -93,8 +90,8 @@ rh playbook add --title "用 kBET 量化表征中的来源混杂" --kind tool --
 ## 完成标准
 
 - [ ] 本轮草稿里有盲想和文献两种来源的候选，并标了来源
-- [ ] `rh playbook coverage` 显示本轮新覆盖了至少 4 个镜头家族
+- [ ] 草稿从至少四个家族思考，`rh playbook coverage` 如实记录实际覆盖，未执行的角度不算成果
 - [ ] 每个探索实验都在跑前写了 `--expect`
 - [ ] 至少一次外部检索，新学到的工具已写进套路库
-- [ ] 偏离预期的结果都已深挖并记成发现，发现里没有下一步
+- [ ] 在已批范围内核对偏差与反例，证据不足时说明限制，发现里没有下一步
 - [ ] 汇报只说发现了什么，不替研究员决定下一步

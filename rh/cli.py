@@ -87,12 +87,24 @@ def add_record_parsers(sub: argparse._SubParsersAction) -> None:
         lg.add_argument("id")
         lg.add_argument("text")
         if kind == "task":
+            tree = s.add_parser("tree", help="从原话查看各轮方案、分支与活动实验")
+            tree.add_argument("id", nargs="?")
+            tree.add_argument("--json", action="store_true")
+            tree.add_argument("--overview", action="store_true", help="先看全局覆盖、未完成项与未选项，不展示最近结论")
+            frame = s.add_parser("frame", help="给研究主线记录目标、边界与值得辨别的角度，不排实验")
+            frame.add_argument("id")
+            frame.add_argument("--file", required=True)
+            mp = s.add_parser("map", help="为既有委托补录问题分支或实验关联，不改任务与审批")
+            mp.add_argument("id")
+            mp.add_argument("--file", required=True)
             dp = s.add_parser("dispatch", help="代记聊天中的探索委托，已有相同派活时沿用原任务")
             dp.add_argument("--prompt", required=True, help="研究员的原话")
             dp.add_argument("--title")
             dp.add_argument("--budget", default="")
             dp.add_argument("--related", help="关联记录，逗号分隔")
             dp.add_argument("--owner", default="auto")
+            dp.add_argument("--mainline", action="store_true", help="只开研究主线，不安排具体实验")
+            dp.add_argument("--root", help="在这条主线下新开一轮设计")
             dp.add_argument("--json", action="store_true")
             fb = s.add_parser("feedback", help="代记研究员在聊天里对原方案的修改意见，重新待审")
             fb.add_argument("id")
@@ -100,6 +112,7 @@ def add_record_parsers(sub: argparse._SubParsersAction) -> None:
             ap = s.add_parser("approve", help="人类批准任务（终端执行）")
             ap.add_argument("id")
             ap.add_argument("--note")
+            ap.add_argument("--only", action="append", help="只批准勾选的实验标题，可重复")
             pl = s.add_parser("plan", help="提交给人类在看板审阅的人话执行方案（含关键防误解设定）")
             pl.add_argument("id")
             pl.add_argument("--summary", required=True, help="一两句大白话说清准备怎么做")
@@ -124,10 +137,26 @@ def handle_record(args: argparse.Namespace) -> int:
     project = _project(args)
     kind = CMD_KIND[args.cmd]
     a = args.action
+    if kind == "task" and a in ("tree", "map", "frame"):
+        from . import outline
+        if a == "frame":
+            outline.frame(project, args.id, args.file)
+            print("%s 主线已记录。尚未排实验。" % args.id)
+        elif a == "map":
+            count = outline.register(project, args.id, args.file)
+            print("%s 已登记问题索引，本次关联 %d 项研究实验。原有审批与实验不变。" % (args.id, count))
+        else:
+            data = outline.trees(project, tid=args.id)
+            if args.overview:
+                data = [outline.overview(t) for t in data]
+                _emit(data, args.json, None if args.json else outline.render_overview(data))
+            else:
+                _emit(data, args.json, None if args.json else outline.render(data))
+        return 0
     if a == "dispatch":
         from .planning import chat_dispatch
         result = chat_dispatch(project, args.prompt, title=args.title, budget=args.budget,
-                               owner=args.owner, related=as_list(args.related))
+                               owner=args.owner, related=as_list(args.related), root=args.root, mainline=args.mainline)
         _emit(result, args.json, "%s派活 %s（%s），请先读原话、已答问题与最新反馈" % (
             "沿用" if result.get("reused") else "已登记", result["task_id"], result["note_id"]))
         return 0
@@ -166,6 +195,12 @@ def handle_record(args: argparse.Namespace) -> int:
         raise RHError("命令与记录类型不匹配")
     if a == "show":
         _, _, p = records.load(project, args.id)
+        if records.restricted_file(project, p):
+            if kind == "task":
+                from . import outline
+                print(outline.render(outline.trees(project, tid=args.id)))
+                return 0
+            raise RHError("记录的实验依据已移出活动账本")
         print(p.read_text(encoding="utf-8"))
         return 0
     if a == "log":
@@ -213,7 +248,7 @@ def handle_record(args: argparse.Namespace) -> int:
         meta, _, _ = records.load(project, args.id)
         if not as_list(meta.get("write_scope")):
             print("提示：该任务没有 write_scope；Agent 仍不能获得写权限。", file=sys.stderr)
-        records.approve_task(project, args.id, args.note)
+        records.approve_task(project, args.id, args.note, selected=args.only)
         print("%s 已批准" % args.id)
         return 0
     if a == "plan":
@@ -224,6 +259,8 @@ def handle_record(args: argparse.Namespace) -> int:
             evidence=args.evidence,
         )
         _emit(updated, args.json, "%s 人话方案已提交到看板，等待人类确认批准" % args.id)
+        if updated.get("dispatch") and not (updated["human_plan"].get("review") or {}).get("outline"):
+            print("本版未附问题分支。多轮委托请用 rh task tree 核对总问题与未覆盖项，补关联可用 rh task map。", file=sys.stderr)
         return 0
     if a == "resolve":
         records.require_human("决策拍板")
@@ -327,6 +364,8 @@ def add_exp_parser(sub: argparse._SubParsersAction) -> None:
     for op in ("archive", "restore"):
         sub = s.add_parser(op, help="按人类点名的编号回收或恢复实验")
         sub.add_argument("ids", nargs="+")
+        if op == "archive":
+            sub.add_argument("--keep-protected", action="store_true", help="含权重、数据或链接的实验原地保留文件，仅移出活动账本")
     dg.add_argument("--category", choices=("research", "infra"))
     dg.add_argument("--task")
     dg.add_argument("--question")
@@ -354,8 +393,11 @@ def handle_exp(args: argparse.Namespace) -> int:
     project = _project(args)
     a = args.action
     if a in ("archive", "restore"):
-        result = collection.change_experiments(project, args.ids, a, source="bin" if a=="restore" else "active")
+        result = collection.change_experiments(project, args.ids, a, source="bin" if a=="restore" else "active",
+                                               keep_protected=getattr(args, "keep_protected", False))
         print("%s %d 项" % ("已移入回收站" if a=="archive" else "已恢复", len(result["ids"])))
+        if result["kept"]:
+            print("原地保留受保护文件　" + "、".join(result["kept"]))
         return 0
     if a in ("new", "start"):
         cmd = list(args.command or [])
@@ -465,6 +507,7 @@ def build_parser() -> argparse.ArgumentParser:
     i = sub.add_parser("init", help="初始化/接管课题目录")
     i.add_argument("path", nargs="?", default=".")
     i.add_argument("--title")
+    i.add_argument("--confirm-batches", action="store_true", help="按主线和子问题送审，只允许登记本批获批的研究实验")
     i.add_argument("--apply-plan", action="store_true", help="执行 research/ADOPTION_PLAN.md（人类）")
     i.add_argument("--undo-adoption", action="store_true")
     i.add_argument("--rescan", action="store_true")
@@ -472,6 +515,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     st = sub.add_parser("status", help="当前阶段、阻塞决策、下一步")
     st.add_argument("--json", action="store_true")
+    data = sub.add_parser("data", help="复用有来源、版本和适用范围的数据核查").add_subparsers(dest="action", required=True)
+    find = data.add_parser("find", help="只读匹配库名或别名，核对小型依据文件")
+    find.add_argument("query", nargs="?", default="")
+    find.add_argument("--use", choices=("pair", "split", "confirm"), default="pair")
+    find.add_argument("--version", help="与原记录的版本说明逐字比对")
+    find.add_argument("--base", help="显式指定本地数据根目录，仅核对已登记的小型清单")
+    find.add_argument("--json", action="store_true")
+    record = data.add_parser("record", help="追加可复用的本地核查证据")
+    record.add_argument("--file", required=True)
+    record.add_argument("--base", help="已核实的本地原始发布根目录")
     sub.add_parser("check", help="目录卫生与记录一致性检查").add_argument("--json", action="store_true")
     g = sub.add_parser("gate", help="门禁：charter | baseline NAME | idea ID | pain PAIN-xxx | method | ledger")
     g.add_argument("name")
@@ -605,7 +658,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 plan = workspace.scan(target)
                 print("已重新扫描：research/ADOPTION_PLAN.md（%d 项）" % len(plan["ops"]))
             else:
-                rep = workspace.init(target, args.title)
+                rep = workspace.init(target, args.title, confirm_batches=args.confirm_batches)
                 if args.json:
                     _emit(rep, True)
                 else:
@@ -634,6 +687,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         if cmd == "status":
             st = status.compute(_project(args))
             _emit(st, args.json, None if args.json else status.render(st))
+            return 0
+        if cmd == "data":
+            from . import datachecks
+            if args.action == "record":
+                print("新增 %d 条数据核查" % datachecks.record(_project(args), args.file, args.base))
+            else:
+                result = datachecks.find(_project(args), args.query, args.use, args.version, args.base)
+                _emit(result, args.json, None if args.json else datachecks.render(result, not args.query))
             return 0
         if cmd == "check":
             issues = workspace.check(_project(args))

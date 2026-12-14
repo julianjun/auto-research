@@ -136,9 +136,23 @@ def suggest(project: Path, st):
         dm = t.get("dispatch") or {}
         if dm.get("stage") == "plan_ready":
             add(t["id"], "审阅 AI 拟好的派活方案", (dm.get("plan") or {}).get("summary") or t.get("title"), "dispatch")
+        elif dm.get("mode") == "mainline" and dm.get("stage") in ("awaiting_frame", "changes_requested"):
+            add(t["id"], "先界定研究主线", dm.get("prompt") or t.get("title"), "dispatch")
         elif dm.get("stage") in ("awaiting_plan", "changes_requested"):
             add(t["id"], "响应你的看板派活", dm.get("prompt") or t.get("title"), "dispatch")
-    for n in st["notes"].get("open_todos", [])[:1]:
+    from . import outline
+    lines = outline.trees(project, st.get("dispatches", []))
+    for line in lines:
+        if line.get("frame", {}).get("stage") != "framed":
+            continue
+        angles = outline.overview(line)["angles"]
+        untouched = [a["question"] for a in angles if not (a["reviewed"] or a["pending"] or a["skipped"])]
+        pending = [a["question"] for a in angles if a["pending"]]
+        detail = "。".join(label+"、".join(values) for label,values in
+                          (("未覆盖　", untouched), ("未完成　", pending)) if values)
+        add(line["root"], line["goal"], (detail+"。" if detail else "") +
+            "比较不同角度的判断价值与代价。深挖要说明证据、替代解释和会改变的决定。", "dispatch")
+    for n in [x for x in st["notes"].get("open_todos", []) if not x["text"].startswith(("【聊天派活 ", "【看板派活 "))][:1]:
         add(n["id"], "先看你留的待办", n["text"], "journal")
     exps = ledger.list_exps(project)
     for e in reversed(exps):
@@ -147,7 +161,7 @@ def suggest(project: Path, st):
             break
     # Keep a dismissed question's sources covered so the same prompt doesn't resurface.
     all_questions = records.list_records(project, "why", include_deleted=True)
-    qs = [q for q in all_questions if not q.get("_deleted_at")]
+    qs = [q for q in all_questions if not q.get("_deleted_at") and not records.withdrawn_source(project, "why", q)]
     used = {x for q in all_questions for x in as_list(q.get("sources"))}
     # A previous experiment's follow-up is historical context, not the research agenda.
     branches = [q for q in qs if q.get("status") in ("exploring", "candidate")]
@@ -196,6 +210,9 @@ def handoff(project, to, goal, about, task=None):
     hard = constraints.brief(project)
     if hard:
         lines.append("硬约束（逐条遵守，方案里写明是否触及）：" + "；".join(hard))
+    for tid in dict.fromkeys(list(about) + [task]):
+        if any(t["id"] == tid and t["dispatch"].get("mode") in ("plan_first", "mainline") for t in st["dispatches"]):
+            lines.append("先读 rh task tree %s --overview 再查原话与活动证据。比较空白、未完项和深入价值。只设计本轮独立实验，只执行人类勾选项。" % tid)
     for ref in about:
         node = status.trail(project, ref, 0)["nodes"][0]
         if node["kind"] == "deleted":

@@ -17,6 +17,31 @@ RESERVED = {'data', 'dataset', 'datasets', 'checkpoints', 'weights', 'baselines'
 ARCHIVABLE = {'succeeded', 'failed', 'cancelled', 'imported', 'lost', 'planned'}
 
 
+class _KeepFiles(RHError):
+    """A stopped experiment can leave the active ledger without moving these files."""
+
+
+def visibility(project):
+    """Only IDs, never results. A withdrawn contribution invalidates the combined delivery."""
+    path = Path(project) / '.research/exp-visibility.json'
+    if not path.exists():
+        return {'kept': [], 'withdrawn': {}}
+    state = read_json(path)
+    if (not isinstance(state, dict) or not isinstance(state.get('kept'), list)
+            or not all(isinstance(x, str) and EID.fullmatch(x) for x in state['kept'])
+            or not isinstance(state.get('withdrawn'), dict)
+            or not all(isinstance(v, list) and all(isinstance(x, str) and
+                       (x == 'purged' or EID.fullmatch(x)) for x in v)
+                       for v in state['withdrawn'].values())):
+        raise RHError('实验可见性记录损坏，请核对 .research/exp-visibility.json')
+    return state
+
+
+def retained(project, dirname):
+    match = EID.match(dirname)
+    return bool(match and match.group() in visibility(project)['kept'])
+
+
 def _check_id(value):
     if not isinstance(value, str) or not EID.fullmatch(value):
         raise RHError('无效实验编号')
@@ -46,22 +71,26 @@ def _locate(root, eid):
     return path, meta
 
 
-def _files(path, meta):
-    """No referenced file is followed. The whole subtree must be ledger-owned."""
-    if os.path.ismount(path):
-        raise RHError('实验目录是挂载点，无法清理')
+def _stopped(meta):
     if meta.get('status') not in ARCHIVABLE:
         raise RHError('无法清理运行中或状态未知的实验')
-    if (meta.get('artifacts') or {}).get('checkpoints'):
-        raise RHError('实验关联了受保护的模型权重，无法清理')
     if meta.get('status') in ('lost', 'cancelled', 'failed') and meta.get('pid'):
         from .ledger import _pid_alive
         if _pid_alive(meta['pid']):
             raise RHError('进程尚未退出，无法清理')
+
+
+def _files(path, meta):
+    """No referenced file is followed. The whole subtree must be ledger-owned."""
+    _stopped(meta)
+    if os.path.ismount(path):
+        raise RHError('实验目录是挂载点，无法清理')
+    if (meta.get('artifacts') or {}).get('checkpoints'):
+        raise _KeepFiles('实验关联了受保护的模型权重，可移入回收站并原地保留文件')
     count = size = 0
     for p in path.rglob('*'):
         if p.is_symlink() or p.name.lower() in RESERVED or set(s.lower() for s in p.suffixes) & PROTECTED:
-            raise RHError('目录含链接、数据或权重等受保护文件，已停止')
+            raise _KeepFiles('目录含链接、数据或权重，可移入回收站并原地保留文件')
         if p.is_dir() and not os.path.ismount(p):
             continue
         if not p.is_file():
@@ -72,18 +101,21 @@ def _files(path, meta):
 
 
 def recycled_experiments(project):
+    from .ledger import infer_category
     root = _root(project, True)
     rows = []
-    for p in sorted(root.glob('EXP-*'), reverse=True):
-        match = EID.match(p.name)
-        if not match:
-            continue
-        path, meta = _locate(root, match.group())
-        count, size = _files(path, meta)
+    kept = set(visibility(project)['kept'])
+    moved = {m.group() for p in root.glob('EXP-*') if (m := EID.match(p.name))}
+    if moved & kept:
+        raise RHError('回收站存在同号冲突')
+    for eid in sorted(moved | kept, key=lambda x: int(x[4:]), reverse=True):
+        path, meta = _locate(_root(project) if eid in kept else root, eid)
+        count, size = (None, None) if eid in kept else _files(path, meta)
         custom = read_json(path/'reader.json', {}) or {}
         display = (meta.get('human_digest') or {}).get('display') or {}
         title = custom.get('title',display.get('title',meta.get('title'))) or meta['id']
-        rows.append(dict(id=meta['id'], title=title, files=count, bytes=size,
+        rows.append(dict(id=meta['id'], title=title, files=count, bytes=size, kept=eid in kept,
+                         category=infer_category(meta),
                          created=meta.get('created'), status=meta.get('status')))
     return rows
 
@@ -102,7 +134,7 @@ def sequence(project, floor=None):
     return n
 
 
-def change_experiments(project, ids, op, *, confirm='', source='active'):
+def change_experiments(project, ids, op, *, confirm='', source='active', keep_protected=False):
     """Validate the batch before a rename. Purge requires a single exact ID and explicit source."""
     if not isinstance(ids, list) or not 1 <= len(ids) <= 500:
         raise RHError('请勾选 1–500 项')
@@ -116,28 +148,62 @@ def change_experiments(project, ids, op, *, confirm='', source='active'):
     project = Path(project).resolve()
     locks = project / '.research/locks'
     with file_lock(locks / 'exp.lock'), contextlib.ExitStack() as stack:
+        from .ledger import infer_category
         src, dst = _root(project, source=='bin'), _root(project, source!='bin')
+        state = visibility(project)
+        state_path = project / '.research/exp-visibility.json'
+        kept, withdrawn = state['kept'], state['withdrawn']
         pairs = []
+        preserved = []
         for eid in ids:
             stack.enter_context(file_lock(locks / ('refresh-%s.lock' % slugify(eid, 20))))
-            path, meta = _locate(src, eid)
-            _files(path, meta)
-            if any(x.name == eid or x.name.startswith(eid+'-') for x in dst.glob(eid+'*')):
+            in_place = eid in kept
+            if in_place and op != 'restore':
+                raise RHError('%s 原地保留了受保护文件，只能从回收站恢复' % eid)
+            path, meta = _locate(dst if in_place else src, eid)
+            other = src if in_place else dst
+            if any(x.name == eid or x.name.startswith(eid+'-') for x in other.glob(eid+'*')):
                 raise RHError('%s 目标位置存在同号实验，已停止' % eid)
-            pairs.append((path, dst / path.name))
+            if in_place:
+                _stopped(meta)
+                kept.remove(eid)
+            else:
+                try:
+                    _files(path, meta)
+                except _KeepFiles:
+                    if op != 'archive' or not keep_protected:
+                        raise
+                    kept.append(eid)
+                    preserved.append(eid)
+                else:
+                    pairs.append((path, dst / path.name))
+            tid = meta.get('task')
+            if tid and infer_category(meta) == 'research':
+                refs = withdrawn.setdefault(tid, [])
+                if eid in refs:
+                    refs.remove(eid)
+                if op == 'archive':
+                    refs.append(eid)
+                elif op == 'purge' and 'purged' not in refs:
+                    refs.append('purged')
+                if not refs:
+                    del withdrawn[tid]
         sequence(project, max(int(x[4:]) for x in ids))
         if op == 'purge':
             if not shutil.rmtree.avoids_symlink_attacks:
                 raise RHError('本系统不支持安全清理实验目录')
-            # Single verified child, never a path provided by the browser.
+            # Hide the combined delivery before irreversible removal. Fail closed on I/O errors.
+            write_json(state_path, state)
             shutil.rmtree(pairs[0][0])
         else:
-            dst.mkdir(parents=True, exist_ok=True, mode=0o700)
+            if pairs:
+                dst.mkdir(parents=True, exist_ok=True, mode=0o700)
             moved = []
             try:
                 for old, new in pairs:
                     old.rename(new)
                     moved.append((old, new))
+                write_json(state_path, state)
             except OSError as exc:
                 for old, new in reversed(moved):
                     new.rename(old)
@@ -149,7 +215,7 @@ def change_experiments(project, ids, op, *, confirm='', source='active'):
     if (project / "research/HUMAN_FOCUS.md").is_file():
         from .findings import render_focus
         render_focus(project)
-    return {'ids': ids, 'op': op}
+    return {'ids': ids, 'op': op, 'kept': preserved}
 
 
 def inactive_evidence(project, refs):
@@ -159,7 +225,8 @@ def inactive_evidence(project, refs):
         return False
     root = Path(project) / "experiments"
     high = sequence(Path(project))
-    return all(int(eid[4:]) <= high and not (root/eid).is_dir()
+    kept = visibility(project)['kept']
+    return all(eid in kept or int(eid[4:]) <= high and not (root/eid).is_dir()
                and not any(root.glob(eid + "-*")) for eid in ids)
 
 
@@ -171,13 +238,10 @@ def active_links(project, note, hidden):
     # Dispatch entries have a primary task plus optional cross-references.
     if refs[0] in hidden and note.get('text', '').startswith(('【看板派活 ', '【聊天派活 ', '【方案修改意见 ')):
         return False
-    root = Path(project) / 'experiments'
     for ref in refs:
         if ref in hidden:
             continue
-        if not EID.fullmatch(ref) or int(ref[4:]) > sequence(Path(project)):
-            return True
-        if any(root.glob(ref+'-*')) or (root/ref).is_dir():
+        if not inactive_evidence(project, [ref]):
             return True
     return False
 
@@ -250,6 +314,8 @@ def edit_summary(project, eid, fields):
             continue
         raise RHError('摘要过长或格式错误')
     with file_lock(Path(project)/'.research/locks'/('refresh-%s.lock'%slugify(eid,20))):
+        if retained(project, eid):
+            raise RHError('实验已移出工作区')
         path,_ = _locate(_root(project),eid)
         write_json(path/'reader.json',fields)
     return {'id':eid}

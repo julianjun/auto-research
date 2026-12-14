@@ -33,7 +33,7 @@ def exp_root(project: Path) -> Path:
 def find_exp(project: Path, exp_id: str) -> Path:
     root = exp_root(project)
     exp_id = exp_id.upper() if exp_id.lower().startswith("exp-") else exp_id
-    if root.is_dir():
+    if root.is_dir() and collection.EID.fullmatch(exp_id) and not collection.retained(project, exp_id):
         for p in sorted(root.iterdir()):
             if not p.is_symlink() and p.is_dir() and (p.name == exp_id or p.name.startswith(exp_id + "-")):
                 return p
@@ -51,7 +51,7 @@ def load_meta(project: Path, exp_id: str) -> Dict[str, Any]:
 
 def save_meta(project: Path, meta: Dict[str, Any]) -> None:
     d = Path(project) / meta["_dir"]
-    if not d.is_dir() or d.is_symlink():
+    if not d.is_dir() or d.is_symlink() or collection.retained(project, d.name):
         raise RHError('实验已移出工作区')
     clean = {k: v for k, v in meta.items() if not k.startswith("_")}
     clean["updated"] = now_iso()
@@ -145,14 +145,28 @@ def new(project: Path, title: str, kind: str, purpose: str, command: Optional[st
         if records.kind_of(hypothesis) != "hyp":
             raise RHError("--hypothesis 需要 H 编号，追问请用 rh hyp new --motivated-by 关联")
         records.find_record(project, hypothesis)
-    records.check_dispatch_approval(project, (task or "").strip())
+    from . import outline
+    task = (task or "").strip()
+    tags = list(tags or [])
+    records.check_dispatch_approval(project, task)
+    slot = outline.batch_slot(project, task, kind, category, title, tags, question_ref, compare_to)
+    if slot:
+        question_ref = question_ref or slot[1]
+        category = "research"
+        for c in configs or []:
+            if not (Path(project) / c).is_file():
+                raise RHError("config file not found: %s" % c)
     root = exp_root(project)
     root.mkdir(parents=True, exist_ok=True)
     with file_lock(Path(project) / ".research" / "locks" / "exp.lock"):
+        if slot and slot[0].exists():
+            raise RHError("本批已登记过该实验。失败重试沿用原编号，扩展清单需重新确认。")
         floor = int(next_id(root, "EXP", 3, "-")[4:])
         eid = "EXP-%03d" % max(floor, collection.sequence(project) + 1)
         d = root / ("%s-%s" % (eid, slugify(title, 32)))
         d.mkdir(parents=True)
+        if slot:
+            write_json(slot[0], eid)
     snap = []
     merged_params: Dict[str, Any] = {}
     for c in configs or []:
@@ -229,6 +243,12 @@ def run(project: Path, exp_id: str, detach: bool = False) -> Dict[str, Any]:
 def _start_process(project, exp_id):
     meta = load_meta(project, exp_id)
     records.check_dispatch_approval(project, meta.get("task"))
+    from . import outline
+    slot = outline.batch_slot(project, meta.get("task"), meta.get("kind"),
+                              (meta.get("human_digest") or {}).get("category"), meta.get("title"),
+                              meta.get("tags") or [], meta.get("question_ref"), meta.get("compare_to"))
+    if slot and read_json(slot[0]) != meta["id"]:
+        raise RHError("登记时的审批版本已变化，请按本批清单重新登记")
     if meta.get("kind") == "explore":
         expected = meta.get("expectation")
         if not isinstance(expected, dict) or not expected.get("at") or len(str(expected.get("text") or "").strip()) < 6:
@@ -403,6 +423,12 @@ def set_digest(project: Path, exp_id: str, *, why_human: Optional[str] = None,
     with file_lock(Path(project) / ".research" / "locks" / ("refresh-%s.lock" % slugify(exp_id, 20))):
         meta = load_meta(project, exp_id)
         hd = meta.setdefault("human_digest", {})
+        from .outline import confirm_batches
+        if confirm_batches(project) and (
+                (task is not None and task.strip() != meta.get("task"))
+                or (category is not None and category != hd.get("category"))
+                or any(t.startswith("branch:") and t not in (meta.get("tags") or []) for t in add_tags or [])):
+            raise RHError("已登记实验不可通过改摘要变更任务、分支或类别")
         if display is not None:
             hd["display"] = collection.validate_display(display)
         if why_human is not None:
@@ -496,8 +522,12 @@ def list_exps(project: Path, status: Optional[str] = None, kind: Optional[str] =
     root = exp_root(project)
     if not root.is_dir():
         return out
+    kept = set(collection.visibility(project)['kept'])
     for d in sorted(root.iterdir()):
         if d.is_symlink() or not d.is_dir() or not d.name.startswith("EXP-"):
+            continue
+        match = collection.EID.match(d.name)
+        if match and match.group() in kept:
             continue
         meta = read_json(d / "meta.json")
         if not isinstance(meta, dict):

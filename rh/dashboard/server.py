@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
-from .. import inquiry, collection, constraints, findings, playbook
+from .. import inquiry, collection, constraints, findings, playbook, outline
 from ..lit import library, intake, venues
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
@@ -169,7 +169,7 @@ class Views:
                                   "acceptance": as_list(t.get("acceptance")),
                                   "human_plan": hplan, "dispatch": disp, "review_version": records.review_version(t),
                                   "action": "审阅方案和依据后点「批准方案」"})
-            if t.get("status") == "review":
+            if t.get("status") == "review" and not t.get("_withdrawn"):
                 attention.append({"kind": "review", "level": "warning", "id": t["id"], "title": t.get("title"),
                                   "owner": t.get("owner"), "human_plan": hplan,
                                   "delivery": t["delivery"] if isinstance(t.get("delivery"),str) else "",
@@ -229,7 +229,8 @@ class Views:
                 })
         open_dispatches = [
             t for t in (st.get("dispatches") or [])
-            if t.get("status") not in ("done", "cancelled")
+            if (t.get("dispatch") or {}).get("stage") != "framed" and t.get("status") not in ("done", "cancelled") and not (
+                t.get("_withdrawn") and t.get("status") == "review")
         ]
         # Anchor the overview on the latest intentionally selected comparison.
         featured = next((e for e in research_exps if e["human"]["display"].get("priority")=="main"),None)
@@ -237,7 +238,21 @@ class Views:
             featured = next((e for e in research_exps if e["human"]["display"].get("rows")), None)
         if not featured and research_exps:
             featured = research_exps[0]
-        others = [e for e in research_exps if e != featured]
+        # One result per original question, even when many rounds finished together.
+        try:
+            locations = outline.positions(self.project, st["dispatches"], exps)
+        except RHError:
+            locations = {}
+        tasks = {e["id"]: e.get("task") for e in exps}
+        def main_line(e):
+            return locations.get(e["id"], {}).get("root") or tasks[e["id"]] or e["id"]
+        seen = {main_line(featured)} if featured else set()
+        others = []
+        for exp in research_exps:
+            key = main_line(exp)
+            if key not in seen:
+                seen.add(key)
+                others.append(exp)
         constraint_error = ""
         try:
             hard = self._constraints()
@@ -322,6 +337,12 @@ class Views:
 
     def experiments(self) -> Dict[str, Any]:
         exps = self._exps()
+        tasks = records.list_records(self.project, "task")
+        titles = {t["id"]: t["title"] for t in tasks}
+        try:
+            positions = outline.positions(self.project, tasks, exps)
+        except RHError:
+            positions = {}
         overrides = {str(k): str(v) for k, v in (self._project_meta().get("metric_directions") or {}).items()}
         all_notes = notes.list_notes(self.project)
         note_by_exp: Dict[str, List[Dict[str, Any]]] = {}
@@ -352,6 +373,9 @@ class Views:
                                          "created", "started", "ended", "owner", "tags", "pid_state", "purpose",
                                          "legacy_path", "dataset", "params", "task", "question_ref")}
             row.update({
+                "line": positions.get(e["id"]) or {
+                    "root": e.get("task") or "", "goal": titles.get(e.get("task")) or "未关联主线",
+                    "key": "", "question": "待归类"},
                 "metrics": m,
                 "verdict": concl.get("verdict"),
                 "conclusion_text": concl.get("text"),
@@ -371,7 +395,7 @@ class Views:
             target.relative_to((self.project / "experiments").resolve())
         except ValueError:
             return None
-        if not target.is_file() or target.stat().st_size > 512 * 1024:
+        if not target.is_file() or records.restricted_file(self.project, target) or target.stat().st_size > 512 * 1024:
             return None
         ext = target.suffix.lower()
         if ext not in (".csv", ".tsv"):
@@ -415,6 +439,8 @@ class Views:
                 continue  # only the curated wall exposes these, never raw/dismissed records
             rows = []
             for r in records.list_records(self.project, kind):
+                if r.get("_withdrawn"):
+                    r.pop("_path", None)
                 rows.append({k: v for k, v in r.items() if not str(k).startswith("_") or k == "_path"})
             out[kind] = rows
         lit = []
@@ -519,13 +545,40 @@ class Views:
                 "review_version": records.review_version(t),
                 "delivery": t["delivery"] if isinstance(t.get("delivery"),str) and t.get("status") in ("review","done") else "",
                 "experiments": exp_by_task.get(t["id"], []),
-                "_path": t.get("_path"),
+                "withdrawn": bool(t.get("_withdrawn")),
+                "_path": None if t.get("_withdrawn") else t.get("_path"),
             }
             if disp and disp.get("is_dispatch"):
                 dispatched.append(item)
             else:
                 ai_tasks.append(item)
-        return {"dispatches": dispatched, "tasks": ai_tasks}
+        result = {"dispatches": dispatched, "tasks": ai_tasks, "outlines": {}, "lines": []}
+        by_id = {item["id"]: item for item in dispatched}
+        try:
+            for tree in outline.trees(self.project, all_tasks, exps):
+                result["lines"].append(outline.overview(tree))
+                for row in tree["rounds"]:
+                    links = {}
+                    for branch in row["branches"]:
+                        for e in branch["experiments"]:
+                            links.setdefault(e["id"], []).append(branch["key"])
+                    result["outlines"][row["id"]] = {
+                        "outline": {"goal": tree["goal"], "root": tree["root"],
+                                    "branches": [{k: v for k, v in b.items() if k != "experiments"}
+                                                 for b in row["branches"]]},
+                        "links": links, "infra": row["infra"],
+                        "unassigned": [e["id"] for e in row["unassigned"]],
+                    }
+                    item = by_id[row["id"]]
+                    if row["withdrawn"] and row["selected"] is not None and item["human_plan"]:
+                        # Keep the original signed plan on disk. Show only the surviving items.
+                        plan = item["human_plan"]
+                        review = dict(plan["review"], outline=result["outlines"][row["id"]]["outline"])
+                        item["human_plan"] = dict(plan, review=review)
+                        item["dispatch"] = dict(item["dispatch"], selected=row["selected"], plan=item["human_plan"])
+        except RHError:
+            result["outline_error"] = "问题索引待核，仍可查阅原始任务与实验。"
+        return result
 
     def story(self, exp_id: str) -> Dict[str, Any]:
         return timeline.exp_story(self.project, exp_id)
@@ -570,7 +623,7 @@ class Views:
                 break
             except ValueError:
                 continue
-        if not allowed or not target.is_file():
+        if not allowed or not target.is_file() or records.restricted_file(self.project, target):
             raise PermissionError("not readable: %s" % relpath)
         if target.stat().st_size > MAX_FILE:
             raise PermissionError("file too large (> %d MB)" % (MAX_FILE // 1024 // 1024))
@@ -594,7 +647,7 @@ class Writes:
         parts = [x for x in path.split("/") if x]  # api, ...
         if path == "/api/collection/experiments":
             return collection.change_experiments(p, body.get("ids"), body.get("op"),
-                      confirm=body.get("confirm"),source=body.get("source"))
+                      confirm=body.get("confirm"),source=body.get("source"),keep_protected=True)
         if path == "/api/collection/records":
             return collection.file_items(p, body.get("ids"), body.get("op"))
         if path == "/api/collection/summary":
@@ -636,6 +689,7 @@ class Writes:
                 p, str(body.get("prompt") or ""),
                 title=body.get("title"),
                 mode=str(body.get("mode") or "plan_first"),
+                root=body.get("root") or None,
                 assignee=str(body.get("assignee") or "auto"),
                 budget_hint=str(body.get("budget_hint") or ""),
                 about=[str(x) for x in as_list(body.get("about"))],
@@ -646,9 +700,12 @@ class Writes:
             if meta.get("status") not in ("todo", "blocked"):
                 raise RHError("%s 当前状态是 %s，不需要批准" % (parts[2], meta.get("status")))
             return records.approve_task(p, parts[2], body.get("note"), by="human", via="dashboard",
-                                        client=client, version=body.get("review_version"))
+                                        client=client, version=body.get("review_version"), selected=body.get("selected"))
         if len(parts) == 4 and parts[1] == "tasks" and parts[3] == "feedback":
             return records.feedback_task(p, parts[2], str(body.get("text") or ""), by="human", via="dashboard")
+        if len(parts) == 4 and parts[1] == "tasks" and parts[3] == "skip":
+            return records.complete_task(p, parts[2], by="human", via="dashboard",
+                                         skip_version=body.get("review_version") or "")
         if len(parts) == 4 and parts[1] == "tasks" and parts[3] == "complete":
             return records.complete_task(p, parts[2], body.get("note"), by="human", via="dashboard")
         if len(parts) == 4 and parts[1] == "decisions" and parts[3] == "resolve":

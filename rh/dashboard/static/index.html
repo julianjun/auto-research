@@ -661,9 +661,9 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
   <!-- 2. 给 AI 派活 -->
   <section id="dispatch" hidden>
     <div class="card" style="border-color: var(--border-guard)">
-      <h2>交给 AI 的问题</h2>
+      <h2>研究主线与实验委托</h2>
       <p class="muted small" style="margin-top:-6px;margin-bottom:12px">
-        写下你想弄清的问题。助手下次进入项目时会看到这条请求，先提交方案，等你确认后再执行。提交不会自动唤醒离线助手。
+        大问题先开主线，定下目标和边界。每次只设计一轮，你可以逐项选择或要求修改。提交不会自动唤醒离线助手。
       </p>
       <details class="presets"><summary>查看填写示例</summary><div class="preset-chips" id="dispatch-presets"></div></details>
       <div class="stack">
@@ -672,7 +672,8 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
           <div>
             <label class="small muted">推进方式</label>
             <select id="d-mode" style="width:100%;margin-top:4px">
-              <option value="plan_first">先提交方案，确认后再执行</option>
+              <option value="mainline">新建研究主线，暂不排实验</option>
+              <option value="plan_first">设计一轮，确认后执行</option>
               <option value="explore_only">🔍 只做只读摸底/查证据汇报，不跑训练</option>
             </select>
           </div>
@@ -685,6 +686,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
             </select>
           </div>
         </div>
+        <select id="d-root" aria-label="所属研究主线" hidden></select>
         <div class="grid2">
           <input type="text" id="d-budget" placeholder="算力或时间提醒（可选，如：先用 2 张卡控制在 1 小时内）">
           <input type="text" id="d-about" placeholder="关联已有实验或问题编号（可选，如：EXP-013, Q001）">
@@ -698,7 +700,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
     </div>
 
     <div class="card">
-      <h2>我的派活 <span class="count" id="dispatch-count">0</span></h2>
+      <h2>我的主线与委托 <span class="count" id="dispatch-count">0</span></h2>
       <div id="dispatch-list"></div>
     </div>
 
@@ -714,14 +716,14 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <div class="chips" id="exp-cat-tabs"></div>
         <div class="chips" id="exp-view-tabs">
-          <button class="chip" data-eview="cards" aria-pressed="true">卡片</button>
+          <button class="chip" data-eview="cards" aria-pressed="true">按主线</button>
           <button class="chip" data-eview="table" aria-pressed="false">对比表</button>
         </div>
       </div>
       <div class="filters concise" style="margin-bottom:0">
-        <input type="search" aria-label="搜索实验" id="f-text" placeholder="搜实验标题、目的、结论或你的笔记…" style="flex:1;min-width:210px">
+        <input type="search" aria-label="搜索实验" id="f-text" placeholder="搜主线、子问题、实验编号、结论或笔记…" style="flex:1;min-width:210px">
         <button class="btn" id="expand-filters" aria-expanded="false" aria-controls="more-filters">筛选与排序</button>
-        <button class="btn" id="batch">批量整理</button>
+        <button class="btn" id="batch">批量删除</button>
         <span id="exp-count" class="small muted"></span>
       </div>
       <div class="filters" id="more-filters" hidden>
@@ -739,8 +741,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
     <div class="card" id="exp-detail" hidden></div>
     <div id="metric-strip" class="card" hidden></div>
 
-    <!-- 故事卡片画廊视图（默认） -->
-    <div id="exp-cards" class="exp-gallery"></div>
+    <div id="exp-cards" class="exp-lines"></div>
 
     <!-- 精简对比表视图（无 36 列爆炸） -->
     <div class="card" id="exp-table-wrap" hidden>
@@ -1021,7 +1022,8 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
       <textarea id="dm-prompt" style="min-height:95px" placeholder="例如：我想看看基础大模型和传统小模型在跨中心分类上到底谁更稳，帮我设计个对比实验…"></textarea>
       <div class="grid2">
         <select id="dm-mode">
-          <option value="plan_first">先提交方案，确认后再执行</option>
+          <option value="mainline">新建研究主线，暂不排实验</option>
+          <option value="plan_first">设计一轮，确认后执行</option>
           <option value="explore_only">🔍 只读摸底汇报，不跑训练</option>
         </select>
         <select id="dm-assignee">
@@ -1030,6 +1032,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
           <option value="agy_brain">🧠 Agy 方案与诊断</option>
         </select>
       </div>
+      <select id="dm-root" aria-label="所属研究主线" hidden></select>
       <div class="grid2">
         <input type="text" id="dm-budget" placeholder="时间/显卡提醒（可选，如 1-2 小时内）">
         <input type="text" id="dm-about" placeholder="关联实验或问题（可选，如 EXP-013）">
@@ -1184,6 +1187,7 @@ const STATUS = {
   running: ["info", "运行中"], testing: ["info", "验证中"], in_progress: ["info", "进行中"], review: ["warning", "待你验收"],
   planned: ["neutral", "已计划"], open: ["neutral", "开放"], todo: ["warning", "待批准"], draft: ["neutral", "草稿"], pending: ["neutral", "待定"],
   awaiting_plan: ["warning", "等 AI 出方案"], plan_ready: ["info", "待审阅"], changes_requested: ["warning", "等待修订"],
+  skipped: ["neutral", "本轮已略过"],
   imported: ["neutral", "历史导入"], inconclusive: ["warning", "尚不确定"], PARTIAL: ["warning", "部分复现"], REFINE: ["warning", "需打磨"],
   PROBE: ["warning", "先做探针"], parked: ["neutral", "暂搁置"], blocked: ["serious", "受阻"], failed: ["critical", "运行失败"], lost: ["serious", "进程中断"],
   refuted: ["critical", "推翻假设"], FAILED: ["critical", "复现失败"], ABANDON: ["critical", "放弃"], abandoned: ["critical", "放弃"],
@@ -1406,8 +1410,7 @@ function jump(id) {
   if (id.startsWith("T")) return selectTab("dispatch").then(()=>{
     const card=document.querySelector("[data-task-id='"+CSS.escape(id)+"']");
     if(!card)return;
-    const details=card.closest("details");
-    if(details)details.open=true;
+    for(let details=card.closest("details");details;details=details.parentElement?.closest("details"))details.open=true;
     card.scrollIntoView({block:"start"});card.focus({preventScroll:true});
   });
   if (id.startsWith("N")) { $("#mile-search").value = id; return navigate("journal"); }
@@ -1452,12 +1455,14 @@ function attnRow(a, KIND) {
   if (a.kind === "approval") {
     const plan = a.human_plan;
     const disp = a.dispatch;
+    const batch = batchReview(plan,a);
     if (disp?.prompt && disp.prompt.replace(/[。！？]+$/,"")!==a.title) {
       body.append(h("div", { class: "small muted", style: "margin-top:3px" }, "你的原始想法：" + disp.prompt));
     }
     if (plan) {
       body.append(h("div", { class: "plan-box" },
         h("div", {}, h("strong", {}, "方案　"), plan.summary || ""),
+        batch,
         plan.design ? h("div", { class: "small" }, plan.design) : null,
         plan.guardrails?.length ? h("div", {}, h("div", { class: "small muted" }, "影响结论的条件"), renderGuardrails(plan.guardrails)) : null,
         plan.cost ? h("div", { class: "small muted" }, "预计用时与算力　" + plan.cost) : null,
@@ -1477,11 +1482,11 @@ function attnRow(a, KIND) {
       note,
       h("button", { class: "btn good small", disabled: !WRITABLE, onclick: async () => {
         try {
-          await post(`/api/tasks/${encodeURIComponent(a.id)}/approve`, { note: note.value, review_version:a.review_version });
+          await post(`/api/tasks/${encodeURIComponent(a.id)}/approve`, { note: note.value, review_version:a.review_version,selected:picks(batch) });
           toast(a.id + " 已同意！AI 可以开始执行了");
           loadOverview();
         } catch (e) { alert(e.message); }
-      } }, "批准方案"),
+      } }, batch?.querySelector("input")?"仅批准勾选项":"批准方案"),
       h("button", { class: "btn small", disabled: !WRITABLE, onclick: async () => {
         const fb = prompt("想让 AI 怎么调整这个方案？", "");
         if (fb && fb.trim()) {
@@ -1636,21 +1641,33 @@ $("#dir-save").addEventListener("click", async () => {
 
 /* ── 2. Dispatch (随时给 AI 派实验 / 派活) ─────────────────────────────── */
 const DISPATCH_PRESETS = [
-  ["🆚 基础大模型 vs 专家小模型 PK", "我想探索一下现在的领域基础大模型和传统小专家模型跨数据集直接测试 PK，看看不微调时谁泛化更稳、主要输在哪些样本上？请先给我出一份公平对比方案。"],
-  ["🔍 排查掉点与错例真因", "帮我针对目前的跨数据集掉点现象做一次深入诊断：到底是分类头边界偏移、图像尺度/成像差异，还是特征本身就没分开？配对给出好例和坏例图。"],
-  ["🧪 关键设定敏感性小探针", "我想做一个快速小探针实验，检验输入缩放/预处理方式（或特征提取层）对跨库结果影响有多大，控制在 1 小时内跑完。"],
-  ["📖 只读摸底最新文献与反例", "先不跑实验，帮我只读查清这个问题目前主流做法的真实跨库表现和反例，整理几条最值得我关注的核心结论。"],
+  ["开一条研究主线", "我想长期弄清模型换到新场景后为什么会失效。先定总问题、判断和范围，列出不同角度，暂不排实验。", "mainline"],
+  ["从全局选一轮", "先看原问题有哪些角度没覆盖、哪些值得补完，再看已有证据。只设计最能改变判断的一轮，各项互相独立，等我勾选。", "plan_first"],
+  ["只比较一个问题", "我想了解输入缩放对跨库结果的影响。请设计一个能判断原因的对照，控制在一小时内，先给我看方案。", "plan_first"],
+  ["只读查文献与反例", "请只读核对主流做法的真实跨库表现、反例和证据缺口，先不跑实验。", "explore_only"],
 ];
 put($("#dispatch-presets"),
   h("span", { class: "small muted", style: "align-self:center" }, ""),
-  DISPATCH_PRESETS.map(([label, tpl]) => h("button", {
+  DISPATCH_PRESETS.map(([label, tpl, mode]) => h("button", {
     class: "chip", onclick: () => {
       $("#d-prompt").value = tpl;
-      if (label.includes("只读")) $("#d-mode").value = "explore_only"; else $("#d-mode").value = "plan_first";
+      $("#d-mode").value = mode;
+      showRoot("d");
       $("#d-prompt").focus();
     },
   }, label))
 );
+
+function showRoot(prefix,root){
+  const select=$("#"+prefix+"-root"), mode=$("#"+prefix+"-mode").value;
+  const chosen=root??select.value;
+  const options=(DISPATCHES?.dispatches||[]).filter(t=>t.dispatch.stage==="framed"&&t.dispatch.mode==="mainline");
+  put(select,h("option",{value:""},"独立委托，不加入已有主线"),
+    options.map(t=>h("option",{value:t.id},t.id+"　"+t.dispatch.frame.goal)));
+  select.value=options.some(t=>t.id===chosen)?chosen:"";
+  select.hidden=mode!=="plan_first"||!options.length;
+}
+for(const id of ["d","dm"])$("#"+id+"-mode").onchange=()=>showRoot(id);
 
 async function submitDispatch(promptEl, modeEl, assigneeEl, budgetEl, aboutEl, msgEl, wakeupBox) {
   if (promptEl.dataset.busy) return null;
@@ -1661,13 +1678,14 @@ async function submitDispatch(promptEl, modeEl, assigneeEl, budgetEl, aboutEl, m
     const res = await post("/api/dispatch", {
       prompt: promptText,
       mode: modeEl.value,
+      root:modeEl.value==="plan_first"?$("#"+modeEl.id.split("-")[0]+"-root").value||null:null,
       assignee: assigneeEl.value,
       budget_hint: budgetEl.value.trim(),
       about: splitIds(aboutEl.value),
     });
     promptEl.value = ""; budgetEl.value = ""; aboutEl.value = "";
     toast((res.reused?"沿用已有任务 ":"已提交 ")+res.task_id);
-    const wakeCmd = "请查看派活 "+res.task_id+(modeEl.value==="explore_only"?"，只读核查并答复。":
+    const wakeCmd = "请查看派活 "+res.task_id+(modeEl.value==="mainline"?"，请先定调，保留各个角度，暂不排实验。":modeEl.value==="explore_only"?"，只读核查并答复。":
       res.reused?"，按当前状态处理，保留已有方案和反馈。":"，请核查资料及最新要求，提交方案供我审阅。");
     if (wakeupBox) {
       wakeupBox.hidden = false;
@@ -1694,8 +1712,13 @@ $("#d-submit").onclick = async () => {
 };
 
 /* Quick Dispatch Modal (callable from anywhere, from the header or an experiment card) */
-function openDispatchModal(aboutId = "", prefill = "") {
+async function openDispatchModal(aboutId = "", prefill = "", root = "") {
   if (!WRITABLE) { alert("看板当前为只读模式，无法派活"); return; }
+  if(!DISPATCHES)DISPATCHES=await api("/api/dispatches").catch(()=>null);
+  $("#dm-mode").value=(root||aboutId||prefill)?"plan_first":"mainline";
+  showRoot("dm",root);
+  if(root&&!$("#dm-root").value){toast("主线状态有变化，请刷新");return;}
+  $("#dm-prompt").placeholder=root?"这一轮想了解什么？也可以请助手先对照全局、未完项和其他角度再选题。":"写下你想弄清的问题…";
   $("#dm-about").value = aboutId || (current === "exps" && openExp._id) || (current === "why" && selectedQ) || "";
   if (prefill) $("#dm-prompt").value = prefill;
   $("#dm-msg").textContent = "";
@@ -1730,30 +1753,68 @@ function renderDispatchStepper(t) {
   );
 }
 
+function renderOutline(t, entry) {
+  const spec = entry?.outline;
+  if (!Array.isArray(spec?.branches) || !spec.branches.length) return null;
+  const scope = {now:"本轮",conditional:"有条件",open:"本轮未覆盖"};
+  const links = entry?.links || {};
+  const others = DISPATCHES.dispatches.filter(x => x.id !== t.id &&
+    (DISPATCHES.outlines?.[x.id]?.outline?.root || x.id) === (spec.root || t.id));
+  const related = (key) => (t.experiments || []).filter(e => links[e.id]?.includes(key));
+  const children = spec.branches.map(b => {
+    const exps = related(b.key);
+    return h("details",{class:"branch-row"},
+      h("summary",{},h("span",{class:"branch-scope"},scope[b.scope]), b.question,
+        h("span",{class:"small muted"},exps.length ? exps.length+" 项实验" : "暂无关联实验")),
+      h("div",{class:"small muted"},b.contrast),
+      exps.map(e => h("div",{class:"branch-evidence"},
+        h("button",{class:"link",onclick:()=>navigate("exps",e.id)},e.title),
+        " ",pill(e.status)," ",e.verdict ? verdictPill(e.verdict) : null,
+        e.takeaway ? h("div",{class:"small"},e.takeaway) : null)));
+  });
+  return h("details",{class:"request-tree"},
+    h("summary",{},h("strong",{},"原问题与本轮覆盖"),"　"+children.length+" 个分支"),
+    h("p",{},spec.goal),
+    others.length ? h("div",{class:"small"},"同一问题的其他轮次　",
+      others.map(x => h("button",{class:"link",onclick:()=>jump(x.id)},x.title))) : null,
+    h("div",{class:"small muted"},"按方案区分范围。实验有结果时，可展开查看实际结论和限制。"),
+    children,
+    entry?.unassigned?.length ? h("p",{class:"small muted"},"另有 "+entry.unassigned.length+" 项研究实验未归入分支。") : null);
+}
+
 function renderTaskCard(t, isDispatch = true) {
   const disp = t.dispatch || {};
-  const plan = t.human_plan || disp.plan;
+  const cleared = t.withdrawn && !t.experiments?.length && ["review","done"].includes(t.status);
+  const plan = cleared ? null : t.human_plan || disp.plan;
+  const batch = batchReview(plan,t);
+  const entry = DISPATCHES?.outlines?.[t.id];
+  const tree = isDispatch ? renderOutline(t, entry) : null;
   const stage = disp.mode==="explore_only"?t.status:disp.stage || t.status;
-  const wakeCmd = disp.mode==="explore_only"?"请只读核查并答复 "+t.id:t.status === "approved"
-    ? `我已在看板批准 ${t.id} 的方案，请按批准方案执行并用 rh exp 登记实验与实验摘要。`
+  const wakeCmd = disp.mode==="explore_only"?"请只读核查并答复 "+t.id:["approved","in_progress"].includes(t.status)
+    ? `请核对 ${t.id} 当前批准的范围和在跑的工作，按原方案续接，实验用 rh exp 登记与复盘。`
+    : t.status === "review" ? `请回顾 ${t.id} 的原话、本轮结果与未覆盖部分，保留待验收状态。`
     : `请处理派活 ${t.id}，先核查原话、资料与修改意见，提交有依据的方案供我在看板确认。`;
+  const context = disp.mode === "plan_first" ? ` 先读 rh task tree ${t.id} --overview 看主线全貌和未完项，再读 rh task tree ${t.id} 核对各轮证据与缺口，复用适用的数据核查。未批准部分不执行。` : "";
 
   return h("div", { class:"dispatch-card", "data-task-id":t.id, tabindex:-1 },
     h("div", { class: "row" },
       h("span", { class: "id" }, t.id),
       h("strong", { style: "font-size:16px" }, t.title || ""),
-      pill(stage === "plan_ready" ? "plan_ready" : stage === "awaiting_plan" ? "awaiting_plan" : stage === "changes_requested" ? "changes_requested" : t.status),
+      cleared ? marker("已收起结果") : pill(disp.mode==="explore_only"?t.status:roundStatus(t)),
       h("span", { class: "small muted", style: "margin-left:auto" }, (t.updated || t.created || "").slice(0, 16).replace("T", " "))
     ),
-    isDispatch && disp.mode!=="explore_only" ? renderDispatchStepper(t) : null,
+    isDispatch && disp.mode!=="explore_only" && !cleared && stage!=="skipped" ? renderDispatchStepper(t) : null,
+    t.withdrawn ? h("p",{class:"small muted"},"已保留原始问题。旧交付随实验收起，仅使用仍在列表的证据。") : null,
     disp.prompt && (disp.budget_hint || disp.prompt.replace(/[。！？]+$/,"")!==t.title) ? h("div", { class: "panel", style: "margin:8px 0" },
       h("span", { class: "label" }, "你的原话"),
       briefText(disp.prompt,"short-result"),
       disp.budget_hint ? h("div", { class: "small muted", style: "margin-top:4px" }, "⏱️ 预算提醒：" + disp.budget_hint) : null
     ) : null,
     t.delivery ? h("div",{class:"panel"},marker("交付结果","teal"),briefText(t.delivery,"short-result",240)) : null,
+    tree,
     plan ? h("div", { class: "plan-box" },
       h("div", {}, h("strong", {}, stage==="changes_requested"?"上一版方案（待修订）　":"方案　"), plan.summary || ""),
+      batch,
       plan.design ? h("div", { class: "small" }, plan.design) : null,
       plan.guardrails?.length ? h("div", {}, h("div", { class: "small muted" }, "影响结论的条件"), renderGuardrails(plan.guardrails)) : null,
       plan.cost ? h("div", { class: "small muted" }, "预计用时与算力　" + plan.cost) : null,
@@ -1767,8 +1828,9 @@ function renderTaskCard(t, isDispatch = true) {
     disp.feedback?.length>1?h("details",{class:"reveal"},h("summary",{},"之前的修改意见"),
       disp.feedback.slice(0,-1).map(fb=>h("p",{},fb.text))):null,
 
-    (t.experiments || []).length ? h("div", { style: "margin-top:10px" },
-      h("div", { class: "small muted", style: "font-weight:600;margin-bottom:4px" }, "🧪 关联产出的实验结果："),
+    (t.experiments || []).length ? h("details", { class:"reveal", style: "margin-top:10px" },
+      h("summary", { class: "small muted", style: "font-weight:600;margin-bottom:4px" },
+        "全部实验与准备记录（"+t.experiments.length+" 项）"),
       t.experiments.map((e) => h("div", { class: "panel", style: "cursor:pointer", onclick: () => navigate("exps", e.id) },
         h("div", { class: "row" }, h("span", { class: "id" }, e.id), h("strong", {}, e.title), pill(e.status), e.verdict ? verdictPill(e.verdict) : null),
         e.takeaway ? h("div", { class: "small", style: "margin-top:4px" }, "💡 " + e.takeaway) : null
@@ -1777,9 +1839,9 @@ function renderTaskCard(t, isDispatch = true) {
 
     h("div", { class: "row", style: "margin-top:10px" },
       ["todo", "blocked"].includes(t.status) && (!disp.is_dispatch || stage === "plan_ready" && plan && disp.mode==="plan_first") ? h("button", { class: "btn good small", disabled: !WRITABLE, onclick: async () => {
-        try { await post(`/api/tasks/${encodeURIComponent(t.id)}/approve`, {review_version:t.review_version}); toast(t.id + " 已批准！"); loadDispatches(); SUMMARY = null; }
+        try { await post(`/api/tasks/${encodeURIComponent(t.id)}/approve`, {review_version:t.review_version,selected:picks(batch)}); toast(t.id + " 已批准！"); loadDispatches(); SUMMARY = null; }
         catch (e) { alert(e.message); }
-      } }, plan ? "批准方案" : "批准执行") : null,
+      } }, batch?.querySelector("input")?"仅批准勾选项":plan ? "批准方案" : "批准执行") : null,
       t.status !== "done" && t.status !== "cancelled" ? h("button", { class: "btn small", disabled: !WRITABLE, onclick: async () => {
         const fb = prompt("写下你的补充要求或方案修改意见：", "");
         if (fb && fb.trim()) {
@@ -1792,7 +1854,7 @@ function renderTaskCard(t, isDispatch = true) {
         try { await post(`/api/tasks/${encodeURIComponent(t.id)}/complete`, {}); toast(t.id + " 已归档"); loadDispatches(); SUMMARY = null; }
         catch (e) { alert(e.message); }
       } }, "验收归档") : null,
-      !["done","cancelled"].includes(t.status) ? h("button", { class: "btn small", onclick: () => copyText(wakeCmd) }, "复制给助手") : null,
+      !["done","cancelled"].includes(t.status) && !cleared ? h("button", { class: "btn small", onclick: () => copyText(wakeCmd+context) }, "复制给助手") : null,
       WRITABLE&&!["in_progress","approved"].includes(t.status)?button("移入回收站",()=>confirmItems([t],"records","archive"),"link remove"):null,
       t._path ? h("a", { class: "small muted", style: "margin-left:auto", href: fileUrl(t._path), target: "_blank", rel:"noopener" }, "任务原文与依据 ↗") : null
     )
@@ -1801,11 +1863,34 @@ function renderTaskCard(t, isDispatch = true) {
 
 async function loadDispatches() {
   const version=readerVersion, data=await api("/api/dispatches");
+  // A server started before the update can still serve the local reading index.
+  if (!data.outlines && data.dispatches?.length) {
+    const index = await api(fileUrl("research/requests.json")).catch(()=>({}));
+    const active = await api("/api/experiments").catch(()=>null);
+    data.outlines = {};
+    for (const t of data.dispatches) {
+      const entry = index[t.id];
+      const outline = t.human_plan?.review?.outline || entry?.outline;
+      if (!Array.isArray(outline?.branches) || t.status==="cancelled") continue;
+      const links = {}, unassigned = [];
+      for (const e of active?.rows || []) {
+        if (e.task !== t.id || e.human?.category === "infra") continue;
+        const tags = (e.tags || []).filter(v=>String(v).startsWith("branch:")).map(v=>v.slice(7));
+        const keys = entry?.links?.[e.id] || tags;
+        if (keys.length && keys.every(k=>outline.branches.some(b=>b.key===k))) links[e.id] = keys;
+        else unassigned.push(e.id);
+      }
+      data.outlines[t.id] = {outline,links:active ? links : entry?.links,unassigned};
+    }
+  }
   if(version!==readerVersion)return;
   DISPATCHES=data;
+  showRoot("d");
   const dList = DISPATCHES.dispatches || [], aList = DISPATCHES.tasks || [];
-  $("#dispatch-count").textContent = dList.length;
-  put($("#dispatch-list"), dList.length ? dList.map((t) => renderTaskCard(t, true)) :
+  const dispatchCards=groupedDispatches(data);
+  $("#dispatch-count").textContent = dispatchCards.length;
+  put($("#dispatch-list"), data.outline_error ? h("p",{class:"muted"},data.outline_error) : null,
+    dList.length ? dispatchCards :
     h("div", { class: "empty" }, "你还没有在看板派过实验。在上方输入框用大白话写下你想测的想法，点「提交派活」即可开始！"));
   put($("#ai-task-cards"), aList.length ? aList.map((t) => renderTaskCard(t, false)) :
     h("div", { class: "empty" }, "暂无其他工程任务单。"));
@@ -1923,7 +2008,7 @@ async function loadExps() {
   if(version!==readerVersion)return;
   EXPS=data;
   const cc = EXPS.category_counts || { research: 0, infra: 0 };
-  if (expCat === "auto") expCat = cc.research > 0 ? "research" : "all";
+  if (expCat === "auto") expCat = "research";
 
   put($("#exp-cat-tabs"),
     [
@@ -1966,7 +2051,7 @@ function renderExps() {
     if (stt && r.status !== stt) return false;
     if (!q) return true;
     const hay = [
-      r.id, r.title, r.human?.display?.title,
+      r.id, r.task, r.question_ref, r.line?.root, r.line?.goal, r.line?.question, displayTitle(r),
       r.human?.why_human, r.human?.how_brief, r.human?.takeaway,
       ...(r.human?.guardrails || []),
       ...(r.human_notes || []).map((n) => n.text),
@@ -1997,11 +2082,16 @@ function renderExps() {
 
   $("#exp-count").textContent = `显示 ${rows.length} / ${EXPS.rows.length} 个实验`;
 
-  /* Render Story Cards */
   shownExperiments = rows;
+  $("#batch").hidden=!WRITABLE||!rows.some(eligibleExp);
   const cardsBox = $("#exp-cards");
-  put(cardsBox, rows.length ? rows.map((r) => renderExpCard(r, byId, scope, base)) :
-    h("div", { class: "card empty" }, expCat === "research" ? "没有匹配的研究实验。" : "没有匹配的实验记录。"));
+  const groups=experimentLines(rows,byId,scope,base,q);
+  if(expView==="cards"&&rows.length)$("#exp-count").textContent=groups.length+" 组 · "+rows.length+" 项";
+  put(cardsBox, rows.length ? groups : EXPS.rows.length ?
+    h("div", { class: "card empty" }, expCat === "research" ? "没有匹配的研究实验。" : "没有匹配的实验记录。") :
+    h("section",{class:"card empty exp-empty"},h("h3",{},"还没有活动实验"),
+      h("p",{},"实验会按主线和子问题归在一起。你确认本批清单后，助手才能开始。"),
+      button("查看原始问题与方案",()=>selectTab("dispatch"),"link")));
 
   /* Render Clean Comparison Table (capped headline metrics by default, never 36 columns unless checked!) */
   const showAll = $("#show-all-cols").checked;
@@ -2459,8 +2549,8 @@ async function loadAgents() {
   HANDOFFS = await api("/api/handoffs");
   const tasks = RESEARCH.task || [];
   put($("#task-table thead"), h("tr", {}, ["ID", "标题", "负责", "状态", "写权限范围", "批准记录"].map((x) => h("th", {}, x))));
-  put($("#task-table tbody"), ...(tasks.length ? tasks.map((t) => h("tr", { onclick: () => window.open(fileUrl(t._path), "_blank") },
-    h("td", { class: "id" }, t.id), h("td", {}, t.title), h("td", {}, t.owner || "-"), h("td", {}, pill(t.status)),
+  put($("#task-table tbody"), ...(tasks.length ? tasks.map((t) => h("tr", { onclick: () => t._path?window.open(fileUrl(t._path), "_blank"):jump(t.id) },
+    h("td", { class: "id" }, t.id), h("td", {}, t.title), h("td", {}, t.owner || "-"), h("td", {}, t.dispatch?.mode==="mainline"?marker("研究主线"):pill(t.dispatch?.mode==="plan_first"?roundStatus(t):t.status)),
     h("td", { class: "small" }, (Array.isArray(t.write_scope) ? t.write_scope : [t.write_scope]).filter(Boolean).join(", ") || "（只读）"),
     h("td", { class: "small" }, t.approved_by ? `${t.approved_by} @ ${(t.approved_at || "").slice(0, 16)}` : "—"))) : [h("tr", {}, h("td", { colspan: 6, class: "empty" }, "暂无任务"))]));
   put($("#ho-table thead"), h("tr", {}, ["时间", "调用方 → 档位", "目的", "权限", "关联任务", "状态", "耗时", "文件变更"].map((x) => h("th", {}, x))));

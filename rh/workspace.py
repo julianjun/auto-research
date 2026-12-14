@@ -84,7 +84,7 @@ def _preexisting(project: Path) -> List[Path]:
     return out
 
 
-def init(project: Path, title: Optional[str] = None) -> Dict[str, Any]:
+def init(project: Path, title: Optional[str] = None, *, confirm_batches=False) -> Dict[str, Any]:
     project = Path(project).resolve()
     project.mkdir(parents=True, exist_ok=True)
     existing = [] if (project / ".research/project.json").is_file() else _preexisting(project)
@@ -126,6 +126,10 @@ def init(project: Path, title: Optional[str] = None) -> Dict[str, Any]:
     meta.setdefault("created", now_iso())
     meta["rh_version"] = __version__
     meta["harness_path"] = str(RH_HOME)
+    if confirm_batches:
+        meta["confirm_batches"] = True
+    if meta.get("confirm_batches"):
+        report["confirm_batches"] = True
     write_json(meta_path, meta)
     if existing:
         plan = scan(project)

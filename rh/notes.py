@@ -13,7 +13,7 @@ Direction changes live in the same log (type ``direction``) and are mirrored to
 """
 from __future__ import annotations
 
-from .collection import active_links, filed
+from .collection import active_links, filed, visibility
 
 import argparse
 import json
@@ -229,19 +229,30 @@ def change(project: Path, nid: str, op: str, text: Optional[str] = None, ntype: 
 
 # ─── rendering for agents ──────────────────────────────────────────────────
 
+def _original_requests(project, rows):
+    withdrawn = visibility(project)["withdrawn"]
+    return {n["id"] for n in rows if n["type"] == "todo" and n.get("about")
+            and n["about"][0] in withdrawn and n["text"].startswith(("【聊天派活 ", "【看板派活 "))}
+
+
 def _render(project: Path, evs: List[Dict[str, Any]]) -> None:
     hidden = filed(project)
     state = [n for n in fold(evs).values() if not n["deleted"] and active_links(project, n, hidden)]
     L = ["# 人类笔记（自动生成，勿手改；源文件 research/notes/journal.jsonl）", "",
          "> 给 Agent：这里是人类的判断、直觉和待办。开始任何工作前先读；与之冲突时停下来问人类。", ""]
     pinned = [n for n in state if n["pinned"]]
-    todos = [n for n in state if n["type"] == "todo" and n["status"] == "open"]
+    original = _original_requests(project, state)
+    todos = [n for n in state if n["type"] == "todo" and n["status"] == "open" and n["id"] not in original]
     if pinned:
         L += ["## 📌 置顶", ""] + [_line(n) for n in pinned] + [""]
     if todos:
         L += ["## ➡️ 未完成的下一步", ""] + [_line(n) for n in todos] + [""]
+    if original:
+        L += ["## 原始问题留存（有实验已收起，不自动续跑）", ""] + [
+            _line(dict(n, type="note")) for n in state if n["id"] in original and not n["pinned"]] + [""]
     for t, label in TYPES.items():
-        rows = [n for n in state if n["type"] == t and not n["pinned"] and not (t == "todo" and n["status"] == "open")]
+        rows = [n for n in state if n["type"] == t and n["id"] not in original and not n["pinned"]
+                and not (t == "todo" and n["status"] == "open")]
         if not rows:
             continue
         rows.sort(key=lambda n: str(n.get("created") or ""), reverse=True)
@@ -262,7 +273,8 @@ def _line(n: Dict[str, Any]) -> str:
 def summary(project: Path, limit: int = 5) -> Dict[str, Any]:
     """Compact view for `rh status` and the AGENTS block."""
     rows = list_notes(project)
-    return {"open_todos": [n for n in rows if n["type"] == "todo" and n["status"] == "open"][:limit],
+    original = _original_requests(project, rows)
+    return {"open_todos": [n for n in rows if n["type"] == "todo" and n["status"] == "open" and n["id"] not in original][:limit],
             "pinned": [n for n in rows if n["pinned"]][:limit],
             "recent": [n for n in rows if n["type"] != "direction"][:limit],
             "total": len(rows)}

@@ -1,18 +1,17 @@
 ---
 name: research-copilot
-description: Research Harness entry point for plain-language research requests. Runs the research funnel (hard constraints, literature as map, hypothesis-free exploration, findings the human curates, four-criteria pains, borrowed methods). Use for chat or dashboard assignments ("帮我验证", "想探索一下", "设计个方案", "给 AI 派活", "接一下 T…", "修改方案"), project intake, literature, experiments, notes, and progress or advice. For research plans, elicit only crucial missing intent, check local knowledge, original papers and public implementations, document choices and seek human review before execution. Keep advice and note-taking separate from assignments.
+description: Research Harness entry point for chat and dashboard requests ("开条主线", "帮我验证", "设计一轮", "给 AI 派活", "接一下 T…", "修改方案"), project intake, literature, experiments, notes, progress and advice. Frame the research question, check evidence and seek human review of independent experiments before execution.
 ---
 
 # research-copilot：听懂人话的科研副驾
 
-> 人类不记命令，只说人话。你负责：听懂 → 查状态 → 选对 Skill → 做事 → 用人话汇报。
-> 三条底线：**平庸的 Idea 发不了顶会**；**实验说话，不争论**；**新手看不到的坑，由你主动指出**。
+> 人类只说需求。先查状态，再用人话汇报。
 
-交付任务时，用 `rh task set T001 --status review --field 'delivery=用中文回答原问题，列关键证据、边界和看板入口。'` 写入实际结果，替换示例编号与内容。待验收卡与任务页都展示这段文字。别把原计划当结果，别替研究员点验收。只用活动证据。
+大问题用 [派活规则](references/dispatch.md) 先定研究主线。先读 `rh task tree T001 --overview`，在看到最近结果前从原话独立考虑最值得改变的判断。再读 `rh task tree T001` 和活动证据，比较横向空白、往轮未完和异常深挖的价值。用 `rh data find 库名` 复用核查。每次只细化一轮互不依赖的实验。只执行研究员选中的内容。交付用 `rh task set T001 --status review --field 'delivery=原问题、本轮证据和仍未回答的范围'`，替换示例。验收归人。
 
 ## 研究漏斗：主线（先读 docs/DESIGN_SOUL.md）
 
-硬约束 → 资料（版图，不是教条）→ 探索（大量小实验）→ 发现（人标红/删除）→ 痛点（四条标准）→ 方法（借、测、补）。
+硬约束 → 资料 → 探索（主线下逐轮检验）→ 发现（人标红/删除）→ 痛点（四条标准）→ 方法（借、测、补）。
 
 - **硬约束**：`research/CONSTRAINTS.md` 每条都要遵守。研究员说出新约束时用 `rh constraint add` 代记原话，撤销只能由研究员做。
 - **研究员关注**：`research/HUMAN_FOCUS.md` 里 ⭐ 的优先深挖，🗑 的不再跟进、不换个说法重提，批注权重高于你的判断。
@@ -51,7 +50,7 @@ rh note list --status open    # 人类的待办与疑问：优先级高于你自
 ```
 
 - 读 `research/CONSTRAINTS.md`、`research/HUMAN_FOCUS.md`、`research/notes/HUMAN_NOTES.md`、`research/DIRECTION.md`、`research/shared.md` 和相关任务。笔记与你的计划冲突时，以笔记为准，并说明你据此调整了什么。
-- 优先检查 `awaiting_plan`、`changes_requested`。先读原话和已有问答。只在关键歧义未消除时集中问一次。AI 负责检索和技术选择，知识库、原文、实现及反例缺口要说清。证据不足时保留草案，等人类审阅批准后再执行。只读角色仅返回查证与建议，不写记录。
+- 优先检查 `awaiting_frame`、`awaiting_plan`、`changes_requested`。主线先定调，等待研究员要设计一轮。轮次先读原话和已有问答。只在关键歧义未消除时集中问一次。AI 负责检索和技术选择，知识库、原文、实现及反例缺口要说清。证据不足时保留草案，等人类审阅批准后再执行。只读角色仅返回查证与建议，不写记录。
 - `rh status` 报 “not inside a research project” → 第 1 节。
 
 ## 1. 新课题或乱目录：先接住，再收敛
@@ -85,7 +84,9 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 | “该读哪些 / 哪个当 Baseline” | `rh web reading` + `baseline-scout` |
 | “帮我复现 X” | `baseline-scout` → `baseline-audit`（先对齐配置，Read-Only First） |
 | “结果不对 / 掉点了” | `baseline-audit` 的只读排查；不准先改代码 |
-| “Baseline 跑通了，然后呢 / 随便跑跑看有什么问题” | `explore`：无假设探索，多镜头小实验，产出发现；具体错例深挖再用 `diagnose-failures` |
+| “开个 project / 我想长期弄清一个问题” | 在课题下定研究主线，保留原话、判断、范围和角度，暂不排实验 |
+| “Baseline 跑通了，然后呢” | 只给建议，先比较主线全貌与未完项，再看最新证据 |
+| “帮我设计一轮 / 随便跑跑看有什么问题” | 用 `explore` 从多个角度选出可独立判断的本轮实验，逐项送审 |
 | “这个发现值得做吗 / 是不是痛点” | `pain-gate`：四条标准逐条补证据，研究员裁决 |
 | “我觉得是 Y 导致的” | 保留原话与猜想身份。明确委托验证才进入派活，选定解释后用 `probe-loop` |
 | “有什么 Idea / 别的领域有没有类似的” | `venue-atlas` + `lit-scout` → `idea-gate`，遵守建议与执行边界 |
@@ -117,18 +118,9 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 
 Agy 与 Codex 的长短板、分歧裁决、普通工程任务 Spec 与交接方式见 [references/collaboration.md](references/collaboration.md)。
 
-## 6. 新手保护：主动说出隐含要求
+## 6. 按判断核查风险
 
-人类的指令常漏掉下面这些。动手前逐条检查，命中的写进任务 Spec，或放进回复的“⚠️ 风险”：
-
-- **数据泄漏**：同一主体、视频或场景不能同时出现在训练集和测试集；测试集不能用于调参和早停。
-- **评测口径**与 Baseline 原文一致：指标定义、阈值、后处理、按样本还是按像素平均。
-- **种子与方差**：结论至少 3 个种子或给置信区间；若区间兼容无改善，标记不确定，不宣称等效。
-- **只改一个变量**：预处理、分辨率、训练轮数锁定；对比实验公平。
-- **算力预估**：预计超过 1 天 GPU，先 `rh decide new` 让人类确认。
-- **隐私与许可**：原始数据不出服务器，不上传 ChatGPT（只送公开论文信息与去标识的描述）。
-
-有会改变结论的歧义时：停下，用 `rh decide new` 给出 2–3 个选项和你的推荐，不要自己挑一个默默做。
+复用同范围核查，说明关键假设和成本。主体未知时可在开发材料上做同对象配对，只报线索。训练与测试隔离，测试集禁调参与早停。正式比较对齐原文，控制变量，给独立单位区间或至少 3 个种子的波动。区间兼容无改善时标未定。遵守许可，原始数据留本地。超过一天 GPU 或歧义会改变结论时，用 `rh decide new` 给选项，只暂停受影响项。
 
 ## 7. 研究品味
 

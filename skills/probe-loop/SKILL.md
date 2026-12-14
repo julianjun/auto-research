@@ -6,7 +6,7 @@ description: Test hypotheses with the cheapest falsifiable probes and log each r
 # probe-loop：用最便宜的实验，最快地知道自己错在哪
 
 > 实验是唯一的裁判。一轮探针的价值不在于“成功”，而在于它让下一轮猜想更准。
-> 每轮固定四步：**假设 → 观察 → 归因 → 下一轮猜想**，并且全部落在账本里。
+> 每轮记录假设、观察与归因。收到新一轮委托后，先读 `rh task tree T编号 --overview` 比较主线空白和往轮未完项，再看最新证据。深挖要解释为何更有判断价值。实验逐项确认，同轮彼此独立，复盘后停止。
 
 需要另一位助手时，默认把 `rh handoff` 的完整输出交给人类转发。人可互换分工。未收到回复标记待回传。
 
@@ -33,36 +33,35 @@ Oracle 上界尤其重要：**如果“完美解决 X”都只带来很小提升
 
 ## 2. 写 Spec → 人类批准 → Sol 实现
 
-Carbon 起草 Spec（锁定数据、划分、指标、seed、对照实验），Astra 只读检查判据是否真的能区分候选解释：
+在所属主线下沿用本轮任务，写清数据、划分、指标、种子和对照。按 research-copilot 的派活流程提交可独立选择的实验。下例假定 T001 是主线，T002 是新轮次，EXP-006 是同主线往轮已复盘的活动证据，已在该项 `depends_on` 中列明。
 
 ```bash
-rh handoff agy --goal "查阅 research/hypotheses/H003-*.md。为 H003 设计最便宜的探针：写出对照组、唯一改动、指标、判据、预计成本；给出两种结果各意味着什么"
-rh task new --title "H003 探针：目标区 2× 分辨率推理" --owner codex_coder \
-  --write-scope "scripts/probes/,configs/probes/" --related H003 \
-  --accept "以 rh exp new --kind probe --hypothesis H003 --compare-to EXP-006 登记并运行"
-rh task approve T004            # 人类在终端执行
-rh handoff codex --task T004 --about H003 --goal "依据已批准的 T004 实现最小探针，报告验证结果"
+rh task dispatch --root T001 --prompt "请设计一轮验证 H003 的实验" --related H003
+rh task plan T002 --evidence scratch/plan.json --summary "核对分辨率的作用" \
+  --design "固定模型与样本，只改变分辨率" --guardrail "事先固定尺寸分组" --cost "按实际资源估计" \
+  --write-scope "scripts/probes/,configs/probes/"
+# 等待人类勾选批准。只有需要交接时才准备下列提示词。
+rh handoff codex --task T002 --about H003 --goal "只实现 T002 中确认过的探针，报告验证结果"
 ```
 
 ## 3. 运行并复盘（必须在同一天 close）
 
 ```bash
-rh exp new --title "H003 探针：2× 分辨率推理" --kind probe --hypothesis H003 --compare-to EXP-006 \
+rh exp new --task T002 --title "H003 探针：2× 分辨率推理" --kind probe --hypothesis H003 --compare-to EXP-006 \
   --purpose "支持：<32像素 组 Dice +0.1 以上；推翻：<+0.02" -- python scripts/probes/hr_infer.py
 rh exp run EXP-011
 rh exp compare EXP-006 EXP-011            # 确认只有预期的那一个变量不同
-rh exp close EXP-011 --verdict supports --conclusion "<32像素 组 +0.13，其余组 +0.01：分辨率是主因之一" \
-  --next "深化：区分是编码器下采样还是输入分辨率"
+rh exp close EXP-011 --verdict supports --conclusion "<32像素组增加 0.13，其余组增加 0.01。仍不能区分编码器下采样与输入分辨率的影响。"
 ```
 
 ## 4. 更新假设，写下这一轮的四步
 
 ```bash
 rh hyp set H003 --status supported --add probes=EXP-011 \
-  --log "轮1｜假设：下采样丢失小目标｜观察：<32像素 +0.13，其他 +0.01｜归因：输入分辨率限制成立；尚不能区分编码器下采样｜下一轮：保持输入分辨率，只减少一次下采样"
+  --log "轮1小目标增加 0.13，其他增加 0.01。输入分辨率可能有限制，尚不能区分编码器下采样。"
 ```
 
-下一轮四选一：
+收到下一轮委托，先对照主线未覆盖和未完的问题。只有继续追查这项现象更有价值时才考虑以下角度。
 
 | 结果 | 动作 |
 |---|---|
@@ -75,7 +74,7 @@ rh hyp set H003 --status supported --add probes=EXP-011 \
 
 ## 追问的下一轮
 
-每轮先回看支持与推翻条件，复盘分别传 `--observed`、`--attribution`、`--conclusion`、`--next`。失败退出没有给科学假设反证。结果不能区分时说明是精度不足、干预无效还是两种解释本就给出同一预测。比较最简单的解释、最强替代解释和能推翻两者的反例。保留无效或相反的记录。
+每轮先回看支持与推翻条件，复盘分别传 `--observed`、`--attribution`、`--conclusion`。人类点名追问才记 `--next`。失败退出没有给科学假设反证。结果不能区分时说明是精度不足、干预无效还是两种解释本就给出同一预测。比较最简单的解释、最强替代解释和能推翻两者的反例。保留无效或相反的记录。
 
 - 能回答的部分用 `rh why set Q001 --status answered --field "answer=依据 EXP-011，结论及边界" --log "仍不能排除什么"`。一个 H 被推翻不代表 Q 已回答。
 - 用 `rh why new --parent Q001 --from EXP-011 …` 写有新证据的下一问，提出后等人选。支持时改变环境测适用边界，反驳时查看新的负例，意外成功时反查必要条件。
@@ -92,7 +91,7 @@ rh referee --question "小目标失败是否主要来自标注噪声？" \
   --related OBS-002,H003
 ```
 
-它会生成一个裁判假设和一个待批准的任务；按本 Skill 流程跑完即可。
+它会生成一个裁判假设和任务。按批确认的课题须将拟议比较纳入本轮清单，等人类勾选才运行。
 
 ## 停止规则（防止无限试错）
 
@@ -102,6 +101,6 @@ rh referee --question "小目标失败是否主要来自标注噪声？" \
 
 ## 完成标准
 
-- [ ] 至少一个假设 `supported`，且有 ≥1 个已 close 的 probe 实验支撑
+- [ ] 所有已执行项按原判据如实复盘。支持、推翻、未定都能交付，缺测单列，不为得到支持而追加实验
 - [ ] 每轮都有四步日志（`rh trail H003` 能看到完整链路）
 - [ ] 被推翻的假设也保留（它们是论文“为什么不是 X”的论据）

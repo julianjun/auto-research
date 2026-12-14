@@ -31,6 +31,118 @@ function planBasis(plan){
     h("ul",{},(review.sources||[]).map(r=>h("li",{},h("strong",{},r.label),"　",r.use))));
 }
 
+async function askRevision(t, title=""){
+  const brief=title?"调整「"+title+"」":"调整研究主线";
+  const fb=prompt(brief+"。修改后需重新确认，已运行的任务不会被中断。","");
+  if(!fb?.trim())return;
+  try{
+    await post("/api/tasks/"+encodeURIComponent(t.id)+"/feedback",{text:brief+"　"+fb.trim()});
+    SUMMARY=null;
+    await load(current);
+    toast("已记下修改意见");
+  }catch(e){alert(e.message)}
+}
+async function skipRound(task){
+  if(!confirm("略过 "+task.id+" 的全部实验？这轮不会授权任何一项，主线和方案仍会保留。"))return;
+  try{
+    await post("/api/tasks/"+encodeURIComponent(task.id)+"/skip",{review_version:task.review_version});
+    SUMMARY=null;
+    await load(current);
+    toast(task.id+" 本轮已略过");
+  }catch(e){alert(e.message)}
+}
+function batchReview(plan, task){
+  const tree=plan?.review?.outline;
+  const current=(tree?.branches||[]).filter(b=>b.scope==="now"&&b.runs?.length);
+  if(!current.length)return null;
+  const choice=plan.review.selection, selected=task.dispatch?.selected;
+  const picking=!!choice&&task.dispatch?.stage==="plan_ready";
+  const count=current.reduce((n,b)=>n+b.runs.length,0);
+  const later=tree.branches.filter(b=>b.scope!=="now");
+  const indicator=h("span",{class:"eyebrow teal"},"已选 0 项");
+  function update(){
+    const n=indicator.closest(".batch-plan").querySelectorAll("input:checked").length;
+    indicator.textContent="已选 "+n+" 项";
+  }
+  function row(r){
+    const flag=selected?.includes(r.title);
+    return h("li",{},
+      h("div",{class:"row"},h("label",{class:"run-label"},
+        picking?h("input",{type:"checkbox",value:r.title,disabled:!WRITABLE,onchange:update}):null,
+        h("strong",{},r.title)),
+        selected?marker(flag?"已选":"未选 · 不执行",flag?"teal":""):null,
+        WRITABLE&&(picking||task.dispatch?.stage==="approved")?
+          button("改这一项",()=>askRevision(task,r.title),"link push"):null),
+      h("div",{class:"small"},r.test),
+      h("div",{class:"small muted"},"已有输入　",r.inputs,r.depends_on?.length?" · 依据 "+r.depends_on.join("、"):""));
+  }
+  return h("section",{class:"batch-plan"},
+    h("div",{class:"row"},marker("本轮 "+count+" 项 · "+current.length+" 个子问题","teal"),picking?indicator:null),
+    h("div",{class:"batch-goal"},tree.goal),
+    choice?h("div",{class:"batch-choice small"},
+      h("strong",{},"为什么选这一轮　"),choice.reason,
+      h("div",{},"其他角度　",choice.alternative),h("div",{},"未完成项　",choice.unfinished)):null,
+    picking?h("div",{class:"row small muted"},"各项可独立执行。只勾选想做的，未选项不启动。",
+      WRITABLE?button("这轮都不做",()=>skipRound(task),"link push"):null):null,
+    current.map(b=>h("div",{class:"batch-target"},
+      h("strong",{},b.question),h("div",{},b.contrast),
+      h("ol",{},b.runs.map(row)))),
+    h("div",{class:"small"},h("strong",{},"判断与停止条件　"),plan.review.criteria),
+    later.length?h("details",{class:"reveal"}, h("summary",{},"暂不执行的子问题 · "+later.length),
+      later.map(b=>h("div",{},b.question))):null);
+}
+
+function picks(panel){
+  if(!panel?.querySelector("input"))return undefined;
+  const selected=Array.from(panel.querySelectorAll("input:checked"),x=>x.value);
+  if(!selected.length)throw new Error("请勾选要做的实验，或点「改这一项」「这轮都不做」。");
+  return selected;
+}
+
+function roundStatus(t){
+  const stage=t.dispatch?.stage;
+  return ["plan_ready","awaiting_plan","changes_requested","skipped"].includes(stage)?stage:t.status;
+}
+
+function mainlineCard(t, line, rounds){
+  const d=t.dispatch, f=d.frame;
+  const angles=(line?.angles||[]).map(a=>h("div",{class:"angle-row"},
+    h("span",{},a.question),h("span",{class:"small muted"},
+      [a.reviewed?"已复盘 "+a.reviewed+" 项":"",a.pending.length?"未完成 "+a.pending.length+" 项":"",
+       a.skipped.length?"未选 "+a.skipped.length+" 项":""].filter(Boolean).join(" · ")||"尚未覆盖")));
+  return h("section",{class:"dispatch-card mainline-card","data-task-id":t.id,tabindex:-1},
+    h("div",{class:"row"},marker("研究主线 "+t.id,"teal"),marker(rounds.length+" 轮"),
+      d.stage==="framed"?null:marker(d.stage==="changes_requested"?"等待调整":"待定调")),
+    h("h3",{},f?.goal||t.title),
+    f?h("div",{},h("div",{},h("strong",{},"要判断　"),f.decision),
+      h("div",{class:"small muted"},"范围　",f.boundary),
+      h("details",{class:"reveal"},h("summary",{},"问题全貌 · "+angles.length+" 个角度"),angles)):null,
+    h("details",{class:"reveal"},h("summary",{},"最初的原话与补充"),h("div",{},d.prompt),
+        (d.feedback||[]).map(fb=>h("p",{},fb.text))),
+    h("div",{class:"row mainline-tools"},
+      d.stage==="framed"&&WRITABLE?button("设计一轮",()=>openDispatchModal("","",t.id),"btn primary small"):null,
+      WRITABLE?button("调整主线",()=>askRevision(t),"link"):null,
+      button("复制给助手",()=>copyText(d.stage==="framed"?
+        "先读 rh task tree "+t.id+" --overview，还原主线和所有角度。等我指定本轮需求。":
+        "请给 "+t.id+" 定调。用 rh task frame 记录总问题、判断、边界和不同角度，暂不安排实验。"),"link"),
+      !rounds.length&&WRITABLE?button("移入回收站",()=>confirmItems([t],"records","archive"),"link remove push"):null),
+    rounds.map(x=>h("details",{class:"round-entry"},
+      h("summary",{},h("span",{class:"id"},x.id),"　",x.title,"　",pill(roundStatus(x))),
+      renderTaskCard(x))));
+}
+
+function groupedDispatches(data){
+  const rows=data.dispatches, roots=new Set(rows.filter(t=>t.dispatch.mode==="mainline").map(t=>t.id));
+  const key=t=>t.dispatch.root||data.outlines?.[t.id]?.outline?.root;
+  return rows.filter(t=>!roots.has(key(t))).map(t=>{
+    if(roots.has(t.id))return mainlineCard(t,data.lines?.find(l=>l.root===t.id),rows.filter(x=>key(x)===t.id));
+    if(t.withdrawn&&!t.experiments?.length&&["review","done"].includes(t.status)){
+      return h("details",{class:"round-entry"},h("summary",{},marker("结果已收起"),"　",t.title),renderTaskCard(t));
+    }
+    return renderTaskCard(t);
+  });
+}
+
 function resultChart(exp) {
   const d=exp.human?.display || {};
   if(!d.rows?.length) return null;
@@ -181,6 +293,83 @@ function readerActions(r) {
     button("编辑摘要",()=>editDigest(r),"link"),
     button("关联派活",()=>openDispatchModal(r.id),"link"),
     r.status!=="running"?button("移入回收站",()=>confirmItems([r],"experiments","archive"),"link remove"):null);
+}
+
+const expandedGroups=new Set();
+const eligibleExp=r=>!["running","malformed"].includes(r.status);
+function groupActions(rows,label){
+  const eligible=rows.filter(eligibleExp);
+  if(!WRITABLE||!eligible.length)return null;
+  return button("删除"+label+"（"+eligible.length+"）",
+    ()=>confirmItems(eligible,"experiments","archive"),"link remove",
+    {title:"仅移出当前筛选中可回收的实验，保留任务与原问题"});
+}
+
+function experimentLines(rows, byId, scope, base, query){
+  const lines=new Map();
+  for(const r of rows){
+    const infra=r.human?.category==="infra";
+    const line=r.line||{};
+    const root=infra?"infra":line.root||r.task||"loose";
+    const key=infra?r.task||"loose":line.key||r.task||r.question_ref||r.kind;
+    const goal=infra?"准备与自测":line.goal||r.task||"未关联主线";
+    const topic=infra?(line.goal||r.task||"其他准备"):
+      line.key?line.question:r.task?"待归类":r.question_ref||KIND_CN[r.kind]||"其他";
+    if(!lines.has(root))lines.set(root,{goal,topics:new Map(),rows:[]});
+    const group=lines.get(root);
+    if(!group.topics.has(key))group.topics.set(key,{title:topic,rows:[]});
+    group.rows.push(r);
+    group.topics.get(key).rows.push(r);
+  }
+  const fold=(id,classes,heading,content,auto=false)=>{
+    const el=h("details",{class:classes,"data-group":id,open:auto||expandedGroups.has(id)},heading,content);
+    el.addEventListener("toggle",()=>{
+      if(!query) {
+        if(el.open)expandedGroups.add(id);else expandedGroups.delete(id);
+      }
+    });
+    return el;
+  };
+  function entry(r){
+    const panel=h("div",{class:"result-panel"});
+    const info=h("summary",{},h("span",{class:"id"},r.id),
+      h("span",{class:"entry-title"},displayTitle(r)),
+      h("span",{class:"small muted"},dateLabel(r)),pill(r.status));
+    const item=fold("entry/"+r.id,"exp-entry",info,panel);
+    function populate(){
+      if(item.open&&!panel.firstChild)panel.append(renderExpCard(r,byId,scope,base));
+    }
+    item.addEventListener("toggle",populate);
+    populate();
+    return h("div",{class:"exp-entry-wrap"},item,
+      WRITABLE&&eligibleExp(r)?button("删除",()=>confirmItems([r],"experiments","archive"),
+        "link remove",{"aria-label":"删除 "+r.id}):null);
+  }
+  return Array.from(lines,([root,line])=>{
+    const running=line.rows.filter(x=>x.status==="running").length;
+    const rounds=new Set(line.rows.map(r=>r.task).filter(Boolean));
+    const label=root==="infra"?"辅助记录":root==="loose"?"独立实验":"主线 "+root;
+    const meta=[line.topics.size+(root==="infra"?" 组":" 个子问题"),line.rows.length+" 项实验"];
+    if(rounds.size>1&&root!=="infra")meta.unshift(rounds.size+" 批");
+    if(running)meta.push(running+" 项运行中");
+    const head=h("summary",{},h("span",{class:"line-tag"},label),
+      h("strong",{},line.goal),h("span",{class:"small muted"},meta.join(" · ")));
+    const body=h("div",{class:"exp-line-body"},
+      h("div",{class:"row exp-line-tools"},
+        /^T\d+$/.test(root)?button("查看原话与方案",()=>jump(root),"link"):null,
+        h("span",{class:"small muted"},query?"仅显示搜索命中的实验":"展开子问题查看实验"),
+        groupActions(line.rows,"所列实验")),
+      Array.from(line.topics,([key,topic])=>{
+        const groupId=root+"/"+key;
+        const title=h("summary",{},h("strong",{},topic.title),
+          h("span",{class:"small muted"},topic.rows.length+" 项"));
+        const body=h("div",{class:"topic-content"},
+          topic.rows.map(entry),topic.rows.length>1&&line.topics.size>1?
+            h("div",{class:"topic-tools"},groupActions(topic.rows,"本组实验")):null);
+        return fold(groupId,"exp-topic",title,body,!!query&&rows.length<=5);
+      }));
+    return fold(root,"exp-line",head,body,!!query&&lines.size<=3);
+  });
 }
 
 function renderExpCard(r, byId, scope, baseId) {
@@ -356,11 +545,14 @@ function confirmItems(rows,type,op,source="active"){
   const info=irreversible?
     "永久删除本地实验目录及其日志、指标、配置快照、展示摘要和目录内附件，无法恢复。不会追删外部文件、独立报告、引用、人工笔记或备份。含权重、数据目录或链接时会拒绝操作。":
     op==="restore"?"恢复到原来的位置，重新加入常规检索。":
-    exp?"移出日常看板、AI 检索和时间线。专属批注随实验收起，原文件可恢复。":"从日常记录和检索中移出，保留原始档案和审批事实。";
+    exp?"移出看板、AI 检索和时间线。相关的旧交付和专属批注一并收起，原问题保留。含权重、数组或链接的实验保留原文件，可从回收站恢复。":"从日常记录和检索中移出，保留原始档案和审批事实。";
   dialog.append(h("p",{class:irreversible?"danger-copy":""},info),
     h("div",{class:"confirm-list"},rows.map(r=>h("div",{},h("span",{class:"id"},r.id),"  ",displayTitle(r)))),
     ...(irreversible?[h("label",{class:"check-label"},"请完整输入「永久删除 "+rows[0].id+"」",input)]:[]),
-    h("div",{role:"alert"}),h("div",{class:"dialog-bottom"},button("取消",()=>dialog.close(),"btn push"),submit));
+    h("div",{role:"alert"}),h("div",{class:"dialog-bottom"},
+      exp&&op==="archive"&&rows.length===1?button("永久删除…",()=>{
+        dialog.close();confirmItems(rows,type,"purge",source);
+      },"link remove"):null,button("取消",()=>dialog.close(),"btn push"),submit));
   dialog.showModal();
 }
 
@@ -369,7 +561,7 @@ function managerList(rows,type,deleted){
   const root=h("div",{class:"collection"}), list=h("div",{class:"collection-list"});
   const search=h("input",{type:"search",placeholder:"按标题或编号搜索","aria-label":"搜索整理列表"});
   const filter=h("select",{"aria-label":"按类型筛选"},h("option",{value:""},"全部类型"));
-  const kind=r=>exp?(r.human?.category==="infra"?"准备与自测":"研究实验"):(itemKinds[r.kind]||"记录");
+  const kind=r=>exp?((r.human?.category||r.category)==="infra"?"准备与自测":"研究实验"):(itemKinds[r.kind]||"记录");
   for(const k of new Set(rows.map(kind))) filter.append(h("option",{value:k},k));
   const all=h("input",{type:"checkbox","aria-label":"全选当前列表"});
   const chosen=new Set();
@@ -392,10 +584,10 @@ function managerList(rows,type,deleted){
         state();
       }});
       return h("div",{class:"collection-line"},
-        h("label",{},WRITABLE?check:null,h("span",{},h("small",{class:"muted"},r.id,exp&&deleted?" · "+r.files+" 个文件 · "+Math.ceil(r.bytes/1024)+" KB":" · "+kind(r)),
+        h("label",{},WRITABLE?check:null,h("span",{},h("small",{class:"muted"},r.id,r.kept?" · 受保护文件保留在原位":exp&&deleted?" · "+r.files+" 个文件 · "+Math.ceil(r.bytes/1024)+" KB":" · "+kind(r)),
           h("span",{},displayTitle(r)))),
         WRITABLE&&deleted?button("恢复",()=>confirmItems([r],type,action,target),"link"):null,
-        WRITABLE&&exp?button("永久删除",()=>confirmItems([r],type,"purge",target),"link remove"):null);
+        WRITABLE&&exp&&!r.kept?button("永久删除",()=>confirmItems([r],type,"purge",target),"link remove"):null);
     }):h("p",{class:"empty"},rows.length?"未找到匹配记录。":"这里是空的。"));
     state();
   }

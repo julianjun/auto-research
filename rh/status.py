@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List
 
-from . import gates, ledger, notes, records
+from . import collection, gates, ledger, notes, records, outline
 from .util import RHError, as_list, read_doc, read_json
 
 
@@ -56,7 +56,9 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
     ideas = records.list_records(project, "idea")
     decs = records.list_records(project, "decision", status="open")
     all_tasks = records.list_records(project, "task")
-    tasks = [t for t in all_tasks if t.get("status") not in ("done", "cancelled")]
+    tasks = [t for t in all_tasks if t.get("status") not in ("done", "cancelled")
+             and (t.get("dispatch") or {}).get("stage") != "framed"
+             and not (t.get("_withdrawn") and t.get("status") == "review")]
     dispatches = [t for t in all_tasks if isinstance(t.get("dispatch"), dict) and t["dispatch"].get("is_dispatch")]
     exps = ledger.list_exps(project)
     backed = gates.supported_ids(exps)
@@ -95,7 +97,14 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         nsum = {"open_todos": [], "pinned": [], "recent": [], "total": 0}
     questions = records.list_records(project, "why")
     funnel = _funnel(project, exps, method_ok)
+    try:
+        requests = outline.summary(outline.trees(project, dispatches, exps))
+    except RHError as exc:
+        requests = ["  问题索引待核　" + str(exc)]
     return {
+        "request_summary": requests,
+        "confirm_batches": outline.confirm_batches(project),
+        "data_checks": (project / "research/data-checks.json").is_file(),
         "funnel": funnel,
         "questions": [{"id": q["id"], "title": q.get("title"), "status": q.get("status")} for q in questions
                       if q.get("status") in ("candidate", "exploring")],
@@ -178,19 +187,30 @@ def render(st: Dict[str, Any]) -> str:
     pending_disp = [
         t for t in (st.get("dispatches") or [])
         if t.get("status") not in ("done", "cancelled")
-        and (t.get("dispatch") or {}).get("stage") in ("awaiting_plan", "changes_requested")
+        and (t.get("dispatch") or {}).get("stage") in ("awaiting_frame", "awaiting_plan", "changes_requested")
     ]
     if pending_disp:
-        L.append("📬 人类看板派活与聊天委托（优先读 research-copilot 的 references/dispatch.md。先查知识库、原文和实现，用 rh task plan --evidence 送审，获批再跑）")
+        L.append("📬 人类看板派活与聊天委托（优先读 research-copilot 的 references/dispatch.md。主线先定调，实验方案取证后用 rh task plan --evidence 送审，获批再跑）")
         for t in pending_disp:
             dm = t.get("dispatch") or {}
             st_lbl = "待按人类意见修改方案" if dm.get("stage") == "changes_requested" else "待出人话方案"
             if dm.get("mode") == "explore_only":
                 st_lbl = "只读摸底，直接答复"
+            elif dm.get("mode") == "mainline":
+                st_lbl = "主线定调，只写 task frame，不排实验"
+            elif dm.get("root"):
+                st_lbl += "，先看 rh task tree %s --overview" % dm["root"]
             if dm.get("via") == "chat":
                 st_lbl = "聊天 · " + st_lbl
             L.append("   %s [%s] %s" % (t["id"], st_lbl, (dm.get("prompt") or t.get("title") or "").splitlines()[0][:100]))
         L.append("")
+    if st.get("request_summary"):
+        L += ["原始委托与覆盖范围（先读 rh task tree T编号 --overview，再用 rh task tree T编号 核对各轮证据）",
+              *st["request_summary"], ""]
+    if st.get("confirm_batches"):
+        L.append("按批确认已开启。先展示主线和本批清单，批准只覆盖本批。收起的实验、旧交付与日志不作依据。")
+    if st.get("data_checks"):
+        L += ["已有数据核查　rh data find 库名 --base 数据根目录。先复用同范围事实，只补会改变判断的差异。", ""]
     if st["blocking_decisions"]:
         L.append("🛑 等待人类拍板（阻塞）：")
         for d in st["blocking_decisions"]:
@@ -240,6 +260,10 @@ def trail(project: Path, root_id: str, depth: int = 6) -> Dict[str, Any]:
             return {"id": rid, "title": title, "kind": "exp", "status": m.get("status"),
                     "_refs": [(k, v) for k, v in refs.items() if v]}
         m, _, _ = records.load(project, rid)
+        if records.withdrawn_source(project, records.kind_of(rid), m):
+            return {"id": rid, "title": "实验依据已收起", "kind": "deleted"}
+        if rid in collection.visibility(project)["withdrawn"]:
+            m.pop("delivery", None)
         return {"id": rid, "title": m.get("title"), "kind": records.kind_of(rid), "status": m.get("status"),
                 "verdict": m.get("verdict"), "_refs": records.refs_in(m)}
 
