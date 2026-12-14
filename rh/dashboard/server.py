@@ -933,6 +933,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except OSError as exc:
         print("error: cannot bind %s:%d (%s)；换一个端口：rh dash --port 8766" % (args.host, args.port, exc), file=sys.stderr)
         return 3
+    port = httpd.server_address[1]
     if args.check:
         import threading
         import urllib.request
@@ -940,7 +941,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
         try:
-            port = httpd.server_address[1]
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
                     "http://127.0.0.1:%d/api/summary" % port, timeout=10) as r:
                 ok = r.status == 200 and "stages" in json.loads(r.read().decode("utf-8"))
@@ -952,9 +952,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("dashboard self-test: %s (port %d)" % ("ok" if ok else "FAILED", port))
         return 0 if ok else 1
     mode = "可写：笔记/批准/拍板/网页调研回复" if getattr(httpd, "rh_writable", False) else "只读"
-    print("看板：http://%s:%d  （%s；Ctrl-C 退出）" % (args.host, httpd.server_address[1], mode))
+    print("看板：http://%s:%d  （%s；Ctrl-C 退出）" % (args.host, port, mode))
     if args.host in ("127.0.0.1", "localhost"):
-        print("远程服务器上运行时，在本机执行：ssh -L %d:127.0.0.1:%d <服务器>  然后浏览器打开上面的地址" % (args.port, args.port))
+        print("远程服务器上运行时，在本机执行：ssh -L %d:127.0.0.1:%d <服务器>  然后浏览器打开上面的地址" % (port, port))
     else:
         print("⚠️ 已监听 %s：此时看板强制只读、无鉴权，请只在可信网络中使用" % args.host)
     try:

@@ -57,6 +57,15 @@ class DashboardTest(ProjectCase):
         self.assertIn(b"/api/summary", body)
         self.assertEqual(json.loads(self.get("/api/health")[1])["ok"], True)
 
+    def test_preview_forwarding_uses_bound_port(self):
+        with mock.patch.object(server, "serve") as serve, mock.patch("builtins.print") as output:
+            serve.return_value.server_address = ("127.0.0.1", 45678)
+            serve.return_value.rh_writable = False
+            self.assertEqual(server.main(["--host", "127.0.0.1", "--port", "0", "--read-only"]), 0)
+        lines = "\n".join(call.args[0] for call in output.call_args_list)
+        self.assertIn("http://127.0.0.1:45678", lines)
+        self.assertIn("ssh -L 45678:127.0.0.1:45678", lines)
+
     def test_bundled_guide(self):
         self.assertIn("## 今天就能用", json.loads(self.get("/api/guide")[1]))
         self.assertEqual(self.get("/guide-preview.png")[2], "image/png")
