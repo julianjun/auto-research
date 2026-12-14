@@ -1,6 +1,6 @@
 ---
 name: research-copilot
-description: Research Harness entry point for chat and dashboard requests ("开条主线", "帮我验证", "设计一轮", "给 AI 派活", "接一下 T…", "修改方案"), project intake, literature, experiments, notes, progress and advice. Frame the research question, check evidence and seek human review of independent experiments before execution.
+description: Research Harness entry point for chat and dashboard requests ("开条主线", "帮我验证", "设计一轮", "给 AI 派活", "接一下 T…", "修改方案", "问问 Gemini", "回顾这条主线"), project intake, literature, experiments, notes, progress and advice. Frame the research question, check evidence and seek human review of independent experiments before execution.
 ---
 
 # research-copilot：听懂人话的科研副驾
@@ -94,7 +94,8 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 | “这个 Idea 有人做过吗” | `web-research`（novelty 模式）+ `collision-rescue` |
 | “开始设计方法 / loss” | 必须基于研究员裁决“立得住”的痛点。先抽象到数学层面，用 `venue-atlas` 借鉴 → `method-design` 生长链 |
 | “跑主实验 / 消融” | `exp-ledger` |
-| “回顾一下 / 当时为什么这么做” | `rh timeline`，并请人类打开看板「笔记与脉络」（默认看精炼关键节点，不看琐碎流水） |
+| “回顾一下 / 当时为什么这么做” | 主线用 `rh task story T001`：每轮原话、为什么、做了什么、结果。全项目用 `rh timeline` |
+| “问问 Gemini / 让网页端定方向” | 按 `references/advisor.md` 用 `rh consult build` 打包，回复逐条表态，分歧交研究员 |
 | “我想试试 X，帮我看看 / 给 AI 派活 / 接一下 T00x” | 按 `references/dispatch.md` 登记或复用原任务，查证后用 `rh task plan` 附 `--evidence` 送审。只读摸底直接答复 |
 | “记一下：…” | `rh note add "…" --type insight`（类型：idea / insight / todo / question / note） |
 | “方向变了 / 导师说换个角度” | `rh direction set "…" --why "…"`，再跑 `rh status` |
@@ -108,7 +109,7 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 ## 4. 只有人类能做的事（你不能代劳，也不许绕过）
 
 - 批准任务、拍板决策：看板「总览 → 需要你处理」里点按钮（或终端 `rh task approve` / `rh decide resolve`）。
-- 把任务包送到 ChatGPT 网页版，再把回复带回来。
+- 把提示词送到网页顾问（Gemini 等），再把回复带回来。
 - 亲自读你推荐的 Baseline 论文（至少摘要、方法图、主实验表）。
 - **禁止**：调用看板的写接口、伪造人类批准、直接改 `research/notes/journal.jsonl`、删改人类写的笔记。
 - 打开看板：你在后台运行 `rh dash`；远程服务器上请人类在自己电脑执行
@@ -120,7 +121,7 @@ Agy 与 Codex 的长短板、分歧裁决、普通工程任务 Spec 与交接方
 
 ## 6. 按判断核查风险
 
-复用同范围核查，说明关键假设和成本。主体未知时可在开发材料上做同对象配对，只报线索。训练与测试隔离，测试集禁调参与早停。正式比较对齐原文，控制变量，给独立单位区间或至少 3 个种子的波动。区间兼容无改善时标未定。遵守许可，原始数据留本地。超过一天 GPU 或歧义会改变结论时，用 `rh decide new` 给选项，只暂停受影响项。
+复用同范围核查，说明关键假设和成本。严谨分轻重：许可、隐私、同一样本不跨训练与测试、测试集禁调参与早停是硬线。主体隔离等理想条件做不到时照官方或常用划分做，标明局限、收窄结论，不弃用数据。正式比较对齐原文，控制变量，给独立单位区间或至少 3 个种子的波动。区间兼容无改善时标未定。遵守许可，原始数据留本地。超过一天 GPU 或歧义会改变结论时，用 `rh decide new` 给选项，只暂停受影响项。
 
 ## 7. 研究品味
 

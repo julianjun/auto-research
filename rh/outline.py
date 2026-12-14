@@ -7,7 +7,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from . import collection, ledger, records
+from . import collection, ledger, readable, records
 from .util import RHError, file_lock, now_iso, read_json, write_json
 
 SCOPES = {"now": "本轮", "conditional": "有条件", "open": "本轮未覆盖"}
@@ -56,11 +56,33 @@ def require_root(project, root):
     return task
 
 
-def selection(data):
+def selection(data, strict=False):
+    """strict=True for a new round under a research line: every design lane must be accounted for."""
     from .planning import _text
     if not isinstance(data, dict) or data.get("focus") not in ("breadth", "continue", "deepen"):
         raise RHError("请用 selection 说明本轮取舍，focus 选 breadth、continue 或 deepen")
-    return {k: _text(data, k) for k in ("focus", "alternative", "unfinished", "reason")}
+    if set(data) - {"focus", "alternative", "unfinished", "reason", "lanes"}:
+        raise RHError("selection 只写 focus、alternative、unfinished、reason 和 lanes")
+    result = {k: _text(data, k) for k in ("focus", "alternative", "unfinished", "reason")}
+    lanes = readable.lanes(data.get("lanes"), strict)
+    if lanes:
+        result["lanes"] = lanes
+    return result
+
+
+def has_history(project, task, spec):
+    """Whether earlier rounds of the same line already have reviewed experiments to follow."""
+    root = spec.get("root")
+    if not root:
+        return False
+    for tree in trees(project, tid=root):
+        for row in tree["rounds"]:
+            if row["id"] == task["id"] or int(row["id"][1:]) > int(task["id"][1:]):
+                continue
+            for b in row["branches"]:
+                if any(e["status"] == "succeeded" and e.get("verdict") for e in b["experiments"]):
+                    return True
+    return False
 
 
 def _check_prior(project, task, spec, refs):
@@ -168,7 +190,7 @@ def _source(task, index):
     return _formal(task) or entry.get("outline") or {}
 
 
-def _check(spec):
+def _check(spec, strict=False):
     from .planning import _text
     goal = _text(spec, "goal")
     if set(spec) - {"goal", "branches", "root"}:
@@ -190,14 +212,18 @@ def _check(spec):
                 raise RHError("只有本批 now 分支填写 runs 实验标题列表")
             clean[key]["runs"] = []
             for item in b["runs"]:
-                if not isinstance(item, dict) or set(item) != {"title", "test", "inputs", "depends_on"}:
-                    raise RHError("每项 runs 写 title、test、inputs、depends_on。无依赖填空列表。")
+                base = {"title", "test", "inputs", "depends_on"}
+                if (not isinstance(item, dict) or not base <= set(item)
+                        or set(item) - base - set(readable.REQUIRED) - set(readable.OPTIONAL)):
+                    raise RHError("每项 runs 写 title、test、inputs、depends_on，以及给研究员看的 plain、why、"
+                                  "steps、look_for、lane（可选 cost、from_advisor、changes）。无依赖填空列表。")
                 run = {k: _text(item, k) for k in ("title", "test", "inputs")}
                 title = run["title"]
                 refs = item["depends_on"]
                 if not isinstance(refs, list) or not all(isinstance(x, str) and collection.EID.fullmatch(x) for x in refs):
                     raise RHError("depends_on 只接受已完成的往轮实验编号，不能引用同轮计划")
                 run["depends_on"] = list(dict.fromkeys(refs))
+                run.update(readable.clean_run(item, strict))
                 if title in titles or "\n" in title:
                     raise RHError("本批实验标题须为不重复的单行文字")
                 clean[key]["runs"].append(run)
@@ -208,8 +234,8 @@ def _check(spec):
     return result
 
 
-def validate(project, task, spec):
-    result = _check(spec)
+def validate(project, task, spec, strict=False):
+    result = _check(spec, strict)
     bound = task["dispatch"].get("root")
     if bound:
         if result.get("root", bound) != bound:
@@ -493,7 +519,13 @@ def render(trees):
                 for run in b.get("runs", []):
                     chosen = row.get("selected")
                     tag = "待确认" if chosen is None else "已选" if run["title"] in chosen else "未选，不执行"
-                    lines.append("  │  %s　%s　%s　%s" % (tag, run["title"], run["inputs"], run["test"]))
+                    if run.get("plain"):
+                        lines.append("  │  %s　%s　%s（%s）" % (tag, run["title"], run["plain"],
+                                                            readable.LANES[run["lane"]]))
+                        lines.append("  │      判据　%s　输入　%s%s" % (run["test"], run["inputs"],
+                                     "　来自 %s" % run["from_advisor"] if run.get("from_advisor") else ""))
+                    else:
+                        lines.append("  │  %s　%s　%s　%s" % (tag, run["title"], run["inputs"], run["test"]))
                 for e in b["experiments"]:
                     lines.append("  │  %s [%s] %s　%s" % (e["id"], e["verdict"] or e["status"], e["title"], e["takeaway"] or ""))
             lines.append("  └ 准备与计时 %d 项，单列。复盘只对应具体比较，未判定总问题已解决。" % row["infra"])

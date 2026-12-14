@@ -15,12 +15,17 @@ def spec():
 
 def run_item(title, *prior):
     return dict(title=title, test="配对变化与负对照比较，差异跨零时未定",
-                inputs="本轮开始前已有的开发样本", depends_on=list(prior))
+                inputs="本轮开始前已有的开发样本", depends_on=list(prior),
+                plain="只改一处条件，看判断会不会跟着变", why="研究员想知道换设备后为什么失效",
+                steps=["固定同一批样本", "只改这一处条件再判一遍", "和不改时逐个对照"],
+                look_for="差异明显超过重复波动才算有影响，反向变化算意外", lane="human")
 
 
 def choice(focus="breadth"):
     return dict(focus=focus, alternative="还可考察背景变化", unfinished="没有未完成项",
-                reason="先区分场景和尺度，才能确定是否需要改变输入")
+                reason="先区分场景和尺度，才能确定是否需要改变输入",
+                lanes=dict(human="研究员点名的尺寸和来源都保留", gradient="还没有可顺着的往轮结果",
+                           bold="想过换完全不同的场景，本轮预算不够，没留"))
 
 
 class OutlineTest(ProjectCase):

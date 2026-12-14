@@ -13,7 +13,7 @@
 | 只测任务、证据和实验整理 | `python3 -m unittest tests.test_outline tests.test_planning tests.test_collection` |
 | 完整离线检查，与 GitHub Actions 一致 | `python3 tools/dev.py check` |
 
-`tools/dev.py` 为子进程提供临时 HOME 和示例课题，不继承真实课题路径、模型配置或密钥。示例从一个问题创建主线，记录两个角度和待设计的首轮。看板只读，退出清理。需要回环端口和能执行脚本的临时目录。测试有预期的拒绝消息，检查最终汇总和退出码。
+`tools/dev.py` 为子进程提供临时 HOME 和示例课题，不继承真实课题路径、模型配置或密钥。示例从一个问题创建主线，记录两个角度和待设计的首轮，并为首轮生成一份网页顾问提示词。看板只读，退出清理。需要回环端口和能执行脚本的临时目录。测试有预期的拒绝消息，检查最终汇总和退出码。
 
 ## 从哪里读代码
 
@@ -22,6 +22,7 @@
 | 命令、课题初始化、技能安装 | `bin/rh` → `rh/cli.py`，`rh/workspace.py`、`rh/templates/`、`tools/install.sh`、`rh/skillcopy.py`，测试见 `test_core.py`、`test_doctor_install.py` |
 | 聊天和看板派活、证据与审批 | [派活约定](skills/research-copilot/references/dispatch.md)，`rh/records.py`、`planning.py`、`outline.py`、`datachecks.py`，测试见 `test_outline.py`、`test_planning.py` |
 | 实验、发现、可见性与阶段 | `rh/ledger.py`、`collection.py`、`findings.py`、`status.py`、`gates.py`，测试见 `test_collection.py`、`test_funnel.py`、`test_soul.py` |
+| 方案卡、网页顾问、研究脉络与看图 | `rh/readable.py`、`consult.py`、`story.py`、`looks.py`，约定见 `skills/research-copilot/references/advisor.md` 与 `dispatch.md`，测试见 `test_consult.py` |
 | 桌面看板 | `rh/dashboard/server.py` 与 `rh/dashboard/static/`，测试见 `test_dashboard.py`。前端改动另用浏览器检查相关交互 |
 | 文献、资料和经验 | `rh/lit/`、`rh/webresearch.py`、`rh/atlas/`、`rh/playbook.py`，通用种子在 `playbook/`，领域专有内容放在 `packs/` |
 | 跨端协作 | `rh/bridges/`、`config/models.yaml`、`rh/prompts/roles/`，离线测试使用 `tests/mocks/` |

@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
 from .. import inquiry, collection, constraints, findings, playbook, outline
+from .. import consult, looks, story as linestory
 from ..lit import library, intake, venues
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
@@ -130,9 +131,11 @@ class Views:
         handoffs = self.handoffs(limit=200)
         attention: List[Dict[str, Any]] = []
         for d in st["open_decisions"]:
+            sides = [v for v in as_list(d.get("views")) if isinstance(v, dict)
+                     and isinstance(v.get("who"), str) and isinstance(v.get("text"), str)]
             attention.append({"kind": "decision", "level": "critical" if d.get("blocking") else "warning", "id": d["id"],
                               "title": d.get("question") or d.get("title"), "options": as_list(d.get("options")),
-                              "recommendation": d.get("recommendation"), "path": d.get("_path"),
+                              "recommendation": d.get("recommendation"), "path": d.get("_path"), "views": sides[:2],
                               "action": "在下方选择选项拍板，或终端 rh decide resolve %s --option …" % d["id"]})
         hub = library.hub(self.project)
         inbox = hub["inbox"]
@@ -157,6 +160,19 @@ class Views:
             elif w.get("status") == "replied":
                 attention.append({"kind": "ingest", "level": "warning", "id": w["id"], "title": w.get("title"),
                                   "action": "对 Agent 说：把 %s 入库（或 rh web ingest %s）" % (w["id"], w["id"])})
+        for c in self._consults():
+            if c["status"] == "built" and not c.get("replies"):
+                attention.append({"kind": "advisor_courier", "level": "warning", "id": c["id"], "task": c["task"],
+                                  "title": "把 %s 的提示词交给%s" % (c["task"], c["advisor"]),
+                                  "action": "复制提示词，粘贴到%s；拿到回复后回到这里粘贴保存" % c["advisor"]})
+            elif c["status"] == "replied":
+                attention.append({"kind": "advisor_review", "level": "info", "id": c["id"], "task": c["task"],
+                                  "title": "%s 的回复已保存，等本地助手逐条回应" % c["advisor"],
+                                  "issues": c.get("issues") or [],
+                                  "action": "对助手说：逐条回应顾问包 %s（rh consult review）" % c["id"]})
+        for look in self._looks(open_only=True):
+            attention.append({"kind": "look", "level": "warning", "id": look["id"], "title": look["ask"], "look": look,
+                              "action": "看图后选“看到了反常 / 看起来正常 / 说不准”，可以写一句你看到了什么"})
         for t in st["tasks"]:
             disp = t.get("dispatch") if isinstance(t.get("dispatch"), dict) else None
             hplan = t.get("human_plan") or (disp.get("plan") if disp else None)
@@ -430,7 +446,8 @@ class Views:
             if parsed:
                 table_previews.append(parsed)
         return {"meta": meta, "human": hv, "table_previews": table_previews,
-                "log_tail": _tail(d / "run.log"), "summary_md": summary, "files": files}
+                "log_tail": _tail(d / "run.log"), "summary_md": summary, "files": files,
+                "looks": [x for x in self._looks() if x["exp"] == meta["id"]]}
 
     def research(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
@@ -518,7 +535,8 @@ class Views:
             brief = {
                 "id": e["id"], "title": hv["display"].get("title") or e.get("title"), "status": e.get("status"),
                 "verdict": concl.get("verdict"), "takeaway": hv["takeaway"],
-                "headlines": hv["headline_values"],
+                "headlines": hv["headline_values"], "run_title": e.get("title"),
+                "how": hv.get("how_brief") or "", "expect": (e.get("expectation") or {}).get("text") or "",
             }
             if e.get("task"):
                 exp_by_task.setdefault(str(e["task"]), []).append(brief)
@@ -552,7 +570,8 @@ class Views:
                 dispatched.append(item)
             else:
                 ai_tasks.append(item)
-        result = {"dispatches": dispatched, "tasks": ai_tasks, "outlines": {}, "lines": []}
+        result = {"dispatches": dispatched, "tasks": ai_tasks, "outlines": {}, "lines": [],
+                  "consults": self._consults(), "looks": self._looks()}
         by_id = {item["id"]: item for item in dispatched}
         try:
             for tree in outline.trees(self.project, all_tasks, exps):
@@ -582,6 +601,32 @@ class Views:
 
     def story(self, exp_id: str) -> Dict[str, Any]:
         return timeline.exp_story(self.project, exp_id)
+
+    def _consults(self) -> List[Dict[str, Any]]:
+        try:
+            return consult.list_consults(self.project)
+        except RHError:
+            return []
+
+    def _looks(self, open_only: bool = False) -> List[Dict[str, Any]]:
+        try:
+            return looks.list_looks(self.project, open_only=open_only)
+        except RHError:
+            return []
+
+    def consults(self) -> List[Dict[str, Any]]:
+        return self._consults()
+
+    def consult(self, cid: str) -> Dict[str, Any]:
+        return consult.detail(self.project, cid)
+
+    def looks(self) -> List[Dict[str, Any]]:
+        return self._looks()
+
+    def line_story(self, root: str) -> Dict[str, Any]:
+        if not re.fullmatch(r"T\d{3,}", root):
+            raise RHError("主线编号形如 T001")
+        return linestory.line(self.project, root)
 
     def web(self) -> Dict[str, Any]:
         return {**library.hub(self.project), "auto_keep_top": venues.auto_keep_top(self.project),
@@ -711,6 +756,14 @@ class Writes:
         if len(parts) == 4 and parts[1] == "decisions" and parts[3] == "resolve":
             return records.resolve_decision(p, parts[2], str(body.get("option") or ""), body.get("note"),
                                             by="human", via="dashboard", client=client)
+        if parts == ["api", "consult", "build"]:
+            return consult.build(p, str(body.get("task") or ""), extra=str(body.get("extra") or ""),
+                                 advisor=str(body.get("advisor") or ""), via="dashboard")
+        if len(parts) == 4 and parts[1] == "consult" and parts[3] == "reply":
+            return consult.save_reply(p, parts[2], str(body.get("text") or ""), via="dashboard")
+        if len(parts) == 4 and parts[1] == "looks" and parts[3] == "answer":
+            return looks.answer(p, parts[2], str(body.get("choice") or ""), str(body.get("text") or ""),
+                                via="dashboard")
         if len(parts) == 4 and parts[1] == "web" and parts[3] == "reply":
             return webresearch.save_reply(p, parts[2], str(body.get("text") or ""), via="dashboard")
         if parts == ["api", "web", "build"]:
@@ -799,6 +852,14 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                                                 include_infra=bool(q.get("infra") and q["infra"][0] not in ("0", ""))))
                 elif path == "/api/dispatches":
                     self._json(views.dispatches())
+                elif path == "/api/consults":
+                    self._json(views.consults())
+                elif path.startswith("/api/consult/"):
+                    self._json(views.consult(path.rsplit("/", 1)[-1]))
+                elif path == "/api/looks":
+                    self._json(views.looks())
+                elif path.startswith("/api/linestory/"):
+                    self._json(views.line_story(path.rsplit("/", 1)[-1]))
                 elif path.startswith("/api/story/"):
                     self._json(views.story(path.rsplit("/", 1)[-1]))
                 elif path == "/api/lit/hub":

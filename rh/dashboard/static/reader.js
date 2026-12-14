@@ -64,24 +64,35 @@ function batchReview(plan, task){
     const n=indicator.closest(".batch-plan").querySelectorAll("input:checked").length;
     indicator.textContent="已选 "+n+" 项";
   }
+  const terms=plan.review.glossary||{};
   function row(r){
     const flag=selected?.includes(r.title);
-    return h("li",{},
+    const basis=r.depends_on?.length?" · 依据 "+r.depends_on.join("、"):"";
+    const results=(task.experiments||[]).filter(e=>(e.run_title||e.title)===r.title);
+    return h("li",{class:r.plain?"run-card":""},
       h("div",{class:"row"},h("label",{class:"run-label"},
         picking?h("input",{type:"checkbox",value:r.title,disabled:!WRITABLE,onchange:update}):null,
-        h("strong",{},r.title)),
+        h("strong",{},glossed(r.title,terms))),
+        r.lane?marker(LANE_LABEL[r.lane]||r.lane,"lane lane-"+r.lane):null,
+        r.from_advisor?marker("顾问建议 "+r.from_advisor.replace("#"," · "),"lane advisor"):null,
         selected?marker(flag?"已选":"未选 · 不执行",flag?"teal":""):null,
         WRITABLE&&(picking||task.dispatch?.stage==="approved")?
           button("改这一项",()=>askRevision(task,r.title),"link push"):null),
-      h("div",{class:"small"},r.test),
-      h("div",{class:"small muted"},"已有输入　",r.inputs,r.depends_on?.length?" · 依据 "+r.depends_on.join("、"):""));
+      r.plain?runFacts(r,terms):[h("div",{class:"small"},r.test),h("div",{class:"small muted"},"已有输入　",r.inputs,basis)],
+      r.plain?h("details",{class:"reveal tech"},h("summary",{},"技术细节（判据与输入）"),
+        h("div",{class:"small"},"判据　",r.test),h("div",{class:"small muted"},"已有输入　",r.inputs,basis)):null,
+      results.length?runResults(results):null);
   }
   return h("section",{class:"batch-plan"},
     h("div",{class:"row"},marker("本轮 "+count+" 项 · "+current.length+" 个子问题","teal"),picking?indicator:null),
     h("div",{class:"batch-goal"},tree.goal),
     choice?h("div",{class:"batch-choice small"},
       h("strong",{},"为什么选这一轮　"),choice.reason,
+      choice.lanes?h("div",{class:"lane-notes"},Object.entries(LANE_LABEL).map(([k,label])=>
+        h("div",{},marker(label,"lane lane-"+k),"　",choice.lanes[k]||""))):null,
       h("div",{},"其他角度　",choice.alternative),h("div",{},"未完成项　",choice.unfinished)):null,
+    Object.keys(terms).length?h("details",{class:"reveal glossary"},h("summary",{},"术语小抄 · "+Object.keys(terms).length+" 条"),
+      h("dl",{},Object.entries(terms).flatMap(([k,v])=>[h("dt",{},k),h("dd",{},v)]))):null,
     picking?h("div",{class:"row small muted"},"各项可独立执行。只勾选想做的，未选项不启动。",
       WRITABLE?button("这轮都不做",()=>skipRound(task),"link push"):null):null,
     current.map(b=>h("div",{class:"batch-target"},
@@ -90,6 +101,178 @@ function batchReview(plan, task){
     h("div",{class:"small"},h("strong",{},"判断与停止条件　"),plan.review.criteria),
     later.length?h("details",{class:"reveal"}, h("summary",{},"暂不执行的子问题 · "+later.length),
       later.map(b=>h("div",{},b.question))):null);
+}
+
+const LANE_LABEL={human:"你点名的想法",gradient:"顺着往轮结果",bold:"大胆尝试"};
+const STANCE_LABEL={adopt:"采用",adapt:"小改后采用",defer:"暂缓",disagree:"有分歧 · 等你裁决"};
+const LOOK_CHOICE={unusual:"看到了反常",normal:"看起来正常",unsure:"说不准"};
+const VERDICT_WORD={supports:"支持",refutes:"反驳",inconclusive:"未定","n/a":"未判定"};
+
+/* Glossary terms get a dotted underline and a plain-language tooltip. */
+function glossed(text,terms){
+  if(!text)return "";
+  const keys=Object.keys(terms||{}).filter(Boolean).sort((a,b)=>b.length-a.length);
+  if(!keys.length)return text;
+  const pattern=new RegExp("("+keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+  return text.split(pattern).map((part,i)=>{
+    if(i%2===0)return part;
+    const key=keys.find(k=>k.toLowerCase()===part.toLowerCase());
+    return h("abbr",{class:"term",title:key+"：" +terms[key],tabindex:0},part);
+  });
+}
+
+function runFacts(r,terms){
+  return [h("p",{class:"run-plain"},glossed(r.plain,terms)),
+    h("dl",{class:"run-facts"},
+      h("dt",{},"为什么做"),h("dd",{},glossed(r.why,terms)),
+      h("dt",{},"怎么做"),h("dd",{},h("ol",{class:"run-steps"},(r.steps||[]).map(x=>h("li",{},glossed(x,terms))))),
+      h("dt",{},"看什么"),h("dd",{},glossed(r.look_for,terms)),
+      r.cost?h("dt",{},"代价"):null,r.cost?h("dd",{},r.cost):null,
+      r.from_advisor?h("dt",{},"顾问原建议"):null,
+      r.from_advisor?h("dd",{},"本地助手的改动：",r.changes||"未说明"):null)];
+}
+
+/* What a run actually produced, next to what was planned. */
+function runResults(exps){
+  const looks=DISPATCHES?.looks||[];
+  return exps.map(e=>h("div",{class:"run-result"},
+    h("div",{class:"row"},marker("结果","teal"),h("span",{class:"id"},e.id),
+      e.status==="succeeded"?marker(VERDICT_WORD[e.verdict]||"待复盘",e.verdict==="supports"?"teal":""):pill(e.status),
+      button("打开实验",()=>navigate("exps",e.id),"link push")),
+    e.how?h("div",{class:"small"},h("strong",{},"实际怎么做的　"),e.how):null,
+    e.expect?h("div",{class:"small muted"},"跑之前的预期　",e.expect):null,
+    h("p",{class:"result-takeaway"},e.takeaway||"还没有人话结论。"),
+    looks.filter(x=>x.exp===e.id).map(x=>h("div",{class:"small"},marker("看图 "+x.id),"　",x.ask,"　",
+      x.answer?"你的判断："+LOOK_CHOICE[x.answer.choice]:"等你看"))));
+}
+
+/* ── Web advisor: prompt out, reply back, item-by-item answer from the local assistant ── */
+function consultState(c){
+  if(c.status==="built")return "提示词已生成，等你转交给"+c.advisor;
+  if(c.status==="replied")return "回复已保存（"+Object.keys(c.parsed?.items||{}).length+" 条建议），等本地助手逐条回应"+(c.stale_review?"（有新回复）":"");
+  const items=c.review?.items||[];
+  return "已逐条回应："+Object.entries(STANCE_LABEL).map(([k,l])=>[l,items.filter(i=>i.stance===k).length]).filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join("，");
+}
+function followupText(issues){
+  return ["你上一次的回复还差这些。请只补这些部分，原有编号保持不变，新增的接着往后编号，格式与之前相同：",""]
+    .concat(issues.map((x,i)=>(i+1)+". "+x),["","仍然要求：先检索再下笔，每条参考给链接并标注 [读过原文] / [只看了摘要] / [凭记忆，未核实]，不确定就直说，不要编造。"]).join("\n");
+}
+async function copyPrompt(id){
+  try{copyText((await api("/api/consult/"+encodeURIComponent(id))).prompt);}catch(e){alert(e.message)}
+}
+const itemOrder=(a,b)=>a.id[0]===b.id[0]?Number(a.id.slice(1))-Number(b.id.slice(1)):a.id<b.id?-1:1;
+function consultBlock(c){
+  const review=Object.fromEntries((c.review?.items||[]).map(i=>[i.id,i]));
+  const items=Object.values(c.parsed?.items||{}).sort(itemOrder);
+  const reply=h("textarea",{rows:4,placeholder:"把 "+c.advisor+" 的完整回复粘贴到这里。补做的回复也贴在这里，会按编号合并。"});
+  const save=async()=>{
+    if(!reply.value.trim())return;
+    try{const r=await post("/api/consult/"+encodeURIComponent(c.id)+"/reply",{text:reply.value});
+      toast(r.issues?.length?"已保存，但回复还有 "+r.issues.length+" 处不足":"已保存，解析到 "+r.n_items+" 条建议");
+      await loadDispatches();}catch(e){alert(e.message)}
+  };
+  const ask="请逐条回应网页顾问包 "+c.id+"：先读 rh consult show "+c.id+"、研究员原话和研究脉络，核实关键说法与参考链接，"+
+    "按 research-copilot/references/advisor.md 写回应并运行 rh consult review。小瑕疵可以改但要写明改了什么，重大分歧不要自己定，交我裁决。";
+  return h("section",{class:"consult"},
+    h("div",{class:"row"},marker(c.id,"teal"),h("strong",{},c.advisor),h("span",{class:"small muted"},consultState(c))),
+    h("ol",{class:"consult-steps"},
+      h("li",{},"复制提示词，粘贴给"+c.advisor+"。粘贴前可以扫一眼，删掉不想外发的内容。　",button("复制提示词",()=>copyPrompt(c.id),"btn small")),
+      h("li",{},"把回复贴回来保存。",WRITABLE?h("div",{class:"consult-reply"},reply,button("保存回复",save,"btn small primary")):null),
+      h("li",{},"让本地助手逐条表态。　",button("复制给助手",()=>copyText(ask),"link"))),
+    c.issues?.length?h("div",{class:"consult-issues"},h("strong",{},"回复里偷工减料的地方"),
+      h("ul",{},c.issues.map(x=>h("li",{},x))),button("复制补做要求，发回给"+c.advisor,()=>copyText(followupText(c.issues)),"btn small")):null,
+    c.review?.summary?h("p",{class:"consult-summary"},h("strong",{},"本地助手的整体看法　"),c.review.summary):null,
+    items.length?h("div",{class:"consult-items"},items.map(i=>{
+      const r=review[i.id];
+      return h("div",{class:"consult-item"},
+        h("div",{class:"row"},h("span",{class:"id"},i.id),h("strong",{},i.title),i.bold?marker("大胆","lane lane-bold"):null,
+          marker(r?STANCE_LABEL[r.stance]:"未回应","stance stance-"+(r?.stance||"none"))),
+        i.fields?.plain?h("div",{},i.fields.plain):null,
+        r?.change?h("div",{class:"small"},h("strong",{},"改了什么　"),r.change):null,
+        r?.note?h("div",{class:"small muted"},"本地助手　",r.note):null,
+        r?.decision?h("div",{class:"small"},"已交你裁决　",button(r.decision,()=>navigate("overview"),"link")):null,
+        h("details",{class:"reveal"},h("summary",{},"顾问原文"),h("pre",{class:"consult-raw"},i.text)));
+    })):null);
+}
+function advisorPanel(t){
+  const rows=(DISPATCHES?.consults||[]).filter(c=>c.task===t.id);
+  const canAsk=WRITABLE&&!["done","cancelled"].includes(t.status)&&!t.withdrawn;
+  if(!rows.length&&!canAsk)return null;
+  const extra=h("textarea",{rows:2,placeholder:"想对顾问多说的话（可选），会原样放进提示词"});
+  const build=async()=>{
+    try{const r=await post("/api/consult/build",{task:t.id,extra:extra.value});toast(r.id+" 已生成，点“复制提示词”");await loadDispatches();}
+    catch(e){alert(e.message)}
+  };
+  return h("details",{class:"advisor-panel",open:rows.some(c=>c.status!=="reviewed")},
+    h("summary",{},h("strong",{},"网页顾问"),h("span",{class:"small muted"},rows.length?"　"+rows.length+" 次":"　先让网页端模型出方向和点子")),
+    h("p",{class:"small muted"},"顾问看不到服务器。提示词里放了你的原话、主线背景和往轮记录，你复制过去，再把回复贴回来。本地助手会逐条表态：采用、小改、暂缓都写理由，重大分歧交你裁决。"),
+    rows.map(consultBlock),
+    canAsk?h("div",{class:"advisor-ask"},extra,h("div",{class:"row"},button(rows.length?"再生成一份提示词":"生成顾问提示词",build,"btn small"))):null);
+}
+
+/* ── Look requests: the AI says what normal and unusual look like, the researcher judges ── */
+function lookCard(x,onDone){
+  const a=x.answer, text=h("textarea",{rows:2,placeholder:"你看到了什么（可选，一句话就行）"});
+  const send=async choice=>{
+    try{await post("/api/looks/"+encodeURIComponent(x.id)+"/answer",{choice,text:text.value});toast("已记下你的判断");onDone&&onDone();}
+    catch(e){alert(e.message)}
+  };
+  return h("section",{class:"look-card"},
+    h("div",{class:"row"},marker("请你看图 · "+x.id,"teal"),button(x.exp,()=>navigate("exps",x.exp),"link push")),
+    h("p",{class:"look-ask"},x.ask),
+    h("img",{class:"look-figure",src:fileUrl(x.path),alt:x.ask,title:"点击放大",onclick:()=>openLightbox(fileUrl(x.path),x.ask)}),
+    h("div",{class:"look-compare"},
+      h("div",{class:"look-normal"},h("strong",{},"正常的样子"),h("div",{},x.normal)),
+      h("div",{class:"look-unusual"},h("strong",{},"什么算反常"),h("div",{},x.unusual),
+        x.meaning?h("div",{class:"small"},"如果反常，可能说明：",x.meaning):null)),
+    a?h("div",{class:"look-answer"},h("strong",{},"你的判断　"),LOOK_CHOICE[a.choice],a.text?"　"+a.text:"")
+     :WRITABLE?h("div",{class:"look-form"},text,h("div",{class:"row"},
+        button("我看到了反常",()=>send("unusual"),"btn small primary"),button("看起来正常",()=>send("normal"),"btn small"),
+        button("说不准",()=>send("unsure"),"btn small")))
+     :h("div",{class:"small muted"},"只读模式下不能作答。"),
+    x.ai_view?(a?h("details",{class:"reveal"},h("summary",{},"AI 自己的看法"),h("p",{},x.ai_view))
+      :h("div",{class:"small muted"},"AI 也写了自己的看法，你回答后才展开，免得被带偏。")):null);
+}
+
+/* ── Research story of a line: why each round, what ran, what came out ── */
+function storySection(root){
+  const box=h("div",{class:"story-body"},h("span",{class:"small muted"},"正在读取…"));
+  const el=h("details",{class:"reveal line-story"},h("summary",{},"研究脉络：每一轮为什么做、做了什么、结果如何"),box);
+  el.addEventListener("toggle",async()=>{
+    if(!el.open||el.dataset.loaded)return;
+    el.dataset.loaded="1";
+    try{put(box,...renderStory(await api("/api/linestory/"+encodeURIComponent(root))));}
+    catch(e){put(box,h("p",{class:"muted"},"读取失败："+e.message));el.dataset.loaded="";}
+  });
+  return el;
+}
+function renderStory(s){
+  const quote=(who,text)=>h("blockquote",{class:"story-words"},h("span",{class:"small muted"},who),text);
+  return [
+    ...s.notes.map(n=>quote("你的笔记 "+n.at,n.text)),
+    s.rounds.length?h("ol",{class:"story-rounds"},s.rounds.map(r=>h("li",{},
+      h("div",{class:"row"},h("strong",{},"第 "+r.number+" 轮"),h("span",{class:"id"},r.id),
+        h("span",{class:"small muted"},r.date),pill(roundStatus({status:r.status,dispatch:{stage:r.stage}}))),
+      quote("你当时说",r.prompt),
+      r.feedback.map(f=>quote("你对方案的意见",f)),
+      r.reason?h("div",{},h("strong",{},"为什么这样设计　"),r.reason):null,
+      r.consults.map(c=>h("div",{class:"small"},marker("网页顾问 "+c.id),"　",c.state)),
+      r.runs.length?h("ul",{class:"story-runs"},r.runs.map(run=>h("li",{class:run.chosen===false?"skipped":""},
+        h("div",{class:"row"},h("strong",{},glossed(run.title,r.glossary)),
+          run.lane?marker(LANE_LABEL[run.lane],"lane lane-"+run.lane):null,
+          run.chosen===false?marker("你没选，没做"):null),
+        h("div",{class:"small"},glossed(run.plain,r.glossary)),
+        run.exps.map(x=>h("div",{class:"story-result"},
+          x.status==="succeeded"?marker(VERDICT_WORD[x.verdict]||"待复盘","teal"):pill(x.status),"　",
+          x.takeaway||"还没有人话结论","　",button("打开",()=>navigate("exps",x.id),"link")))))):
+        h("p",{class:"small muted"},"本轮还没有具体实验。"),
+      r.other_exps.map(x=>h("div",{class:"small"},"其他实验 ",button(x.title,()=>navigate("exps",x.id),"link"),"　",x.takeaway||"")),
+      r.findings.map(f=>h("div",{class:"small"},marker(f.starred?"发现 · 你标红了":"发现"),"　",f.title,
+        f.notes.map(n=>quote("你的批注",n)))),
+      r.looks.map(x=>h("div",{class:"small"},marker("看图 "+x.id),"　",x.ask,"　→　",x.answer||"还没看",x.text?"，"+x.text:"")),
+      r.notes.map(n=>quote("你的笔记 "+n.at,n.text)),
+      r.delivery?h("div",{class:"small"},h("strong",{},"本轮交付　"),r.delivery):null))):
+      h("p",{class:"muted"},"还没有开始任何一轮。")];
 }
 
 function picks(panel){
@@ -119,6 +302,8 @@ function mainlineCard(t, line, rounds){
       h("details",{class:"reveal"},h("summary",{},"问题全貌 · "+angles.length+" 个角度"),angles)):null,
     h("details",{class:"reveal"},h("summary",{},"最初的原话与补充"),h("div",{},d.prompt),
         (d.feedback||[]).map(fb=>h("p",{},fb.text))),
+    rounds.length?storySection(t.id):null,
+    d.stage==="framed"?advisorPanel(t):null,
     h("div",{class:"row mainline-tools"},
       d.stage==="framed"&&WRITABLE?button("设计一轮",()=>openDispatchModal("","",t.id),"btn primary small"):null,
       WRITABLE?button("调整主线",()=>askRevision(t),"link"):null,

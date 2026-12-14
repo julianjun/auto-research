@@ -440,6 +440,10 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
 .lightbox.open { display: flex; }
 .lightbox img { max-width: min(1200px, 94vw); max-height: 80dvh; border-radius: 10px; background: #fff; object-fit: contain; }
 .lightbox .lb-bar { display: flex; gap: 12px; align-items: center; color: #eef2ff; font-size: 13px; }
+/* The lightbox is always dark, whatever the page theme: its buttons must not inherit the light card colour. */
+.lightbox .lb-bar .btn { color: #fff; background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.38); }
+.lightbox .lb-bar .btn:hover { background: rgba(255, 255, 255, 0.26); }
+.lightbox .lb-bar .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--text-primary); color: var(--surface-1); padding: 9px 16px; border-radius: 10px; font-size: 13.5px; z-index: 70; display: none; box-shadow: var(--shadow-md); }
 .tooltip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; font-size: 12px; box-shadow: var(--shadow-md); z-index: 50; display: none; max-width: 360px; }
 
@@ -1051,8 +1055,8 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
   <img id="lb-img" src="" alt="">
   <div class="lb-bar">
     <span id="lb-cap"></span>
-    <a id="lb-raw" class="btn small" href="#" target="_blank" style="color:#fff;border-color:#ffffff55">新标签页看原图</a>
-    <button class="btn small" id="lb-close" style="color:#fff;border-color:#ffffff55">关闭 (Esc)</button>
+    <a id="lb-raw" class="btn small" href="#" target="_blank" rel="noopener">新标签页看原图</a>
+    <button class="btn small" id="lb-close" type="button">关闭 (Esc)</button>
   </div>
 </div>
 
@@ -1418,7 +1422,7 @@ function jump(id) {
 }
 const linkButton = (label, onclick) => h("button", { class: "link", onclick }, label);
 
-const needsPerson = a => ["approval","decision","review","courier","pain_verdict"].includes(a.kind) ||
+const needsPerson = a => ["approval","decision","review","courier","pain_verdict","look","advisor_courier"].includes(a.kind) ||
   (a.kind === "lit_triage" && a.level !== "info");
 function updateNavBadges(s) {
   if (!s) return;
@@ -1532,6 +1536,8 @@ function attnRow(a, KIND) {
       try { await post(`/api/decisions/${encodeURIComponent(a.id)}/resolve`, { option: opt, note: note.value }); toast(a.id + " 已拍板！"); loadOverview(); }
       catch (e) { alert(e.message); }
     };
+    if (a.views?.length) body.append(h("div", { class: "decision-views" },
+      a.views.map((v) => h("div", { class: "decision-view" }, h("strong", {}, v.who), h("p", {}, v.text)))));
     body.append(
       h("div", { class: "stack", style: "margin-top:8px" },
         (a.options || []).map((o) => h("button", {
@@ -1542,6 +1548,14 @@ function attnRow(a, KIND) {
       h("div", { style: "margin-top:6px" }, note),
       a.path ? h("div", { style: "margin-top:4px" }, h("a", { class: "small", href: fileUrl(a.path), target: "_blank" }, "查看完整决策背景文档 ↗")) : null
     );
+  } else if (a.kind === "look") {
+    body.replaceChildren(lookCard(a.look, () => { SUMMARY = null; loadOverview(); }));
+  } else if (a.kind === "advisor_courier" || a.kind === "advisor_review") {
+    if (a.issues?.length) body.append(h("ul", { class: "small" }, a.issues.map((x) => h("li", {}, x))));
+    body.append(h("div", { class: "row", style: "margin-top:6px" },
+      a.kind === "advisor_courier" ? h("button", { class: "btn small primary", onclick: () => copyPrompt(a.id) }, "复制提示词") : null,
+      linkButton(a.kind === "advisor_courier" ? "去粘贴回复" : "查看顾问回复", () => jump(a.task)),
+      h("span", { class: "muted small" }, a.action)));
   } else if (a.kind === "pain_verdict") {
     body.append(linkButton("查看四条依据并判断", () => jump(a.id)));
   } else if (a.kind === "lit_triage") {
@@ -1577,6 +1591,7 @@ async function loadOverview() {
     decision: "等你拍板", approval: "方案待批", review: "待你验收",
     violation: "并发快照", lost: "进程中断", debt: "待补复盘",
     courier: "待送网页端", ingest: "待核验入库", lit_triage: "待选文献", pain_verdict: "痛点待判断",
+    look: "请你看图", advisor_courier: "待送网页顾问", advisor_review: "等助手回应顾问",
   };
   const tasks = active.filter(needsPerson);
   $("#pending").textContent = tasks.length;
@@ -1812,6 +1827,7 @@ function renderTaskCard(t, isDispatch = true) {
     ) : null,
     t.delivery ? h("div",{class:"panel"},marker("交付结果","teal"),briefText(t.delivery,"short-result",240)) : null,
     tree,
+    isDispatch && disp.mode === "plan_first" && !cleared ? advisorPanel(t) : null,
     plan ? h("div", { class: "plan-box" },
       h("div", {}, h("strong", {}, stage==="changes_requested"?"上一版方案（待修订）　":"方案　"), plan.summary || ""),
       batch,
@@ -2183,6 +2199,7 @@ async function openExp(id) {
     hv.display?.report?h("a",{href:"/reports/"+m.id,target:"_blank",rel:"noopener noreferrer"},"交互报告 ↗"):null,
     /* Visuals & Tables First! */
     renderVisualGallery(m._dir, hv.figures, hv.badcases, hv.tables),
+    (d.looks || []).map((x) => lookCard(x, () => openExp(m.id))),
 
     hyp ? h("div", { class: "panel small" },
       h("strong", {}, `关联科学假设 ${hyp.id}：`), hyp.statement || "",

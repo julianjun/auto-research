@@ -291,3 +291,14 @@ Oral/Spotlight（OpenReview `venue` 字段；未知就是 `unknown`，**不编�
 经验库三层：`playbook/entries`（随插件发布）→ `$RH_PLAYBOOK_HOME`（默认 `~/.research-playbook/entries`，本机跨课题）→ `research/playbook`（本课题）。
 领域包 `packs/<name>/pack.json` 声明 `leak_terms`、`venues`、`docs`、`depends_on`；`rh pack apply` 把领域经验、文档和期刊准入写入课题（`research/packs/`、`research/lit/venue_policy.json`、`.research/packs.json`）。
 `tests/test_soul.py` 扫描 packs 之外的所有通用文件，确保领域词不泄漏到通用层。
+
+### 10.1 让人读懂每一轮，网页顾问参与定方向
+
+| 机制 | 存储 | 关键检查 |
+|---|---|---|
+| 大白话方案卡 | 方案 `review.outline.branches[].runs[]` 的 `plain/why/steps/look_for/lane/cost/from_advisor/changes`，顶层 `glossary`，`selection.lanes` | `rh/readable.py`：新提交必填，旧方案照常读取；英文词须有解释；首轮不能有 gradient；三项以上不能全是 gradient |
+| 网页顾问 | `research/consult/C*/`：`consult.json`、`PROMPT.md`、`replies/`、`FOLLOWUP-*.md`、`review.json` | `rh/consult.py`：提示词只含研究员原话、公开约束和压缩脉络；回复按 D/E 编号解析、合并并查偷懒；每条必须表态，分歧生成非阻塞 D 记录；`check_plan` 让采纳项进方案、未裁决和暂缓项不进 |
+| 研究脉络 | 不落盘，从任务、实验、笔记、发现、顾问和看图回答派生 | `rh/story.py`：排除派活自动回显的笔记，只引用活动证据 |
+| 请人看图 | `research/looks/LOOK-*.json`，回答只追加到 `.research/look_answers.jsonl` | `rh/looks.py`：图须在实验目录内；回答只能由人在看板或独立终端给出 |
+
+严谨分轻重和网页顾问分工的理由见 `docs/DESIGN_SOUL.md` ⑪⑫。

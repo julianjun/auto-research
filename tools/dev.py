@@ -35,8 +35,10 @@ def preview(project, env, interactive, port):
     }
     (project / "scratch/frame.json").write_text(json.dumps(frame, ensure_ascii=False), encoding="utf-8")
     rh("task", "frame", task, "--file", "scratch/frame.json")
-    rh("task", "dispatch", "--root", task, "--prompt", "先设计一轮对照，等待审阅。")
+    result = rh("task", "dispatch", "--root", task, "--prompt", "先设计一轮对照，等待审阅。", "--json", capture=True)
+    rh("consult", "build", json.loads(result)["task_id"], "--ask", "示例：请网页顾问提出本轮方向和实验", capture=True)
     rh("task", "tree", task, "--overview")
+    rh("task", "story", task, "--compact", capture=True)
     rh("status", capture=True)
     if interactive:
         print("临时课题", project, flush=True)

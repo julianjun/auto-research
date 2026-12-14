@@ -157,6 +157,8 @@ cd ~/my-project && rh init --title "small-lesion-seg"
 | `rh referee --question … --claim-a … --claim-b …` | 分歧 → 裁判实验 |
 | `rh lit search/pick/check/verify` | 三路检索与核验 |
 | `rh web build/save-reply/ingest/followup/reading/mark` | 网页版 GPT 调研：任务包 → 人类信使 → 核验入库 → 阅读清单 |
+| `rh consult build/save/followup/review/show/list` | 网页顾问（默认 Gemini 网页版）出方向和实验：带研究员原话的提示词 → 人类转交 → 本地助手逐条表态，分歧交人拍板 |
+| `rh task story T001` · `rh look new/list` | 主线研究脉络（每轮原话、为什么、结果）· 请研究员看图（写清正常和反常的样子） |
 | `rh atlas status/search/transfer/gaps/show/note/card/digest` | 顶会荣誉论文资产库（建库见 [`docs/ATLAS_PLAYBOOK.md`](docs/ATLAS_PLAYBOOK.md)） |
 | `rh note add/list/done/pin` · `rh direction set/show` · `rh timeline` | 人类笔记 · 方向演化 · 研究时间线 |
 | `rh cards add/search/link` · `rh drpack build/ingest` | 方法卡片库 · 旧版 Deep Research 任务包（新课题请用 `rh web`） |

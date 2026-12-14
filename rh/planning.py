@@ -121,9 +121,17 @@ def check_plan(project, task, filename, design, guards, cost):
              "判定和停止条件　" + _text(evidence, "criteria"),
              "分析办法　" + _text(evidence, "analysis"), "反例与局限　" + _text(evidence, "challenge")]
     if "outline" in evidence:
-        from . import outline
-        spec = outline.validate(project, task, evidence["outline"])
+        from . import consult, outline, readable
+        spec = outline.validate(project, task, evidence["outline"], strict=True)
         review["outline"] = spec
+        terms = readable.glossary(evidence.get("glossary"))
+        if any(b.get("runs") for b in spec["branches"]):
+            readable.require_cards(spec, terms, has_history=outline.has_history(project, task, spec))
+            review["advisor"] = consult.check_plan(project, task, spec)
+            if not review["advisor"]:
+                del review["advisor"]
+        if terms:
+            review["glossary"] = terms
         lines.append("原问题　%s　%s" % (spec.get("root", task["id"]), spec["goal"]))
         lines.extend("  [%s · %s] %s　%s" % (b["key"], outline.SCOPES[b["scope"]], b["question"], b["contrast"])
                      for b in spec["branches"])
@@ -132,8 +140,8 @@ def check_plan(project, task, filename, design, guards, cost):
     if disp:
         from . import outline
         if outline.confirm_batches(project):
-            review["selection"] = outline.selection(evidence.get("selection"))
             root = (review.get("outline") or {}).get("root")
+            review["selection"] = outline.selection(evidence.get("selection"), strict=bool(root))
             if root:
                 brief = outline.require_root(project, root)["dispatch"].get("frame")
                 if brief:

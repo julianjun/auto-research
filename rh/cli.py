@@ -91,6 +91,10 @@ def add_record_parsers(sub: argparse._SubParsersAction) -> None:
             tree.add_argument("id", nargs="?")
             tree.add_argument("--json", action="store_true")
             tree.add_argument("--overview", action="store_true", help="先看全局覆盖、未完成项与未选项，不展示最近结论")
+            sy = s.add_parser("story", help="研究脉络：每一轮你说了什么、为什么这样设计、做了什么、结果和你的笔记")
+            sy.add_argument("id", help="研究主线编号")
+            sy.add_argument("--json", action="store_true")
+            sy.add_argument("--compact", action="store_true", help="省略步骤和术语，便于交给另一个模型")
             frame = s.add_parser("frame", help="给研究主线记录目标、边界与值得辨别的角度，不排实验")
             frame.add_argument("id")
             frame.add_argument("--file", required=True)
@@ -137,6 +141,11 @@ def handle_record(args: argparse.Namespace) -> int:
     project = _project(args)
     kind = CMD_KIND[args.cmd]
     a = args.action
+    if kind == "task" and a == "story":
+        from . import story
+        data = story.line(project, args.id)
+        _emit(data, args.json, None if args.json else story.render(data, compact=args.compact))
+        return 0
     if kind == "task" and a in ("tree", "map", "frame"):
         from . import outline
         if a == "frame":
@@ -559,6 +568,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     for name, hlp in (("lit", "文献检索/核验"), ("cards", "方法卡片库"), ("drpack", "Deep Research 任务包"),
                       ("web", "网页版 GPT 调研任务包（人类当信使）"), ("atlas", "顶会荣誉论文资产库"),
+                      ("consult", "网页顾问（默认 Gemini 网页版）出方向和实验建议，本地助手逐条回应"),
+                      ("look", "请研究员看图：AI 说清正常和反常的样子，研究员判断"),
                       ("note", "人类笔记（持久、Agent 会读）"), ("direction", "研究方向演化"),
                       ("timeline", "研究时间线（想了什么→做了什么→学到什么）"),
                       ("dash", "Web 看板"), ("doctor", "环境自检"),
@@ -572,7 +583,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "atlas", "note", "direction", "timeline", "dash", "doctor",
+PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "consult", "look", "atlas", "note", "direction", "timeline", "dash", "doctor",
                "constraint", "finding", "pain", "playbook", "pack")
 
 
@@ -597,6 +608,14 @@ def _passthrough(cmd: str, rest: List[str]) -> int:
         from . import webresearch
 
         return webresearch.main(rest)
+    if cmd == "consult":
+        from . import consult
+
+        return consult.main(rest)
+    if cmd == "look":
+        from . import looks
+
+        return looks.main(rest)
     if cmd == "atlas":
         from .atlas import cli as atlas_cli
 
