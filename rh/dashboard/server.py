@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
 from .. import inquiry, collection, constraints, findings, playbook, outline
-from .. import consult, gradients, looks, story as linestory
+from .. import consult, gradients, hub, looks, relay, story as linestory
 from ..lit import library, intake, venues
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
@@ -160,16 +160,19 @@ class Views:
             elif w.get("status") == "replied":
                 attention.append({"kind": "ingest", "level": "warning", "id": w["id"], "title": w.get("title"),
                                   "action": "对 Agent 说：把 %s 入库（或 rh web ingest %s）" % (w["id"], w["id"])})
-        for c in self._consults():
-            if c["status"] == "built" and not c.get("replies"):
-                attention.append({"kind": "advisor_courier", "level": "warning", "id": c["id"], "task": c["task"],
-                                  "title": "把 %s 的%s交给%s" % (c["task"], "结果解读提示词" if c.get("mode") == "results" else "方案提示词", c["advisor"]),
-                                  "action": "复制提示词，粘贴到%s；拿到回复后回到这里粘贴保存" % c["advisor"]})
-            elif c["status"] == "replied":
-                attention.append({"kind": "advisor_review", "level": "info", "id": c["id"], "task": c["task"],
-                                  "title": "%s 的回复已保存，等本地助手逐条回应" % c["advisor"],
-                                  "issues": c.get("issues") or [],
-                                  "action": "对助手说：逐条回应顾问包 %s（rh consult review）" % c["id"]})
+        for b in st.get("relay") or []:
+            # The researcher is the only messenger. Decisions and plan approvals have their own cards.
+            stage = b["steps"][b["step"]] if isinstance(b.get("step"), int) else ""
+            if b["holder"] == "研究员" and b.get("send_to"):
+                attention.append({"kind": "advisor_courier", "level": "warning", "id": b["id"], "task": b["task"],
+                                  "title": "%s · %s：转给 %s" % (b["task"], stage, b["send_to"]), "relay": b,
+                                  "issues": b.get("issues") or [], "action": b["todo"]})
+            elif b["holder"] == relay.LOCAL:
+                attention.append({"kind": "advisor_review", "level": "info", "id": b["id"], "task": b["task"],
+                                  "title": "%s · %s：等本地助手" % (b["task"], stage), "relay": b, "action": b["todo"]})
+        if st.get("hub_reminder"):
+            attention.append({"kind": "hub", "level": "info", "id": "HUB", "title": st["hub_reminder"],
+                              "action": "对本地助手说“推送到公开仓库”，或运行 rh hub push"})
         for look in self._looks(open_only=True):
             attention.append({"kind": "look", "level": "warning", "id": look["id"], "title": look["ask"], "look": look,
                               "action": "看图后选“看到了反常 / 看起来正常 / 说不准”，可以写一句你看到了什么"})
@@ -573,6 +576,11 @@ class Views:
                 ai_tasks.append(item)
         result = {"dispatches": dispatched, "tasks": ai_tasks, "outlines": {}, "lines": [],
                   "consults": self._consults(), "looks": self._looks()}
+        result["batons"] = relay.all_batons(self.project, result["consults"])
+        for b in result["batons"].values():
+            b.pop("message", None)  # long texts are fetched when the researcher copies them
+        result["relay_default"] = consult.default_channel(self.project)
+        result["channels"] = consult.CHANNELS
         result.update(self._reflections(exps, all_tasks, result["consults"]))
         result["consults"] = [c for c in result["consults"] if c.get("mode") != "results"]
         by_id = {item["id"]: item for item in dispatched}
@@ -613,7 +621,8 @@ class Views:
         for e in exps:
             if e.get("task") in active and gradients.eligible(e):
                 completed.setdefault(e["task"], []).append(e["id"])
-        results = [{k: c.get(k) for k in ("id", "line", "mode", "task", "advisor", "experiments", "analysis", "replied")}
+        results = [{k: c.get(k) for k in ("id", "line", "mode", "task", "advisor", "experiments", "analysis", "replied",
+                                          "status", "channel", "corrections", "checks", "author_analysis", "first_analysis")}
                    for c in (self._consults() if packets is None else packets) if c.get("mode") == "results"]
         titles = {e["id"]: collection.reader_view(self.project, e, {})["display"].get("title") or e["title"]
                   for e in exps if gradients.eligible(e) and e.get("task") in completed}
@@ -641,6 +650,12 @@ class Views:
 
     def consult(self, cid: str) -> Dict[str, Any]:
         return consult.detail(self.project, cid)
+
+    def relay(self, cid: str = "") -> Dict[str, Any]:
+        if cid:
+            return relay.baton(self.project, cid)
+        return {"author": consult.default_channel(self.project), "channels": consult.CHANNELS,
+                "active": relay.active(self.project), "hub": hub.status(self.project)}
 
     def looks(self) -> List[Dict[str, Any]]:
         return self._looks()
@@ -779,8 +794,18 @@ class Writes:
             return records.resolve_decision(p, parts[2], str(body.get("option") or ""), body.get("note"),
                                             by="human", via="dashboard", client=client)
         if parts == ["api", "consult", "build"]:
-            return consult.build(p, str(body.get("task") or ""), extra=str(body.get("extra") or ""),
-                                 advisor=str(body.get("advisor") or ""), via="dashboard", results=body.get("results") is True)
+            built = consult.build(p, str(body.get("task") or ""), extra=str(body.get("extra") or ""),
+                                  advisor=str(body.get("advisor") or ""), via="dashboard", results=body.get("results") is True,
+                                  to=str(body.get("to") or ""), push=False)
+            if hub.load(p):
+                hub.after_in_background(p, "%s 交给%s" % (built["id"], built["advisor"]))
+                built["hub"] = "正在后台推送到公开仓库，稍等几十秒再让执笔方读仓库"
+            return built
+        if parts == ["api", "relay", "author"]:
+            return {"author": consult.set_default_channel(p, str(body.get("channel") or ""))}
+        if len(parts) == 4 and parts[1] == "relay" and parts[3] == "to":
+            consult.reroute(p, parts[2], str(body.get("channel") or ""))
+            return relay.baton(p, parts[2])
         if parts == ["api", "gradients"]:
             return gradients.record(p, body.get("subject"), body.get("text", ""), body.get("request") is True, human=True)
         if len(parts) == 4 and parts[1] == "consult" and parts[3] == "reply":
@@ -880,6 +905,10 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                     self._json(views._reflections())
                 elif path == "/api/consults":
                     self._json(views.consults())
+                elif path == "/api/relay":
+                    self._json(views.relay())
+                elif path.startswith("/api/relay/"):
+                    self._json(views.relay(path.rsplit("/", 1)[-1]))
                 elif path.startswith("/api/consult/"):
                     self._json(views.consult(path.rsplit("/", 1)[-1]))
                 elif path == "/api/looks":

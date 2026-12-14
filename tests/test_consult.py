@@ -356,7 +356,18 @@ class ConsultDashboardTest(LineCase):
         self.assertEqual(code, 200, saved)
         self.assertTrue(saved["result"]["issues"])
         attention = self.call("/api/summary")[1]["attention"]
+        lazy = next(a for a in attention if a["id"] == cid)
+        self.assertEqual(lazy["kind"], "advisor_courier")  # the gaps go back to the author first
+        self.assertTrue(lazy["issues"])
+        self.assertIn("还差", self.call("/api/relay/" + cid)[1]["message"])
+        self.assertEqual(self.call("/api/consult/%s/reply" % cid, {"text": GOOD_REPLY})[0], 200)
+        attention = self.call("/api/summary")[1]["attention"]
         self.assertIn("advisor_review", {a["kind"] for a in attention})
+        code, moved = self.call("/api/relay/%s/to" % cid, {"channel": "claude"})
+        self.assertEqual(code, 400, moved)  # the author already answered
+        self.assertEqual(self.call("/api/relay/author", {"channel": "agy"})[1]["result"]["author"], "agy")
+        self.assertEqual(self.call("/api/relay")[1]["author"], "agy")
+        self.assertIn(cid, self.call("/api/dispatches")[1]["batons"])
         self.assertEqual(self.call("/api/dispatches")[1]["consults"][0]["id"], cid)
         self.assertEqual(self.call("/api/linestory/" + self.line)[0], 200)
         self.assertGreaterEqual(self.call("/api/linestory/..%2Fetc")[0], 400)

@@ -65,12 +65,29 @@ def _open_decisions(project: Path, c: Dict[str, Any]) -> List[str]:
     return out
 
 
-def baton(project: Path, cid: str) -> Dict[str, Any]:
+class _Texts:
+    """The packet's prompt and latest return letter, read only when a message needs them."""
+
+    def __init__(self, project: Path, cid: str):
+        self.project, self.pd = project, consult.find(project, cid)
+
+    @property
+    def prompt(self) -> str:
+        return consult._for_web(self.project, (self.pd / "PROMPT.md").read_text(encoding="utf-8"))
+
+    @property
+    def return_text(self) -> str:
+        files = sorted(self.pd.glob("RETURN-*.md"), key=lambda p: int(p.stem.split("-")[1]))
+        return files[-1].read_text(encoding="utf-8") if files else ""
+
+
+def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     project = Path(project)
-    c = next((x for x in consult.list_consults(project) if x["id"] == cid), None)
+    rows = consult.list_consults(project) if rows is None else rows
+    c = next((x for x in rows if x["id"] == cid), None)
     if not c:
         raise RHError("找不到活动的接力包 %s（rh relay 查看全部）" % cid)
-    d = consult.detail(project, cid)
+    d = _Texts(project, cid)
     author = c["advisor"]
     out: Dict[str, Any] = {"id": cid, "task": c["task"], "line": c["line"], "mode": c.get("mode") or "plan",
                            "channel": c.get("channel") or "gemini", "author": author, "send_to": "", "message": "",
@@ -78,11 +95,11 @@ def baton(project: Path, cid: str) -> Dict[str, Any]:
     if out["mode"] == "results":
         out["steps"] = HARVEST_STEPS
         if c["status"] == "built":
-            out.update(step=0, holder="研究员", send_to=author, **_to_author(project, c, "PROMPT.md", d["prompt"]),
-                       todo="把收获提示词转给%s，拿回它的 JSON 回复" % author)
+            out.update(step=0, holder="研究员", send_to=author, **_to_author(project, c, "PROMPT.md", d.prompt),
+                       todo="把收获提示词转给 %s，拿回它的 JSON 回复" % author)
         elif c["status"] == "returned":
-            out.update(step=2, holder="研究员", send_to=author, **_to_author(project, c, _last(project, c, "RETURN"), d["return_text"]),
-                       todo="把 Codex 的事实核对转给%s，请它更正后整份重发" % author)
+            out.update(step=2, holder="研究员", send_to=author, **_to_author(project, c, _last(project, c, "RETURN"), d.return_text),
+                       todo="把 Codex 的事实核对转给 %s，请它更正后整份重发" % author)
         elif c["status"] == "imported" and c.get("first_analysis") is None and not c.get("checks"):
             out.update(step=1, holder=LOCAL, send_to=LOCAL, todo="对 Codex 说一句，让它核对事实",
                        message="请核对收获 %s：对照账本里的数值、方向、对照和编号。小处读错的用 fix 就地改，摘原文片段，"
@@ -99,12 +116,12 @@ def baton(project: Path, cid: str) -> Dict[str, Any]:
     task = records.load(project, c["task"])[0]
     disp = task.get("dispatch") or {}
     if c["status"] == "built":
-        out.update(step=0, holder="研究员", send_to=author, **_to_author(project, c, "PROMPT.md", d["prompt"]),
-                   todo="把方案提示词转给%s，拿回它的方案" % author)
+        out.update(step=0, holder="研究员", send_to=author, **_to_author(project, c, "PROMPT.md", d.prompt),
+                   todo="把方案提示词转给 %s，拿回它的方案" % author)
     elif c["status"] == "replied" and not c.get("returns"):
         issues = c.get("issues") or []
         if issues:
-            out.update(step=0, holder="研究员", send_to=author, todo="回复有缺项，把补做要求转给%s（或直接让 Codex 先审）" % author,
+            out.update(step=0, holder="研究员", send_to=author, todo="回复有缺项，把补做要求转给 %s（或直接让 Codex 先审）" % author,
                        message=consult.followup(project, cid, write=False),
                        then="补做回复带回后同样保存到 %s" % cid, issues=issues)
         else:
@@ -113,8 +130,8 @@ def baton(project: Path, cid: str) -> Dict[str, Any]:
                                "先写值得做的地方，再逐条表态。分歧最多 3 条且要写类型，理想条件做不到不算分歧。"
                                "有分歧就生成退回意见给我转发；没有就直接起草方案送审。" % (cid, author))
     elif c["status"] == "returned":
-        out.update(step=2, holder="研究员", send_to=author, **_to_author(project, c, _last(project, c, "RETURN"), d["return_text"]),
-                   todo="把 Codex 的审稿意见转给%s，请它回应一次（接受或反驳都行）" % author)
+        out.update(step=2, holder="研究员", send_to=author, **_to_author(project, c, _last(project, c, "RETURN"), d.return_text),
+                   todo="把 Codex 的审稿意见转给 %s，请它回应一次（接受或反驳都行）" % author)
     elif c["status"] == "replied":
         out.update(step=3, holder=LOCAL, send_to=LOCAL, todo="修改稿已保存，让 Codex 终审",
                    message="%s 对 %s 的修改稿已保存。请终审：逐条表态，仍有分歧的交我拍板，不再退回。" % (author, cid))
@@ -145,16 +162,19 @@ def _last(project: Path, c: Dict[str, Any], prefix: str) -> str:
     return files[-1].name if files else "PROMPT.md"
 
 
-def active(project: Path) -> List[Dict[str, Any]]:
-    rows = []
-    for c in consult.list_consults(project):
+def all_batons(project: Path, rows: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Dict[str, Any]]:
+    rows = consult.list_consults(project) if rows is None else rows
+    out = {}
+    for c in rows:
         try:
-            b = baton(project, c["id"])
-        except RHError:
+            out[c["id"]] = baton(project, c["id"], rows)
+        except (RHError, OSError):
             continue
-        if b.get("holder"):
-            rows.append(b)
-    return rows
+    return out
+
+
+def active(project: Path, rows: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    return [b for b in all_batons(project, rows).values() if b.get("holder")]
 
 
 def render(b: Dict[str, Any], full: bool = True) -> str:

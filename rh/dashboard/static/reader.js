@@ -147,69 +147,139 @@ function runResults(exps){
       x.answer?"你的判断："+LOOK_CHOICE[x.answer.choice]:"等你看"))));
 }
 
-/* ── Web advisor: prompt out, reply back, item-by-item answer from the local assistant ── */
-function consultState(c){
-  if(c.status==="built")return "提示词已生成，等你转交给"+c.advisor;
-  if(c.status==="replied")return "回复已保存（"+Object.keys(c.parsed?.items||{}).length+" 条建议），等本地助手逐条回应"+(c.stale_review?"（有新回复）":"");
-  const items=c.review?.items||[];
-  return "已逐条回应："+Object.entries(STANCE_LABEL).map(([k,l])=>[l,items.filter(i=>i.stance===k).length]).filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join("，");
-}
-function followupText(issues){
-  return ["你上一次的回复还差这些。请只补这些部分，原有编号保持不变，新增的接着往后编号，格式与之前相同：",""]
-    .concat(issues.map((x,i)=>(i+1)+". "+x),["","仍然要求：先检索再下笔，每条参考给链接并标注 [读过原文] / [只看了摘要] / [凭记忆，未核实]，不确定就直说，不要编造。"]).join("\n");
+/* ── Relay: an author writes, the local assistant checks and runs, the researcher carries every message ── */
+const LOCAL_NAME="Codex（本地助手）";
+const CHANNELS_FALLBACK={gemini:"Gemini 网页版",claude:"Claude 云端",agy:"Agy（本机 Antigravity）"};
+const DISPUTE_KIND={hard_line:"碰了硬线",fact:"事实有误",uninterpretable:"结果将无法解释",budget:"超出算力或时间",value:"值不值得做"};
+async function copyRelay(id,key="message"){
+  try{
+    const b=await api("/api/relay/"+encodeURIComponent(id));
+    if(!b[key]){toast("这一步不需要转发");return;}
+    copyText(b[key]);
+  }catch(e){alert(e.message)}
 }
 async function copyPrompt(id){
   try{copyText((await api("/api/consult/"+encodeURIComponent(id))).prompt);}catch(e){alert(e.message)}
 }
+function relaySteps(b){
+  return h("ol",{class:"relay-steps","aria-label":"接力进度"},b.steps.map((s,i)=>
+    h("li",{class:i<b.step||(i===b.step&&!b.holder)?"done":i===b.step?"now":""},s)));
+}
+function relayBox(c,b,onChange){
+  if(!b)return null;
+  const refresh=onChange||loadDispatches;
+  const toAuthor=b.holder==="研究员"&&b.send_to===b.author;
+  const channels=DISPATCHES?.channels||CHANNELS_FALLBACK;
+  const pick=h("select",{"aria-label":"换执笔方"},Object.entries(channels).map(([k,v])=>h("option",{value:k,selected:k===b.channel},v)));
+  pick.onchange=async()=>{
+    try{await post("/api/relay/"+encodeURIComponent(c.id)+"/to",{channel:pick.value});
+      toast("改由 "+channels[pick.value]+" 执笔，请重新复制消息");await refresh();}
+    catch(e){alert(e.message);pick.value=b.channel;}
+  };
+  // Pasting works for web chats; Agy and Claude with a public repository hand back a file instead.
+  const pasteable=toAuthor&&!/--inbox|--from-branch/.test(b.then||"");
+  const reply=h("textarea",{rows:4,placeholder:"把 "+b.author+" 的完整回复粘贴到这里，补做稿和修改稿也贴这里"});
+  const save=button("保存回复",async()=>{
+    if(!reply.value.trim()){reply.focus();return;}
+    save.disabled=true;
+    try{
+      const r=await post("/api/consult/"+encodeURIComponent(c.id)+"/reply",{text:reply.value});
+      reply.value="";
+      toast(r.issues?.length?"已保存，回复还有 "+r.issues.length+" 处不足":"已保存"+(r.n_items!=null?"，解析到 "+r.n_items+" 条":""));
+      await refresh();
+    }catch(e){alert(e.message)}finally{save.disabled=false;}
+  },"btn small primary");
+  const who=b.holder==="研究员"?"你":b.holder;
+  return h("div",{class:"relay"},
+    relaySteps(b),
+    h("div",{class:"relay-now"},marker(b.holder?"轮到"+who:"已完成",b.holder==="研究员"?"":"teal"),h("span",{},b.todo)),
+    b.issues?.length?h("ul",{class:"small consult-issues"},b.issues.map(x=>h("li",{},x))):null,
+    b.send_to?h("div",{class:"row relay-copy"},
+      button(b.send_to===LOCAL_NAME?"复制给本地助手的话":"复制给 "+b.send_to,()=>copyRelay(c.id),"btn small primary"),
+      b.short?button("只复制链接版",()=>copyRelay(c.id,"short"),"btn small",{title:"对方已导入公开仓库时用这句，更短"}):null,
+      toAuthor&&WRITABLE?h("label",{class:"small muted relay-pick"},"换人执笔 ",pick):null):null,
+    toAuthor&&b.then?h("div",{class:"small relay-then"},
+      pasteable?"拿到回复后贴在下面保存。也可以直接交给本地助手：":"对方写好后，对本地助手说：",
+      button("复制这句",()=>copyText(b.then),"link"),h("div",{class:"muted"},b.then)):null,
+    pasteable&&WRITABLE?h("div",{class:"consult-reply"},reply,save):null);
+}
+function relaySlot(c,onChange){
+  const slot=h("div",{class:"relay-slot"});
+  api("/api/relay/"+encodeURIComponent(c.id)).then(b=>put(slot,relayBox(c,b,onChange))).catch(()=>{});
+  return slot;
+}
+function firstReview(c){
+  const r=c.first_review;
+  if(!r||!c.returns)return null;
+  const disputes=(r.items||[]).filter(i=>i.stance==="disagree");
+  return h("details",{class:"reveal"},h("summary",{},"本地助手第一轮审稿（已退回执笔方回应）"),
+    r.researcher?h("p",{},h("strong",{},"你插的话　"),r.researcher):null,
+    h("p",{},h("strong",{},"值得做的地方　"),r.strengths||""),
+    h("p",{},h("strong",{},"整体看法　"),r.summary||""),
+    disputes.map(i=>h("div",{class:"small"},marker(i.id+" · "+(DISPUTE_KIND[i.kind]||"分歧")),"　",i.local_view||"")));
+}
 const itemOrder=(a,b)=>a.id[0]===b.id[0]?Number(a.id.slice(1))-Number(b.id.slice(1)):a.id<b.id?-1:1;
 function consultBlock(c){
-  const review=Object.fromEntries((c.review?.items||[]).map(i=>[i.id,i]));
+  const pending=!c.review&&c.first_review;  // with the author or awaiting the final review
+  const review=Object.fromEntries(((c.review||c.first_review)?.items||[]).map(i=>[i.id,i]));
   const items=Object.values(c.parsed?.items||{}).sort(itemOrder);
-  const reply=h("textarea",{rows:4,placeholder:"把 "+c.advisor+" 的完整回复粘贴到这里。补做的回复也贴在这里，会按编号合并。"});
-  const save=async()=>{
-    if(!reply.value.trim())return;
-    try{const r=await post("/api/consult/"+encodeURIComponent(c.id)+"/reply",{text:reply.value});
-      toast(r.issues?.length?"已保存，但回复还有 "+r.issues.length+" 处不足":"已保存，解析到 "+r.n_items+" 条建议");
-      await loadDispatches();}catch(e){alert(e.message)}
-  };
-  const ask="请逐条回应网页顾问包 "+c.id+"：先读 rh consult show "+c.id+"、研究员原话和研究脉络，核实关键说法与参考链接，"+
-    "按 research-copilot/references/advisor.md 写回应并运行 rh consult review。小瑕疵可以改但要写明改了什么，重大分歧不要自己定，交我裁决。";
+  const stance=r=>!r?"未表态":pending&&r.stance==="disagree"?"有分歧 · 已请执笔方回应":(pending?"初审：":"")+STANCE_LABEL[r.stance];
+  const answers=c.parsed?.responses||{};
+  const glossary=Object.entries(c.parsed?.glossary||{});
   return h("section",{class:"consult"},
-    h("div",{class:"row"},marker(c.id,"teal"),h("strong",{},c.advisor),h("span",{class:"small muted"},consultState(c))),
+    h("div",{class:"row"},marker(c.id,"teal"),h("strong",{},"执笔："+c.advisor)),
+    relayBox(c,DISPATCHES?.batons?.[c.id]),
     promptPreview(c.id),
-    h("ol",{class:"consult-steps"},
-      h("li",{},"复制提示词，粘贴给"+c.advisor+"。粘贴前可以扫一眼，删掉不想外发的内容。　",button("复制提示词",()=>copyPrompt(c.id),"btn small")),
-      h("li",{},"把回复贴回来保存。",WRITABLE?h("div",{class:"consult-reply"},reply,button("保存回复",save,"btn small primary")):null),
-      h("li",{},"让本地助手逐条表态。　",button("复制给助手",()=>copyText(ask),"link"))),
-    c.issues?.length?h("div",{class:"consult-issues"},h("strong",{},"回复里偷工减料的地方"),
-      h("ul",{},c.issues.map(x=>h("li",{},x))),button("复制补做要求，发回给"+c.advisor,()=>copyText(followupText(c.issues)),"btn small")):null,
+    firstReview(c),
+    c.review?.strengths?h("p",{class:"consult-summary"},h("strong",{},"本地助手认为值得做　"),c.review.strengths):null,
     c.review?.summary?h("p",{class:"consult-summary"},h("strong",{},"本地助手的整体看法　"),c.review.summary):null,
     items.length?h("div",{class:"consult-items"},items.map(i=>{
       const r=review[i.id];
       return h("div",{class:"consult-item"},
         h("div",{class:"row"},h("span",{class:"id"},i.id),h("strong",{},i.title),i.bold?marker("大胆","lane lane-bold"):null,
-          marker(r?STANCE_LABEL[r.stance]:"未回应","stance stance-"+(r?.stance||"none"))),
+          marker(stance(r),"stance stance-"+(r?.stance||"none"))),
         i.fields?.plain?h("div",{},i.fields.plain):null,
+        i.fields?.cost?h("div",{class:"small muted"},"代价　",i.fields.cost):null,
+        answers[i.id]?h("div",{class:"small"},h("strong",{},c.advisor+"的回应　"),answers[i.id]):null,
         r?.change?h("div",{class:"small"},h("strong",{},"改了什么　"),r.change):null,
         r?.note?h("div",{class:"small muted"},"本地助手　",r.note):null,
-        r?.decision?h("div",{class:"small"},"已交你裁决　",button(r.decision,()=>navigate("overview"),"link")):null,
-        h("details",{class:"reveal"},h("summary",{},"顾问原文"),h("pre",{class:"consult-raw"},i.text)));
-    })):null);
+        r?.local_view?h("div",{class:"small"},h("strong",{},"本地助手的看法　"),r.local_view):null,
+        r?.decision?h("div",{class:"small"},"已交你拍板　",button(r.decision,()=>navigate("overview"),"link")):null,
+        h("details",{class:"reveal"},h("summary",{},"执笔方原文"),h("pre",{class:"consult-raw"},i.text)));
+    })):null,
+    glossary.length?h("details",{class:"reveal"},h("summary",{},"术语小抄 · "+glossary.length+" 条"),
+      h("dl",{class:"glossary"},glossary.flatMap(([k,v])=>[h("dt",{},k),h("dd",{},v)]))):null);
+}
+function authorPicker(){
+  const channels=DISPATCHES?.channels||CHANNELS_FALLBACK;
+  const current=DISPATCHES?.relay_default||"gemini";
+  const pick=h("select",{"aria-label":"这次由谁执笔"},Object.entries(channels).map(([k,v])=>h("option",{value:k,selected:k===current},v)));
+  const keep=button("设为默认",async()=>{
+    try{await post("/api/relay/author",{channel:pick.value});toast("以后默认由 "+channels[pick.value]+" 执笔");await loadDispatches();}
+    catch(e){alert(e.message)}
+  },"link");
+  return {pick,node:h("label",{class:"small relay-pick"},"这次由 ",pick," 执笔　",WRITABLE?keep:null)};
 }
 function advisorPanel(t){
   const rows=(DISPATCHES?.consults||[]).filter(c=>c.task===t.id);
   const canAsk=WRITABLE&&!["done","cancelled"].includes(t.status)&&!t.withdrawn;
   if(!rows.length&&!canAsk)return null;
-  const extra=h("textarea",{rows:2,placeholder:"想对顾问多说的话（可选），会原样放进提示词"});
+  const extra=h("textarea",{rows:2,placeholder:"想对执笔方多说的话（可选），会原样放进提示词"});
+  const author=authorPicker();
   const build=async()=>{
-    try{const r=await post("/api/consult/build",{task:t.id,extra:extra.value});toast(r.id+" 已生成，点“复制提示词”");await loadDispatches();}
-    catch(e){alert(e.message)}
+    try{
+      const r=await post("/api/consult/build",{task:t.id,extra:extra.value,to:author.pick.value});
+      toast(r.id+" 已生成，点“复制给 "+r.advisor+"”");
+      await loadDispatches();
+    }catch(e){alert(e.message)}
   };
-  return h("details",{class:"advisor-panel",open:rows.some(c=>c.status!=="reviewed")},
-    h("summary",{},h("strong",{},"网页顾问"),h("span",{class:"small muted"},rows.length?"　"+rows.length+" 次":"　先让网页端模型出方向和点子")),
-    h("p",{class:"small muted"},"顾问看不到服务器。提示词里放了你的原话、主线背景和往轮记录，你复制过去，再把回复贴回来。本地助手会逐条表态：采用、小改、暂缓都写理由，重大分歧交你裁决。"),
+  return h("details",{class:"advisor-panel",open:rows.some(c=>DISPATCHES?.batons?.[c.id]?.holder)},
+    h("summary",{},h("strong",{},"出方案 · 接力"),h("span",{class:"small muted"},rows.length?"　"+rows.length+" 次":"　先请执笔方出方向和点子")),
+    h("p",{class:"small muted"},"执笔方（Gemini 网页版、Claude 云端或本机 Agy，由你选）先出方案，本地助手核实和审稿。"+
+      "有分歧时退回执笔方回应一次，仍有分歧并排交你拍板。每一步要转发的原话都已备好，你只负责复制和粘贴。"),
     rows.map(consultBlock),
-    canAsk?h("div",{class:"advisor-ask"},extra,h("div",{class:"row"},button(rows.length?"再生成一份提示词":"生成顾问提示词",build,"btn small"))):null);
+    canAsk?h("div",{class:"advisor-ask"},extra,h("div",{class:"row"},author.node,
+      button(rows.length?"再请执笔方出一版":"生成给执笔方的提示词",build,"btn small"))):null);
 }
 
 /* ── Look requests: the AI says what normal and unusual look like, the researcher judges ── */
@@ -872,41 +942,42 @@ async function refreshReflections(){
   SUMMARY=null;
 }
 
+/* The local assistant checks facts only: small slips are fixed in the author's words, the original kept. */
+function checkNotes(c,eid){
+  const fixes=(c.corrections||[]).filter(r=>r.exp===eid);
+  const notes=(c.checks||[]).flatMap(k=>(k.items||[]).filter(r=>r.exp===eid&&(r.kind==="note"||(r.kind==="fact"&&!k.returned))));
+  if(!fixes.length&&!notes.length)return null;
+  return h("div",{class:"check-notes small"},
+    fixes.map(r=>h("div",{},marker("本地助手更正","teal"),"　原文「",h("del",{},r.find),"」改为「",h("ins",{},r.replace),"」　",
+      h("span",{class:"muted"},r.text))),
+    notes.map(r=>h("div",{},marker(r.kind==="note"?"本地助手的不同看法":"本地助手：与记录不符"),"　",r.text)));
+}
+const checkLabel=c=>c.status==="checked"?"执笔方解读 · 本地助手已核对事实":c.status==="returned"?"执笔方解读 · 有读错，已退回更正":"执笔方解读 · 事实待核对";
 function interpretation(c,eid){
   const row=c.analysis.items[eid];
   return h("section",{class:"interpretation"},
     c.titles?.[eid]?h("strong",{},c.titles[eid]):null,
-    h("div",{class:"row"},marker(c.advisor,"teal"),h("span",{class:"small muted"},c.id+" · 顾问解读，未经独立核实"),
+    h("div",{class:"row"},marker(c.advisor,"teal"),h("span",{class:"small muted"},c.id+" · "+checkLabel(c)),
       button(eid,()=>navigate("exps",eid),"link push")),
     h("p",{},row.explanation),
     h("p",{},h("strong",{},"与预期相比　"),row.surprise),
     row.gradient?h("p",{class:"signal"},h("strong",{},"潜在线索　"),row.gradient):null,
-    h("p",{class:"small muted"},"还不能确定　",row.limit));
+    h("p",{class:"small muted"},"还不能确定　",row.limit),
+    checkNotes(c,eid));
 }
 
 function resultPacket(c){
   if(c.analysis)return h("section",{class:"result-imported"},
-    h("div",{class:"row"},marker("本轮解读","teal"),h("strong",{},c.advisor),h("span",{class:"small muted"},c.id)),
+    h("div",{class:"row"},marker("收获与小结","teal"),h("strong",{},c.advisor),h("span",{class:"small muted"},c.id+" · "+checkLabel(c))),
     h("p",{},c.analysis.summary),
+    c.analysis.story?h("p",{},h("strong",{},"对论文的意义（执笔方推测）　"),c.analysis.story):null,
+    checkNotes(c,"summary"),
+    c.status!=="checked"?relaySlot(c,refreshReflections):null,
     h("details",{class:"reveal"},h("summary",{},"逐项查看 · "+c.experiments.length+" 项"),
       c.experiments.map(eid=>interpretation(c,eid))));
-  const reply=h("textarea",{rows:4,placeholder:"把整份回复贴在这里，包括所有实验。不用逐项复制。"});
-  const error=h("div",{class:"small","role":"alert"});
-  const save=button("按实验一键导入",async()=>{
-    if(!reply.value.trim()){reply.focus();return;}
-    save.disabled=true;
-    try{
-      const r=await post("/api/consult/"+encodeURIComponent(c.id)+"/reply",{text:reply.value});
-      reply.value="";
-      await refreshReflections();
-      toast("已导入 "+r.n_items+" 项解读，归入 "+r.n_gradients+" 条线索");
-    }catch(e){error.textContent=e.message;}
-    finally{save.disabled=false;}
-  },"btn primary small");
   return h("section",{class:"result-import"},
-    h("div",{class:"row"},marker(c.id),h("span",{class:"small"},c.experiments.join(" · ")),
-      button("复制给"+c.advisor,()=>copyPrompt(c.id),"btn small push")),
-    promptPreview(c.id),WRITABLE?reply:null,WRITABLE?save:null,error);
+    h("div",{class:"row"},marker(c.id),h("strong",{},"执笔："+c.advisor),h("span",{class:"small"},c.experiments.join(" · "))),
+    relaySlot(c,refreshReflections),promptPreview(c.id));
 }
 
 function resultPanel(tid,data){
@@ -914,19 +985,21 @@ function resultPanel(tid,data){
   return reflectionWidget(fresh=>{
     const packets=fresh.result_packets.filter(c=>c.task===tid).reverse();
     const size=fresh.completed[tid]?.length||0;
-    const make=button(packets.length?"另生成一份":"生成结果解读提示词",async()=>{
+    const author=authorPicker();
+    const make=button(packets.length?"另请一份":"请执笔方做收获与小结",async()=>{
       make.disabled=true;
       try{
-        const r=await post("/api/consult/build",{task:tid,results:true});
+        const r=await post("/api/consult/build",{task:tid,results:true,to:author.pick.value});
         await refreshReflections();
-        toast(r.id+" 已生成。复制给 Gemini，回贴整份回复即可。");
+        toast(r.id+" 已生成。复制给 "+r.advisor+"，拿回整份回复即可。");
       }catch(e){alert(e.message);}finally{make.disabled=false;}
     },"btn small");
     return h("details",{class:"reflection-panel result-review"},
-      h("summary",{},h("strong",{},"只解读本轮结果"),"　"+tid+" · "+size+" 项",
-        packets.length?marker(packets.some(c=>!c.analysis)?"待回贴":"已导入","teal"):null),
-      h("p",{class:"small muted"},"汇总本轮全部已结束的研究实验，含不符合预期和运行失败的情况。只分析结果和意外，不安排下一轮。"),
-      packets.map(resultPacket),WRITABLE?make:null);
+      h("summary",{},h("strong",{},"收获与小结"),"　"+tid+" · "+size+" 项",
+        packets.length?marker(packets.some(c=>!c.analysis)?"待回贴":packets.some(c=>c.status!=="checked")?"待核对":"已核对","teal"):null),
+      h("p",{class:"small muted"},"执笔方汇总本轮全部已结束的研究实验，含不符合预期和运行失败的情况，讲清发现了什么、对论文意味着什么。"+
+        "本地助手只核对数字和方向：小处读错按原话就地更正，原文留档；解读不同并排给你看。"),
+      packets.map(resultPacket),WRITABLE?h("div",{class:"row"},author.node,make):null);
   },data);
 }
 

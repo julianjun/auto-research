@@ -1422,7 +1422,7 @@ function jump(id) {
 }
 const linkButton = (label, onclick) => h("button", { class: "link", onclick }, label);
 
-const needsPerson = a => ["approval","decision","review","courier","pain_verdict","look","advisor_courier"].includes(a.kind) ||
+const needsPerson = a => ["approval","decision","review","courier","pain_verdict","look","advisor_courier","advisor_review"].includes(a.kind) ||
   (a.kind === "lit_triage" && a.level !== "info");
 function updateNavBadges(s) {
   if (!s) return;
@@ -1551,10 +1551,13 @@ function attnRow(a, KIND) {
   } else if (a.kind === "look") {
     body.replaceChildren(lookCard(a.look, () => { SUMMARY = null; loadOverview(); }));
   } else if (a.kind === "advisor_courier" || a.kind === "advisor_review") {
+    // The researcher carries every message. The exact words are fetched when copied.
     if (a.issues?.length) body.append(h("ul", { class: "small" }, a.issues.map((x) => h("li", {}, x))));
+    const to = a.relay?.send_to || "";
     body.append(h("div", { class: "row", style: "margin-top:6px" },
-      a.kind === "advisor_courier" ? h("button", { class: "btn small primary", onclick: () => copyPrompt(a.id) }, "复制提示词") : null,
-      linkButton(a.kind === "advisor_courier" ? "去粘贴回复" : "查看顾问回复", () => jump(a.task)),
+      h("button", { class: "btn small primary", onclick: () => copyRelay(a.id) },
+        a.kind === "advisor_courier" ? "复制给 " + to : "复制给本地助手的话"),
+      linkButton(a.kind === "advisor_courier" ? "去贴回复或换人执笔" : "查看接力", () => jump(a.task)),
       h("span", { class: "muted small" }, a.action)));
   } else if (a.kind === "pain_verdict") {
     body.append(linkButton("查看四条依据并判断", () => jump(a.id)));
@@ -1591,7 +1594,7 @@ async function loadOverview() {
     decision: "等你拍板", approval: "方案待批", review: "待你验收",
     violation: "并发快照", lost: "进程中断", debt: "待补复盘",
     courier: "待送网页端", ingest: "待核验入库", lit_triage: "待选文献", pain_verdict: "痛点待判断",
-    look: "请你看图", advisor_courier: "待送网页顾问", advisor_review: "等助手回应顾问",
+    look: "请你看图", advisor_courier: "轮到你转发", advisor_review: "告诉本地助手", hub: "公开仓库",
   };
   const tasks = active.filter(needsPerson);
   $("#pending").textContent = tasks.length;

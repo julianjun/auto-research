@@ -464,3 +464,21 @@ abbr.term {text-decoration:underline dotted var(--accent);text-underline-offset:
 .reflection-panel .gradient-editor {margin-bottom:0}
 .gradient-panel,.experiment-insights {border-left:3px solid var(--border-guard)}
 [data-reflection]:empty {display:none}
+
+/* Relay: who holds the baton and the exact words to forward */
+.relay {margin:8px 0;padding:9px 12px;border-radius:8px;background:var(--tint);border:1px solid var(--border)}
+.relay-steps {display:flex;flex-wrap:wrap;gap:4px 6px;list-style:none;margin:0 0 6px;padding:0;font-size:12px}
+.relay-steps li {padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--text-tertiary);background:var(--surface-1)}
+.relay-steps li.done {color:var(--text-secondary)}
+.relay-steps li.done::before {content:"✓ ";color:var(--good)}
+.relay-steps li.now {color:var(--text-primary);border-color:var(--accent);font-weight:600}
+.relay-now {display:flex;gap:8px;align-items:baseline;margin:4px 0}
+.relay-copy {gap:8px;margin:6px 0;flex-wrap:wrap;align-items:center}
+.relay-pick select {margin-left:4px}
+.relay-then {margin:4px 0}
+.relay-then .muted {white-space:pre-wrap}
+.check-notes {margin:6px 0;display:flex;flex-direction:column;gap:4px}
+.check-notes del {color:var(--text-tertiary)}
+.check-notes ins {text-decoration:none;font-weight:600}
+.glossary dt {font-weight:600;margin-top:4px}
+.glossary dd {margin:0 0 4px 1em}

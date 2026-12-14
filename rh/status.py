@@ -105,7 +105,8 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         requests = ["  问题索引待核　" + str(exc)]
     from . import hub, relay
     try:
-        batons = [{k: b.get(k) for k in ("id", "author", "holder", "todo", "mode")}
+        batons = [{k: b.get(k) for k in ("id", "task", "line", "author", "channel", "holder", "todo", "mode",
+                                         "send_to", "step", "steps", "decisions", "issues")}
                   for b in relay.active(project)]
     except (RHError, OSError, ValueError):
         batons = []

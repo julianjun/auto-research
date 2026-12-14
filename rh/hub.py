@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from .util import RHError, atomic_write, find_project, now_iso, parse_iso, read_json, write_json
+from .util import RHError, atomic_write, file_lock, find_project, now_iso, parse_iso, read_json, write_json
 
 CONFIG = Path(".research") / "hub.json"
 MARKER = ".rh-mirror"
@@ -325,7 +325,19 @@ def _sync_remote(co: Path, branch: str) -> str:
 
 
 def push(project: Path, message: str = "", dry_run: bool = False, reason: str = "") -> Dict[str, Any]:
+    """Export, scan, commit and push. One push at a time per project (the board pushes in the background)."""
     project = Path(project).resolve()
+    with file_lock(project / ".research" / "locks" / "hub.lock"):
+        return _push(project, message, dry_run, reason)
+
+
+def after_in_background(project: Path, reason: str) -> None:
+    """For the dashboard: a milestone push must not hold up the page."""
+    import threading
+    threading.Thread(target=after, args=(project, reason), name="rh-hub-push", daemon=True).start()
+
+
+def _push(project: Path, message: str, dry_run: bool, reason: str) -> Dict[str, Any]:
     cfg = load(project)
     if not cfg:
         raise RHError("还没有配置公开仓库。先运行 rh hub setup --repo <GitHub 地址> --checkout <本机检出路径>（见 docs/RELAY.md）")
