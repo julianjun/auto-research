@@ -1,6 +1,6 @@
 # Research Harness 0.3.0
 
-[开始使用](docs/USER_GUIDE.md) · [设计灵魂（改代码前必读）](docs/DESIGN_SOUL.md) · [研究问题与证据示例](skills/research-copilot/references/research_taste.md) · [安装验收](docs/ACCEPTANCE_CHECKLIST.md)
+[开始使用](docs/USER_GUIDE.md) · [云端与本地开发](AGENTS.md) · [设计灵魂（改代码前必读）](docs/DESIGN_SOUL.md) · [研究问题与证据示例](skills/research-copilot/references/research_taste.md) · [安装验收](docs/ACCEPTANCE_CHECKLIST.md)
 
 在课题目录对 Codex 或 Agy 说 **“开工。现在最值得追问什么？给我证据和选项，等我选。”** 网页端查原始事实，本地助手提出可区分的问题。你决定方向和资源。实验结果可以引出新分支，旧判断和反例仍可回查。
 
@@ -64,6 +64,34 @@
 | **你** | 看板 / 独立终端 | 在看板「总览」点“批准 / 拍板”（或终端 `rh task approve`、`rh decide resolve`）；`rh init --apply-plan` | — |
 
 > 审批与拍板只能由人类完成：看板写入需要每次启动随机生成的令牌，Agent 被规则禁止调用；终端命令在 AI 的伪终端（PTY）或非交互环境中会被自动识别并拦截。
+
+## 在云端开发框架
+
+打开 `main` 后先看 [AGENTS.md](AGENTS.md)。在 Linux 仓库根目录执行以下命令即可体验从主线到首轮派活的流程。示例使用临时目录，不需要真实研究资料、API 密钥或模型账户。
+
+```bash
+python3 tools/dev.py smoke
+python3 tools/dev.py demo --port 8765  # 只读预览，Ctrl-C 退出
+python3 tools/dev.py check             # 自检和全套单元测试
+```
+
+预览只监听本机。远程开发时可用开发环境的私有端口转发。GitHub Actions 在推送到 `main` 和面向 `main` 的拉取请求上执行同一套检查。
+
+### 把云端改动接回已安装的课题
+
+云端改动合入 `main` 后，在本地原来的框架源码目录运行。先确认当前分支为 `main` 且工作区干净，把 `project` 换成已有课题的绝对路径。
+
+```bash
+git status -sb
+project="$HOME/my-project"
+git pull --ff-only origin main &&
+  python3 tools/dev.py check &&
+  bash tools/install.sh --scope project --target all --project "$project" &&
+  ./bin/rh --project "$project" init &&
+  ./bin/rh --project "$project" doctor
+```
+
+CLI 和软链会直接读取新源码。安装器会核对并刷新项目级的 Codex 技能副本，`init` 会更新受管规则区块。遇到分支分叉或自定义技能冲突时保留本地改动，核对差异后再继续。重新打开助手会话，重启正在运行的看板。课题记录、共享资产库、数据和本机凭据都留在原环境。
 
 ## 安装（Linux 服务器）
 
@@ -233,7 +261,7 @@ tests/                      # unittest，外部 CLI 全部用 mock
 docs/USER_GUIDE.md          # 给人看的使用指南（从这里开始）
 docs/ATLAS_PLAYBOOK.md      # 资产库建库手册（给 Codex 执行）
 docs/DESIGN_SOUL.md  docs/UI_RULES.md      # 设计灵魂与看板规则（改代码前必读）
-docs/CODEX_TODO.md  docs/CODEX_REVIEW_PROMPT.md   # 交给 Codex 的待办与审查规格
+docs/CODEX_TODO.md  docs/CODEX_REVIEW_PROMPT.md   # 0.3 历史任务，进展见 docs/REVIEW_NOTES.md
 docs/ARCHITECTURE.md  docs/ACCEPTANCE_CHECKLIST.md
 ```
 

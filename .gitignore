@@ -4,3 +4,15 @@ __pycache__/
 .research/
 scratch/
 *.egg-info/
+.venv/
+.env
+.env.*
+!.env.example
+/research/
+/experiments/
+/data/
+/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
