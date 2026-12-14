@@ -103,7 +103,19 @@ def compute(project: Path, refresh: bool = True) -> Dict[str, Any]:
         pending = gradients.entries(project, tasks=all_tasks, exps=exps, pending=True)
     except RHError as exc:
         requests = ["  问题索引待核　" + str(exc)]
+    from . import hub, relay
+    try:
+        batons = [{k: b.get(k) for k in ("id", "author", "holder", "todo", "mode")}
+                  for b in relay.active(project)]
+    except (RHError, OSError, ValueError):
+        batons = []
+    try:
+        hub_note = hub.stale(project) or ""
+    except (RHError, OSError, ValueError):
+        hub_note = ""
     return {
+        "relay": batons,
+        "hub_reminder": hub_note,
         "request_summary": requests,
         "gradient_requests": pending,
         "confirm_batches": outline.confirm_batches(project),
@@ -182,6 +194,14 @@ def render(st: Dict[str, Any]) -> str:
         L.append("🧭 当前方向（%s）：%s" % ("探索期" if st.get("stage_mode") == "exploring" else "已收敛", st["direction"]))
     L.append("")
     nts = st.get("notes") or {}
+    if st.get("relay"):
+        L.append("🔁 接力进行中（rh relay 编号 给出研究员要转发的原话；研究员是唯一的传话人）：")
+        for b in st["relay"]:
+            L.append("   %s %s · 执笔 %s · 轮到%s：%s" % (b["id"], "收获" if b["mode"] == "results" else "方案",
+                                                 b["author"], b["holder"], b["todo"]))
+        L.append("")
+    if st.get("hub_reminder"):
+        L += ["☁ " + st["hub_reminder"], ""]
     if st.get("gradient_requests"):
         L.append("研究员已标记，接手时请先归纳这些线索。只解释已有结果，用 rh gradient finish G编号 --text '…' 记录。")
         L.extend("  " + gradients.render(row) for row in st["gradient_requests"])

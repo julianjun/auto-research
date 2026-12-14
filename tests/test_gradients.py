@@ -143,6 +143,7 @@ class AdvisorEdgeTest(LineCase):
         c = consult.build(p, self.round)
         consult.save_reply(p, c["id"], GOOD_REPLY)
         write_json(p/"scratch/review.json", dict(consult=c["id"], summary="逐条看过，采用第一项，其余暂缓",
+                   strengths="第一项能直接区分两种解释，值得先做",
                    items=[dict(id=i, stance="adopt" if i=="E1" else "defer", note="本轮取舍") for i in ("D1","E1","E2")]))
         consult.review(p, c["id"], "scratch/review.json")
         other = records.create_dispatch(p, "独立主线", mode="mainline")["task_id"]

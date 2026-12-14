@@ -184,9 +184,10 @@ class ConsultTest(LineCase):
     def save(self, cid, text):
         return consult.save_reply(self.project, cid, text)
 
-    def review(self, cid, items, **extra):
+    def review(self, cid, items, final=False, **extra):
+        extra.setdefault("strengths", "逐层对比最可能撞出意外：如果中间层更好，说明汇总位置丢了信息")
         write_json(self.project / "scratch/review.json", dict(consult=cid, items=items, summary="整体认同方向，颜色一条有分歧", **extra))
-        return consult.review(self.project, cid, "scratch/review.json")
+        return consult.review(self.project, cid, "scratch/review.json", final=final)
 
     def test_prompt_quotes_the_researcher_and_keeps_private_constraints_out(self):
         p = self.project
@@ -197,7 +198,7 @@ class ConsultTest(LineCase):
         prompt = (p / meta["dir"] / "PROMPT.md").read_text(encoding="utf-8")
         for needle in ("我想知道冻结模型里有没有比汇总位置更好的读出方式", "先设计第一轮，胆子大一点", "我觉得中间层可能更有用",
                        "请多看看别的领域", "只用公开数据，单卡", "可能有误", "至少做 %d 次" % consult.MIN_SEARCHES,
-                       "[凭记忆，未核实]", "#### E1", "研究需要合理妥协"):
+                       "[凭记忆，未核实]", "#### E1", "严谨分轻重", "病人级隔离", "术语小抄", "来自哪一路"):
             self.assertIn(needle, prompt)
         self.assertNotIn("私有样本清单", prompt)
         self.assertNotIn("【聊天派活", prompt)
@@ -220,7 +221,7 @@ class ConsultTest(LineCase):
 
     def test_every_proposal_gets_a_stance_and_disagreements_go_to_the_researcher(self):
         cid = self.build()["id"]
-        with self.assertRaisesRegex(RHError, "还没有顾问回复"):
+        with self.assertRaisesRegex(RHError, "还没有执笔方的回复"):
             self.review(cid, [])
         self.save(cid, GOOD_REPLY)
         with self.assertRaisesRegex(RHError, "已有回复"):
@@ -230,9 +231,9 @@ class ConsultTest(LineCase):
             self.review(cid, adopt)
         with self.assertRaisesRegex(RHError, "change"):
             self.review(cid, [adopt[0], dict(id="E1", stance="adapt", note="小改"), dict(id="E2", stance="defer", note="下轮")])
-        disagree = dict(id="E2", stance="disagree", advisor_view="随机改颜色", local_view="随机抖动不代表真实差异",
-                        question="颜色扰动用随机抖动，还是用真实来源差异？")
-        result = self.review(cid, adopt + [disagree])
+        disagree = dict(id="E2", stance="disagree", kind="uninterpretable", advisor_view="随机改颜色",
+                        local_view="随机抖动不代表真实差异", question="颜色扰动用随机抖动，还是用真实来源差异？")
+        result = self.review(cid, adopt + [disagree], final=True)
         did = result["decisions_created"][0]
         decision = records.load(self.project, did)[0]
         self.assertEqual(decision["status"], "open")
@@ -241,11 +242,13 @@ class ConsultTest(LineCase):
         self.assertIn("按本地助手修改后的做", decision["options"])
         with self.assertRaisesRegex(RHError, "等研究员拍板"):
             self.review(cid, adopt + [dict(id="E2", stance="defer", note="算了")])
-        self.assertEqual(self.review(cid, adopt + [disagree])["decisions_created"], [])  # no duplicate decision
+        self.assertEqual(self.review(cid, adopt + [disagree], final=True)["decisions_created"], [])  # no duplicate decision
 
-        plain = card("逐层对比", from_advisor=cid + "#E1", changes="原样采用")
+        plain = card("逐层对比", from_advisor=cid + "#E1", changes="原样采用", plain="比较每一层两种读出方式的效果。")
         with self.assertRaisesRegex(RHError, "采纳了 E1"):
             self.submit(self.evidence([card("别的实验")]))
+        with self.assertRaisesRegex(RHError, "原样采用.*执笔方原话"):  # reworded but labelled as taken verbatim
+            self.submit(self.evidence([card("逐层对比", from_advisor=cid + "#E1", changes="原样采用")]))
         with self.assertRaisesRegex(RHError, "等研究员裁决"):
             self.submit(self.evidence([plain, card("颜色", lane="bold", from_advisor=cid + "#E2", changes="原样采用")]))
         meta = self.submit(self.evidence([plain]))
@@ -260,13 +263,14 @@ class ConsultTest(LineCase):
         cid = self.build()["id"]
         self.save(cid, GOOD_REPLY)
         self.review(cid, [dict(id="D1", stance="adopt", note="主问题"), dict(id="E1", stance="adapt", note="保留", change="改为三个种子"),
-                          dict(id="E2", stance="disagree", advisor_view="随机改颜色", local_view="用真实差异", question="用哪种？")])
+                          dict(id="E2", stance="disagree", kind="value", advisor_view="随机改颜色", local_view="用真实差异",
+                               question="用哪种？")], final=True)
         did = consult.detail(self.project, cid)["decisions"]["E2"]
         records.resolve_decision(self.project, did, consult._options(consult.DEFAULT_ADVISOR)[0], via="dashboard")
         e1 = card("逐层对比", from_advisor=cid + "#E1", changes="改为三个种子：只跑一次分不清波动")
         with self.assertRaisesRegex(RHError, "E2"):
             self.submit(self.evidence([e1]))
-        meta = self.submit(self.evidence([e1, card("颜色扰动", lane="bold", from_advisor=cid + "#E2", changes="原样采用")]))
+        meta = self.submit(self.evidence([e1, card("颜色扰动", lane="bold", from_advisor=cid + "#E2", changes="原样采用", plain="只改颜色，看哪种读出更稳")]))
         refs = meta["human_plan"]["review"]["advisor"]["refs"]
         self.assertTrue(refs[cid + "#E2"].startswith("研究员裁决"))
 

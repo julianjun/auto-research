@@ -145,9 +145,12 @@ def render(story: Dict[str, Any], compact: bool = False) -> str:
             if r["lanes"].get(key):
                 L.append("  · %s：%s" % (label, r["lanes"][key]))
         for c in r["consults"]:
-            L.append("网页顾问 %s（%s）：%s" % (c["id"], c["advisor"], c["state"]))
+            L.append("%s %s（执笔：%s）：%s" % ("收获与小结" if c.get("mode") == "results" else "方案接力",
+                                          c["id"], c["advisor"], c["state"]))
             if c.get("summary"):
-                L.append("  解读或回应（非实测）：" + c["summary"])
+                L.append("  %s：%s" % ("小结（执笔方解读，非实测）" if c.get("mode") == "results" else "审稿结论", c["summary"]))
+            if c.get("story"):
+                L.append("  对论文的意义（执笔方推测）：" + c["story"])
         if not r["runs"] and not r["other_exps"]:
             L.append("（本轮还没有具体实验）")
         for run in r["runs"]:

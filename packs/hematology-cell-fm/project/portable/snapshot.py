@@ -27,6 +27,47 @@ MATERIALS = {
 }
 
 
+# Everything a reader needs leaves the server except data: per-case images, per-sample tables,
+# weights and raw files. Aggregate charts and tables go out without a manual allow-list;
+# reviewed.json can still force one in. What stays behind is listed with the reason.
+LIMITS = {".png": 5 << 20, ".csv": 2 << 20, ".tsv": 2 << 20}
+PER_SAMPLE = {"path", "file", "filename", "file_name", "image", "image_path", "img", "img_path", "patient",
+              "patient_id", "case", "case_id", "slide", "slide_id", "crop", "crop_id", "sample_id", "cell_id", "uid"}
+MEDIA_NAME = re.compile(r"(?i)(?:case|crop|montage|gallery|patch|tile|mask|thumb|example|raw)")
+MENTION = re.compile(r"scratch/([^\s)\]`'\"<>]+\.(?:md|json))")
+
+
+def aggregate(path):
+    """None when the file is an aggregate chart or table, otherwise the reason it stays local."""
+    limit = LIMITS.get(path.suffix.lower())
+    if not limit:
+        return "不是汇总图或汇总表"
+    if path.stat().st_size > limit:
+        return "超过 %d MB" % (limit >> 20)
+    if path.suffix.lower() == ".png":
+        return "文件名像病例图、裁图或示例图" if MEDIA_NAME.search(path.stem) else None
+    with path.open(encoding="utf-8", errors="replace") as fh:
+        head = fh.readline()
+        rows = sum(1 for _ in fh)
+    columns = {c.strip().strip('"').casefold() for c in re.split(r"[,\t]", head)}
+    if columns & PER_SAMPLE:
+        return "含逐样本列：" + "、".join(sorted(columns & PER_SAMPLE))
+    return "超过 5000 行，像逐样本表" if rows > 5000 else None
+
+
+def mentioned(p, body):
+    """Project notes a plan points to (scratch/*.md|json), small and inside the project."""
+    out = []
+    for name in dict.fromkeys(MENTION.findall(body)):
+        try:
+            path = regular(p, Path("scratch") / name)
+        except ValueError:
+            continue
+        if path.stat().st_size <= (1 << 20 if path.suffix == ".md" else 256 << 10) and "recycle" not in path.parts:
+            out.append(name)
+    return out
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -77,9 +118,8 @@ def write_records(p, out, tasks):
             elif row.get("dispatch"):
                 # The current plan log has source URLs, excerpts and review feedback.
                 body = read_doc(regular(p, row["_path"]))[1]
-                if rid in MATERIALS:
-                    for filename in MATERIALS[rid]:
-                        copy(regular(p, "scratch/" + filename), out / "materials" / filename)
+                for filename in dict.fromkeys(MATERIALS.get(rid, ()) + tuple(mentioned(p, body))):
+                    copy(regular(p, "scratch/" + filename), out / "materials" / filename)
                 if not outline._formal(row) and not row["dispatch"].get("frame"):
                     source = outline._source(row, index)
                     if source:
@@ -96,7 +136,7 @@ def write_records(p, out, tasks):
     return withdrawn
 
 
-def experiment(p, out, e, reviewed, live):
+def experiment(p, out, e, reviewed, live, withheld):
     eid = e["id"]
     h = ledger.human_view(p, e)
     target = out / "experiments" / eid
@@ -137,14 +177,20 @@ def experiment(p, out, e, reviewed, live):
     assets = {"figures": [], "tables": [], "badcases": []}
     for category in ("figures", "tables"):
         for name in h[category]:
-            if name not in reviewed.get(eid, {}):
-                continue
             rel = Path(name)
-            if len(rel.parts) != 3 or str(rel.parent) not in live or rel.suffix not in (".png", ".csv", ".tsv"):
-                raise ValueError("只允许活动实验下已核对的汇总附件 " + name)
-            path = regular(p, name)
-            if digest(path) != reviewed[eid][name]:
-                raise ValueError("附件内容已变化，需要重新核对 " + name)
+            why = None
+            try:
+                path = regular(p, name)
+            except ValueError:
+                path, why = None, "路径不安全或文件缺失"
+            if not why and (len(rel.parts) != 3 or str(rel.parent) not in live):
+                why = "不在活动实验目录的顶层"
+            if not why and not (name in reviewed.get(eid, {}) and digest(path) == reviewed[eid][name]
+                                and rel.suffix in (".png", ".csv", ".tsv")):
+                why = aggregate(path)
+            if why:
+                withheld.append({"exp": eid, "file": rel.name, "category": category, "reason": why})
+                continue
             relative = "experiments/" + eid + "/" + path.name
             if (out / relative).exists():
                 relative = "experiments/" + eid + "/run-" + path.name
@@ -157,7 +203,7 @@ def experiment(p, out, e, reviewed, live):
 
 def report(p, out, reviewed, runs):
     ids = ("EXP-088", "EXP-090", "EXP-092")
-    if not all(k in runs and len(runs[k]["artifacts"]["figures"]) == 2 and
+    if not all(k in runs and len(runs[k]["artifacts"]["figures"]) >= 2 and
                "experiments/" + k + "/scores.csv" in runs[k]["artifacts"]["tables"]
                and not (out / "experiments" / k / "reader.json").exists() for k in ids):
         return
@@ -264,13 +310,15 @@ def feedback(p, out, tasks, exps):
         folder = consult.root(out) / cid
         source = consult.find(p, cid)
         write_json(folder / "consult.json", {k: v for k, v in packet.items()
-                   if k not in ("dir", "review", "parsed", "issues", "followups")})
+                   if k not in ("dir", "review", "parsed", "issues", "followups", "first_review")})
         if packet.get("review"):
             write_json(folder / "review.json", packet["review"])
         detail = consult.detail(p, cid)
         (folder / "PROMPT.md").write_text(detail["prompt"], encoding="utf-8")
-        if detail.get("followup"):
-            (folder / "FOLLOWUP-1.md").write_text(detail["followup"], encoding="utf-8")
+        # The whole relay stays readable: follow-ups, review letters sent back, first-round reviews.
+        for f in sorted(source.iterdir()):
+            if re.fullmatch(r"(?:FOLLOWUP|RETURN)-\d+\.md|review-\d+\.json", f.name):
+                copy(regular(p, f.relative_to(p)), folder / f.name)
         for name in packet.get("replies", []):
             if not re.fullmatch(r"\d+\.md", name):
                 raise ValueError("顾问回贴路径异常")
@@ -303,7 +351,9 @@ def build(project, out, data, models):
                                                    "name created rh_version confirm_batches"))
     reviewed = read_json(REVIEWED)
     active_dirs = {e["_dir"] for e in exps}
-    runs = {e["id"]: experiment(p, out, e, reviewed, active_dirs) for e in exps}
+    withheld = []
+    runs = {e["id"]: experiment(p, out, e, reviewed, active_dirs, withheld) for e in exps}
+    write_json(out / "context/withheld.json", withheld)
     if "T027" in live and all(r["task"] == "T027" for r in runs.values() if r["id"] in reviewed):
         report(p, out, reviewed, runs)
     feedback(p, out, live, exps)

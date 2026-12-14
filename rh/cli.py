@@ -568,7 +568,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     for name, hlp in (("lit", "文献检索/核验"), ("cards", "方法卡片库"), ("drpack", "Deep Research 任务包"),
                       ("web", "网页版 GPT 调研任务包（人类当信使）"), ("atlas", "顶会荣誉论文资产库"),
-                      ("consult", "网页顾问（默认 Gemini 网页版）出方向和实验建议，本地助手逐条回应"),
+                      ("consult", "接力包：执笔方（Gemini 网页版 / Claude 云端 / Agy）出方案或收获，本地助手审稿，最多退回一次"),
+                      ("relay", "接力进度：现在轮到谁、研究员要转发的原话；设定默认执笔方"),
+                      ("hub", "公开仓库枢纽：把研究记录推到 GitHub，让网页端和云端助手读到"),
                       ("look", "请研究员看图：AI 说清正常和反常的样子，研究员判断"),
                       ("gradient", "按主线查看、记录或归纳意外线索"),
                       ("note", "人类笔记（持久、Agent 会读）"), ("direction", "研究方向演化"),
@@ -584,7 +586,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "consult", "look", "gradient", "atlas", "note", "direction", "timeline", "dash", "doctor",
+PASSTHROUGH = ("call", "lit", "cards", "drpack", "web", "consult", "relay", "hub", "look", "gradient", "atlas", "note", "direction", "timeline", "dash", "doctor",
                "constraint", "finding", "pain", "playbook", "pack")
 
 
@@ -613,6 +615,12 @@ def _passthrough(cmd: str, rest: List[str]) -> int:
         from . import consult
 
         return consult.main(rest)
+    if cmd == "relay":
+        from . import relay
+        return relay.main(rest)
+    if cmd == "hub":
+        from . import hub
+        return hub.main(rest)
     if cmd == "gradient":
         from . import gradients
         return gradients.main(rest)
