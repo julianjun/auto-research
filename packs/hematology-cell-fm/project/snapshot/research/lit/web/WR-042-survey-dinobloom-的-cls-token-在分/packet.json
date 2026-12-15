@@ -3,7 +3,7 @@
   "mode": "survey",
   "title": "DinoBloom 的 CLS Token 在分类与患者级多实例学习中的比较证据",
   "created": "2026-12-15T12:06:14+08:00",
-  "status": "ready",
+  "status": "ingested",
   "idea": null,
   "papers": [],
   "venues": [
@@ -16,5 +16,22 @@
     "ICML"
   ],
   "years": "截至检索当天",
-  "by": "codex_coder"
+  "by": "codex_coder",
+  "replied": "2026-12-15T12:49:57+08:00",
+  "parsed_papers": 33,
+  "parsed_rows": 0,
+  "ingested": "2026-12-15T12:51:57+08:00",
+  "n_papers": 33,
+  "verified": 32,
+  "unverified": 0,
+  "verify_pending": 1,
+  "cards_created": [],
+  "triage_counts": {
+    "full": 14,
+    "partial": 10,
+    "shallow": 8,
+    "inbox": 0,
+    "reject": 0
+  },
+  "active_cards": 21
 }

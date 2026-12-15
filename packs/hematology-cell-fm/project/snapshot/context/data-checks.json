@@ -1384,5 +1384,71 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "bm49-bags-v2",
+    "name": "BM-Cells49",
+    "version": "Figshare 33238200 v2",
+    "scope": "五个测试折取并集，按视野名回连 COCO 实例，核查能否按患者分袋。",
+    "group": "患者 number，五折内训练和测试无人重合，各测试折也互斥。",
+    "facts": "487 人、2466 视野、27587 个标注实例。每人一个原始疾病标签，共 19 种。每人 3–277 个实例，中位 47。",
+    "limit": "疾病名含大类、亚型及待查诊断。19 种原名不代表 19 个临床互斥疾病。只核元数据，未检查裁图质量。",
+    "sources": {
+      "scratch/t036-cls/metadata-check.py": "9b202bd55c770341bfaadf502091cc4341a6479d6d800767843096f097c2efa4"
+    },
+    "manifests": {
+      "bm_cells49/raw/figshare_v2.json": "22f9bc79e9ccbc0bc34635017382b27d47615f0102001d5acd331b61869ab9aa",
+      "bm_cells49/metadata/five_fold_split.xlsx": "bb276dfac9a1cdb51d9af52e5ef298710a0445fdd56d5e579f81ad92e6439ab9"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T12:56:01+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "leukemiaattri-h100-camera-keys",
+    "name": "LeukemiaAttri",
+    "version": "本地原发布 H_100X_C1 和 H_100X_C2",
+    "scope": "100 倍两份测试标注的配对键覆盖，未读图。",
+    "group": "按文件名与视野内 cell_id 候选配对。",
+    "facts": "两表各有 692 个同名视野。各 2189、2202 条标注，复合键各自唯一，交集 2189，第二台另有 13 条。",
+    "limit": "同名同号尚不能证明是同一细胞。不能把重拍分到训练和测试两边，不能外推到其他组。相机差异与跨库泛化分开报告。",
+    "sources": {
+      "scratch/t036-cls/metadata-check.py": "9b202bd55c770341bfaadf502091cc4341a6479d6d800767843096f097c2efa4"
+    },
+    "manifests": {
+      "leukemiaattri/raw/H_100X_C1/json_labels/test.json": "21985f8b575e6c2c551d9a7e0aae0dac9d8b20998a938eda9874f9469fc20d3f",
+      "leukemiaattri/raw/H_100X_C2/json_labels/test.json": "1af084be0ac0895b9a08200880b9c3e985975369ad14e610a9abb81c1eb5811c"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T12:56:01+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "haemorasis-downstream-qc9",
+    "name": "Haemorasis",
+    "version": "mil_haemorasis_1497425eabc2e37b",
+    "scope": "研究员点名的已处理下游版本，核对指针和验收摘要。",
+    "group": "涂片或病例，未确认严格患者隔离。",
+    "facts": "344 例共 295209 张裁图。按现有训练 241、验证 34、测试 69，每袋上限 512。既有验收报告跨区精确重复为零。",
+    "limit": "裁图是派生样本，机器掩膜不属专家真值。未重新做图像验收。",
+    "sources": {
+      "scratch/t036-cls/metadata-check.py": "9b202bd55c770341bfaadf502091cc4341a6479d6d800767843096f097c2efa4"
+    },
+    "manifests": {
+      "_cell_crops/v3/LATEST_DOWNSTREAM_READY.json": "44fa0d4de1ac23ed7fa268c69f2fde767484a917783a02fd5bd1eb4e3c221d4b",
+      "_cell_crops/v3/downstream_releases/mil_haemorasis_1497425eabc2e37b/acceptance.json": "db1a46be804c3f9938df0a3487b4b7f67f12441e302da7f3e34f5873987bd70f"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T12:56:01+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
   }
 ]

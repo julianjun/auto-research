@@ -6,11 +6,16 @@
   "advisor": "Gemini 网页版",
   "ask": "我理解，本轮的每条线索都应回到一个可以回答的问题。对同一颗细胞，只读 DinoBloom 的 CLS 会保留或漏掉什么，这个差别何时能改变单细胞分类或整位患者的判断？",
   "extra": "",
-  "status": "built",
+  "status": "returned",
   "created": "2026-12-15T12:06:14+08:00",
   "by": "codex_coder",
   "via": "cli",
-  "replies": [],
+  "replies": [
+    "1.md"
+  ],
   "decisions": {},
-  "returns": 0
+  "returns": 1,
+  "replied": "2026-12-15T12:41:17+08:00",
+  "reply_via": "cli",
+  "returned": "2026-12-15T13:00:01+08:00"
 }

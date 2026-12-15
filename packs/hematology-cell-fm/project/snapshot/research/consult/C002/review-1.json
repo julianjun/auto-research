@@ -1,0 +1,365 @@
+{
+  "consult": "C002",
+  "strengths": "最值得保留的是两个能互相检验的问题。E1 用同一张图、同一套权重比不同读出，既可能发现额外收益，也允许末层 CLS 赢。E3 把一颗细胞怎么表示和整袋细胞怎么汇总分开，能检验单细胞上的差别是否真的会改变患者判断。E2 和 E4 给出了有血细胞特点的反例，尤其值得查什么情况下局部信息有用、什么时候反而多带入背景。建议保留这种双向预测。",
+  "summary": "请先独立重审，再逐条回答。研究员本轮的范围和测试边界必须遵守，我对具体数据组合、对照和取舍的建议都可以反驳。请给每条意见标明接受、部分接受或不接受，写出能改变你判断的原文、相反预测或更有效的对照。最后指出我最可能判断错的一处并说明依据。若你认为都成立，给出最强反方论据及它没能说服你的原因，不必为反对而反对。请把分类和 MIL 都保留，按数据集判断跨域，不要求跨医院。分类优先挑少数能区分解释的代表。MIL 五个库都安排明确角色，病种标签不对齐时分别比较，不合成排名。DinoBloom 原文明确列入预训练的 AML-Matek、Raabin、BMC、AML-Hehr 只作跨库训练源。MLL23 有强同源线索，我建议也放源侧。未列入名单只能写未见明确接触记录。每项删掉同轮其余项后仍能做，测试集不用来选层、定阈值或调参。预算紧先减重复模型和配置，保留有解释力的问题与五库覆盖。给出按原编号整理的修订稿，必要时拆项续号，逐项列数据角色、最小对照、相反结果、时间和停止条件。本轮修订优先补证争议，不必重复初稿全文或重凑检索次数。P14 正式版表 2 中 DINOv2-B 的线性头与注意力头是 83.2% 与 84.0%，参数量 0.8M 与 1.4M，没有 MAE 上那样大的差距。P15 的 SALF 和 P21 的 8.53 倍若要引用，请给可核原文、版本与表号，只有审稿回复时给具体链接和上下文，否则撤下数字。",
+  "items": [
+    {
+      "id": "D1",
+      "stance": "adapt",
+      "title": "最值得检验的判断：DinoBloom 末层单 [CLS] 的“跨域与细粒度瓶颈”，究竟来自读出方式（池化/层选择/离群伪影），还是单 [CLS] 本身已足够？",
+      "note": "保留末层 CLS 是否足够这个开放问题。要区分预测差异、表示里能否读到信息、模型实际利用了什么。",
+      "change": "把“血细胞严格对照为零”改为“本次未找到同权重受控比较”。P13 表 1 的冻结 DINOv2-B 在 ImageNet-1k 上，图块均值 81.9%、CLS 83.2%、选择性汇总图块 83.5%。P18 表 A9 在同一 MIDOG 任务上，拼接后 Virchow2 的加权 F1 从 80.0 到 80.4，Phikon 从 76.9 到 73.0（百分制）。请解释什么条件会让方向反转。注意力图不能判定信息消失。区间很宽时保留未定，不能把没显著涨点写成等效或转向。 参见 https://openaccess.thecvf.com/content/ICCV2025/papers/Przewiezlikowski_Beyond_cls_Exploring_the_True_Potential_of_Masked_Image_Modeling_ICCV_2025_paper.pdf 和 https://arxiv.org/pdf/2408.00738 。"
+    },
+    {
+      "id": "E1",
+      "stance": "adapt",
+      "title": "零参数读出基线：末层 [CLS] vs Patch Mean vs 控维拼接（单细胞域内与跨中心）",
+      "note": "单细胞比较优先保留。避免把表示选择、跨库难度和特征维度混成一个因果解释。",
+      "change": "候选例子是 KU-Optofil PBC 按可追溯患者做域内分类，再用同一源端分类头直测 WBCBench 真实原图，按送检涂片分组，区分常规五类与口径可核对的杆状核等易混类。可保留 Acevedo 作原文参照，或从 AML-Matek 向它迁移，WBCAtt+ 与它同源。LeukemiaAttri 的 H_100X 两相机测试表各 692 个同名视野，图名和细胞号有 2189 对候选，需核实对应，同一对象重拍都在留出侧，不能确认时只报分组差异。跨仪器和跨库分开。你可选更有判断力的组合。等维 CLS 与图块均值是直接对照，拼接和源训练集拟合的 PCA 是辅助证据。PCA 同时改变信息与正则几何，掉点不能证明只是维数红利。用配对差值、可追溯分组区间和反向错例，不用“多 2 个点”直接判定机制。"
+    },
+    {
+      "id": "E2",
+      "stance": "disagree",
+      "title": "层深度 × 离群伪影诊断：中层 [CLS] / 跨层融合 vs 剔除高范数背景 Patch",
+      "kind": "uninterpretable",
+      "advisor_view": "用中间层 CLS、去掉高范数图块和跨层融合，判断大模型退化是否来自背景伪影或局部信息流失。",
+      "local_view": "换层、按范数筛图块和按注意力加权改变了不同的东西。固定剔除最高的 2% 即使没有异常也会切掉图块。P24 §3.3 在最终 LayerNorm 之前测模长，直接用归一化后的输出可能把差异抹平。高范数也不保证是背景。BMC 不能用作本轮域内测试。",
+      "question": "如何让“哪一层更好”和“特定图块是否有害”可以各自取舍？例如固定同维度比较预定层，另在同一层比较全图块、去高范数、去同样数量随机图块，保留末层 CLS 对照。可用 WBCAtt+ 的核、胞质和周边标注核实位置。你认为有更强的简单对照吗？哪种结果能推翻伪影解释？ 若保留骨髓跨库，可考虑 BMC 训练、BM-Cells49 中可对齐的细胞类留出。"
+    },
+    {
+      "id": "E3",
+      "stance": "disagree",
+      "title": "患者级 MIL 的 $2\\times 2$ 解耦：换单细胞读出 vs 换病例聚合器",
+      "kind": "hard_line",
+      "advisor_view": "从 E1/E2 中选胜者做患者级 2×2，同时在 AML-Hehr 与 APL–AML 上分别交叉验证。",
+      "local_view": "原方案依赖同轮胜者，也会把预训练涉及的 AML-Hehr 当测试集。P01 §2 写 189 人，§3 又写 242 人。本地公开包是 189 人，PML::RARA 24、其余三个 AML 亚型 105、对照 60。它可供跨库训练。Sidhom 的签发图覆盖 106 人，APL 34 人、其他 AML 72 人。cAItomorph 公布的是原研究 409 人测试队列，其中 AML 37、健康供者 99。Haemorasis 已处理 344 例，训练、验证、测试为 241、34、69，分 MDS、贫血、正常，每袋最多 512 个细胞，按病例或涂片解释。BM-Cells49 已核官方五折，487 人均有实例且一人一个疾病标签，19 种诊断名称有粗细之分，每人 3 至 277 个实例，中位 47。",
+      "question": "保留 2×2，能否预先固定一种同维替代读出，与 CLS 分别接均值和轻量注意力汇总？建议 Hehr 训练两种二分类，PML::RARA 对其余三个亚型 迁往 Sidhom 的 APL 对其他 AML，AML 对对照迁往 cAItomorph 的对应子集。写明前者分子与诊断标签的差异，不能把一者当另一者的金标准。Haemorasis 沿用处理版，BM-Cells49 按患者做边界清楚的独立病种比较。你可重配五库。怎样在每个固定汇总器内估计读出收益，再比较两种收益差？ 不要把患者内部五折和另一个队列的结果叫作同一外测。"
+    },
+    {
+      "id": "E4",
+      "stance": "disagree",
+      "title": "胞内亚结构分解（单细胞版 DI-MIL / 轻量多查询探测）：把一颗细胞拆成“核-质-颗粒”多实例",
+      "kind": "uninterpretable",
+      "advisor_view": "用多查询头和图块聚类保留一颗细胞的多处证据，分别观察单细胞分类与病例级 MIL。",
+      "local_view": "多查询头改变可训练容量，球面聚类同时改变每袋实例数和每个区域的权重。三个聚类中心不能直接命名为细胞核、胞质、颗粒。P21 公开预印本支持图块内聚类，尚未核实 8.53 倍定位富集，也不能据此预测患者分类增益。",
+      "question": "请保留你最看好的大胆尝试。两个问题都保留时要能各自单选。如何排除单纯增参或袋长增加？可比较同预算 CLS 头、同样数量和规模的随机分组。只有区域标注能验证时才谈解剖对应。若定位改善但分类无变化，该如何解释？请把特征提取和聚类计入时间。以 224 像素、14 像素图块、768 维半精度为例，每万图单层稠密特征约 3.93 GB，可考虑按批汇总。 这只是容量换算，尚未计时。若预算有限，请给出可单独批准的最小版本，不以削减 MIL 库数来凑时长。"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "P01 预训练明确接触的来源、224 输入和任务范围",
+      "result": "verified",
+      "note": "MICCAI 2024 §2–3、表 2–3。明确保留 Acevedo，BMC 和 AML-Hehr 仅用训练划分。原文 §2 为 189 人和 81,214 张，§3 又写 242 人和 101,949 张。本轮用本地公开版 189 人，不把它用作测试。",
+      "url": "https://papers.miccai.org/miccai-2024/paper/3584_paper.pdf"
+    },
+    {
+      "claim": "P02 RedDino 单细胞线性与近邻评测",
+      "result": "verified",
+      "note": "MICCAI 2025 §2–3 与表 1–2。本文没有报告患者级 MIL 或受控读出消融。",
+      "url": "https://papers.miccai.org/miccai-2025/paper/4083_paper.pdf"
+    },
+    {
+      "claim": "P03 跨库表现和预训练接触的解释",
+      "result": "verified",
+      "note": "表 1，DinoBloom-L 的 MLL23 宏 F1 为 0.552，排名 10/15，Acevedo 展示精度下 B/L 同为 0.997。论文强调预训练暴露。不能将掉点归因于 CLS。其 518 为评测端默认值，DinoBloom 原文的训练输入为 224。",
+      "url": "https://arxiv.org/pdf/2608.25148"
+    },
+    {
+      "claim": "P04 GenBloom 在单细胞和患者层各做了什么",
+      "result": "verified",
+      "note": "§2、§3.1 将已冻结的 DinoBloom-B 细胞向量交给患者聚合器。均值在多任务线性探针及检索上平均第 2–3 名。没有比较单细胞读出。",
+      "url": "https://papers.miccai.org/miccai-2026/paper/5759_paper.pdf"
+    },
+    {
+      "claim": "P05 骨髓检查综述",
+      "result": "verified",
+      "note": "已核期刊页面题名和 DOI 10.1007/s44313-026-00177-8。仅作场景资料。",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13675459/"
+    },
+    {
+      "claim": "P06 早期 ViT 的平均池化对照",
+      "result": "verified",
+      "note": "图 9 在各自合适学习率下两者相近。属于监督训练，不能外推到冻结读出。",
+      "url": "https://arxiv.org/abs/2010.11929"
+    },
+    {
+      "claim": "P07 DINO 的自然图像注意力和近邻结果",
+      "result": "verified",
+      "note": "正文图 1 与线性、近邻评测是不同证据，不能推导血液图像前景依赖。",
+      "url": "https://openaccess.thecvf.com/content/ICCV2021/papers/Caron_Emerging_Properties_in_Self-Supervised_Vision_Transformers_ICCV_2021_paper.pdf"
+    },
+    {
+      "claim": "P08 iBOT 对图像和局部的训练目标",
+      "result": "verified",
+      "note": "训练目标为信息来源之一，并非下游读出优劣的直接比较。",
+      "url": "https://arxiv.org/pdf/2111.07832"
+    },
+    {
+      "claim": "P09 MAE 掩码训练及微调背景",
+      "result": "verified",
+      "note": "训练和微调协议不同，不将 MAE 结果等同 DinoBloom。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2022/papers/He_Masked_Autoencoders_Are_Scalable_Vision_Learners_CVPR_2022_paper.pdf"
+    },
+    {
+      "claim": "P10 监督训练中改变分类汇总",
+      "result": "verified",
+      "note": "表 1 的 90、150、300 轮对应换回 CLS 为 75.0、76.9、78.2，未固定同一预训练权重。",
+      "url": "https://arxiv.org/pdf/2205.01580"
+    },
+    {
+      "claim": "P11 高范数异常与模型条件",
+      "result": "verified",
+      "note": "§2 描述大模型中的离群现象。作者明确阈值依模型而异，固定剪掉最高比例无法证明出现了异常。",
+      "url": "https://arxiv.org/pdf/2309.16588"
+    },
+    {
+      "claim": "P12 图文对齐使用拼接",
+      "result": "verified",
+      "note": "CVPR 原文中的图文对齐与冻结分类的训练预算和目标不同。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Jose_DINOv2_Meets_Text_A_Unified_Framework_for_Image-_and_Pixel-Level_CVPR_2025_paper.pdf"
+    },
+    {
+      "claim": "P13 最直接的 DINOv2-B 同模型反证",
+      "result": "verified",
+      "note": "ICCV 2025 表 1。ImageNet-1k 平均图块 81.9、CLS 83.2、选择性图块 83.5、选择性图块与 CLS 83.5。补表 3 的 4.70 指 DINO，不能代替 DinoBloom。",
+      "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Przewiezlikowski_Beyond_cls_Exploring_the_True_Potential_of_Masked_Image_Modeling_ICCV_2025_paper.pdf"
+    },
+    {
+      "claim": "P14 ICLR 2026 主会表 2 有直接的 DINOv2 结果",
+      "result": "verified",
+      "note": "DINOv2-B 线性 83.2%、EP 84.0%，可训练参数 0.8M 与 1.4M，L 上 85.2% 对 85.6%。不应用 MAE 上 7.9 个点预测本课题。",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/7cf40d1ede4b494931bea0eeb836c650-Paper-Conference.pdf"
+    },
+    {
+      "claim": "P15 SALF 投稿及去掉四任务后具体差值",
+      "result": "unverified",
+      "note": "OpenReview 正文访问受限。补查 arXiv 和 Crossref 未得同题原文。仅列待核，不能据此引用数值。",
+      "url": "https://openreview.net/forum?id=EwTZStKZET"
+    },
+    {
+      "claim": "P16 有该预印本，摘要支持中层在该任务的优势",
+      "result": "verified",
+      "note": "Crossref DOI 10.20944/preprints202611.2670.v1，摘要给出干净图像 DINOv2-B 0.921、0.917 对 0.826，并说明拼接头是看到单层结果后添加。未复核注册标记的全部数值。",
+      "url": "https://www.preprints.org/manuscript/202611.2670/v1"
+    },
+    {
+      "claim": "P17 前景池化也会受到上下文影响",
+      "result": "verified",
+      "note": "物体检索表中 DINOv2-G/14 完整与移除上下文的两项为 88.2 与 59.3。场景不同，仅作混杂提醒。",
+      "url": "https://arxiv.org/pdf/2611.01962"
+    },
+    {
+      "claim": "P18 Virchow2 给出同模型图块和 CLS 的多种直接比较",
+      "result": "verified",
+      "note": "附图 A1 与表 A9，MIDOG 任务的 CLS 与拼接并非都朝同一方向变化。",
+      "url": "https://arxiv.org/pdf/2408.00738"
+    },
+    {
+      "claim": "P19 区分类别无关与类别相关定位",
+      "result": "verified",
+      "note": "CVPR 2025 原文图 1–2 及方法，需训练提示，不是同一冻结输出的无训练对照。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Chowdhury_Prompt-CAM_Making_Vision_Transformers_Interpretable_for_Fine-Grained_Analysis_CVPR_2025_paper.pdf"
+    },
+    {
+      "claim": "P20 上下文标记方案",
+      "result": "verified",
+      "note": "使用同组样本上下文，不能直接视为无目标信息的冻结迁移。",
+      "url": "https://arxiv.org/pdf/2305.19402"
+    },
+    {
+      "claim": "P21 存在图块内球面聚类的 DI-MIL 预印本",
+      "result": "verified",
+      "note": "arXiv:2610.04853v1 的方法和表 1 支持细胞学整张切片上的图块内聚类，未直接验证单颗血细胞的解剖分区。",
+      "url": "https://arxiv.org/abs/2610.04853"
+    },
+    {
+      "claim": "P21 0.26 倍至 8.53 倍定位富集",
+      "result": "unverified",
+      "note": "预印本 v1 未找到这组数值。可能来自另一个版本或答辩。OpenReview 未核实，不能据此估计患者分类效应。",
+      "url": "https://arxiv.org/abs/2610.04853"
+    },
+    {
+      "claim": "P22 染色与采集差异下的病理模型评测",
+      "result": "verified",
+      "note": "文献身份及摘要支持采集条件会影响表现，未解耦同一骨干读出。",
+      "url": "https://www.medrxiv.org/content/10.64898/2026.01.06.25342815v1.full.pdf"
+    },
+    {
+      "claim": "P23 表达量预测中的换编码器对照",
+      "result": "verified",
+      "note": "公开预印本摘要的 39/40 属于不同编码器比较，不能归因于拼接。",
+      "url": "https://www.biorxiv.org/content/10.64898/2026.11.23.768493v1.full.pdf"
+    },
+    {
+      "claim": "P24 出版题名与范数测点",
+      "result": "verified",
+      "note": "作者原题结尾是 A Cross-Architectural Reassessment。§3.3 计算最终 LayerNorm 之前的模长，表 4 比较读出变体。",
+      "url": "https://arxiv.org/abs/2603.25803"
+    },
+    {
+      "claim": "P25 多层融合的跨任务平均与反例",
+      "result": "verified",
+      "note": "ICML 2026 主会目录及原文显示平均收益和 PCAM 过拟合风险并存，不是纯换层对照。",
+      "url": "https://arxiv.org/html/2601.09322v1"
+    },
+    {
+      "claim": "P26 SimPool 来源及适用边界",
+      "result": "verified",
+      "note": "ICCV 2023 论文，涉及训练过程改变，不是 DinoBloom 冻结读出实验。",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/html/Psomas_Keep_It_SimPool_Who_Said_Supervised_Transformers_Suffer_from_Attention_ICCV_2023_paper.html"
+    },
+    {
+      "claim": "P27 Virchow 的病理任务",
+      "result": "verified",
+      "note": "核对预印本版本。与 Virchow2 同一研究线，不能计入血细胞任务的独立证据。",
+      "url": "https://arxiv.org/html/2309.07778v6"
+    },
+    {
+      "claim": "P29a UNI 书目",
+      "result": "verified",
+      "note": "已拆成两条记录，第一篇为 A General-Purpose Self-Supervised Model for Computational Pathology。",
+      "url": "https://arxiv.org/html/2308.15474v1"
+    },
+    {
+      "claim": "P29b Phikon-v2 书目",
+      "result": "verified",
+      "note": "第二篇为 Phikon-v2 的独立预印本，不能把两个来源合成一次消融。",
+      "url": "https://arxiv.org/html/2409.09173v1"
+    },
+    {
+      "claim": "P28 DINOv3 稠密表示的训练动态",
+      "result": "verified",
+      "note": "图 6 等描述长训练中的退化，不能据此诊断其他现成模型。",
+      "url": "https://arxiv.org/html/2508.10104v1"
+    },
+    {
+      "claim": "P30 DINOv3 伪造检测",
+      "result": "verified",
+      "note": "已核题名及任务。场景差异大，不引用为临床证据。",
+      "url": "https://arxiv.org/html/2511.22471v1"
+    },
+    {
+      "claim": "P31 多通道显微探测",
+      "result": "verified",
+      "note": "题名和成像条件已核，多通道输入与常规血涂片的输入条件不同。",
+      "url": "https://arxiv.org/html/2602.12696v1"
+    },
+    {
+      "claim": "P32 病理基准已有正式论文",
+      "result": "verified",
+      "note": "Nature Biomedical Engineering，DOI 10.1038/s41551-025-01516-3。正文明确检验 Virchow 系列含与不含图块均值的配置，差别小，主结果用 CLS。",
+      "url": "https://www.nature.com/articles/s41551-025-01516-3"
+    },
+    {
+      "claim": "K01 DinoBloom 的公开单细胞脚本",
+      "result": "verified",
+      "url": "https://github.com/marrlab/DinoBloom/blob/6c5e86de45a1c40649b61ed0b8b6d50afa363bfc/dinov2/eval/general_patch_eval.py#L117-L137",
+      "note": "第 129 行调用 feature_extractor(images)，第 202 行由 get_models 构建。eval/models/return_model.py 调上游 Hub 加权。该路径指向单向量默认前向，未看到额外拼接，不能据此确定所有 MIL 运行设置。"
+    },
+    {
+      "claim": "K02 RedDino 公开评测有可核的脚本",
+      "result": "verified",
+      "url": "https://github.com/Snarci/RedDino/blob/65d138039af323c23b4966caa322e0f00317861b/train/dinov2/eval/general_fixed_split_patch_eval.py#L144",
+      "note": "另查同目录模型工厂和 extract_patch_features.py，训练仓库内存在直接调用特征提取器的评测实现。示例使用 timm 不能单独证明各表的设置。"
+    },
+    {
+      "claim": "K03 把 GenBloom 的 x_norm_clstoken 解释成单颗细胞的读出",
+      "result": "wrong",
+      "url": "https://github.com/marrlab/GenBloom/blob/main/inference_genbloom.ipynb",
+      "note": "示例第 3 节先读入 N×768 的细胞向量，第 4 节才把一整袋传入模型，取到的是患者级 CLS。请区分单图和患者两个层次。https://github.com/marrlab/GenBloom/blob/main/inference_genbloom.ipynb"
+    },
+    {
+      "claim": "K04 DINOv2 的默认前向与官方线性评测",
+      "result": "verified",
+      "url": "https://github.com/facebookresearch/dinov2/blob/7764ea0/dinov2/eval/linear.py#L171-L182",
+      "note": "正文附录 B.3、linear.py 第 171–182、238–244、503 行。评测会搜索 1/4 层以及是否拼接最后图块均值，说明存在选项，不等同拼接胜出。"
+    },
+    {
+      "claim": "K05 Virchow2 的官方示例",
+      "result": "verified",
+      "url": "https://huggingface.co/paige-ai/Virchow2",
+      "note": "公开模型卡示例从位置 5 起取局部向量均值并与 CLS 拼接，不能推出泛化优势。"
+    },
+    {
+      "claim": "补查一 DINOv2 线性探针原文",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2304.07193",
+      "note": "补全原稿缺项，附录 B.3 核对交叉搜索项及评测设定。"
+    },
+    {
+      "claim": "补查二 注意力不能直接解释全局表征",
+      "result": "verified",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/01bcbd34b02f3da9700a3ddd0480c156-Paper-Conference.pdf",
+      "note": "NeurIPS 2025，Register and [CLS] tokens induce a decoupling of local and global features in large ViTs，图 1 和分析。"
+    },
+    {
+      "claim": "补查三 跨域少样本工作改变的是输入 CLS 参数",
+      "result": "verified",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/9b77f07301b1ef1fe810aae96c12cb7b-Paper-Conference.pdf",
+      "note": "NeurIPS 2024，A Closer Look at the CLS Token for Cross-Domain Few-Shot Learning，方法与表 5。重置和适配参数，与冻结模型更换输出读出不同。"
+    },
+    {
+      "claim": "补查四 特征归一化和训练路径",
+      "result": "verified",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/259330ca8e4bd5b984ab70d9918ad21e-Paper-Conference.pdf",
+      "note": "ICLR 2026，Revisiting [CLS] and Patch Token Interaction in Vision Transformers，图 3 等讨论归一化路径，不能当作无重训的 CLS 消融。"
+    },
+    {
+      "claim": "AML-Hehr 公开版的角色",
+      "result": "verified",
+      "url": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_mll_helmholtz/",
+      "note": "本地 v1 公布患者目录分五组，37、36、24、32、60，共 189。只作跨数据集训练源。"
+    },
+    {
+      "claim": "Sidhom 签发样本的病例诊断",
+      "result": "verified",
+      "url": "https://doi.org/10.6084/m9.figshare.14294675.v1",
+      "note": "Images_metadata_table 发现集 22/60、验证集 12/12（APL / 其他 AML）。只用签发视图去重且按患者隔离。"
+    },
+    {
+      "claim": "cAItomorph 服务于独立任务外测",
+      "result": "verified",
+      "url": "https://www.nature.com/articles/s41375-026-02934-1",
+      "note": "公开部分为原始研究的 409 位内部留出，8 个粗类 18 个细类。AML 37、健康供者 99。不能把原有 409 人直接用来调参。"
+    },
+    {
+      "claim": "Haemorasis 使用现有下游数据",
+      "result": "verified",
+      "url": "https://www.ebi.ac.uk/biostudies/bioimages",
+      "note": "已查现有下游版本验收记录。295209 张为处理后裁图总数，不能用来代替 344 个病例或涂片。"
+    },
+    {
+      "claim": "BM-Cells49 可按患者分袋",
+      "result": "verified",
+      "url": "https://doi.org/10.6084/m9.figshare.33238200.v2",
+      "note": "核对 five_fold_split.xlsx 和 annotation.json，患者和标签一致，五折测试人群互斥，每人都有可形成细胞袋的实例。"
+    },
+    {
+      "claim": "MLL23 与 DinoBloom 的同源证据",
+      "result": "verified",
+      "url": "https://www.nature.com/articles/s41597-025-06223-x",
+      "note": "数据论文明确列出早期使用研究含 DinoBloom，初始 41906 张，去重后 41621 张。与 P03 对应，按有接触风险处理，不声称逐个患者已证实。"
+    },
+    {
+      "claim": "KU-Optofil 与 WBCBench",
+      "result": "verified",
+      "url": "https://zenodo.org/records/17333317",
+      "note": "核对患者版类别与库内分组。WBCBench 发布方写明按照送检病例分区，不能宣称患者完全隔离。"
+    },
+    {
+      "claim": "LeukemiaAttri 的跨设备候选",
+      "result": "verified",
+      "url": "https://drive.google.com/drive/folders/1J5ld-tK6cewj9wXWUi3rs6UdlHnDBe8U",
+      "note": "两份 H_100X 测试标注的元数据核对仅构成候选配对，没验证像素对应。另一组 L_100X 存在视野内重复编号，不能套用。"
+    },
+    {
+      "claim": "21 篇均符合已精读论文正文的要求",
+      "result": "wrong",
+      "url": "https://arxiv.org/abs/2610.04853",
+      "note": "P14、P15、P21 自报只核到摘要、审稿或作者回应，不能按精读正文计。40 行查询与 5 个代码入口可见，64 篇初筛无法独立复原。我已补读 P14 与 P21 原文。请优先给关键证据补定位，不要凑数。"
+    }
+  ],
+  "at": "2026-12-15T13:00:01+08:00",
+  "by": "codex_coder",
+  "researcher": "不过，我希望研究要关注到分类任务（因为Dinobloom也做了分类），至于MIL也要做。数据集层面不必过于严苛，能做的就拿来做吧，而且建议做跨域实验（所谓的跨域，不代表一定要跨医院，只要跨数据集就行了，防止你浪费大量时间确定到底跨域了没有）\n分类的话，这些可以作为candidate，可以让gemini知道：KU-Optofil PBC、Acevedo PBC、WBCBench 2026、CytologIA、WBCAtt+、Pediatric Leukemia     \n  WSI、LeukemiaAttri（这个甚至还天然提供了跨仪器的条件）、CytoData、Multi-focus WBC、BM-Cells49、HRLS、AML-Matek、       \n  MLL23、BMC · Matek 骨髓、MDS-BM、C-NMC 2019、Raabin-WBC。\nMIL层面，这些可以作为candidate：AML-Hehr、cAItomorph、APL–AML · Sidhom、Haemorasis（用已经处理好的数据）、BM-Cells49（不确定能不能做patient级别分类，先简单查一下即可）\n这些数据都可以用，别到时候怕这个怕那个搞得啥实验都不用开展了。不过我们的时间也是有限的，自然选择一些更有可能出gradient的数据集作为代表（MIL就全部用，我说的是分类），跨域和本领域层面，如果Dinobloom明确说了预训练见过，那么只能当作跨域的时候的训练集而不能当作泛化域作为测试集。这轮你来review一下，并强迫gemini不要什么都听你的review的结果（Prompt中提示），可以有不认可的观点，也应该听取合适的建议即可。"
+}
