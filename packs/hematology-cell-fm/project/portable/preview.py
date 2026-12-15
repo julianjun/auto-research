@@ -97,12 +97,17 @@ def compare_files(exp):
     return matched, drift
 
 
-def index(src):
+def index(src, previous=None):
     """Readable first screen. Generate from the same projected records the dashboard uses."""
     with preview(src) as (proj, _):
         rows = {row["id"]: row for row in records.list_records(proj, "task")}
         pending = records.list_records(proj, "decision", "open")
         board = boardmd.render(proj).replace(str(proj) + "/", "").replace(str(proj), ".")
+        # Keep repeat exports byte-identical when only the generated time would change.
+        if previous and (previous / "BOARD.md").is_file():
+            old = (previous / "BOARD.md").read_text(encoding="utf-8")
+            if old.partition("\n")[2] == board.partition("\n")[2]:
+                board = old
         atomic_write(src / "BOARD.md", board)
         lines = ["# 课题交接", "", "先读[看板摘要](BOARD.md)（接力进度、等研究员处理的事、硬约束、各主线），"
                  "再读[课题目标](research/charter.md)、[约束](research/CONSTRAINTS.md)、"

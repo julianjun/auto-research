@@ -45,6 +45,30 @@ class PackExportPolicyTest(unittest.TestCase):
         body = "见 scratch/plan/notes.md 和 `scratch/plan/huge.json`，以及 scratch/../secret.md、scratch/missing.md"
         self.assertEqual(self.snapshot.mentioned(self.tmp, body), ["plan/notes.md"])
 
+    def test_preparation_runs_share_only_identical_assets(self):
+        publish = self.snapshot.publish_asset
+        shared, out = {}, self.tmp / "snapshot"
+        path = self.write("results/scores.csv", "a,b\n1,2\n")
+        main = publish(out, "EXP-001", path, shared, infra=False)
+        self.assertEqual(publish(out, "EXP-002", path, shared, infra=True), main)
+        self.assertFalse((out / "experiments/EXP-002/scores.csv").exists())
+        other = self.write("changed/scores.csv", "a,b\n1,3\n")
+        self.assertNotEqual(publish(out, "EXP-003", other, shared, infra=True), main)
+        self.assertNotEqual(publish(out, "EXP-004", path, shared, infra=False), main)
+        self.assertEqual((out / main).read_bytes(), path.read_bytes())
+
+    def test_compact_methods_keep_nulls_differences_and_unmatched_rows(self):
+        from portable import corpus
+        cols = ["paper_id", "original_title", "abstract", "paper_url", "authors"]
+        with corpus.Atlas(self.tmp / "source.db") as atlas:
+            db = atlas.db
+            db.execute("INSERT INTO papers (id,key,title,abstract,url,authors) VALUES (1,'x','T','A','url','B')")
+            for row in ([1, "T", "A", "url", "B"], [1, "T", None, "other", ""], [2, "T", "A", None, "C"]):
+                packed = corpus.method_row(db, cols, row)
+                if row[0] == 1:
+                    self.assertNotIn("original_title", packed)
+                self.assertEqual(corpus.method_row(db, cols, packed, restore=True), row)
+
     def test_retained_questions_survive_without_plans_or_result_links(self):
         s = self.snapshot
         task = {"id": "T001", "title": "研究问题", "status": "review", "_withdrawn": True,

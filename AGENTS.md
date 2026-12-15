@@ -2,6 +2,8 @@
 
 先看当前请求、`git status -sb` 与最近的提交。面向研究员的说明默认用中文。
 
+**保留 Gemini 和 Claude 共用的开发环境。** 每个分支在提交前运行 `./bin/cloud size`。Gemini 单仓库上限为 5,000 个文件、100 MB（100,000,000 字节），按整个分支的文件计算。4,000 个文件或 80 MB 起检查增长来源。先去掉重复生成物，复用图表和文献字段，保留代码、测试、研究员原话、主线、方案、证据和离线检索。避免提交缓存、临时目录和反复改写的大型二进制文件。不要改写历史。详见 [接力说明](docs/RELAY.md)。
+
 **用户提到课题、实验编号、研究计划、论文或结果复核时，先到[课题入口](packs/hematology-cell-fm/project/AGENTS.md)**，运行 `./bin/cloud status`。真实课题源码、研究员原话、证据和离线文献都在检出中。先按主线定位，按需查原记录。本地账本掌握执行与批准状态，云端提交的计划和复核意见保存在该目录下的 `review/`。
 
 维护框架时先读 [设计原则](docs/DESIGN_SOUL.md)、[看板规则](docs/UI_RULES.md) 和相关技能。用户课题各自安装，普通安装不带出随仓库保存的课题快照。
@@ -27,7 +29,7 @@
 | 聊天和看板派活、证据与审批 | [派活约定](skills/research-copilot/references/dispatch.md)，`rh/records.py`、`planning.py`、`outline.py`、`datachecks.py`，测试见 `test_outline.py`、`test_planning.py` |
 | 实验、发现、可见性与阶段 | `rh/ledger.py`、`collection.py`、`findings.py`、`status.py`、`gates.py`，测试见 `test_collection.py`、`test_funnel.py`、`test_soul.py` |
 | 方案卡、接力（执笔方出方案和小结，本地助手审稿、执行、核对）、研究脉络与看图 | `rh/readable.py`、`consult.py`、`relay.py`、`story.py`、`looks.py`，约定见 `skills/research-copilot/references/relay.md` 与 `dispatch.md`，人用说明 `docs/RELAY.md`，测试见 `test_consult.py`、`test_relay.py` |
-| 公开仓库（除数据外的记录和看板全文推上 GitHub） | `rh/hub.py`、`rh/boardmd.py`，课题包导出见 `packs/*/project/portable/`，测试见 `test_relay.py`、`test_pack_export.py` |
+| 公开仓库和 Gemini 导入容量 | `rh/hub.py`、`rh/boardmd.py`、`rh/capacity.py`，课题包导出见 `packs/*/project/portable/`，测试见 `test_relay.py`、`test_pack_export.py` |
 | 桌面看板 | `rh/dashboard/server.py` 与 `rh/dashboard/static/`，测试见 `test_dashboard.py`。前端改动另用浏览器检查相关交互 |
 | 文献、资料和经验 | `rh/lit/`、`rh/webresearch.py`、`rh/atlas/`、`rh/playbook.py`，通用种子在 `playbook/`，领域专有内容放在 `packs/` |
 | 跨端协作 | `rh/bridges/`、`config/models.yaml`、`rh/prompts/roles/`，离线测试使用 `tests/mocks/` |

@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
-from rh import boardmd, consult, hub, ledger, records, relay
+from rh import boardmd, capacity, consult, hub, ledger, records, relay
 from rh.util import RHError, write_json
 from tests.test_consult import GOOD_REPLY, LineCase
 from tests.test_gradients import fixture, sample_reply
@@ -336,6 +336,51 @@ class HubTest(RelayCase):
         self.assertIn("有新变化", hub.stale(p))
         self.assertTrue(hub.push(p)["pushed"])
         self.assertIsNone(hub.stale(p))
+
+    def test_capacity_checks_both_inclusive_limits_and_counts_duplicate_paths(self):
+        self.assertFalse(capacity.measure({"a": 79_999_999})["near"])
+        self.assertTrue(capacity.measure({"a": 80_000_000})["near"])
+        files = {str(i): 20_000 for i in range(5000)}
+        self.assertFalse(capacity.require_fit(capacity.measure(files))["over"])
+        self.assertTrue(capacity.measure(dict(files, extra=0))["over"])
+        self.assertTrue(capacity.measure({"one": 100_000_001})["over"])
+        self.assertTrue(capacity.measure({str(i): 0 for i in range(4000)})["near"])
+
+    def test_hub_capacity_includes_the_rest_of_the_repo_even_in_dry_run(self):
+        p = self.project
+        before = git("rev-parse", "HEAD", cwd=self.co)
+        # The existing README outside the mirror also counts. A refusal must not stage anything.
+        with patch.object(capacity, "MAX_FILES", 1):
+            for dry_run in (True, False):
+                with self.assertRaisesRegex(RHError, "超出导入上限"):
+                    hub.push(p, dry_run=dry_run)
+        self.assertEqual(git("rev-parse", "HEAD", cwd=self.co), before)
+        self.assertFalse(git("diff", "--cached", "--name-only", cwd=self.co).strip())
+        with patch.object(capacity, "MAX_BYTES", 1):
+            with self.assertRaisesRegex(RHError, "超出导入上限"):
+                hub.push(p)
+        result = hub.push(p)
+        self.assertEqual(result["capacity"], capacity.inspect(self.co))
+        self.assertEqual(result["capacity"], capacity.inspect(self.co, paths=self.cfg["paths"]))
+
+    def test_retry_of_identical_export_pushes_only_the_failed_commit(self):
+        original = hub._git
+
+        def offline(co, *args, **kwargs):
+            if args[0] == "push":
+                return subprocess.CompletedProcess(args, 1, "", "rejected")
+            return original(co, *args, **kwargs)
+
+        with patch.object(hub, "_git", side_effect=offline):
+            with self.assertRaisesRegex(RHError, "推送失败"):
+                hub.push(self.project)
+        head = git("rev-parse", "HEAD", cwd=self.co)
+        self.assertIn("尚未推送", hub.stale(self.project))
+        with patch.object(hub, "export", return_value={}):
+            self.assertTrue(hub.push(self.project)["pushed"])
+            self.assertFalse(hub.push(self.project)["pushed"])
+        self.assertEqual(git("rev-parse", "origin/main", cwd=self.co), head)
+        self.assertIsNone(hub.stale(self.project))
 
     def test_secrets_and_data_files_stop_the_push(self):
         p = self.project

@@ -10,6 +10,8 @@ from rh.util import read_json, write_json
 
 TABLES = ("papers", "methods_core", "wr025_evidence", "wr025_coverage", "harvests")
 BATCH = 10000
+METHOD_FORMAT = "paper-overrides-v1"
+PAPER_KEYS = {"original_title": "title", "paper_url": "url"}
 # Never export credentials, private download links or local files in bibliographic metadata.
 SECRETS = re.compile(r"(?i)(?:-----BEGIN (?:[\w ]+ )?PRIVATE KEY|\bgh[pousr]_[\w-]{25,}|"
                      r"github_pat_[\w-]{25,}|hf_[a-z0-9]{25,}|\bsk-[a-z0-9_-]{30,}|"
@@ -23,6 +25,17 @@ def checked(text):
     return text
 
 
+def method_row(db, columns, row, *, restore=False):
+    """Keep the method-specific fields and any differences, including explicit nulls."""
+    values = row if restore else dict(zip(columns, row))
+    paper = db.execute("SELECT * FROM papers WHERE id=?", (values["paper_id"],)).fetchone()
+    base = dict(paper) if paper is not None else {}
+    if restore:
+        return [values[c] if c in values else base[PAPER_KEYS.get(c, c)] for c in columns]
+    return {k: v for k, v in values.items()
+            if k == "paper_id" or base.get(PAPER_KEYS.get(k, k), object()) != v}
+
+
 def export(folder, db):
     folder.mkdir(parents=True, exist_ok=True)
     index = {}
@@ -33,27 +46,34 @@ def export(folder, db):
             cursor = atlas.db.execute(f"SELECT * FROM {table} ORDER BY {order}")
             columns = [c[0] for c in cursor.description]
             index[table] = entry = {"columns": columns, "rows": 0, "files": []}
+            if table == "methods_core":
+                entry["format"] = METHOD_FORMAT
             for first in cursor:
                 filename = "%s-%03d.jsonl.gz" % (table, len(entry["files"]))
                 entry["files"].append(filename)
                 with (folder / filename).open("wb") as raw:
                     with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6) as out:
                         for row in chain([first], islice(cursor, BATCH - 1)):
-                            line = json.dumps(list(row), ensure_ascii=False, separators=(",", ":"))
+                            values = method_row(atlas.db, columns, row) if table == "methods_core" else list(row)
+                            line = json.dumps(values, ensure_ascii=False, separators=(",", ":"))
                             out.write((checked(line.replace(str(Path.home()), "~")) + "\n").encode())
                             entry["rows"] += 1
     write_json(folder / "index.json", index)
 
 
-def rows(folder, table, entry):
+def rows(folder, table, entry, db=None):
     count = 0
+    compact = entry.get("format") == METHOD_FORMAT and table == "methods_core"
+    if "format" in entry and not compact:
+        raise ValueError("未知的文献格式 " + table)
     for i, filename in enumerate(entry["files"]):
         if filename != "%s-%03d.jsonl.gz" % (table, i):
             raise ValueError(filename)
         with gzip.open(folder / filename, "rt", encoding="utf-8") as f:
             for line in f:
                 count += 1
-                yield json.loads(line)
+                row = json.loads(line)
+                yield method_row(db, entry["columns"], row, restore=True) if compact else row
     if count != entry["rows"]:
         raise ValueError("文献条数不符 " + table)
 
@@ -71,7 +91,7 @@ def restore(folder, db):
             names = ",".join('"%s"' % c for c in columns)
             conn.execute(f"CREATE TABLE IF NOT EXISTS {name} ({names})")
             marks = ",".join("?" * len(columns))
-            conn.executemany(f"INSERT INTO {name} ({names}) VALUES ({marks})", rows(folder, name, index[name]))
+            conn.executemany(f"INSERT INTO {name} ({names}) VALUES ({marks})", rows(folder, name, index[name], conn))
         if atlas.fts:
             conn.execute("INSERT INTO pfts(rowid,title,abstract,keywords,extra) "
                          "SELECT id,title,abstract,keywords,'' FROM papers")

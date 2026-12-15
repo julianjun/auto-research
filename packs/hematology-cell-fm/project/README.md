@@ -8,6 +8,7 @@
 
 ```bash
 ./bin/cloud
+./bin/cloud size
 ./bin/cloud status
 ./bin/cloud task tree T031 --overview
 ./bin/cloud task story T026
@@ -47,6 +48,10 @@
 [派生裁图统计](snapshot/context/crop-registry.json)供估计规模，与原始发布、实际入选样本分开解释。数据核查基于上次导出时的文件，云端无法重新检查服务器原件。网页回答和检索记录可能含误引，按保留库中的核验、阅读深度和原文定位使用。顶会库保留可用标题、摘要、作者、出处、等级和核查记录，支持文本检索。向量模型和索引留在服务器。给执笔方的提示词带上全部约束和课题事实。快照包含公开数据的数字索引和选中样例的分数，原始数据、医学图像和权重留在服务器。[附件清单](snapshot/context/withheld.json)列出未导出原因。
 
 ## 服务器与云端同步
+
+Gemini 单仓库最多 5,000 个文件、100 MB。提交前用 `./bin/cloud size` 查看整个分支的用量和最大文件。4,000 个文件或 80 MB 起提醒，超过上限会让 `rh hub push` 和 GitHub Actions 中的 `./bin/cloud check` 失败。完整克隆还会估算含历史的本地 Git 对象大小，便于发现反复提交大文件造成的增长。
+
+同名、内容相同的附件只在研究实验下保存一份，准备任务的 `meta.json` 直接指向它。顶会库的 `methods_core` 通过 `paper_id` 共用论文信息，单独保留不同的值和空值。`./bin/cloud` 会在本地还原完整记录。修改导出时核对主线、附件路径和还原后的字段，避免生成重复二进制分片。
 
 **代码双向通过 Git，实验记录由服务器向外导出。** 当前服务器的 `src`、`scripts`、`configs`、`misc` 分别指向本目录同名位置。修改这里会影响服务器下一次运行，旧实验中的源码指纹、实测参数和配置快照保留原值。训练脚本保留原服务器的 DL 环境、CUDA 和数据路径，复核命令无需这些依赖。技术文档中 `scratch/…` 引用的是本地路径，已选协议与报告在 [snapshot/materials/](snapshot/materials/)。没有复制临时目录或第三方软件环境。
 

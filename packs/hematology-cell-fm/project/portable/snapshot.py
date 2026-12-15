@@ -144,7 +144,20 @@ def write_records(p, out, tasks):
     return withdrawn
 
 
-def experiment(p, out, e, reviewed, live, withheld):
+def publish_asset(out, eid, path, shared, *, infra):
+    # Keep stable paths for main reports. Preparation runs can link to identical files.
+    key = (path.name, digest(path))
+    if infra and key in shared:
+        return shared[key]
+    relative = "experiments/" + eid + "/" + path.name
+    if (out / relative).exists():
+        relative = "experiments/" + eid + "/run-" + path.name
+    copy(path, out / relative)
+    shared.setdefault(key, relative)
+    return relative
+
+
+def experiment(p, out, e, reviewed, live, withheld, shared):
     eid = e["id"]
     h = ledger.human_view(p, e)
     target = out / "experiments" / eid
@@ -199,10 +212,7 @@ def experiment(p, out, e, reviewed, live, withheld):
             if why:
                 withheld.append({"exp": eid, "file": rel.name, "category": category, "reason": why})
                 continue
-            relative = "experiments/" + eid + "/" + path.name
-            if (out / relative).exists():
-                relative = "experiments/" + eid + "/run-" + path.name
-            copy(path, out / relative)
+            relative = publish_asset(out, eid, path, shared, infra=h["category"] == "infra")
             assets[category].append(relative)
     row["artifacts"] = assets
     write_json(target / "meta.json", row)
@@ -360,7 +370,9 @@ def build(project, out, data, models):
     reviewed = read_json(REVIEWED)
     active_dirs = {e["_dir"] for e in exps}
     withheld = []
-    runs = {e["id"]: experiment(p, out, e, reviewed, active_dirs, withheld) for e in exps}
+    shared = {}
+    ordered = sorted(exps, key=lambda e: ledger.infer_category(e) == "infra")
+    runs = {e["id"]: experiment(p, out, e, reviewed, active_dirs, withheld, shared) for e in ordered}
     write_json(out / "context/withheld.json", withheld)
     if "T027" in live and all(r["task"] == "T027" for r in runs.values() if r["id"] in reviewed):
         report(p, out, reviewed, runs)

@@ -15,7 +15,7 @@ REPO = ROOT.parents[2]
 sys.path.insert(0, str(REPO))
 
 from portable import audit, corpus, preview, snapshot
-from rh import datachecks
+from rh import capacity, datachecks
 from rh.util import RHError, read_json
 
 SNAP = ROOT / "snapshot"
@@ -41,7 +41,8 @@ HELP = """在课题目录运行 python3 cloud.py，或在仓库根目录运行 .
   cards search "DinoBloom"      按方法检索
   atlas borrow --brief FILE     在精选论文中按结构和反例检索
   dash --port 8765              只读桌面看板
-  check                         完整性、计分与离线检索测试
+  size                          查看整个分支的 Gemini 导入容量与大文件
+  check                         容量、完整性、计分与离线检索测试
   refresh --project PATH        服务器从活动记录重新导出，可加 --atlas
 """
 
@@ -70,7 +71,21 @@ def audit_runs(tree):
             print(eid, "已从汇总计数核对 mIoU 和 Dice", audit.audit(folder))
 
 
+def size(verbose=False):
+    stats = capacity.inspect(REPO)
+    print(capacity.describe(stats))
+    if verbose or stats["near"]:
+        for path, count in stats["largest"]:
+            print(f"  {count:>10,} 字节  {path}")
+    if verbose:
+        hint = capacity.history_hint(REPO)
+        if hint:
+            print(hint)
+    capacity.require_fit(stats)
+
+
 def check():
+    size()
     preview.validate(SNAP)
     audit_runs(SNAP)
     with tempfile.TemporaryDirectory() as d:
@@ -95,7 +110,7 @@ def refresh(argv):
         base = Path(d)
         tree = base / "snapshot"
         snapshot.build(opts.project, tree, opts.data, opts.models)
-        preview.index(tree)
+        preview.index(tree, previous=SNAP)
         preview.validate(tree)
         audit_runs(tree)
         if opts.atlas:
@@ -125,6 +140,8 @@ def main(args):
         refresh(rest)
     elif cmd == "check":
         check()
+    elif cmd == "size":
+        size(verbose=True)
     elif cmd in ("data", "papers"):
         query(cmd, rest)
     else:

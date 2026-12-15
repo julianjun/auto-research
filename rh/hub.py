@@ -32,6 +32,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from . import capacity
 from .util import RHError, atomic_write, file_lock, find_project, now_iso, parse_iso, read_json, write_json
 
 CONFIG = Path(".research") / "hub.json"
@@ -361,16 +362,23 @@ def _push(project: Path, message: str, dry_run: bool, reason: str) -> Dict[str, 
     if bad:
         raise RHError("以下文件不能公开，已停止，未提交任何内容：\n" + "\n".join("  %s：%s" % kv for kv in bad[:30]) +
                       "\n请把它们移出导出范围（或加入 .gitignore），再运行 rh hub push。")
-    if not files or dry_run:
+    result["capacity"] = capacity.require_fit(capacity.inspect(co, paths=cfg["paths"]))
+    if dry_run:
         return result
-    present = [x for x in cfg["paths"] if (co / x).exists() or _git(co, "ls-files", "--", x).stdout.strip()]
-    _git(co, "add", "-A", "--", *present)
-    staged = _git(co, "diff", "--cached", "--name-only", "-z").stdout.split("\0")
-    extra = [n for n in staged if n and not any(n == p or n.startswith(p.rstrip("/") + "/") for p in cfg["paths"])]
-    if extra:
-        raise RHError("暂存区里还有枢纽范围外的文件（%s），请先在 %s 自行处理再推送" % ("、".join(extra[:5]), co))
-    title = message.strip() or "同步课题 %s：%s" % (project.name, reason or "%d 个文件有更新" % len(files))
-    _git(co, "commit", "-q", "-m", title[:200])
+    if files:
+        present = [x for x in cfg["paths"] if (co / x).exists() or _git(co, "ls-files", "--", x).stdout.strip()]
+        _git(co, "add", "-A", "--", *present)
+        staged = _git(co, "diff", "--cached", "--name-only", "-z").stdout.split("\0")
+        extra = [n for n in staged if n and not any(n == p or n.startswith(p.rstrip("/") + "/") for p in cfg["paths"])]
+        if extra:
+            raise RHError("暂存区里还有枢纽范围外的文件（%s），请先在 %s 自行处理再推送" % ("、".join(extra[:5]), co))
+        result["capacity"] = capacity.require_fit(capacity.inspect(co, staged=True))
+        title = message.strip() or "同步课题 %s：%s" % (project.name, reason or "%d 个文件有更新" % len(files))
+        _git(co, "commit", "-q", "-m", title[:200])
+    elif cfg.get("pending_commit") != _git(co, "rev-parse", "HEAD").stdout.strip():
+        return result
+    # A byte-identical re-export can still have an unsent hub commit after a network error.
+    head = _git(co, "rev-parse", "HEAD").stdout.strip()
     result["commit"] = _git(co, "rev-parse", "--short", "HEAD").stdout.strip()
     delay = 2
     for attempt in range(4):
@@ -385,10 +393,13 @@ def _push(project: Path, message: str, dry_run: bool, reason: str) -> Dict[str, 
         delay *= 2
     state = read_json(project / CONFIG, {}) or {}
     if result["pushed"]:
+        state.pop("pending_commit", None)
         state["last_push"] = {"at": now_iso(), "commit": result["commit"], "reason": reason or message,
                               "record_digest": record_digest}
         write_json(project / CONFIG, state)
     elif result.get("error"):
+        state["pending_commit"] = head
+        write_json(project / CONFIG, state)
         raise RHError("已在本机提交 %s，但推送失败：%s\n网络恢复后运行 rh hub push 重试（不要强推）。" %
                       (result["commit"], result["error"]))
     return result
@@ -401,9 +412,10 @@ def after(project: Path, reason: str) -> str:
         if not cfg or not cfg.get("auto_push", True) or os.environ.get("RH_HUB_OFF"):
             return ""
         r = push(project, reason=reason)
+        warning = "。" + capacity.describe(r["capacity"]) if r["capacity"]["near"] else ""
         if r.get("pushed"):
-            return "已推送到 %s（%s）" % (cfg["repo"], r["commit"])
-        return "公开仓库已是最新"
+            return "已推送到 %s（%s）" % (cfg["repo"], r["commit"]) + warning
+        return "公开仓库已是最新" + warning
     except Exception as exc:  # noqa: BLE001 - report, do not lose the milestone
         return "未能推送到公开仓库：%s。Gemini/Claude 暂时读不到最新内容，稍后运行 rh hub push。" % str(exc)[:400]
 
@@ -429,6 +441,8 @@ def stale(project: Path) -> Optional[str]:
     cfg = load(project)
     if not cfg:
         return None
+    if cfg.get("pending_commit"):
+        return "上次提交尚未推送，运行 rh hub push 重试"
     previous = cfg.get("last_push") or {}
     last = parse_iso(previous.get("at"))
     if not last:
@@ -450,6 +464,7 @@ def status(project: Path) -> Dict[str, Any]:
     co = Path(cfg["checkout"])
     if (co / ".git").exists():
         out["pending"] = len(_changed(co, cfg["paths"]))
+        out["capacity"] = capacity.inspect(co)
     return out
 
 
@@ -507,6 +522,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("接力节点会%s推送。现在可以运行 rh hub push 做第一次同步。" % ("自动" if cfg["auto_push"] else "提醒你"))
     elif args.action == "push":
         r = push(project, args.message, args.dry_run, reason="手动同步")
+        print(capacity.describe(r["capacity"]))
         if args.dry_run:
             print("检查通过：%d 个文件会进入下次提交，未提交。" % r["changed"])
         elif r["pushed"]:
@@ -521,6 +537,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(r["hint"])
         else:
             last = r.get("last_push") or {}
+            if "capacity" in r:
+                print(capacity.describe(r["capacity"]))
             print("公开仓库 %s（%s）\n上次推送 %s %s\n待推送文件 %s\n%s" % (
                 r["repo"], r["branch"], last.get("at", "从未"), last.get("commit", ""), r.get("pending", "?"),
                 r.get("reminder") or "没有未推送的变化"))
