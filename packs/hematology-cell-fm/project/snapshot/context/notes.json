@@ -1,5 +1,21 @@
 [
   {
+    "id": "N0045",
+    "type": "todo",
+    "text": "【方案修改意见 T036】好了，我虽然没有勾选但是我跟你说都做，同时我还让Gemini审了一下：\n我也说一下，时间有限，seed你还搞5个我觉得有些不合理，这八个实验每一个实验我都希望不至于跑很久（给一个standard，不要超过1h了哦，每个实验用一个显卡吧，这样四个实验可以用四个显卡大家一起并行跑实验更快拿到结果）\n你看一下gemini的审核，然后我将不再插手，你可以开始正式实验",
+    "about": [
+      "T036"
+    ],
+    "why": "",
+    "by": "codex_coder",
+    "via": "chat",
+    "created": "2026-12-15T15:31:51+08:00",
+    "updated": "2026-12-15T15:31:51+08:00",
+    "status": "open",
+    "pinned": false,
+    "deleted": false
+  },
+  {
     "id": "N0044",
     "type": "todo",
     "text": "【方案修改意见 T036】不过，我希望研究要关注到分类任务（因为Dinobloom也做了分类），至于MIL也要做。数据集层面不必过于严苛，能做的就拿来做吧，而且建议做跨域实验（所谓的跨域，不代表一定要跨医院，只要跨数据集就行了，防止你浪费大量时间确定到底跨域了没有）\n分类的话，这些可以作为candidate，可以让gemini知道：KU-Optofil PBC、Acevedo PBC、WBCBench 2026、CytologIA、WBCAtt+、Pediatric Leukemia     \n  WSI、LeukemiaAttri（这个甚至还天然提供了跨仪器的条件）、CytoData、Multi-focus WBC、BM-Cells49、HRLS、AML-Matek、       \n  MLL23、BMC · Matek 骨髓、MDS-BM、C-NMC 2019、Raabin-WBC。\nMIL层面，这些可以作为candidate：AML-Hehr、cAItomorph、APL–AML · Sidhom、Haemorasis（用已经处理好的数据）、BM-Cells49（不确定能不能做patient级别分类，先简单查一下即可）\n这些数据都可以用，别到时候怕这个怕那个搞得啥实验都不用开展了。不过我们的时间也是有限的，自然选择一些更有可能出gradient的数据集作为代表（MIL就全部用，我说的是分类），跨域和本领域层面，如果Dinobloom明确说了预训练见过，那么只能当作跨域的时候的训练集而不能当作泛化域作为测试集。这轮你来review一下，并强迫gemini不要什么都听你的review的结果（Prompt中提示），可以有不认可的观点，也应该听取合适的建议即可。",

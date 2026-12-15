@@ -1570,5 +1570,62 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "att-acevedo-paired-20261215",
+    "name": "WBCAtt+ 与 Acevedo PBC",
+    "aliases": [
+      "WBCAtt+",
+      "Acevedo PBC"
+    ],
+    "version": "WBCAtt+ 属性原表与 Mendeley PBC v1 双层压缩包",
+    "scope": "去重后按图名还原底图，核对五类与留出图交集。",
+    "group": "按发布图字节、类别和底图名关联，未知患者。",
+    "facts": "属性图跨区6组全剔，区内冲突2组全剔，区内一致6组留首条。训练6156、验证1028、测试3092。测试单核444张，空泡无242有202，染色质疏松265致密179。五类原始10298个名称和类别均匹配。Acevedo 原包17092张，按文件SHA256有17075种，跨类冲突1组。排重、排冲突和跨区后五类共同留出3092张。",
+    "limit": "原包重算唯一数较旧图鉴少1，本次以原包为准。共同留出约占五类30.0%，不等于全库。未核近重复及全部图像有效解码。",
+    "manifests": {
+      "wbcatt_plus/data/wbcattplus-main/wbcattplus-main/dataset_txt/pbc_attr_v1_ccrop_all.csv": "5061872d1eaef209231895aac66a1af2a201019755ce9d64d9bcb80408f128cd",
+      "wbcatt_plus/raw/pbcseg_final_v1.tar.download.json": "be5a64331deb42cfb7f597fd701d3587b40a4fbfc3a7ac3b70d723a9b1ff0918"
+    },
+    "sources": {
+      "scratch/t036-hour-mc7DB4CB/fractions.py": "4d9d15bcbb744f8371f6197a679054d7c803015fece2e4997c97dc8530ff069b",
+      "scratch/t036-hour-mc7DB4CB/fractions.txt": "ce421189d2708c2bdc1018bf519d0c7c473714f484aea4b6138afb490dd5e146",
+      "scratch/t036-hour-mc7DB4CB/acevedo-check.py": "ee6c478bc50a5f27ee2f5058d526bfe6a0361548b7677de1706192a0bc282c52",
+      "scratch/t036-hour-mc7DB4CB/acevedo-counts.txt": "be9fda66ed210b52052c78a1019e5d28a842506174cf0b782f5cb007523ed416",
+      "scratch/dense-fm-plan/split-evidence.json": "975306d02031d78998261454e2e5c8176e982035b4000ea80acb55381f34f759"
+    },
+    "recorded": "2026-12-15T15:41:24+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "hehr-caito-136-md5-v1",
+    "name": "AML-Hehr 与 cAItomorph",
+    "aliases": [
+      "AML-Hehr",
+      "cAItomorph"
+    ],
+    "version": "TCIA v1 发布校验表与 Nefeli 9bv4e-3ag16 公开测试队列",
+    "scope": "跨库训练源与目标精确 AML 及健康供者子集，文件内容交叉及采集时间。",
+    "group": "各库内患者。跨库无统一患者键。",
+    "facts": "两者均来自慕尼黑白血病实验室，采集期依次为2009至2020和2021至2022。Hehr 校验表81214行、81213种内容，有1对同文件内容跨患者。目标37位 AML 与99位供者共66938张，逐个TIF计算MD5，对应人数与元数据逐人匹配，内部无相同内容。与源清单匹配0份。",
+    "limit": "排除源中该对副本。无相同校验值不能排除不同图像、跨年复诊及患者交叉，不能声称跨院。未查其余273人的影像文件。",
+    "manifests": {
+      "aml-hehr/AML-Cytomorphology_MLL_Helmholtz_v1.sums": "887b13786bb669f40c9ffdef7940179a8b120c31975917ef454e0f23494a2525",
+      "caitomorph/caitomorph_test_set/metadata.csv": "db0b54da704883d3c6557d176f9b94c0b4cc2eddfaf442a276a2bc4707b3163b"
+    },
+    "sources": {
+      "scratch/t036-hour-mc7DB4CB/cross-digests.py": "6e5ce665ccad0e8933a2e4c5cefea15cc542923e386b3f56539260f4c66f91b2",
+      "scratch/t036-hour-mc7DB4CB/cross-counts.txt": "13d0515d99aa81786bef84f851fc595315684e0b9d40cfc37e7ecab03ef52da0",
+      "scratch/mil-readout/caito-paper.txt": "e132a8ebba4a09e0fb9fb8f5cbb3c4b249b6fd005dd6721fdc47e941cb2b0dc7",
+      "scratch/mil-readout/hehr-tcia.txt": "f320dca97a13ec4287d2f76b5b0b7f81a1f993423871ccea801699b62aa8c98a"
+    },
+    "recorded": "2026-12-15T15:41:24+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
   }
 ]

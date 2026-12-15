@@ -2,17 +2,17 @@
   "counts": {
     "tasks": 27,
     "lines": 1,
-    "notes": 31,
+    "notes": 32,
     "decisions": 2,
-    "constraints": 12,
+    "constraints": 13,
     "research": 0,
     "infra": 0,
     "papers": 318,
     "cards": 209,
-    "checks": 69
+    "checks": 71
   },
   "files": {
-    "BOARD.md": "c4001b3ae779295b1ece0594078dc60c45aec5e40b20d081c1b37938f405503f",
+    "BOARD.md": "77d503651643db53f6eb6d4555b30da4c10c9f66bf77f016a5829265d5a1e88b",
     "README.md": "8ec6c0cff8dfc57720128101cfcb5a12dc1ab2e27298fc71bca225758a2eb6a9",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
@@ -224,13 +224,13 @@
     "cards/zhu2026-glasses-adapter-enhanced-dinov3.md": "33ce09078beed8a3719ccb198dfc416351ffd6373847c32548aa4f46e5b171ee",
     "cards/zoran2026-recurrent-video-masked-autoencoders.md": "45047f933dd2f44fcb93dd0c283f858781141faa3b52e2ad9117349c2d7a8c01",
     "context/crop-registry.json": "5f5be1e6efbf4f0d53b7c2e30e214c0ddedbfcff63bff9d06706842a96e4474d",
-    "context/data-checks.json": "f0cd59ad0f15873926a4d88dce0b8bdbaa01075dd605b269bf6120203999a0df",
+    "context/data-checks.json": "fd99275c06506ad5f5acca39e1e4ca88372c446766aa5633d5b078753435ce11",
     "context/data-guide.md": "be63e415102fd7c4ff95abc8ec02d16f97d67b5f83d99fb343a4924a7921d6de",
     "context/datasets.json": "49b8caabf77d130456165b517af8f8ac2554c1eabebc7ea348324bfe64920db0",
     "context/focus.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/gradients.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/handoffs.json": "06cf3cd5399c5f74299076954c0c3139c471eddf527270bceda709ef8fb1668a",
-    "context/notes.json": "7927f974c57344edd06424be162e07023d4be122ee7a8dd7f3cb61c71a143316",
+    "context/notes.json": "02dac8428c57b56c857798d55981385f30e63666e9cf7515e999c9131cf2c01d",
     "context/packs.json": "8746f69c0934e46851c66569c1756d514ef985f32b4305faae46c73a5e7916f1",
     "context/project.json": "096eebb1f7a219c2b569ff538fc9d1e27805df6b7cff46d6f0754a45b788da41",
     "context/venue-audit/audit.md": "c196a9ce64b78bb96aebabeae31e9dede2035f674cad24483148f58746685145",
@@ -245,12 +245,12 @@
     "context/venue-audit/winners.csv": "6ab049c8e8b3bdd7e3163c1a7bfb6190c7d9180c6b00bdaf53c2ab88b99fc9f9",
     "context/withdrawn.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/withheld.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
-    "lines/T035.md": "56fc2061bb400e286e2048edb2ab50b9444ae62b05e104035a6aa96a3c9276ec",
+    "lines/T035.md": "84006e2e29566b34e676f88dfbbb0a212fef7ff336ae189b7f8f88efab0c643e",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
-    "research/CONSTRAINTS.md": "fd3c1b3593f6c1f0dd7b3ec0a2a4a6eeb04dff991f1626a80faa63963e902a29",
+    "research/CONSTRAINTS.md": "f8aa8565890ada5019b7c5308733e3b260d7ac328a88cc30a0edf98e88f93519",
     "research/DIRECTION.md": "d728c696fedc8186db11e124358b82dab64f1e5433f515a0c7bd808096c3d6f8",
     "research/charter.md": "b698b25235d6aa40a3370186302b9f5649eb6fb3c26e035b8122112e061d7f3a",
-    "research/constraints.json": "9d94861b3a64525db07cc1fa7f00313066fe5df2778c7c5dd0031731610b63cb",
+    "research/constraints.json": "e75d6f9e36c5f8b3ea3ec7b97485c9b41c74889e4f8a706e09d3a6d4444ca1af",
     "research/consult/C002/PROMPT.md": "0bfcde582e5521ebb1721b78fe7031b9209b867ae0bb1683ec21459ec523f03d",
     "research/consult/C002/RETURN-1.md": "5411833134e7b9df06d75467255a918981137ae4acdee9352b2555a13e59c6a8",
     "research/consult/C002/consult.json": "7d380e4c1aeca8ee2ce68b230cc2e7b066dd62fcc212a9aa2180a76b843582f1",
@@ -435,6 +435,6 @@
     "research/tasks/T033.md": "f2ac454c5791f438cc3cd1632455c1f4c4571792917afeec3279641f09d968d5",
     "research/tasks/T034.md": "dfc58e97f163dfa3770362259405e53bf9532e7500549e443f269daf4babf26d",
     "research/tasks/T035.md": "825a8d020060a488c018e9db96d6c2d4e1de08d93f8b7dc6668b9dbbf5363d6a",
-    "research/tasks/T036.md": "ce32231b6522780a1090b1be1883e5b986293403c15a569a993b26786cef3348"
+    "research/tasks/T036.md": "2bbf4dedc6ff8620f48b19a5900f39073c4ba6a125fc9c20934732661945776a"
   }
 }
