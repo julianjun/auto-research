@@ -6,14 +6,14 @@
     "decisions": 2,
     "constraints": 22,
     "research": 8,
-    "infra": 9,
+    "infra": 10,
     "papers": 501,
     "cards": 371,
     "checks": 79
   },
   "files": {
     "BOARD.md": "a7e8ef57b08bacbd40dbe20e964d4d4bdcdbcdd3b7d358ad71c96ce7b7893d84",
-    "README.md": "e40c4f21971635b69ae42ddf278fd8054c4e6d7c9e291e44b45e7722d233414d",
+    "README.md": "40a1787a93330ceeb2ef30608e06dc5f9d9670bbd1dd216d66b4baa626b13fdf",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
     "cards/alawode2026-from-multi-resolution-cells.md": "be2fe07e16f385bbfb1f099b55f5cf500459b16ea75422acd4f3e17fc607f6fb",
@@ -502,6 +502,8 @@
     "experiments/EXP-109/timing.csv": "934afddc480d243e85e9f98ec91541aa046660e9d9f948b952e9d648bffd11e2",
     "experiments/EXP-110/config/run.json": "c34ba168f00d57797346dc73a4a9af2a78613e933c64bed2fdbd70b9c09c54b1",
     "experiments/EXP-110/meta.json": "b930013de9b8d6e9780fc07d6e99b3613bd676cf338fb67e4957b1d8c029ab92",
+    "experiments/EXP-111/config/run.json": "c34ba168f00d57797346dc73a4a9af2a78613e933c64bed2fdbd70b9c09c54b1",
+    "experiments/EXP-111/meta.json": "c5ae1c52dc23cb0ee7e9d5fa83b08f155c0214ff1979abdacae7acd418efd368",
     "lines/T035.md": "e1ff1a45a638820a82190bb673aa97a500ee561cbe1045635063ca24ef348420",
     "lines/T037.md": "89333b7f2879cf7dc8403368adb3b1ccc11ef6d50e99506f306dae86358f40c2",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
@@ -747,7 +749,7 @@
     "research/tasks/T035.md": "825a8d020060a488c018e9db96d6c2d4e1de08d93f8b7dc6668b9dbbf5363d6a",
     "research/tasks/T036.md": "28f715701b17518e27de6374a4306251778ac3b1ef2d0b6d95cad0c220f21382",
     "research/tasks/T037.md": "a2ed4c4850cf54898c45c12c8c95551db36200a36564829bd0370c24bfd4d1f0",
-    "research/tasks/T038.md": "7ca1e7b35a72d82322c99a574d10c5a1fcb14f0d7d79f2950b1a85ac69997187",
+    "research/tasks/T038.md": "5fb7b28628bd0b1e119254f207b73f90af661c75099545cec67f3cc58a5ce78e",
     "research/tasks/T039.md": "6898ed68dc74031c6511c4376bf95eb46acdb3e3208169158cea8f43f6dcb304"
   }
 }

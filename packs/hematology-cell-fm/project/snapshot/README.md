@@ -52,6 +52,7 @@
 - [EXP-108　T038 权重格式和随机输入前向核验](experiments/EXP-108/meta.json)
 - [EXP-109　T038 续训算子与显存预检](experiments/EXP-109/meta.json)
 - [EXP-110　T038 续训输入封装与可见区域检查](experiments/EXP-110/meta.json)
+- [EXP-111　T038 读出与配对实现自检](experiments/EXP-111/meta.json)
 
 ## 复核材料
 

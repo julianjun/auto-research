@@ -129,8 +129,8 @@ class Report:
         a=aggregate(np.asarray(data,dtype=float),groups)
         boot=bootstrap(a,kind)
         return self.dist(model,task,metric,float(measure(a.sum(0),kind)),boot,len(a),**kw)
-    def dist(self,model,task,metric,value,boot,n,**kw):
-        lo,hi=np.percentile(boot,[2.5,97.5]);rec=self.add(model,task,metric,value,n_units=n,lo=lo,hi=hi,**kw)
+    def dist(self,model,task,metric,value,boot,units,**kw):
+        lo,hi=np.percentile(boot,[2.5,97.5]);rec=self.add(model,task,metric,value,n_units=units,lo=lo,hi=hi,**kw)
         self.samples[model,task,metric]=(float(value),boot)
         return rec
     def examples(self,tag,x,ix,labels):
