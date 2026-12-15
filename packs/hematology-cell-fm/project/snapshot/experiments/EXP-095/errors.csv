@@ -1,0 +1,5 @@
+task,contrast,gain,loss,both
+five_wbc,patch - cls,122,3203,10883
+five_ku,patch - cls,12,7,4825
+six_wbc,patch - cls,166,888,13171
+six_ku,patch - cls,15,19,4818

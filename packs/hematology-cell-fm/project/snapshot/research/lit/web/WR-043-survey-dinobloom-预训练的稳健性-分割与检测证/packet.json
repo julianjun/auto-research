@@ -1,0 +1,20 @@
+{
+  "id": "WR-043",
+  "mode": "survey",
+  "title": "DinoBloom 预训练的稳健性、分割与检测证据",
+  "created": "2026-12-15T15:59:18+08:00",
+  "status": "ready",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "2021 年至实际检索日，补查更早的诊断依据及最新正式版本",
+  "by": "codex_coder"
+}

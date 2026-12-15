@@ -14,7 +14,13 @@
 
 ## 研究实验
 
-当前没有活动研究实验。
+- [EXP-095　换一个数据集，哪些细胞最容易认错？](experiments/EXP-095/meta.json)　
+  - [classes](experiments/EXP-095/classes.csv) · [confusion](experiments/EXP-095/confusion.csv) · [contrasts](experiments/EXP-095/contrasts.csv) · [errors](experiments/EXP-095/errors.csv) · [fits](experiments/EXP-095/fits.csv) · [scores](experiments/EXP-095/scores.csv)
+- [EXP-096　认得细胞大类，也看得清细微形态吗？](experiments/EXP-096/meta.json)　
+  - [classes](experiments/EXP-096/classes.csv) · [confusion](experiments/EXP-096/confusion.csv) · [contrasts](experiments/EXP-096/contrasts.csv) · [errors](experiments/EXP-096/errors.csv) · [fits](experiments/EXP-096/fits.csv) · [scores](experiments/EXP-096/scores.csv)
+- [EXP-097　读中间层，还是读最后一层？](experiments/EXP-097/meta.json)　
+  - [classes](experiments/EXP-097/classes.csv) · [confusion](experiments/EXP-097/confusion.csv) · [contrasts](experiments/EXP-097/contrasts.csv) · [errors](experiments/EXP-097/errors.csv) · [fits](experiments/EXP-097/fits.csv) · [scores](experiments/EXP-097/scores.csv)
+- [EXP-098　每颗细胞拆成三组，患者判断会更准吗？](experiments/EXP-098/meta.json)　
 
 ## 本地登记过的准备和核查
 
@@ -23,6 +29,14 @@
 ## 复核材料
 
 - [materials/t036-final-6coA4Xtf/att-readme.md](materials/t036-final-6coA4Xtf/att-readme.md)
+
+## 只留在服务器的附件
+
+这些文件像病例图、裁图或逐样本表，按约定不公开。需要时请研究员在服务器查看。
+
+- EXP-095　checks.csv　含逐样本列：file
+- EXP-096　checks.csv　含逐样本列：file
+- EXP-097　checks.csv　含逐样本列：file
 
 ## 知识库
 

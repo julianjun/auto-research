@@ -1,0 +1,14 @@
+task,contrast,gain,loss,both
+att_cell_size,patch - cls,140,137,2466
+att_cell_shape,patch - cls,49,73,2851
+att_nucleus_shape,patch - cls,188,242,2073
+att_nuclear_cytoplasmic_ratio,patch - cls,21,17,3016
+att_chromatin_density,patch - cls,49,48,2902
+att_chromatin_density_mono,patch - cls,46,44,282
+att_cytoplasm_vacuole,patch - cls,33,33,2969
+att_cytoplasm_vacuole_mono,patch - cls,19,21,377
+att_cytoplasm_texture,patch - cls,48,57,2909
+att_cytoplasm_colour,patch - cls,73,77,2793
+att_granule_type,patch - cls,2,6,3069
+att_granule_colour,patch - cls,7,19,3046
+att_granularity,patch - cls,5,5,3075

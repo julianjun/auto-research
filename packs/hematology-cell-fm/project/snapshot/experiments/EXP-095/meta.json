@@ -1,0 +1,119 @@
+{
+  "id": "EXP-095",
+  "title": "换一个数据集，哪些细胞最容易认错？",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env CUDA_VISIBLE_DEVICES=0 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 1",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6,
+    "card": 1,
+    "gpu": 0
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": {
+    "text": "常规五类差距预计小于含杆状核的六类。换库后图块平均可能更受背景影响。",
+    "at": "2026-12-15T16:03:50+08:00"
+  },
+  "lens": "lens.fixed-source-head",
+  "tags": [
+    "branch:single"
+  ],
+  "created": "2026-12-15T16:03:50+08:00",
+  "started": "2026-12-15T16:03:50+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T16:03:50+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "KU-WBCBench+Matek-Acevedo",
+    "version": "T036"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "常规五类可能太容易。杆状核和分叶核很像，换库后更容易暴露两种取法的差异。",
+    "how_brief": "在同一颗细胞上比较末层 CLS 和图块平均，分别看常规五类和容易混淆的杆状核。",
+    "guardrails": [
+      "只用真实原图。第二条迁移只测与属性库共同留出的底图。",
+      "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "常规五类可能太容易。杆状核和分叶核很像，换库后更容易暴露两种取法的差异。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-095/classes.csv",
+      "experiments/EXP-095/confusion.csv",
+      "experiments/EXP-095/contrasts.csv",
+      "experiments/EXP-095/errors.csv",
+      "experiments/EXP-095/fits.csv",
+      "experiments/EXP-095/scores.csv"
+    ],
+    "badcases": []
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "id": "EXP-097",
+  "title": "读中间层，还是读最后一层？",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env CUDA_VISIBLE_DEVICES=2 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 4",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6,
+    "card": 4,
+    "gpu": 2
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": {
+    "text": "最后四层平均或能减少相邻成熟阶段的混淆，单层在新库可能反转。",
+    "at": "2026-12-15T16:03:51+08:00"
+  },
+  "lens": "lens.representation-similarity",
+  "tags": [
+    "branch:depth"
+  ],
+  "created": "2026-12-15T16:03:51+08:00",
+  "started": "2026-12-15T16:03:51+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T16:03:51+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "KU-WBCBench+BMC-BM49",
+    "version": "T036"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "中间层可能保留了细微形态，也可能更依赖染色。只看同一个库里的分数，很难区分这两种可能。",
+    "how_brief": "在外周血和骨髓上分别比较中间层、倒数第二层、末层和最后四层平均。",
+    "guardrails": [
+      "第九到十二层用于末四层。预设单层另报。",
+      "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "中间层可能保留了细微形态，也可能更依赖染色。只看同一个库里的分数，很难区分这两种可能。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-097/classes.csv",
+      "experiments/EXP-097/confusion.csv",
+      "experiments/EXP-097/contrasts.csv",
+      "experiments/EXP-097/errors.csv",
+      "experiments/EXP-097/fits.csv",
+      "experiments/EXP-097/scores.csv"
+    ],
+    "badcases": []
+  }
+}

@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "exp": "EXP-095",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-096",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-097",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
+  }
+]

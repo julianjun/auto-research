@@ -1,0 +1,11 @@
+task,contrast,gain,loss,both
+five_wbc,last4 - cls,116,232,13854
+five_wbc,L6 - cls,258,1906,12180
+five_wbc,L9 - cls,279,538,13548
+five_wbc,L11 - cls,225,265,13821
+five_wbc,learned - cls,128,221,13865
+five_ku,last4 - cls,7,7,4825
+five_ku,L6 - cls,17,25,4807
+five_ku,L9 - cls,18,13,4819
+five_ku,L11 - cls,10,4,4828
+five_ku,learned - cls,9,6,4826

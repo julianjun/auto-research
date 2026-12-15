@@ -1,0 +1,119 @@
+{
+  "id": "EXP-096",
+  "title": "认得细胞大类，也看得清细微形态吗？",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env CUDA_VISIBLE_DEVICES=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 2",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6,
+    "card": 2,
+    "gpu": 1
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": {
+    "text": "整体属性可能容易学，单核细胞内部的空泡和染色质更难。",
+    "at": "2026-12-15T16:03:50+08:00"
+  },
+  "lens": "lens.spurious-group",
+  "tags": [
+    "branch:single"
+  ],
+  "created": "2026-12-15T16:03:50+08:00",
+  "started": "2026-12-15T16:03:50+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T16:03:50+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "WBCAtt+与CytologIA",
+    "version": "T036"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "只靠细胞种类，就可能猜对颗粒颜色。例如训练中嗜酸粒细胞的颗粒色只有一种，整体准确率高也可能看不出同类内部的差别。",
+    "how_brief": "分别比较二十三类细胞和十一种形态属性，再看同一类细胞中能不能分辨空泡和染色质。",
+    "guardrails": [
+      "按母图统计。11项真实属性逐项分类，类内另报。",
+      "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "只靠细胞种类，就可能猜对颗粒颜色。例如训练中嗜酸粒细胞的颗粒色只有一种，整体准确率高也可能看不出同类内部的差别。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-096/classes.csv",
+      "experiments/EXP-096/confusion.csv",
+      "experiments/EXP-096/contrasts.csv",
+      "experiments/EXP-096/errors.csv",
+      "experiments/EXP-096/fits.csv",
+      "experiments/EXP-096/scores.csv"
+    ],
+    "badcases": []
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "EXP-098",
+  "title": "每颗细胞拆成三组，患者判断会更准吗？",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env CUDA_VISIBLE_DEVICES=3 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 8",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6,
+    "card": 8,
+    "gpu": 3
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": {
+    "text": "分组可能改善少数病例，未必同时胜过两种等袋长随机对照。",
+    "at": "2026-12-15T16:05:19+08:00"
+  },
+  "lens": "lens.single-cell-crop-context",
+  "tags": [
+    "branch:local"
+  ],
+  "created": "2026-12-15T16:05:19+08:00",
+  "started": "2026-12-15T16:05:19+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T16:05:19+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "Hehr-Sidhom-Caito-Haemorasis-BM49",
+    "version": "T036"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "如果只把袋子变长也能涨分，就不能把收益归给找到了有意义的局部结构。",
+    "how_brief": "让每颗细胞提供三组图块信息，和一个 CLS 以及随机分成三组的做法比较。",
+    "guardrails": [
+      "五库核心优先。相同细胞与汇总器，同时对照等长和同组大小随机分配。",
+      "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "如果只把袋子变长也能涨分，就不能把收益归给找到了有意义的局部结构。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}
