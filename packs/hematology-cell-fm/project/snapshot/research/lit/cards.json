@@ -2224,5 +2224,53 @@
     "title": "CountGD++: Generalized Prompting for Open-World Counting",
     "why": "文献分级入库",
     "linked": "2026-12-15T22:20:31+08:00"
+  },
+  {
+    "id": "CARD:fini2023-semi-supervised-learning-made",
+    "title": "Semi-supervised learning made simple with self-supervised clustering",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:16:44+08:00"
+  },
+  {
+    "id": "CARD:naeem2024-silc-improving-vision-language",
+    "title": "SILC: Improving Vision Language Pretraining with Self-distillation",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:16:47+08:00"
+  },
+  {
+    "id": "CARD:su2025-ctsl-codebook-based-temporal",
+    "title": "CTSL: Codebook-Based Temporal-Spatial Learning for Accurate Non-contrast Cardiac Risk Prediction Using Cine MRIs",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:16:55+08:00"
+  },
+  {
+    "id": "CARD:li2026-stain-aware-domain-alignment",
+    "title": "Stain-aware domain alignment for imbalance blood cell classification",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:16:57+08:00"
+  },
+  {
+    "id": "CARD:chang2021-stain-mix-up-unsupervised",
+    "title": "Stain Mix-Up: Unsupervised Domain Generalization for Histopathology Images",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:16:59+08:00"
+  },
+  {
+    "id": "CARD:maninis2025-tips-text-image-pretraining",
+    "title": "TIPS: Text-Image Pretraining with Spatial awareness",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:17:40+08:00"
+  },
+  {
+    "id": "CARD:cao2026-tipsv2-advancing-vision-language",
+    "title": "TIPSv2: Advancing Vision-Language Pretraining with Enhanced Patch-Text Alignment",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:17:40+08:00"
+  },
+  {
+    "id": "CARD:venkataramanan2024-is-imagenet-worth-1",
+    "title": "Is ImageNet worth 1 video? Learning strong image encoders from 1 long unlabelled video",
+    "why": "文献分级入库",
+    "linked": "2026-12-16T01:17:40+08:00"
   }
 ]

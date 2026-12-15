@@ -225,3 +225,11 @@
 | The Extra Tokens Matter: Disentangled Representation Learning with Vision Transformers（ICML 2026） | — | — | 解耦指标与任务表现应分开解释。 |
 | ExPLoRA: Parameter-Efficient Extended Pre-Training to Adapt Vision Transformers under Doma（ICML 2025） | — | — | 可训练参数量不等于总计算开销。 |
 | Towards Seamless Adaptation of Pre-trained Models for Visual Place Recognition（ICLR 2024） | — | — | 有监督适配，另有重排开销。 |
+| Semi-supervised learning made simple with self-supervised clustering（CVPR 2023） | 当部分样本有标签时，聚类原型是否能直接对应已知类别，让两类样本共用一个输出空间？ | — | — |
+| SILC: Improving Vision Language Pretraining with Self-distillation（ECCV 2024） | 额外裁剪视图和教师权重的滑动平均能否解释局部自蒸馏带来的变化？ | — | — |
+| TIPS: Text-Image Pretraining with Spatial awareness（ICLR 2025） | 整图图文匹配和密集预测对文本描述质量及视觉训练目标的反应是否相同？ | — | — |
+| TIPSv2: Advancing Vision-Language Pretraining with Enhanced Patch-Text Alignment（CVPR 2026） | 只在被遮挡的图块上计算损失，能否保留可见图块与文本概念的对应关系？ | — | — |
+| Is ImageNet worth 1 video? Learning strong image encoders from 1 long unlabelled video（ICLR 2024） | 连续视频中，对象轨迹带来的信息与随机遮挡产生的视图有什么区别？ | — | — |
+| CTSL: Codebook-Based Temporal-Spatial Learning for Accurate Non-contrast Cardiac Risk Pred（MICCAI 2025） | 同一患者不同切面的信息能否通过蒸馏传递给短轴序列？加入时空码本后各队列的风险排序怎样变化？ | — | — |
+| Stain-aware domain alignment for imbalance blood cell classification（Information Fusion 2026） | 染色条件和类别频率同时变化时，按全部样本计算的分数与按类别等权计算的分数是否一致？ | — | — |
+| Stain Mix-Up: Unsupervised Domain Generalization for Histopathology Images（MICCAI 2021） | 能拿到目标中心无标签图像时，其染色信息与仅在来源中心做颜色增强有何区别？ | — | — |

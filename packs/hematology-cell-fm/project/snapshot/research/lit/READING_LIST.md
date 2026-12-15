@@ -360,6 +360,14 @@
 - ⬜ **LLMDet: Learning Strong Open-Vocabulary Object Detectors under the Supervision of Large Language Models**（CVPR 2025） · needs_fulltext
 - ⬜ **Assessing Pre-Trained Models for Transfer Learning Through Distribution of Spectral Components**（AAAI 2025） · needs_fulltext
 - ⬜ **CountGD++: Generalized Prompting for Open-World Counting**（CVPR 2026） · needs_fulltext
+- ⬜ **Semi-supervised learning made simple with self-supervised clustering**（CVPR 2023） · needs_fulltext
+- ⬜ **SILC: Improving Vision Language Pretraining with Self-distillation**（ECCV 2024） · needs_fulltext
+- ⬜ **TIPS: Text-Image Pretraining with Spatial awareness**（ICLR 2025） · needs_fulltext
+- ⬜ **TIPSv2: Advancing Vision-Language Pretraining with Enhanced Patch-Text Alignment**（CVPR 2026） · needs_fulltext
+- ⬜ **Is ImageNet worth 1 video? Learning strong image encoders from 1 long unlabelled video**（ICLR 2024） · needs_fulltext
+- ⬜ **CTSL: Codebook-Based Temporal-Spatial Learning for Accurate Non-contrast Cardiac Risk Prediction Using Cine MRIs**（MICCAI 2025） · needs_fulltext
+- ⬜ **Stain-aware domain alignment for imbalance blood cell classification**（Information Fusion 2026） · needs_fulltext
+- ⬜ **Stain Mix-Up: Unsupervised Domain Generalization for Histopathology Images**（MICCAI 2021） · needs_fulltext
 
 ## 部分保留
 
