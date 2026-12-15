@@ -1,0 +1,111 @@
+{
+  "id": "EXP-094",
+  "title": "核对冻结权重与读出形状",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env CUDA_VISIBLE_DEVICES=0 PYTHONPATH=src $CONDA_PREFIX/bin/python scratch/t036-run/sanity.py",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-15T15:57:27+08:00",
+  "started": "2026-12-15T15:57:27+08:00",
+  "ended": "2026-12-15T15:57:58+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T15:58:15+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "避免误取层号和前缀。",
+    "how_brief": "仅用合成数组检查权重、分组大小及零权重回退。",
+    "guardrails": [
+      "源库 → 外测库：7764ea0 → 无（零目标调参）",
+      "划分与统计控制：seed=42，配对重抽样=1000次"
+    ],
+    "takeaway": "接口自测通过，没有使用真实病例。",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "避免误取层号和前缀。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-15T15:58:15+08:00",
+    "by": "codex_coder",
+    "observed": "公开权重严格加载，末层钩子与标准摘要数值最大差0。每图256块、每块768维，无寄存器前缀。",
+    "attribution": "仅核代码和合成输入。",
+    "text": "合成输入的取层、空组修复、置乱组大小以及全零回退测试通过。",
+    "next": null
+  },
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}

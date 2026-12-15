@@ -1,19 +1,19 @@
 {
   "counts": {
-    "tasks": 27,
-    "lines": 1,
-    "notes": 32,
+    "tasks": 28,
+    "lines": 2,
+    "notes": 33,
     "decisions": 2,
-    "constraints": 13,
+    "constraints": 15,
     "research": 0,
-    "infra": 0,
+    "infra": 1,
     "papers": 318,
     "cards": 209,
     "checks": 75
   },
   "files": {
-    "BOARD.md": "77d503651643db53f6eb6d4555b30da4c10c9f66bf77f016a5829265d5a1e88b",
-    "README.md": "8ec6c0cff8dfc57720128101cfcb5a12dc1ab2e27298fc71bca225758a2eb6a9",
+    "BOARD.md": "4fe3d3798269019be6dca8b3cdb158a1fa2e75a135869878953868b431e75372",
+    "README.md": "b16c749bb9eee1152e1da2a910ff5841965151e65aa1b666f1cb266da5cb8b51",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
     "cards/alfasly2024-rotation-agnostic-image-representati.md": "3d5f409d55606c055267673e5d86bb79e467358cc0f0f6f3962e0baf5829ffcf",
@@ -230,7 +230,7 @@
     "context/focus.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/gradients.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/handoffs.json": "06cf3cd5399c5f74299076954c0c3139c471eddf527270bceda709ef8fb1668a",
-    "context/notes.json": "02dac8428c57b56c857798d55981385f30e63666e9cf7515e999c9131cf2c01d",
+    "context/notes.json": "cd0c328d83c688e166106070ce4b8f656dbbab686777deae774773b170b5b04a",
     "context/packs.json": "8746f69c0934e46851c66569c1756d514ef985f32b4305faae46c73a5e7916f1",
     "context/project.json": "096eebb1f7a219c2b569ff538fc9d1e27805df6b7cff46d6f0754a45b788da41",
     "context/venue-audit/audit.md": "c196a9ce64b78bb96aebabeae31e9dede2035f674cad24483148f58746685145",
@@ -245,12 +245,15 @@
     "context/venue-audit/winners.csv": "6ab049c8e8b3bdd7e3163c1a7bfb6190c7d9180c6b00bdaf53c2ab88b99fc9f9",
     "context/withdrawn.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/withheld.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "experiments/EXP-094/config/round.json": "2ea1d3a81b9f5dd4534d3d93f1bff7ea6077dd6e05d7fe14b47184a96b8ab071",
+    "experiments/EXP-094/meta.json": "3d9a5f18463b9700d4b0c951891e252ae06aad4cf64d863dfaf81a3a82ccf63b",
     "lines/T035.md": "84006e2e29566b34e676f88dfbbb0a212fef7ff336ae189b7f8f88efab0c643e",
+    "lines/T037.md": "56d283b4b30c769364987afdc69a5f4bca6966a900039aa4d25997742d362435",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
-    "research/CONSTRAINTS.md": "f8aa8565890ada5019b7c5308733e3b260d7ac328a88cc30a0edf98e88f93519",
+    "research/CONSTRAINTS.md": "5232a0afd83931100f53a9137302837e0fcec6c2c15cb27c6d7a0683eab7dfb6",
     "research/DIRECTION.md": "d728c696fedc8186db11e124358b82dab64f1e5433f515a0c7bd808096c3d6f8",
     "research/charter.md": "b698b25235d6aa40a3370186302b9f5649eb6fb3c26e035b8122112e061d7f3a",
-    "research/constraints.json": "e75d6f9e36c5f8b3ea3ec7b97485c9b41c74889e4f8a706e09d3a6d4444ca1af",
+    "research/constraints.json": "39388433a39ad95cabeb786c8ac22c514599983b3e8f7cc484bda40e20c0e2b3",
     "research/consult/C002/PROMPT.md": "0bfcde582e5521ebb1721b78fe7031b9209b867ae0bb1683ec21459ec523f03d",
     "research/consult/C002/RETURN-1.md": "5411833134e7b9df06d75467255a918981137ae4acdee9352b2555a13e59c6a8",
     "research/consult/C002/consult.json": "7d380e4c1aeca8ee2ce68b230cc2e7b066dd62fcc212a9aa2180a76b843582f1",
@@ -435,6 +438,7 @@
     "research/tasks/T033.md": "f2ac454c5791f438cc3cd1632455c1f4c4571792917afeec3279641f09d968d5",
     "research/tasks/T034.md": "dfc58e97f163dfa3770362259405e53bf9532e7500549e443f269daf4babf26d",
     "research/tasks/T035.md": "825a8d020060a488c018e9db96d6c2d4e1de08d93f8b7dc6668b9dbbf5363d6a",
-    "research/tasks/T036.md": "1ab5bed528e934306f6d07dfa5329a5b863314625c0e11d6e5c18fd9657f1108"
+    "research/tasks/T036.md": "b88e7823df2810d6aee68bd3b1b1db4f8268e48586de31403a785b7b5104a91c",
+    "research/tasks/T037.md": "579862a6defa5b57d3c7f0b127063b04efb2cf1631e9457826dddcb5b38351ec"
   }
 }
