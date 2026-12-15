@@ -69,6 +69,15 @@ header :focus-visible {outline-color:#acf5df}
 .plan-basis {font-size:15px;line-height:1.75;overflow-wrap:anywhere}
 .plan-basis>div {margin-top:8px}
 .plan-basis ul {margin:10px 0 0;padding-left:20px}
+.plan-briefing {margin:12px 0 16px;padding:14px 16px;border-radius:11px;background:var(--good-bg);font-size:15px;overflow-wrap:anywhere}
+.plan-briefing p {margin:6px 0}
+.plan-briefing .row {gap:6px 12px}
+.plan-briefing .muted + .row,.plan-briefing .btn:not(.primary) {margin-top:8px}
+.plan-briefing details {margin-top:12px;padding-top:8px;border-top:1px solid var(--border)}
+.plan-briefing label {display:block;font-weight:550;margin:8px 0}
+.plan-briefing textarea {display:block;margin-top:4px;font-weight:400}
+.plan-briefing .btn {white-space:normal;text-align:left}
+.plan-briefing [aria-live]:not(:empty) {margin-top:8px}
 .plan-basis li+li {margin-top:6px}
 .long-summary {margin-bottom:12px}
 .long-summary p {margin-bottom:0}

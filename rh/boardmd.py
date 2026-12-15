@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Tuple
 
-from . import constraints, findings, ledger, outline, records, story
+from . import briefing, constraints, findings, ledger, outline, records, story
 from .util import now_iso
 
 STAGE = {"awaiting_frame": "待定调", "framed": "已定调", "awaiting_plan": "待设计", "plan_ready": "方案待批准",
@@ -44,6 +44,9 @@ def _pending(project: Path) -> List[str]:
             continue
         if disp.get("stage") == "plan_ready" and t.get("status") in ("todo", "blocked"):
             rows.append("- 批准方案 %s：%s" % (t["id"], t.get("title")))
+            if briefing.pending(t):
+                rows += ["  - [当前方案 %s](%s)" % (briefing.label(t), t["_path"]),
+                         "  - 拍板前可复制给 Gemini 的提示词", "", "    > " + briefing.summary_prompt(t), ""]
         elif t.get("status") == "review":
             rows.append("- 验收 %s：%s" % (t["id"], t.get("title")))
     from . import looks

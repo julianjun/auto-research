@@ -12,10 +12,10 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import consult, handoff, hub, records
+from . import briefing, consult, handoff, hub, records
 from .util import RHError, find_project, rel
 
-PLAN_STEPS = ["执笔方出方案", "Codex 审稿", "执笔方回应（仅有分歧时）", "Codex 终审", "你拍板分歧", "你批准方案", "Codex 执行"]
+PLAN_STEPS = ["执笔方出方案", "Codex 审稿", "执笔方回应（仅有分歧时）", "Codex 终审", "你拍板分歧", "听讲解与批准方案", "Codex 执行"]
 HARVEST_STEPS = ["执笔方收获与小结", "Codex 核对事实", "执笔方更正（仅读错时）", "完成"]
 LOCAL = "Codex（本地助手）"
 
@@ -167,9 +167,10 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
         elif stage in ("awaiting_plan", "changes_requested") or (disp.get("mode") == "mainline"):
             out.update(step=4, holder=LOCAL, send_to=LOCAL, todo="对 Codex 说一句，让它把终审后的方案整理送审",
                        message="%s 已终审。请用 rh consult draft %s 起草方案，保留%s的原话，补齐技术细节和取证后用 rh task plan 送审，"
-                               "然后告诉我去看板批准。" % (cid, cid, author))
+                               "同步后附上拍板前给 Gemini 的讲解和复核提示词，等我决定。" % (cid, cid, author))
         elif stage == "plan_ready":
-            out.update(step=5, holder="研究员", todo="到看板审阅 %s 的方案，勾选要做的实验后批准" % c["task"])
+            out.update(step=5, holder="研究员", todo="在 %s 待审方案上方复制给 Gemini 讲解并复核，"
+                       "有意见先交给 GPT 评估，再勾选决定要跑的实验" % c["task"])
         elif stage == "approved" and task.get("status") not in ("review", "done"):
             out.update(step=6, holder=LOCAL, todo="Codex 按批准的实验执行。跑完后说“收获 %s”" % c["task"],
                        message="按 %s 已批准的实验执行，逐项登记、运行和复盘。全部结束后告诉我，并生成收获提示词（rh consult build %s --results）。"
@@ -214,7 +215,19 @@ def active(project: Path, rows: Optional[List[Dict[str, Any]]] = None) -> List[D
     return [b for b in all_batons(project, rows).values() if b.get("holder")]
 
 
+def for_copy(project: Path, rid: str, version: str = "") -> Dict[str, Any]:
+    """Expand the long briefing only on request. It never opens another author reply slot."""
+    if rid.startswith("T"):
+        return briefing.build(project, rid, version)
+    b = baton(project, rid)
+    if b["mode"] == "plan" and b["step"] == 5:
+        b.update(briefing.build(project, b["task"], version))
+    return b
+
+
 def render(b: Dict[str, Any], full: bool = True) -> str:
+    if b.get("briefing") and "steps" not in b:
+        return b["message"]
     steps = " → ".join(("【%s】" % s) if i == b.get("step") else s for i, s in enumerate(b["steps"]))
     L = ["%s　%s　执笔：%s" % (b["id"], "收获与小结" if b["mode"] == "results" else "出方案", b["author"]), "  " + steps,
          "  现在：" + b["todo"]]
@@ -233,7 +246,7 @@ def render(b: Dict[str, Any], full: bool = True) -> str:
             L.append("  要转发的完整内容：rh relay %s" % b["id"])
     if b.get("then"):
         L += ["", "拿到回复后，对 Codex 说：", b["then"]]
-    if b.get("send_to") == b["author"] and full:
+    if not b.get("briefing") and b.get("send_to") == b["author"] and full:
         others = [k for k in consult.CHANNELS if k != b["channel"]]
         L += ["", "想换人执笔（例如 Agy 额度用完）：rh relay %s --to %s" % (b["id"], "|".join(others))]
     return "\n".join(L)
@@ -261,7 +274,7 @@ class _Parser(argparse.ArgumentParser):
 def build_parser() -> argparse.ArgumentParser:
     p = _Parser(prog="rh relay", description="接力进度：现在轮到谁、研究员要转发的原话。"
                 "设定默认执笔方：rh relay author gemini|claude|agy；给执笔方手写消息前看 rh relay rules")
-    p.add_argument("id", nargs="?", default="", help="接力包编号，如 C003；不写则列出所有进行中的")
+    p.add_argument("id", nargs="?", default="", help="C003 看接力，T003 复制待审方案的 Gemini 讲解提示词。不写列出进行中的接力")
     p.add_argument("--to", choices=sorted(consult.CHANNELS), help="把这个包改交给另一位执笔方（只在等执笔方时可用）")
     p.add_argument("--json", action="store_true")
     return p
@@ -281,8 +294,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         raise RHError("--to 要跟接力包编号，例如 rh relay C003 --to gemini；改默认执笔方用 rh relay author")
     if args.id:
         if args.to:
+            if args.id.startswith("T"):
+                raise RHError("讲解不会换执笔方。换人请使用接力包编号")
             consult.reroute(project, args.id, args.to)
-        b = baton(project, args.id)
+        b = for_copy(project, args.id)
         print(json.dumps(b, ensure_ascii=False, indent=2) if args.json else render(b))
         return 0
     rows = active(project)

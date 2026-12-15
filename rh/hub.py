@@ -307,6 +307,20 @@ def _changed(co: Path, paths: List[str]) -> List[str]:
     return names
 
 
+def published_board_has(project: Path, marker: str) -> bool:
+    """Check the last successful push, never the working tree of a dry run or failed export."""
+    cfg = load(project)
+    commit = (cfg.get("last_push") or {}).get("commit")
+    if not commit:
+        return False
+    try:
+        board = _git(Path(cfg["checkout"]), "show", "%s:%s/BOARD.md" % (commit, cfg["mirror"]),
+                     check=False, timeout=4)
+        return board.returncode == 0 and marker in board.stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def _sync_remote(co: Path, branch: str) -> str:
     """Bring the checkout up to date without rewriting anything. Returns a short note."""
     current = _git(co, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()

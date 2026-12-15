@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .. import __version__, ledger, notes, records, status, timeline, webresearch
 from .. import inquiry, collection, constraints, findings, playbook, outline
-from .. import consult, gradients, hub, looks, relay, story as linestory
+from .. import briefing, consult, gradients, hub, looks, relay, story as linestory
 from ..lit import library, intake, venues
 from ..util import RHError, as_list, find_project, read_doc, read_json
 
@@ -187,6 +187,7 @@ class Views:
                                   "owner": t.get("owner"), "write_scope": as_list(t.get("write_scope")),
                                   "acceptance": as_list(t.get("acceptance")),
                                   "human_plan": hplan, "dispatch": disp, "review_version": records.review_version(t),
+                                  "briefing": briefing.card(self.project, t),
                                   "action": "审阅方案和依据后点「批准方案」"})
             if t.get("status") == "review" and not t.get("_withdrawn"):
                 attention.append({"kind": "review", "level": "warning", "id": t["id"], "title": t.get("title"),
@@ -565,6 +566,7 @@ class Views:
                 "dispatch": disp,
                 "human_plan": plan,
                 "review_version": records.review_version(t),
+                "briefing": briefing.card(self.project, t),
                 "delivery": t["delivery"] if isinstance(t.get("delivery"),str) and t.get("status") in ("review","done") else "",
                 "experiments": exp_by_task.get(t["id"], []),
                 "withdrawn": bool(t.get("_withdrawn")),
@@ -654,9 +656,9 @@ class Views:
     def consult(self, cid: str) -> Dict[str, Any]:
         return consult.detail(self.project, cid)
 
-    def relay(self, cid: str = "") -> Dict[str, Any]:
+    def relay(self, cid: str = "", version: str = "") -> Dict[str, Any]:
         if cid:
-            return relay.baton(self.project, cid)
+            return relay.for_copy(self.project, cid, version)
         return {"author": consult.default_channel(self.project), "channels": consult.CHANNELS,
                 "active": relay.active(self.project), "hub": hub.status(self.project)}
 
@@ -911,7 +913,7 @@ def make_handler(views: Views, writes: Optional[Writes] = None, token: str = "",
                 elif path == "/api/relay":
                     self._json(views.relay())
                 elif path.startswith("/api/relay/"):
-                    self._json(views.relay(path.rsplit("/", 1)[-1]))
+                    self._json(views.relay(path.rsplit("/", 1)[-1], q.get("version", [""])[0]))
                 elif path.startswith("/api/consult/"):
                     self._json(views.consult(path.rsplit("/", 1)[-1]))
                 elif path == "/api/looks":

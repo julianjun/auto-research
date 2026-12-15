@@ -1460,6 +1460,7 @@ function attnRow(a) {
     const plan = a.human_plan;
     const disp = a.dispatch;
     const batch = batchReview(plan,a);
+    if (a.briefing?.tag) body.append(planBriefing(a));
     if (disp?.prompt && disp.prompt.replace(/[。！？]+$/,"")!==a.title) {
       body.append(h("div", { class: "small muted", style: "margin-top:3px" }, "你的原始想法：" + disp.prompt));
     }
@@ -1831,6 +1832,7 @@ function renderTaskCard(t, isDispatch = true) {
     t.delivery ? h("div",{class:"panel"},marker("交付结果","teal"),briefText(t.delivery,"short-result",240)) : null,
     tree,
     isDispatch && !cleared ? resultPanel(t.id, DISPATCHES) : null,
+    t.briefing?.tag ? planBriefing(t) : null,
     isDispatch && disp.mode === "plan_first" && !cleared ? advisorPanel(t) : null,
     plan ? h("div", { class: "plan-box" },
       h("div", {}, h("strong", {}, stage==="changes_requested"?"上一版方案（待修订）　":"方案　"), plan.summary || ""),

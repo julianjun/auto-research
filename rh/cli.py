@@ -271,6 +271,11 @@ def handle_record(args: argparse.Namespace) -> int:
         if updated.get("dispatch") and not (updated["human_plan"].get("review") or {}).get("outline"):
             print("本版未附问题分支。多轮委托请用 rh task tree 核对总问题与未覆盖项，补关联可用 rh task map。", file=sys.stderr)
         _milestone(project, "%s 方案送审" % args.id)
+        from . import briefing, hub
+        if briefing.pending(updated) and not args.json:
+            print("拍板前可在看板复制给 Gemini 讲解并复核。完整提示词用 rh relay %s 查看。" % args.id)
+            if hub.published_board_has(project, briefing.label(updated)):
+                print(briefing.summary_prompt(updated))
         return 0
     if a == "resolve":
         records.require_human("决策拍板")

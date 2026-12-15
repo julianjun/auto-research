@@ -40,6 +40,48 @@ function planBasis(plan){
     h("ul",{},(review.sources||[]).map(r=>h("li",{},h("strong",{},r.label),"　",r.use))));
 }
 
+function planBriefing(task){
+  const info=task.briefing;
+  const note=h("div",{class:"small muted","aria-live":"polite"});
+  const manual=h("textarea",{readonly:true,hidden:true,"aria-label":"手动复制提示词",rows:5});
+  const opinion=h("textarea",{rows:3,placeholder:"粘贴 Gemini 的复核意见或完整回复"});
+  const request=h("textarea",{rows:2,placeholder:"另写你的要求或疑问，两栏可只填一栏"});
+  async function copy(key){
+    manual.hidden=true;
+    try{
+      if(key==="then"&&!opinion.value.trim()&&!request.value.trim()){
+        note.textContent="请填入 Gemini 的意见或你的要求。";opinion.focus();return;
+      }
+      const data=await api("/api/relay/"+encodeURIComponent(task.id)+"?version="+encodeURIComponent(task.review_version));
+      if(data.version!==task.review_version)throw new Error("方案已更新，请刷新看板后再复制。");
+      let text=data[key];
+      if(!text)throw new Error("尚未确认 GitHub 上的版本，请用完整提示词。");
+      if(key==="then"){
+        const tag=opinion.value.match(/T\d{3,}@[a-f0-9]{12}\b/i)?.[0];
+        if(tag&&tag!==info.tag)throw new Error("意见对应 "+tag+"，当前方案是 "+info.tag+"。请先核对版本。");
+        text+="\n\n【Gemini 的意见】\n"+(opinion.value.trim()?opinion.value:"未提供")+
+              "\n\n【我自己的要求或疑问】\n"+(request.value.trim()?request.value:"未补充");
+      }
+      const copied=await copyText(text);
+      note.textContent=key==="then"?"粘贴到 GPT 对话即可。方案和勾选未变。":data.how;
+      if(!copied){manual.value=text;manual.hidden=false;manual.select();note.textContent="请手动复制下方文字。"}
+    }catch(e){note.textContent=e.message}
+  }
+  const sync=info.published?"已同步到 GitHub · "+info.branch:info.repo?"尚未确认 GitHub 版本，完整提示词已附方案":"完整提示词已附方案";
+  return h("section",{class:"plan-briefing","aria-label":"拍板前讲解与复核"},
+    h("div",{class:"row"},marker("拍板前，先听 Gemini 讲一遍","teal"),h("span",{class:"id"},info.tag)),
+    h("p",{},"每项用哪些数据、为什么做、怎么比、什么情况可能白跑。讲完再独立复核 GPT 的方案。"),
+    h("div",{class:"small muted"},sync),
+    h("div",{class:"row"},
+      button("复制给 Gemini 讲解并复核",()=>copy("message"),"btn primary small"),
+      info.published?button("已导入仓库，复制短版",()=>copy("short"),"link"):null),
+    h("details",{class:"reveal"},h("summary",{},"带回意见给 GPT 评估"),
+      h("label",{},"Gemini 的意见",opinion),h("label",{},"我的要求或疑问",request),
+      h("div",{class:"small muted"},"只在本页拼成消息，离开前请复制。不会提交修改或批准实验。"),
+      button("复制给 GPT 评估",()=>copy("then"),"btn small")),
+    note,manual);
+}
+
 async function askRevision(t, title=""){
   const brief=title?"调整「"+title+"」":"调整研究主线";
   const fb=prompt(brief+"。修改后需重新确认，已运行的任务不会被中断。","");
@@ -177,7 +219,7 @@ function relaySteps(b){
 function relayBox(c,b,onChange){
   if(!b)return null;
   const refresh=onChange||loadDispatches;
-  const toAuthor=b.holder==="研究员"&&b.send_to===b.author;
+  const toAuthor=!b.briefing&&b.holder==="研究员"&&b.send_to===b.author;
   const channels=DISPATCHES?.channels||CHANNELS_FALLBACK;
   const pick=h("select",{"aria-label":"换执笔方"},Object.entries(channels).map(([k,v])=>h("option",{value:k,selected:k===b.channel},v)));
   pick.onchange=async()=>{

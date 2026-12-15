@@ -7,7 +7,8 @@ import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
-from rh import boardmd, capacity, consult, hub, ledger, records, relay
+from rh import boardmd, briefing, capacity, consult, hub, ledger, records, relay
+from rh.dashboard.server import Views
 from rh.util import RHError, write_json
 from tests.test_consult import GOOD_REPLY, LineCase
 from tests.test_gradients import fixture, sample_reply
@@ -272,6 +273,64 @@ class HarvestCheckTest(RelayCase):
         self.assertIn("「回看」→「复看」", row["return_text"])
 
 
+class BriefingTest(RelayCase):
+    def test_copy_explains_the_exact_pending_runs_even_without_a_hub(self):
+        from tests.test_consult import card
+        p = self.project
+        with self.assertRaisesRegex(RHError, "待批准"):
+            briefing.build(p, self.round)
+        evidence = self.evidence([card("第一项", inputs="甲库训练，乙库外测"),
+                                  card("第二项", lane="bold", test="同一批图配对，按涂片汇总")])
+        evidence["outline"]["branches"].append(dict(key="later", question="下一轮问题", scope="open",
+                                                     contrast="未选择的其他角度"))
+        self.submit(evidence)
+        before = records.load(p, self.round)[0]
+        version = records.review_version(before)
+        view = Views(p)
+        b = view.relay(self.round, version)
+        self.assertEqual((b["version"], b["count"], b["short"]), (version, 2, ""))
+        text = b["message"]
+        self.assertEqual(self.cli("relay", self.round).strip(), text)
+        self.assertEqual(json.loads(self.cli("relay", self.round, "--json")), b)
+        for needle in ("我想知道冻结模型", "先设计第一轮", "本轮共 2 项", "1. 第一项", "2. 第二项",
+                       "甲库训练，乙库外测", "同一批图配对，按涂片汇总", "单卡两小时", "测试集不调参",
+                       "为什么", "变差", "最小修改", "可直接转给 GPT", briefing.label(before)):
+            self.assertIn(needle, text)
+        self.assertNotIn("下一轮问题", text)
+        self.assertIn("不授权实验", b["then"])
+        self.assertIn("我的明确要求优先", b["then"])
+        self.assertEqual(records.load(p, self.round)[0], before)
+        self.assertEqual(consult.list_consults(p), [])
+        self.assertFalse(ledger.list_exps(p))
+        approval = next(a for a in view.summary()["attention"] if a["id"] == self.round)
+        row = next(t for t in view.dispatches()["dispatches"] if t["id"] == self.round)
+        self.assertEqual(approval["briefing"], row["briefing"])
+        self.assertEqual(approval["briefing"]["tag"], briefing.label(before))
+        self.assertNotIn("message", row["briefing"])
+        records.feedback_task(p, self.round, "改用丙库，先给我看")
+        with self.assertRaisesRegex(RHError, "待批准"):
+            view.relay(self.round, version)
+        self.assertNotIn("拍板前可复制", boardmd.render(p))
+
+    def test_final_adaptations_go_to_gemini_without_changing_the_author(self):
+        from tests.test_consult import card
+        p = self.project
+        cid = consult.build(p, self.round, to="claude")["id"]
+        consult.save_reply(p, cid, GOOD_REPLY)
+        self.review(cid, self.adopt_all_but(dict(id="E2", stance="defer", note="本轮不做")))
+        self.submit(self.evidence([card("最后定的读出比较", from_advisor=cid + "#E1", changes="改成三个种子")]))
+        b = relay.for_copy(p, cid)
+        self.assertEqual(b["send_to"], consult.CHANNELS["gemini"])
+        self.assertEqual(b["message"], briefing.build(p, self.round)["message"])
+        self.assertIn("最后定的读出比较", b["message"])
+        self.assertIn("改成三个种子", b["message"])
+        self.assertNotIn("颜色扰动下的稳定性", b["message"])
+        self.assertNotIn("换人执笔", self.cli("relay", cid))
+        self.assertEqual(consult.detail(p, cid)["channel"], "claude")
+        self.assertFalse(relay.active(p)[0]["send_to"])
+        self.assertFalse(any(a["kind"] == "advisor_courier" for a in Views(p).summary()["attention"]))
+
+
 class HubTest(RelayCase):
     def setUp(self):
         super().setUp()
@@ -320,11 +379,34 @@ class HubTest(RelayCase):
     def test_a_plan_sent_for_review_reaches_the_hub_without_being_asked(self):
         from tests.test_consult import card
         write_json(self.project / "scratch/plan.json", self.evidence([card("逐层对比")]))
-        self.cli("task", "plan", self.round, "--summary", "比较几种读出方式", "--design", "同一冻结模型",
+        output = self.cli("task", "plan", self.round, "--summary", "比较几种读出方式", "--design", "同一冻结模型",
                  "--cost", "单卡两小时", "--guardrail", "测试集不调参", "--evidence", "scratch/plan.json")
         self.assertIn("方案送审", git("log", "-1", "--format=%s", "origin/main", cwd=self.co))
         board = (self.co / "projects/demo/BOARD.md").read_text(encoding="utf-8")
         self.assertIn("批准方案 " + self.round, board)
+        task = records.load(self.project, self.round)[0]
+        self.assertIn(briefing.summary_prompt(task), output)
+        self.assertIn(briefing.summary_prompt(task), board)
+        b = briefing.build(self.project, self.round)
+        self.assertIn(briefing.label(task), b["short"])
+        self.assertIn("projects/demo/BOARD.md", b["message"])
+        path = records.find_record(self.project, self.round).relative_to(self.project)
+        self.assertIn("projects/demo/" + str(path), b["short"])
+        self.assertTrue((self.co / "projects/demo" / path).is_file())
+        self.assertTrue(briefing.card(self.project, task)["published"])
+
+        # A second edit can be visible on disk long before the new commit reaches GitHub.
+        self.submit(self.evidence([card("新一版对照")]))
+        hub.push(self.project, dry_run=True)
+        with self.assertRaisesRegex(RHError, "刷新"):
+            Views(self.project).relay(self.round, b["version"])
+        current = briefing.build(self.project, self.round)
+        self.assertEqual(current["short"], "")
+        self.assertIn("尚未确认", current["how"])
+        self.assertIn("新一版对照", current["message"])
+        self.assertNotIn("逐层对比", current["message"])
+        self.assertTrue(hub.push(self.project)["pushed"])
+        self.assertTrue(briefing.build(self.project, self.round)["short"])
 
     def test_sync_reminder_uses_the_record_state_when_clocks_differ(self):
         # A network share can timestamp files minutes ahead of the application host.
