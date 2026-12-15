@@ -251,10 +251,10 @@
     "research/charter.md": "b698b25235d6aa40a3370186302b9f5649eb6fb3c26e035b8122112e061d7f3a",
     "research/constraints.json": "9d94861b3a64525db07cc1fa7f00313066fe5df2778c7c5dd0031731610b63cb",
     "research/consult/C002/PROMPT.md": "0bfcde582e5521ebb1721b78fe7031b9209b867ae0bb1683ec21459ec523f03d",
-    "research/consult/C002/RETURN-1.md": "3b7cfdc7da8f2fa026d295cc989a381f206e5317f12bb3b885ec5a90295e52a8",
+    "research/consult/C002/RETURN-1.md": "5411833134e7b9df06d75467255a918981137ae4acdee9352b2555a13e59c6a8",
     "research/consult/C002/consult.json": "f2b40e689bd750d43dabc8313dcf5bb9be202801ca97e27099d5ee8786f5986d",
     "research/consult/C002/replies/1.md": "4a59667a58044a55b18098d13ce0b6c62c1c76907170513cd90bb8fb5167f064",
-    "research/consult/C002/review-1.json": "2ffd555ef49889d67e4b9dbe28e7fbc662e6e4d52fb2a1c9c3cce7298981347f",
+    "research/consult/C002/review-1.json": "1051dc719b00fe70a15acb3542ed7265267d52c11f374118f208f7e252d0a4b6",
     "research/decisions/D001.md": "ba411b4269aec93ee533c5d40049568a2a188236dd9069779365e29f0fc63416",
     "research/decisions/D002.md": "52950bfc0d583855624dd2661c1a26a1da2530777228aa7109376ed6406947db",
     "research/lit/DOMAIN_TAKEAWAYS.md": "44ad9e6e8736d744ac4a05bc51c1ea0572c30eaf1c21d09726f15cf103ce8572",
@@ -429,9 +429,9 @@
     "research/tasks/T021.md": "7d9cf1dbdf1124e4e6603217264d7a8ef5126db2e35cfa56fd62702a9390738e",
     "research/tasks/T024.md": "f91f739f5c7db3409502ba3243259f8bdfa6118c7778b008125deb1ff0acb332",
     "research/tasks/T025.md": "c46949c60f91dd3cf21906cacb3600a5a19462b121478139bde59d242a0ec5e0",
-    "research/tasks/T033.md": "cf6e22818d6fa849dfc72369e6d5c4bfc4cade05388f820acdeb95167315f6f7",
+    "research/tasks/T033.md": "b9b77a996dce36c81260f89ac559641bf7d29e1e6682d4e5c0763c187917b213",
     "research/tasks/T034.md": "dfc58e97f163dfa3770362259405e53bf9532e7500549e443f269daf4babf26d",
     "research/tasks/T035.md": "825a8d020060a488c018e9db96d6c2d4e1de08d93f8b7dc6668b9dbbf5363d6a",
-    "research/tasks/T036.md": "54f4a3df47f82865540607f85aa7ccb235d84596a4325d4862926d4b406d58bd"
+    "research/tasks/T036.md": "a2867dc7c497ed3daf373e45496e5a13514fdfd509570f9ab9c8ad2dc06261d8"
   }
 }
