@@ -368,6 +368,7 @@
 - ⬜ **CTSL: Codebook-Based Temporal-Spatial Learning for Accurate Non-contrast Cardiac Risk Prediction Using Cine MRIs**（MICCAI 2025） · needs_fulltext
 - ⬜ **Stain-aware domain alignment for imbalance blood cell classification**（Information Fusion 2026） · needs_fulltext
 - ⬜ **Stain Mix-Up: Unsupervised Domain Generalization for Histopathology Images**（MICCAI 2021） · needs_fulltext
+- ⬜ **BioCLIP: A Vision Foundation Model for the Tree of Life**（arXiv 2023） · needs_fulltext
 
 ## 部分保留
 

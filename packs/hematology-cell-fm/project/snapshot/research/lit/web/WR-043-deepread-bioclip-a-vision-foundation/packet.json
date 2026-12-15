@@ -1,0 +1,22 @@
+{
+  "id": "WR-043",
+  "mode": "deepread",
+  "title": "BioCLIP: A Vision Foundation Model for the Tree of Life",
+  "created": "2026-12-16T01:55:39+08:00",
+  "status": "ready",
+  "idea": null,
+  "papers": [
+    "BioCLIP: A Vision Foundation Model for the Tree of Life"
+  ],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "截至检索当天",
+  "by": "codex_coder"
+}

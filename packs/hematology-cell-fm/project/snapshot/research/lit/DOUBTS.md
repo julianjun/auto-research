@@ -233,3 +233,4 @@
 | CTSL: Codebook-Based Temporal-Spatial Learning for Accurate Non-contrast Cardiac Risk Pred（MICCAI 2025） | 同一患者不同切面的信息能否通过蒸馏传递给短轴序列？加入时空码本后各队列的风险排序怎样变化？ | — | — |
 | Stain-aware domain alignment for imbalance blood cell classification（Information Fusion 2026） | 染色条件和类别频率同时变化时，按全部样本计算的分数与按类别等权计算的分数是否一致？ | — | — |
 | Stain Mix-Up: Unsupervised Domain Generalization for Histopathology Images（MICCAI 2021） | 能拿到目标中心无标签图像时，其染色信息与仅在来源中心做颜色增强有何区别？ | — | — |
+| BioCLIP: A Vision Foundation Model for the Tree of Life（arXiv 2023） | 血细胞的分类与形态关系能否跨数据集整理成一致的层级，层级文字能否比同样的类别信息提供更多可迁移信号，均待核实。 | — | — |
