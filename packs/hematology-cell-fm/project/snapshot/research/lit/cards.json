@@ -1252,5 +1252,821 @@
     "title": "Do All Vision Transformers Need Registers? A Cross-Architectural Reassessment",
     "why": "WR-042",
     "linked": "2026-12-15T12:54:07+08:00"
+  },
+  {
+    "id": "CARD:sun2026-disco-densely-overlapping-cell",
+    "title": "Disco: Densely-overlapping Cell Instance Segmentation via Adjacency-aware Collaborative Coloring",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:54+08:00"
+  },
+  {
+    "id": "CARD:huan2026-bridging-rgb-hematoxylin-components",
+    "title": "Bridging RGB and Hematoxylin Components: An Interleaved Guidance and Fusion Framework for Point Supervised Nuclei Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:54+08:00"
+  },
+  {
+    "id": "CARD:shrivastava2026-impartial-multi-channel-whole",
+    "title": "ImPartial: Multi-channel Whole-Cell Segmentation Using Partial Annotations",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:54+08:00"
+  },
+  {
+    "id": "CARD:xu2026-rethinking-adaptation-vision-foundation",
+    "title": "Rethinking the Adaptation of Vision Foundation Models for Efficient Cell Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:54+08:00"
+  },
+  {
+    "id": "CARD:wu2026-prompt-group-aware-training",
+    "title": "Prompt Group-Aware Training for Robust Text-Guided Nuclei Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:54+08:00"
+  },
+  {
+    "id": "CARD:wu2026-cinuseg-class-incremental-nuclei",
+    "title": "CiNuSeg: Class Incremental Nuclei Segmentation via Anchor-driven Consistency Learning with Dual Region Regularization",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:54+08:00"
+  },
+  {
+    "id": "CARD:li2026-palimpsest-reconciling-ciss-trilemma",
+    "title": "Palimpsest: Reconciling the CISS Trilemma for Incremental Nuclei Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:li2026-prototype-driven-robust-domain",
+    "title": "Prototype-Driven Robust Domain Generalization in Corneal Endothelial Cell Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:loomes2026-microglia-rts-instance-segmentation",
+    "title": "Microglia-RTS: Instance Segmentation of Microglia in Hypoxic Ischemic Fetal Sheep Brain Histology",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:casari2026-calhippo-cell-segmentation-neuronal",
+    "title": "CALHippo: Cell Segmentation for Neuronal Density Inference in the Human Hippocampus",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:huo2026-ssl-cst-cell-segmentation",
+    "title": "SSL-CST: Cell Segmentation for Single-Cell Spatial Transcriptome Based on Self-Supervised Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-multimodal-conditioned-flow-matching",
+    "title": "Multimodal-Conditioned Flow Matching for Pathology Nuclei Data Augmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:chen2026-beyond-vit-tokens-masked",
+    "title": "Beyond ViT Tokens: Masked-Diffusion Pretrained Convolutional Pathology Foundation Model for Cell-Level Dense Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:yang2026-denuc-decoupling-nuclei-detection",
+    "title": "DeNuC: Decoupling Nuclei Detection and Classification in Histopathology",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:55+08:00"
+  },
+  {
+    "id": "CARD:jeong2026-ivaan-instance-level-vision",
+    "title": "IVAAN: Instance-level Vision-Language Alignment via Attribute-Guided Text Prompts Generation for Nuclei Analysis",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:56+08:00"
+  },
+  {
+    "id": "CARD:yuan2026-learning-where-look-pathologist",
+    "title": "Learning Where to Look: Pathologist-Inspired Multi-field-of-View Evidence Retrieval for Cell Type Classification in H&E",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:56+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-cyto-ssl-self-supervised",
+    "title": "Cyto-SSL: A Self-Supervised Pretraining Framework for Cytology Foundation Model",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:56+08:00"
+  },
+  {
+    "id": "CARD:riel2026-hassl-hierarchy-aware-self",
+    "title": "HASSL: Hierarchy-Aware Self-Supervised Learning Framework for Single Cell Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:56+08:00"
+  },
+  {
+    "id": "CARD:shui2026-towards-effective-efficient-context",
+    "title": "Towards Effective and Efficient Context-aware Nucleus Detection in Histopathology Whole Slide Images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:56+08:00"
+  },
+  {
+    "id": "CARD:yang2026-muse-multi-scale-dense",
+    "title": "MUSE: Multi-Scale Dense Self-Distillation for Nucleus Detection and Classification",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:56+08:00"
+  },
+  {
+    "id": "CARD:xing2026-low-resource-cross-modality",
+    "title": "Low-Resource Cross-Modality Nucleus Detection via One-Sided Domain Adaptation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:56+08:00"
+  },
+  {
+    "id": "CARD:zhou2026-cerdetr-cell-prior-empowered",
+    "title": "CerDETR: Cell-Prior Empowered DETR for Cervical Lesion Detection",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:fei2026-cervithink-reinforced-visual-reasoning",
+    "title": "CerviThink: A Reinforced Visual Reasoning Framework for Cervical Cancer Cell Classification",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:liu2026-compact-structurally-transparent-cervica",
+    "title": "Compact and Structurally Transparent Cervical Cytology with Geometry-Driven Features and Closed-Form Attention",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:chatterjee2026-group-equivariant-diffusion-anoma",
+    "title": "Group Equivariant Diffusion for Anomaly Detection in Computational Cytology",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:lou2026-cello-universal-cell-wise",
+    "title": "Cello: A Universal Cell-wise Feature Aggregation framework for Reliable Pathology Images Analysis",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:xu2026-consttrack-constellation-guided-cell",
+    "title": "ConstTrack: Constellation-Guided Cell Tracking Under Lineage Constraints",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:bragantini2026-higher-order-cell-tracking",
+    "title": "Higher-Order Cell Tracking Transformer",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:zeng2026-mdl-da-track-self",
+    "title": "MDL-DA Track: Self-supervised Sperm Motility Direction Learning and Density-Adaptive Association for Sperm Tracking",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:57+08:00"
+  },
+  {
+    "id": "CARD:li2026-cell-division-aware-category",
+    "title": "Cell-Division-Aware Category-Enhanced Contrastive Learning Model for Embryonic Cleavage Stage Classification",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:wang2026-freebridge-variational-schr-dinger",
+    "title": "FreeBridge: Variational Schrödinger Bridges for Cellular Transition Dynamics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:gao2026-orgacast-trustworthy-spatiotemporal-diff",
+    "title": "OrgaCast: A Trustworthy Spatiotemporal Diffusion Model for Fluorescence Organoid Forecasting",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:chauhan2026-inverse-protocol-prediction-from",
+    "title": "Inverse Protocol Prediction from Spheroid Microscopy Imaging via Morphology-Aware Structured Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:herr2026-discovering-biophysical-parameters-simu",
+    "title": "Discovering biophysical parameters of simulated multicellular systems from image sequences of cell shapes",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:takagi2026-adapting-vision-transformers-organoid",
+    "title": "Adapting Vision Transformers to Organoid Imaging",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:shi2026-collaborative-topology-connectivity-lear",
+    "title": "Collaborative Topology and Connectivity Learning for EM Neuron Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:li2026-fgnet-leveraging-feature-guided",
+    "title": "FGNet: Leveraging Feature-Guided Attention to Refine SAM2 for 3D EM Neuron Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:cheng2026-neuroseg-meets-dinov3-transferring",
+    "title": "NeuroSeg Meets DINOv3: Transferring 2D Self-Supervised Visual Priors to 3D Neuron Segmentation via DINOv3 Initialization",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:58+08:00"
+  },
+  {
+    "id": "CARD:huang2026-spatial-sam-spatially-consistent",
+    "title": "Spatial-SAM: Spatially Consistent 3D Electron Microscopy Segmentation with SDF Memory and Semi-Supervised Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:gu2026-pot-sam3-prompt-only",
+    "title": "POT-SAM3: Prompt-Only Tuning for One-Shot Electron Microscopy Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:jiang2026-probe-em-targeted-neuron",
+    "title": "Probe-EM: Targeted Neuron Tracing via Training-Free Semantic Verification",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:yan2026-neurorefiner-morphology-aware-multi",
+    "title": "NeuroRefiner: Morphology-Aware Multi-Agent Refinement for 3D Fluorescence Microscopy Neuron Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:uddin2026-unsupervised-multi-scale-segmentation",
+    "title": "Unsupervised Multi-Scale Segmentation of 3D Subcellular World with Stable Diffusion Foundation Model",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:zhao2026-fpicker-topology-guided-evolution",
+    "title": "FPicker: Topology-Guided Evolution for Filament Tracing in Low-SNR Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:xu2026-harnessing-ssl-segmentation-3d",
+    "title": "Harnessing SSL for Segmentation in 3D Microscopy with Noisy Labels and Hard Patches",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:smerkous2026-affmae-scalable-vision-pre",
+    "title": "AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:lubis2026-fast-3d-cell-volume",
+    "title": "Fast 3D Cell Volume Reconstruction from Multi-focus Images by Cross-modality Knowledge Distillation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:28:59+08:00"
+  },
+  {
+    "id": "CARD:wang2026-recover-cell-tensor-diffusion",
+    "title": "Recover Cell Tensor: Diffusion-Equivalent Tensor Completion for Fluorescence Microscopy Imaging",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:he2026-emgauss-continuous-slice-3d",
+    "title": "EMGauss: Continuous Slice-to-3D Reconstruction via Dynamic Gaussian Modeling in Volume Electron Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:gao2026-vemamba-efficient-isotropic-reconstructi",
+    "title": "VEMamba: Efficient Isotropic Reconstruction of Volume Electron Microscopy with Axial-Lateral Consistent Mamba",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:chen2026-skelem-explicit-decoupling-topology",
+    "title": "SkelEM: Explicit Decoupling of Topology and Details for Self-supervised Axial Super-Resolution in Volume Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:zhan2026-microfm-physics-guided-flow",
+    "title": "MicroFM: Physics-guided Flow Matching for Isotropic Microscopy Reconstruction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:carrara2026-split-self-supervised-content",
+    "title": "λSplit: Self-Supervised Content-Aware Spectral Unmixing for Fluorescence Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:park2026-fluoclip-stain-aware-focus",
+    "title": "FluoCLIP: Stain-Aware Focus Quality Assessment in Fluorescence Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:jiang2026-biomicroagents-co-evolutionary-multi",
+    "title": "BioMicroAgents: A Co-evolutionary Multi-Agent Framework for High-Fidelity Biomicroscopy Imaging",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:00+08:00"
+  },
+  {
+    "id": "CARD:scheinfeld2026-multimodal-3d-foundation-model",
+    "title": "A Multimodal 3D Foundation Model for Light Sheet Fluorescence Microscopy Enables Few-Shot Segmentation, Classification, and Deblurring",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:01+08:00"
+  },
+  {
+    "id": "CARD:yang2026-microscopyclip-domain-specific-vision",
+    "title": "MicroscopyCLIP: A Domain-Specific Vision-Language Model for Optical Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:01+08:00"
+  },
+  {
+    "id": "CARD:marikkar2026-building-robust-vision-encoders",
+    "title": "Building Robust Vision Encoders for Cross-Dataset Evaluation in Immunofluorescent Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:01+08:00"
+  },
+  {
+    "id": "CARD:dee2026-shot-ccr-biologically-guided",
+    "title": "SHOT-CCR: Biologically Guided Adversarial Training for Test-Time Adaptation in Cellular Morphology",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:01+08:00"
+  },
+  {
+    "id": "CARD:alawode2026-from-multi-resolution-cells",
+    "title": "From Multi-Resolution Cells to Gigapixel Whole Slide Images Foundation Model for Computational Pathology",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:01+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-chansformer-channel-agnostic-vision",
+    "title": "ChanSFormer: A Channel Agnostic Vision Transformer for Multi-Channel Cell Painting Images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:01+08:00"
+  },
+  {
+    "id": "CARD:naidoo2026-biological-graph-priors-representatio",
+    "title": "Biological Graph Priors for Representation Learning in Cellular Microscopy",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:01+08:00"
+  },
+  {
+    "id": "CARD:uchal2026-immuvis-hyperconvolutional-foundation",
+    "title": "ImmuVis: Hyperconvolutional Foundation Models for Imaging Mass Cytometry",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:02+08:00"
+  },
+  {
+    "id": "CARD:conrad2026-petri-learning-unified-cell",
+    "title": "PETRI: Learning Unified Cell Embeddings from Unpaired Modalities via Early-Fusion Joint Reconstruction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:02+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-cp-agent-context-aware",
+    "title": "CP-Agent: Context‑Aware Multimodal Reasoning for Cellular Morphological Profiling under Chemical Perturbations",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:02+08:00"
+  },
+  {
+    "id": "CARD:wu2026-cellfluxrl-biologically-constrained-virtu",
+    "title": "CellFluxRL: Biologically-Constrained Virtual Cell Modeling via Reinforcement Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:02+08:00"
+  },
+  {
+    "id": "CARD:demirel2026-morphgen-controllable-cell-image",
+    "title": "MorphGen: Controllable Cell-Image Generation with Biological Representation Alignment",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:02+08:00"
+  },
+  {
+    "id": "CARD:chen2026-from-retrieval-reasoning-agentic",
+    "title": "From Retrieval to Reasoning: Agentic Mechanism Prediction from Cell Painting Profiles",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:03+08:00"
+  },
+  {
+    "id": "CARD:fang2026-adapting-pre-trained-single",
+    "title": "Adapting a Pre-trained Single-Cell Foundation Model to Spatial Gene Expression Generation from Histology Images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:03+08:00"
+  },
+  {
+    "id": "CARD:nishimura2026-cell-type-prototype-informed",
+    "title": "Cell-Type Prototype-Informed Neural Network for Gene Expression Estimation from Pathology Images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:03+08:00"
+  },
+  {
+    "id": "CARD:sun2026-predicting-spatial-transcriptomics-from",
+    "title": "Predicting Spatial Transcriptomics from Histology Images via High-Order Multi-Cell Interaction Modeling",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:03+08:00"
+  },
+  {
+    "id": "CARD:anzum2026-counterfactual-framework-directional-c",
+    "title": "A Counterfactual Framework for Directional Cell—Cell Interaction Analysis in Spatial Transcriptomics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:03+08:00"
+  },
+  {
+    "id": "CARD:madhu2026-heist-graph-foundation-model",
+    "title": "HEIST: A Graph Foundation Model for Spatial Transcriptomics and Proteomics Data",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:04+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-samgtd-spatial-aware-masked",
+    "title": "SAMGTD: Spatial-Aware Masked Graph Transformer-Diffusion Model for Enhanced Cell Type Deconvolution in Spatial Transcriptomics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:04+08:00"
+  },
+  {
+    "id": "CARD:fishman2026-count-bridges-enable-modeling",
+    "title": "Count Bridges enable Modeling and Deconvolving Transcriptomic Data",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:04+08:00"
+  },
+  {
+    "id": "CARD:kong2026-spatia-multimodal-generation-prediction",
+    "title": "SPATIA: Multimodal Generation and Prediction of Spatial Cell Phenotypes",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:04+08:00"
+  },
+  {
+    "id": "CARD:gao2026-towards-scalable-context-aware",
+    "title": "Towards Scalable Context-Aware Single-Cell Spatial Transcriptomics Prediction from Histology Images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:04+08:00"
+  },
+  {
+    "id": "CARD:rizdvanetskyi2026-data-driven-soft-labeling",
+    "title": "Data-Driven Soft Labeling Scales DNA Read Classification to Whole-Body Cell-Type Deconvolution",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:04+08:00"
+  },
+  {
+    "id": "CARD:moeed2026-querying-counterfactuals-tissue-graphs",
+    "title": "Querying Counterfactuals on Tissue Graphs with Supervised Disentanglement",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:05+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-domain-aware-multi-view",
+    "title": "Domain-Aware Multi-View Contrastive Representation Learning for Protein Subcellular Localization Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:05+08:00"
+  },
+  {
+    "id": "CARD:kambhampati2026-vermeer-autoregressive-generativ",
+    "title": "Vermeer: Autoregressive generative modeling of microscopy predicts protein localization",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:05+08:00"
+  },
+  {
+    "id": "CARD:liu2026-clm-access-specialized-foundation",
+    "title": "CLM-Access: A Specialized Foundation Model for High-Dimensional Single-Cell ATAC-Seq Analysis",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:05+08:00"
+  },
+  {
+    "id": "CARD:qi2026-gene-incremental-learning-single",
+    "title": "Gene Incremental Learning for Single-Cell Transcriptomics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:05+08:00"
+  },
+  {
+    "id": "CARD:liu2026-learning-cluster-rare-cell",
+    "title": "Learning to Cluster Rare Cell Types: Implicit Semantic Data Augmentation for Spatial Multi-modal Omics Analysis",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:05+08:00"
+  },
+  {
+    "id": "CARD:peng2026-refinement-contrastive-learning-cell",
+    "title": "Refinement Contrastive Learning of Cell–Gene Associations for Unsupervised Cell Type Identification",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:06+08:00"
+  },
+  {
+    "id": "CARD:lu2026-cycle-verified-gentle-teaching",
+    "title": "Cycle-Verified Gentle Teaching and Confusion Correction for Label-Scarce Cross-Modal Single-Cell Annotation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:06+08:00"
+  },
+  {
+    "id": "CARD:meier2026-clustering-by-denoising-latent",
+    "title": "Clustering by Denoising: Latent plug-and-play diffusion for single-cell embeddings",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:06+08:00"
+  },
+  {
+    "id": "CARD:dascenzo2026-scdataset-scalable-data-loading",
+    "title": "scDataset: Scalable Data Loading for Deep Learning on Large-Scale Single-Cell Omics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:06+08:00"
+  },
+  {
+    "id": "CARD:palla2026-scalable-single-cell-gene",
+    "title": "Scalable Single-Cell Gene Expression Generation with Latent Diffusion Models",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:06+08:00"
+  },
+  {
+    "id": "CARD:wang2026-infoglobe-local-global-information",
+    "title": "InfoGlobe: Local-and-Global Information-Preserving Statistical Manifold Learning for Single-Cell Transcriptomics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:06+08:00"
+  },
+  {
+    "id": "CARD:wang2026-scdiva-masked-discrete-diffusion",
+    "title": "ScDiVa: Masked Discrete Diffusion for Joint Modeling of Single-Cell Identity and Expression",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:06+08:00"
+  },
+  {
+    "id": "CARD:liang2026-bipartite-graph-attention-based",
+    "title": "Bipartite Graph Attention-based Clustering for Large-scale scRNA-seq Data",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:07+08:00"
+  },
+  {
+    "id": "CARD:guo2026-learning-biological-hierarchies-single",
+    "title": "Learning Biological Hierarchies in Single-Cell Foundation Models",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:07+08:00"
+  },
+  {
+    "id": "CARD:zhao2026-cellmsa-context-modeling-single",
+    "title": "CellMSA: Context Modeling for Single-Cell Representation Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:07+08:00"
+  },
+  {
+    "id": "CARD:dang2026-decomposed-representations-mitigate-ali",
+    "title": "Decomposed Representations Mitigate the Alignment–Specificity Trade-off in Multi-Omics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:07+08:00"
+  },
+  {
+    "id": "CARD:karin2026-lecellmodel-interpretable-density-esti",
+    "title": "LeCellModel: Interpretable Density Estimation over the Gene Expression Manifold",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:07+08:00"
+  },
+  {
+    "id": "CARD:zheng2026-multi-scale-representation-learning",
+    "title": "Multi-Scale Representation Learning for Single-Cell Multi-Omics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:07+08:00"
+  },
+  {
+    "id": "CARD:rubbi2026-contextualized-differential-expression",
+    "title": "Contextualized Differential Expression with Latent Cell-State Inference",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:07+08:00"
+  },
+  {
+    "id": "CARD:fu2026-scmaf-single-cell-multi",
+    "title": "scMAF: Single-Cell Multi-Omics Clustering via Adaptive Modality Fusion",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:08+08:00"
+  },
+  {
+    "id": "CARD:oh2026-sctrilemma-balancing-identity-invariance",
+    "title": "scTrilemma: Balancing Identity, Invariance, and Fidelity in Single-Cell Representation Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:08+08:00"
+  },
+  {
+    "id": "CARD:golob2026-membership-inference-synthetic-single",
+    "title": "Membership Inference on Synthetic Single-Cell Genomic Data",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:08+08:00"
+  },
+  {
+    "id": "CARD:ling2026-cellstream-dynamical-optimal-transport",
+    "title": "CellStream: Dynamical Optimal Transport Informed Embeddings for Reconstructing Cellular Trajectories from Snapshots Data",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:08+08:00"
+  },
+  {
+    "id": "CARD:bassewitz2026-learning-explicit-single-cell",
+    "title": "Learning Explicit Single-Cell Dynamics Using ODE Representations",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:08+08:00"
+  },
+  {
+    "id": "CARD:yang2026-leveraging-lineage-barcodes-as",
+    "title": "Leveraging Lineage Barcodes as Natural Augmentations for Contrastive Learning of Cell Fate in scRNA-seq Data",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:08+08:00"
+  },
+  {
+    "id": "CARD:ying2026-beyond-continuity-simulation-free",
+    "title": "Beyond Continuity: Simulation-free Reconstruction of Discrete Branching Dynamics from Single-cell Snapshots",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:08+08:00"
+  },
+  {
+    "id": "CARD:estvez2026-cellbridge-learning-cellular-trajecto",
+    "title": "CellBRIDGE: Learning Cellular Trajectories via Interaction-Aware Alignment",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:09+08:00"
+  },
+  {
+    "id": "CARD:zang2026-hdtree-generative-modeling-cellular",
+    "title": "HDTree: Generative Modeling of Cellular Hierarchies for Robust Lineage Inference",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:09+08:00"
+  },
+  {
+    "id": "CARD:balik2026-modeling-temporal-scrna-seq",
+    "title": "Modeling Temporal scRNA-seq Data with Latent Gaussian Process and Optimal Transport",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:09+08:00"
+  },
+  {
+    "id": "CARD:lin2026-interpretable-neural-odes-gene",
+    "title": "Interpretable Neural ODEs for Gene Regulatory Network Discovery under Perturbations",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:09+08:00"
+  },
+  {
+    "id": "CARD:qi2026-towards-universal-gene-regulatory",
+    "title": "Towards Universal Gene Regulatory Network Inference: Unlocking Generalizable Regulatory Knowledge in Single-cell Foundation Models",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:09+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-atlas-adaptive-temporal-learning",
+    "title": "ATLAS: Adaptive Temporal Learning for Single-Cell Multi-Omics Alignment and Dynamics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:09+08:00"
+  },
+  {
+    "id": "CARD:sun2026-identifiable-feedback-controlled-latent",
+    "title": "Identifiable Feedback-Controlled Latent Flow for Unpaired Single-cell Spatio-Temporal Dynamics",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:10+08:00"
+  },
+  {
+    "id": "CARD:zheng2026-muss-multi-scale-sequence",
+    "title": "MUSS: A Multi-scale and Sequence-based Model for Single-cell Gene Regulation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:10+08:00"
+  },
+  {
+    "id": "CARD:yu2026-pace-geometry-aware-bridge",
+    "title": "PACE: Geometry-Aware Bridge Transport for Single-Cell Trajectory Inference",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:10+08:00"
+  },
+  {
+    "id": "CARD:chi2026-departures-distributional-transport-sing",
+    "title": "Departures: Distributional Transport for Single-Cell Perturbation Prediction with Neural Schrödinger Bridges",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:10+08:00"
+  },
+  {
+    "id": "CARD:yu2026-scdfm-distributional-flow-matching",
+    "title": "scDFM: Distributional Flow Matching Model for Robust Single-Cell Perturbation Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:10+08:00"
+  },
+  {
+    "id": "CARD:chi2026-doloris-dual-conditional-diffusion",
+    "title": "Doloris: Dual Conditional Diffusion Implicit Bridges with Sparsity Masking Strategy for Unpaired Single-Cell Perturbation Estimation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:11+08:00"
+  },
+  {
+    "id": "CARD:li2026-save-generalizable-framework-multi",
+    "title": "SAVE: A Generalizable Framework for Multi-Condition Single-Cell Generation with Gene Block Attention",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:11+08:00"
+  },
+  {
+    "id": "CARD:xiang2026-adaptive-data-knowledge-alignment",
+    "title": "Adaptive Data-Knowledge Alignment in Genetic Perturbation Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:11+08:00"
+  },
+  {
+    "id": "CARD:andersson2026-sccbgm-single-cell-editing",
+    "title": "scCBGM: Single-Cell Editing via Concept Bottlenecks",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:11+08:00"
+  },
+  {
+    "id": "CARD:jiang2026-what-makes-representation-good",
+    "title": "What Makes a Representation Good for Single-Cell Perturbation Prediction?",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:11+08:00"
+  },
+  {
+    "id": "CARD:ruan2026-beyond-independent-genes-learning",
+    "title": "Beyond Independent Genes: Learning Module-Inductive Representations for Single-Cell Gene Perturbation Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:12+08:00"
+  },
+  {
+    "id": "CARD:sung2026-scdebart-predicting-silico-single",
+    "title": "scDEBART: Predicting in silico Single-Cell Perturbation Responses via Large-Scale Differential Expression Learning",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:12+08:00"
+  },
+  {
+    "id": "CARD:yuan2026-perturbdiff-functional-diffusion-single",
+    "title": "PerturbDiff: Functional Diffusion for Single-Cell Perturbation Modeling",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:12+08:00"
+  },
+  {
+    "id": "CARD:piao2026-learning-adaptive-perturbation-conditio",
+    "title": "Learning Adaptive Perturbation-Conditioned Contexts for Robust Transcriptional Response Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:12+08:00"
+  },
+  {
+    "id": "CARD:dong2026-causally-structured-differential-networ",
+    "title": "Causally Structured Differential Network Modeling for Single-Cell Perturbation Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:12+08:00"
+  },
+  {
+    "id": "CARD:miao2026-cytowave-perturbation-centric-pretraini",
+    "title": "CytoWave: Perturbation-Centric Pretraining for Single-Cell Response Prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:12+08:00"
+  },
+  {
+    "id": "CARD:francesco2026-differentiable-retrieval-augmented",
+    "title": "Differentiable Retrieval-Augmented Generation for Predicting Cellular Responses to Gene Perturbation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:13+08:00"
+  },
+  {
+    "id": "CARD:sextro2026-mappfn-learning-causal-perturbation",
+    "title": "MapPFN: Learning Causal Perturbation Maps in Context",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:13+08:00"
+  },
+  {
+    "id": "CARD:verma2026-spectral-adaptive-repositioning-flow",
+    "title": "Spectral Adaptive Repositioning for Flow-Based Single-Cell Perturbation Modeling",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:13+08:00"
+  },
+  {
+    "id": "CARD:fu2026-strand-sequence-conditioned-transport",
+    "title": "STRAND: Sequence-Conditioned Transport for Single-Cell Perturbations",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:13+08:00"
+  },
+  {
+    "id": "CARD:mejia2026-needles-haystack-addressing-signal",
+    "title": "Needles in the Haystack: Addressing Signal Dilution Improves scRNA-seq Perturbation Response Modeling and Evaluation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:13+08:00"
+  },
+  {
+    "id": "CARD:wei2026-vcworld-biological-world-model",
+    "title": "VCWorld: A Biological World Model for Virtual Cell Simulation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:13+08:00"
+  },
+  {
+    "id": "CARD:chen2026-cellduality-unlocking-biological-reason",
+    "title": "CellDuality: Unlocking Biological Reasoning in LLMs with Self-Supervised RLVR",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:14+08:00"
+  },
+  {
+    "id": "CARD:xiao2026-cellagent-llm-driven-multi",
+    "title": "CellAgent: LLM-Driven Multi-Agent Framework for Natural Language-Based Single-Cell Analysis",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:14+08:00"
+  },
+  {
+    "id": "CARD:zhang2026-low-rank-decoder-bottleneck",
+    "title": "A low-rank decoder bottleneck bounds reliability in foundation-model perturbation prediction",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T21:29:14+08:00"
   }
 ]

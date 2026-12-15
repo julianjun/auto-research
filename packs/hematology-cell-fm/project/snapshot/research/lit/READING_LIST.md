@@ -198,6 +198,142 @@
 - ⬜ **An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale**（arXiv 2021） · needs_fulltext
 - ⬜ **Attentive Multi-Layer Fusion for Vision Transformers**（arXiv 2026） · needs_fulltext
 - ⬜ **Attention, Please! Revisiting Attentive Probing Through the Lens of Efficiency**（arXiv 2026） · needs_fulltext
+- ⬜ **Disco: Densely-overlapping Cell Instance Segmentation via Adjacency-aware Collaborative Coloring**（ICLR 2026） · needs_fulltext
+- ⬜ **Bridging RGB and Hematoxylin Components: An Interleaved Guidance and Fusion Framework for Point Supervised Nuclei Segmentation**（CVPR 2026） · needs_fulltext
+- ⬜ **ImPartial: Multi-channel Whole-Cell Segmentation Using Partial Annotations**（MICCAI 2026） · needs_fulltext
+- ⬜ **Rethinking the Adaptation of Vision Foundation Models for Efficient Cell Segmentation**（MICCAI 2026） · needs_fulltext
+- ⬜ **Prompt Group-Aware Training for Robust Text-Guided Nuclei Segmentation**（MICCAI 2026） · needs_fulltext
+- ⬜ **CiNuSeg: Class Incremental Nuclei Segmentation via Anchor-driven Consistency Learning with Dual Region Regularization**（AAAI 2026） · needs_fulltext
+- ⬜ **Palimpsest: Reconciling the CISS Trilemma for Incremental Nuclei Segmentation**（AAAI 2026） · needs_fulltext
+- ⬜ **Prototype-Driven Robust Domain Generalization in Corneal Endothelial Cell Segmentation**（MICCAI 2026） · needs_fulltext
+- ⬜ **Microglia-RTS: Instance Segmentation of Microglia in Hypoxic Ischemic Fetal Sheep Brain Histology**（MICCAI 2026） · needs_fulltext
+- ⬜ **CALHippo: Cell Segmentation for Neuronal Density Inference in the Human Hippocampus**（MICCAI 2026） · needs_fulltext
+- ⬜ **SSL-CST: Cell Segmentation for Single-Cell Spatial Transcriptome Based on Self-Supervised Learning**（AAAI 2026） · needs_fulltext
+- ⬜ **Multimodal-Conditioned Flow Matching for Pathology Nuclei Data Augmentation**（MICCAI 2026） · needs_fulltext
+- ⬜ **Beyond ViT Tokens: Masked-Diffusion Pretrained Convolutional Pathology Foundation Model for Cell-Level Dense Prediction**（NeurIPS 2026） · needs_fulltext
+- ⬜ **DeNuC: Decoupling Nuclei Detection and Classification in Histopathology**（MICCAI 2026） · needs_fulltext
+- ⬜ **IVAAN: Instance-level Vision-Language Alignment via Attribute-Guided Text Prompts Generation for Nuclei Analysis**（CVPR 2026） · needs_fulltext
+- ⬜ **Learning Where to Look: Pathologist-Inspired Multi-field-of-View Evidence Retrieval for Cell Type Classification in H&E**（MICCAI 2026） · needs_fulltext
+- ⬜ **Cyto-SSL: A Self-Supervised Pretraining Framework for Cytology Foundation Model**（AAAI 2026） · needs_fulltext
+- ⬜ **HASSL: Hierarchy-Aware Self-Supervised Learning Framework for Single Cell Microscopy**（ECCV 2026） · needs_fulltext
+- ⬜ **Towards Effective and Efficient Context-aware Nucleus Detection in Histopathology Whole Slide Images**（AAAI 2026） · needs_fulltext
+- ⬜ **MUSE: Multi-Scale Dense Self-Distillation for Nucleus Detection and Classification**（AAAI 2026） · needs_fulltext
+- ⬜ **Low-Resource Cross-Modality Nucleus Detection via One-Sided Domain Adaptation**（MICCAI 2026） · needs_fulltext
+- ⬜ **CerDETR: Cell-Prior Empowered DETR for Cervical Lesion Detection**（ECCV 2026） · needs_fulltext
+- ⬜ **CerviThink: A Reinforced Visual Reasoning Framework for Cervical Cancer Cell Classification**（MICCAI 2026） · needs_fulltext
+- ⬜ **Compact and Structurally Transparent Cervical Cytology with Geometry-Driven Features and Closed-Form Attention**（ECCV 2026） · needs_fulltext
+- ⬜ **Group Equivariant Diffusion for Anomaly Detection in Computational Cytology**（MICCAI 2026） · needs_fulltext
+- ⬜ **Cello: A Universal Cell-wise Feature Aggregation framework for Reliable Pathology Images Analysis**（ICML 2026） · needs_fulltext
+- ⬜ **ConstTrack: Constellation-Guided Cell Tracking Under Lineage Constraints**（MICCAI 2026） · needs_fulltext
+- ⬜ **Higher-Order Cell Tracking Transformer**（NeurIPS 2026） · needs_fulltext
+- ⬜ **MDL-DA Track: Self-supervised Sperm Motility Direction Learning and Density-Adaptive Association for Sperm Tracking**（MICCAI 2026） · needs_fulltext
+- ⬜ **Cell-Division-Aware Category-Enhanced Contrastive Learning Model for Embryonic Cleavage Stage Classification**（MICCAI 2026） · needs_fulltext
+- ⬜ **FreeBridge: Variational Schrödinger Bridges for Cellular Transition Dynamics**（MICCAI 2026） · needs_fulltext
+- ⬜ **OrgaCast: A Trustworthy Spatiotemporal Diffusion Model for Fluorescence Organoid Forecasting**（AAAI 2026） · needs_fulltext
+- ⬜ **Inverse Protocol Prediction from Spheroid Microscopy Imaging via Morphology-Aware Structured Learning**（MICCAI 2026） · needs_fulltext
+- ⬜ **Discovering biophysical parameters of simulated multicellular systems from image sequences of cell shapes**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Adapting Vision Transformers to Organoid Imaging**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Collaborative Topology and Connectivity Learning for EM Neuron Segmentation**（MICCAI 2026） · needs_fulltext
+- ⬜ **FGNet: Leveraging Feature-Guided Attention to Refine SAM2 for 3D EM Neuron Segmentation**（AAAI 2026） · needs_fulltext
+- ⬜ **NeuroSeg Meets DINOv3: Transferring 2D Self-Supervised Visual Priors to 3D Neuron Segmentation via DINOv3 Initialization**（CVPR 2026） · needs_fulltext
+- ⬜ **Spatial-SAM: Spatially Consistent 3D Electron Microscopy Segmentation with SDF Memory and Semi-Supervised Learning**（CVPR 2026） · needs_fulltext
+- ⬜ **POT-SAM3: Prompt-Only Tuning for One-Shot Electron Microscopy Segmentation**（MICCAI 2026） · needs_fulltext
+- ⬜ **Probe-EM: Targeted Neuron Tracing via Training-Free Semantic Verification**（MICCAI 2026） · needs_fulltext
+- ⬜ **NeuroRefiner: Morphology-Aware Multi-Agent Refinement for 3D Fluorescence Microscopy Neuron Segmentation**（ECCV 2026） · needs_fulltext
+- ⬜ **Unsupervised Multi-Scale Segmentation of 3D Subcellular World with Stable Diffusion Foundation Model**（CVPR 2026） · needs_fulltext
+- ⬜ **FPicker: Topology-Guided Evolution for Filament Tracing in Low-SNR Microscopy**（ECCV 2026） · needs_fulltext
+- ⬜ **Harnessing SSL for Segmentation in 3D Microscopy with Noisy Labels and Hard Patches**（ECCV 2026） · needs_fulltext
+- ⬜ **AFFMAE: Scalable Vision Pre-Training for High-Resolution Microscopy Segmentation on Desktop Hardware**（ECCV 2026） · needs_fulltext
+- ⬜ **Fast 3D Cell Volume Reconstruction from Multi-focus Images by Cross-modality Knowledge Distillation**（MICCAI 2026） · needs_fulltext
+- ⬜ **Recover Cell Tensor: Diffusion-Equivalent Tensor Completion for Fluorescence Microscopy Imaging**（ICLR 2026） · needs_fulltext
+- ⬜ **EMGauss: Continuous Slice-to-3D Reconstruction via Dynamic Gaussian Modeling in Volume Electron Microscopy**（CVPR 2026） · needs_fulltext
+- ⬜ **VEMamba: Efficient Isotropic Reconstruction of Volume Electron Microscopy with Axial-Lateral Consistent Mamba**（CVPR 2026） · needs_fulltext
+- ⬜ **SkelEM: Explicit Decoupling of Topology and Details for Self-supervised Axial Super-Resolution in Volume Microscopy**（ECCV 2026） · needs_fulltext
+- ⬜ **MicroFM: Physics-guided Flow Matching for Isotropic Microscopy Reconstruction**（CVPR 2026） · needs_fulltext
+- ⬜ **λSplit: Self-Supervised Content-Aware Spectral Unmixing for Fluorescence Microscopy**（ECCV 2026） · needs_fulltext
+- ⬜ **FluoCLIP: Stain-Aware Focus Quality Assessment in Fluorescence Microscopy**（CVPR 2026） · needs_fulltext
+- ⬜ **BioMicroAgents: A Co-evolutionary Multi-Agent Framework for High-Fidelity Biomicroscopy Imaging**（NeurIPS 2026） · needs_fulltext
+- ⬜ **A Multimodal 3D Foundation Model for Light Sheet Fluorescence Microscopy Enables Few-Shot Segmentation, Classification, and Deblurring**（MICCAI 2026） · needs_fulltext
+- ⬜ **MicroscopyCLIP: A Domain-Specific Vision-Language Model for Optical Microscopy**（MICCAI 2026） · needs_fulltext
+- ⬜ **Building Robust Vision Encoders for Cross-Dataset Evaluation in Immunofluorescent Microscopy**（CVPR 2026） · needs_fulltext
+- ⬜ **SHOT-CCR: Biologically Guided Adversarial Training for Test-Time Adaptation in Cellular Morphology**（MICCAI 2026） · needs_fulltext
+- ⬜ **From Multi-Resolution Cells to Gigapixel Whole Slide Images Foundation Model for Computational Pathology**（ECCV 2026） · needs_fulltext
+- ⬜ **ChanSFormer: A Channel Agnostic Vision Transformer for Multi-Channel Cell Painting Images**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Biological Graph Priors for Representation Learning in Cellular Microscopy**（NeurIPS 2026） · needs_fulltext
+- ⬜ **ImmuVis: Hyperconvolutional Foundation Models for Imaging Mass Cytometry**（NeurIPS 2026） · needs_fulltext
+- ⬜ **PETRI: Learning Unified Cell Embeddings from Unpaired Modalities via Early-Fusion Joint Reconstruction**（ICLR 2026） · needs_fulltext
+- ⬜ **CP-Agent: Context‑Aware Multimodal Reasoning for Cellular Morphological Profiling under Chemical Perturbations**（ICLR 2026） · needs_fulltext
+- ⬜ **CellFluxRL: Biologically-Constrained Virtual Cell Modeling via Reinforcement Learning**（ECCV 2026） · needs_fulltext
+- ⬜ **MorphGen: Controllable Cell-Image Generation with Biological Representation Alignment**（NeurIPS 2026） · needs_fulltext
+- ⬜ **From Retrieval to Reasoning: Agentic Mechanism Prediction from Cell Painting Profiles**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Adapting a Pre-trained Single-Cell Foundation Model to Spatial Gene Expression Generation from Histology Images**（CVPR 2026） · needs_fulltext
+- ⬜ **Cell-Type Prototype-Informed Neural Network for Gene Expression Estimation from Pathology Images**（CVPR 2026） · needs_fulltext
+- ⬜ **Predicting Spatial Transcriptomics from Histology Images via High-Order Multi-Cell Interaction Modeling**（CVPR 2026） · needs_fulltext
+- ⬜ **A Counterfactual Framework for Directional Cell—Cell Interaction Analysis in Spatial Transcriptomics**（MICCAI 2026） · needs_fulltext
+- ⬜ **HEIST: A Graph Foundation Model for Spatial Transcriptomics and Proteomics Data**（ICLR 2026） · needs_fulltext
+- ⬜ **SAMGTD: Spatial-Aware Masked Graph Transformer-Diffusion Model for Enhanced Cell Type Deconvolution in Spatial Transcriptomics**（AAAI 2026） · needs_fulltext
+- ⬜ **Count Bridges enable Modeling and Deconvolving Transcriptomic Data**（ICLR 2026） · needs_fulltext
+- ⬜ **SPATIA: Multimodal Generation and Prediction of Spatial Cell Phenotypes**（ICML 2026） · needs_fulltext
+- ⬜ **Towards Scalable Context-Aware Single-Cell Spatial Transcriptomics Prediction from Histology Images**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Data-Driven Soft Labeling Scales DNA Read Classification to Whole-Body Cell-Type Deconvolution**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Querying Counterfactuals on Tissue Graphs with Supervised Disentanglement**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Domain-Aware Multi-View Contrastive Representation Learning for Protein Subcellular Localization Prediction**（AAAI 2026） · needs_fulltext
+- ⬜ **Vermeer: Autoregressive generative modeling of microscopy predicts protein localization**（NeurIPS 2026） · needs_fulltext
+- ⬜ **CLM-Access: A Specialized Foundation Model for High-Dimensional Single-Cell ATAC-Seq Analysis**（AAAI 2026） · needs_fulltext
+- ⬜ **Gene Incremental Learning for Single-Cell Transcriptomics**（AAAI 2026） · needs_fulltext
+- ⬜ **Learning to Cluster Rare Cell Types: Implicit Semantic Data Augmentation for Spatial Multi-modal Omics Analysis**（AAAI 2026） · needs_fulltext
+- ⬜ **Refinement Contrastive Learning of Cell–Gene Associations for Unsupervised Cell Type Identification**（AAAI 2026） · needs_fulltext
+- ⬜ **Cycle-Verified Gentle Teaching and Confusion Correction for Label-Scarce Cross-Modal Single-Cell Annotation**（MICCAI 2026） · needs_fulltext
+- ⬜ **Clustering by Denoising: Latent plug-and-play diffusion for single-cell embeddings**（ICLR 2026） · needs_fulltext
+- ⬜ **scDataset: Scalable Data Loading for Deep Learning on Large-Scale Single-Cell Omics**（ICML 2026） · needs_fulltext
+- ⬜ **Scalable Single-Cell Gene Expression Generation with Latent Diffusion Models**（ICML 2026） · needs_fulltext
+- ⬜ **InfoGlobe: Local-and-Global Information-Preserving Statistical Manifold Learning for Single-Cell Transcriptomics**（ICML 2026） · needs_fulltext
+- ⬜ **ScDiVa: Masked Discrete Diffusion for Joint Modeling of Single-Cell Identity and Expression**（ICML 2026） · needs_fulltext
+- ⬜ **Bipartite Graph Attention-based Clustering for Large-scale scRNA-seq Data**（ICML 2026） · needs_fulltext
+- ⬜ **Learning Biological Hierarchies in Single-Cell Foundation Models**（NeurIPS 2026） · needs_fulltext
+- ⬜ **CellMSA: Context Modeling for Single-Cell Representation Learning**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Decomposed Representations Mitigate the Alignment–Specificity Trade-off in Multi-Omics**（NeurIPS 2026） · needs_fulltext
+- ⬜ **LeCellModel: Interpretable Density Estimation over the Gene Expression Manifold**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Multi-Scale Representation Learning for Single-Cell Multi-Omics**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Contextualized Differential Expression with Latent Cell-State Inference**（NeurIPS 2026） · needs_fulltext
+- ⬜ **scMAF: Single-Cell Multi-Omics Clustering via Adaptive Modality Fusion**（NeurIPS 2026） · needs_fulltext
+- ⬜ **scTrilemma: Balancing Identity, Invariance, and Fidelity in Single-Cell Representation Learning**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Membership Inference on Synthetic Single-Cell Genomic Data**（NeurIPS 2026） · needs_fulltext
+- ⬜ **CellStream: Dynamical Optimal Transport Informed Embeddings for Reconstructing Cellular Trajectories from Snapshots Data**（AAAI 2026） · needs_fulltext
+- ⬜ **Learning Explicit Single-Cell Dynamics Using ODE Representations**（ICLR 2026） · needs_fulltext
+- ⬜ **Leveraging Lineage Barcodes as Natural Augmentations for Contrastive Learning of Cell Fate in scRNA-seq Data**（ICML 2026） · needs_fulltext
+- ⬜ **Beyond Continuity: Simulation-free Reconstruction of Discrete Branching Dynamics from Single-cell Snapshots**（ICML 2026） · needs_fulltext
+- ⬜ **CellBRIDGE: Learning Cellular Trajectories via Interaction-Aware Alignment**（ICML 2026） · needs_fulltext
+- ⬜ **HDTree: Generative Modeling of Cellular Hierarchies for Robust Lineage Inference**（ICML 2026） · needs_fulltext
+- ⬜ **Modeling Temporal scRNA-seq Data with Latent Gaussian Process and Optimal Transport**（ICML 2026） · needs_fulltext
+- ⬜ **Interpretable Neural ODEs for Gene Regulatory Network Discovery under Perturbations**（ICML 2026） · needs_fulltext
+- ⬜ **Towards Universal Gene Regulatory Network Inference: Unlocking Generalizable Regulatory Knowledge in Single-cell Foundation Models**（ICML 2026） · needs_fulltext
+- ⬜ **ATLAS: Adaptive Temporal Learning for Single-Cell Multi-Omics Alignment and Dynamics**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Identifiable Feedback-Controlled Latent Flow for Unpaired Single-cell Spatio-Temporal Dynamics**（NeurIPS 2026） · needs_fulltext
+- ⬜ **MUSS: A Multi-scale and Sequence-based Model for Single-cell Gene Regulation**（NeurIPS 2026） · needs_fulltext
+- ⬜ **PACE: Geometry-Aware Bridge Transport for Single-Cell Trajectory Inference**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Departures: Distributional Transport for Single-Cell Perturbation Prediction with Neural Schrödinger Bridges**（AAAI 2026） · needs_fulltext
+- ⬜ **scDFM: Distributional Flow Matching Model for Robust Single-Cell Perturbation Prediction**（ICLR 2026） · needs_fulltext
+- ⬜ **Doloris: Dual Conditional Diffusion Implicit Bridges with Sparsity Masking Strategy for Unpaired Single-Cell Perturbation Estimation**（ICLR 2026） · needs_fulltext
+- ⬜ **SAVE: A Generalizable Framework for Multi-Condition Single-Cell Generation with Gene Block Attention**（ICLR 2026） · needs_fulltext
+- ⬜ **Adaptive Data-Knowledge Alignment in Genetic Perturbation Prediction**（ICLR 2026） · needs_fulltext
+- ⬜ **scCBGM: Single-Cell Editing via Concept Bottlenecks**（ICML 2026） · needs_fulltext
+- ⬜ **What Makes a Representation Good for Single-Cell Perturbation Prediction?**（ICML 2026） · needs_fulltext
+- ⬜ **Beyond Independent Genes: Learning Module-Inductive Representations for Single-Cell Gene Perturbation Prediction**（ICML 2026） · needs_fulltext
+- ⬜ **scDEBART: Predicting in silico Single-Cell Perturbation Responses via Large-Scale Differential Expression Learning**（ICML 2026） · needs_fulltext
+- ⬜ **PerturbDiff: Functional Diffusion for Single-Cell Perturbation Modeling**（ICML 2026） · needs_fulltext
+- ⬜ **Learning Adaptive Perturbation-Conditioned Contexts for Robust Transcriptional Response Prediction**（ICML 2026） · needs_fulltext
+- ⬜ **Causally Structured Differential Network Modeling for Single-Cell Perturbation Prediction**（NeurIPS 2026） · needs_fulltext
+- ⬜ **CytoWave: Perturbation-Centric Pretraining for Single-Cell Response Prediction**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Differentiable Retrieval-Augmented Generation for Predicting Cellular Responses to Gene Perturbation**（NeurIPS 2026） · needs_fulltext
+- ⬜ **MapPFN: Learning Causal Perturbation Maps in Context**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Spectral Adaptive Repositioning for Flow-Based Single-Cell Perturbation Modeling**（NeurIPS 2026） · needs_fulltext
+- ⬜ **STRAND: Sequence-Conditioned Transport for Single-Cell Perturbations**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Needles in the Haystack: Addressing Signal Dilution Improves scRNA-seq Perturbation Response Modeling and Evaluation**（ICML 2026） · needs_fulltext
+- ⬜ **VCWorld: A Biological World Model for Virtual Cell Simulation**（ICLR 2026） · needs_fulltext
+- ⬜ **CellDuality: Unlocking Biological Reasoning in LLMs with Self-Supervised RLVR**（ICLR 2026） · needs_fulltext
+- ⬜ **CellAgent: LLM-Driven Multi-Agent Framework for Natural Language-Based Single-Cell Analysis**（ICLR 2026） · needs_fulltext
+- ⬜ **A low-rank decoder bottleneck bounds reliability in foundation-model perturbation prediction**（NeurIPS 2026） · needs_fulltext
 
 ## 部分保留
 
@@ -262,6 +398,27 @@
 - ⬜ **Keep It SimPool: Who Said Supervised Transformers Suffer from Attention Deficit?**（International Conference on Computer Vision (2023) 2023）
 - ⬜ **One Tile, Multiple Instances: Rethinking MIL for Sparse Diagnostic Evidence**（arXiv 2026）
 - ⬜ **Do All Vision Transformers Need Registers? A Cross-Architectural Reassessment**（arXiv 2026）
+- ⬜ **Toward Generalizable Whole Brain Representations with High-Resolution Light-Sheet Data**（CVPR 2026） · needs_fulltext
+- ⬜ **PHOEBI: An Open-World Benchmark for Multi-Label Bacterial Identification in Phase-Contrast Microscopy**（NeurIPS 2026） · needs_fulltext
+- ⬜ **The DynaCell Evaluation Suite for Dynamic 3D Virtual Staining of Live Cells**（NeurIPS 2026） · needs_fulltext
+- ⬜ **BrainEM: A Large-Scale and Diverse Benchmark for EM Neuron Segmentation in Connectomics**（NeurIPS 2026） · needs_fulltext
+- ⬜ **CORAL: A Benchmark for Structure-aware and Brain-wide Neuron Reconstruction in Light Microscopy**（NeurIPS 2026） · needs_fulltext
+- ⬜ **CHAMMI-75: Pre-training multi-channel models with heterogeneous microscopy images**（ICLR 2026） · needs_fulltext
+- ⬜ **MorphoHELM: A Comprehensive Benchmark for Evaluating Representations for Microscopy-Based Morphology Assays**（NeurIPS 2026） · needs_fulltext
+- ⬜ **sMCC40M: A Context-Aware Dataset and Benchmark for Single-Cell Spatial Transcriptomics**（NeurIPS 2026） · needs_fulltext
+- ⬜ **spora: A Unified Multimodal Dataset for Spatial Proteomics**（NeurIPS 2026） · needs_fulltext
+- ⬜ **CAPSUL: A Comprehensive Human Protein Benchmark for Subcellular Localization**（ICLR 2026） · needs_fulltext
+- ⬜ **scCluBench: Comprehensive Benchmarking of Clustering Algorithms for Single-Cell RNA Sequencing**（AAAI 2026） · needs_fulltext
+- ⬜ **scShapeBench: Discovering geometry from high dimensional scRNAseq data**（NeurIPS 2026） · needs_fulltext
+- ⬜ **TraceSim: A Generative Simulator and Benchmark for Joint scRNA-seq and Lineage Tracing**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Chem-PerturBridge: a harmonized compendium of small molecule perturbation transcriptomic effects**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Position: Temporal Measurement Interval Determines Computational and Model Complexity in Single-Cell Perturbation Analysis**（ICML 2026） · needs_fulltext
+- ⬜ **Position: Virtual Cells Need Context, Not Just Scale**（ICML 2026） · needs_fulltext
+- ⬜ **SC-Arena: A Natural Language Benchmark for Single-Cell Reasoning with Knowledge-Augmented Evaluation**（ICLR 2026） · needs_fulltext
+- ⬜ **Zero-Shot Cross-Cell-Line Perturbation Prediction Needs Controls**（NeurIPS 2026） · needs_fulltext
+- ⬜ **PertReason: A Knowledge-Grounded Benchmark and Framework for Cell-State-Conditioned Mechanistic Reasoning of Perturbation Effects**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Plausibility Is Not Prediction: Contrastive Evidence for LLM-Based Cellular Perturbation Reasoning**（NeurIPS 2026） · needs_fulltext
+- ⬜ **AssayBench: An Assay-Level Virtual Cell Benchmark for LLMs and Agents**（NeurIPS 2026） · needs_fulltext
 
 ## 浅层备查
 

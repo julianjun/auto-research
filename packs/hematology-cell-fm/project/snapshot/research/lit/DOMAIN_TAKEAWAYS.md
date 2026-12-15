@@ -616,3 +616,171 @@ https://arxiv.org/pdf/2408.00738
 
 https://arxiv.org/abs/2610.04853
 
+## Toward Generalizable Whole Brain Representations with High-Resolution Light-Sheet Data
+
+【导读摘录】全脑光片数据量极大，模型在一个脑区或一种标记上表现好，未必能迁移。
+
+【导读摘录】提供覆盖六类神经和免疫细胞标记的小鼠全脑影像、细胞标注和基准，检验定位与分类的泛化。
+
+https://openaccess.thecvf.com/content/CVPR2026/html/Kim_Toward_Generalizable_Whole_Brain_Representations_with_High-Resolution_Light-Sheet_Data_CVPR_2026_paper.html
+
+## PHOEBI: An Open-World Benchmark for Multi-Label Bacterial Identification in Phase-Contrast Microscopy
+
+【导读摘录】多种细菌共存的视野很难用单标签描述，训练也不可能覆盖全部组合。
+
+【导读摘录】将问题设为图像级多标签识别，留出未见组合测试开放环境泛化。并非逐细胞框检测。
+
+https://neurips.cc/virtual/2026/poster/139754
+
+## The DynaCell Evaluation Suite for Dynamic 3D Virtual Staining of Live Cells
+
+【导读摘录】每帧结构都像真图，连成时间序列却可能出现闪烁或错误运动。
+
+【导读摘录】配对无标记与荧光三维时间序列，用分层评测检验重建、空间结构和时序一致性。
+
+https://neurips.cc/virtual/2026/poster/139363
+
+## BrainEM: A Large-Scale and Diverse Benchmark for EM Neuron Segmentation in Connectomics
+
+【导读摘录】同一采集来源内的高分可能掩盖跨实验、跨成像来源的分割退化。
+
+【导读摘录】汇集多来源电镜数据，将同源测试与跨源测试分开，统一比较神经元分割方法。
+
+https://neurips.cc/virtual/2026/poster/139121
+
+## CORAL: A Benchmark for Structure-aware and Brain-wide Neuron Reconstruction in Light Microscopy
+
+【导读摘录】局部纤维分割分数高，不能保证长距离神经突起能在整脑中接通。
+
+【导读摘录】同时评估局部和全脑重建，用纤维结构指标检查连接质量，并研究局部追踪如何扩展至全脑。
+
+https://neurips.cc/virtual/2026/poster/139515
+
+## CHAMMI-75: Pre-training multi-channel models with heterogeneous microscopy images
+
+【导读摘录】不同研究的通道数量和含义不一致，难以共同预训练并公平比较模型。
+
+【导读摘录】汇集 75 项研究的异构多通道显微图像，评估能适配通道变化的形态表征。
+
+https://proceedings.iclr.cc/paper_files/paper/2026/hash/83eb339ed42297658fa24b5cec939285-Abstract-Conference.html
+
+## MorphoHELM: A Comprehensive Benchmark for Evaluating Representations for Microscopy-Based Morphology Assays
+
+【导读摘录】研究使用不同细胞、任务和指标，无法判断哪种表征更能保留表型信息。
+
+【导读摘录】把 Cell Painting 的特征提取方法放进共同的多任务评测框架，比较不同用途下的迁移能力。
+
+https://neurips.cc/virtual/2026/poster/139503
+
+## sMCC40M: A Context-Aware Dataset and Benchmark for Single-Cell Spatial Transcriptomics
+
+【导读摘录】小规模或测点级配对很难判断形态模型能否迁移到新患者与新背景。
+
+【导读摘录】建立大规模单细胞形态、分子读数和背景信息的配对基准，考察跨患者及条件泛化。
+
+https://neurips.cc/virtual/2026/poster/153914
+
+## spora: A Unified Multimodal Dataset for Spatial Proteomics
+
+【导读摘录】多中心、多技术的复用成像分散，标记与数据接口不统一。
+
+【导读摘录】整理跨队列的多重空间蛋白成像，用统一接口和基准支持模型预训练与比较。
+
+https://neurips.cc/virtual/2026/poster/139800
+
+## CAPSUL: A Comprehensive Human Protein Benchmark for Subcellular Localization
+
+【导读摘录】缺少能把细粒度亚细胞位置和多种三维蛋白结构表示对应起来的统一评测集。
+
+【导读摘录】建立带定位标注的人类蛋白结构基准，比较不同结构表示对区室判断的价值。
+
+https://proceedings.iclr.cc/paper_files/paper/2026/hash/a99e171c485506d03c89e7202d01cddc-Abstract-Conference.html
+
+## scCluBench: Comprehensive Benchmarking of Clustering Algorithms for Single-Cell RNA Sequencing
+
+【导读摘录】各方法的数据、预处理和基线不统一，算法差异和数据处理差异难分。
+
+【导读摘录】统一处理 36 个跨组织数据集，在共同条件下复现传统与深度聚类方法。
+
+https://ojs.aaai.org/index.php/AAAI/article/view/37110
+
+## scShapeBench: Discovering geometry from high dimensional scRNAseq data
+
+【导读摘录】同样的聚类指标很难说明模型是否保留了连续分支、环等全局形状。
+
+【导读摘录】将已知几何的合成数据与专家标注数据组合，比较自动形状识别方法。
+
+https://neurips.cc/virtual/2026/poster/139214
+
+## TraceSim: A Generative Simulator and Benchmark for Joint scRNA-seq and Lineage Tracing
+
+【导读摘录】真实单细胞数据很少同时具有完整谱系和每个时刻的表达真值。
+
+【导读摘录】联合模拟表达轨迹与谱系，控制命运偏向和测量噪声，检验早期命运预测与树重建。
+
+https://neurips.cc/virtual/2026/poster/139529
+
+## Chem-PerturBridge: a harmonized compendium of small molecule perturbation transcriptomic effects
+
+【导读摘录】不同数据集的命名、对照和预处理差异让表达响应难以比较。
+
+【导读摘录】统一标识与元数据，把多个来源的响应纳入共同资源，量化不同来源的一致程度。
+
+https://neurips.cc/virtual/2026/poster/139372
+
+## Position: Temporal Measurement Interval Determines Computational and Model Complexity in Single-Cell Perturbation Analysis
+
+【导读摘录】间隔越长，恢复跨时间细胞配对越难，不同数据集的预测难度也未必可比。
+
+【导读摘录】在明确假设下分析匹配可行性与模型复杂度的变化，提出用观测间隔刻画任务难度。
+
+https://proceedings.mlr.press/v306/jafari26a.html
+
+## Position: Virtual Cells Need Context, Not Just Scale
+
+【导读摘录】大规模训练仍可能只覆盖狭窄的细胞背景，难以回答新生物情境下的问题。
+
+【导读摘录】把上下文覆盖作为独立于参数量的关键变量，主张按生物背景的缺口设计数据与评测。
+
+https://proceedings.mlr.press/v306/dibaeinia26a.html
+
+## SC-Arena: A Natural Language Benchmark for Single-Cell Reasoning with Knowledge-Augmented Evaluation
+
+【导读摘录】单一分类题无法检验模型能否用自然语言解释细胞属性和基因关系。
+
+【导读摘录】用统一虚拟细胞表述构造多种问答任务，并把生物知识引入评分。
+
+https://proceedings.iclr.cc/paper_files/paper/2026/hash/047c84ec50bd8ea29349b996fc64af4b-Abstract-Conference.html
+
+## Zero-Shot Cross-Cell-Line Perturbation Prediction Needs Controls
+
+【导读摘录】跨细胞系预测得分可能源自模型复现了目标细胞系的基线状态。
+
+【导读摘录】严格留出细胞系，加入直接复制对照及平移对照等简单基线，检查超出基线的增益。
+
+https://neurips.cc/virtual/2026/poster/139089
+
+## PertReason: A Knowledge-Grounded Benchmark and Framework for Cell-State-Conditioned Mechanistic Reasoning of Perturbation Effects
+
+【导读摘录】相同条件在不同细胞状态中可能有不同结果，通用解释难以判断是否符合当前状态。
+
+【导读摘录】把细胞状态和知识证据一同纳入问题，联合评价结果预测及机制推理。
+
+https://neurips.cc/virtual/2026/poster/139067
+
+## Plausibility Is Not Prediction: Contrastive Evidence for LLM-Based Cellular Perturbation Reasoning
+
+【导读摘录】能讲出合理故事并不保证能预测哪些基因会发生变化。
+
+【导读摘录】把相关案例中的正反证据并列组织，按真实响应检验推理带来的预测增益。
+
+https://neurips.cc/virtual/2026/poster/152410
+
+## AssayBench: An Assay-Level Virtual Cell Benchmark for LLMs and Agents
+
+【导读摘录】只衡量表达重建不能回答模型是否能预测整项表型测定的结果。
+
+【导读摘录】将公开表型测定转化为排序任务，比较语言模型与智能体对整项测定结果的预测能力。
+
+https://neurips.cc/virtual/2026/poster/139516
+
