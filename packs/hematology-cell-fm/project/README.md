@@ -35,13 +35,14 @@
 | --- | --- |
 | 研究员在乎什么、如何协作 | [章程](snapshot/research/charter.md)、[约束](snapshot/research/CONSTRAINTS.md)、[共识](snapshot/research/shared.md)、[当前线索](snapshot/context/gradients.json) |
 | 数据有什么、能解释到哪一层 | [原始来源与标注](snapshot/context/datasets.json)、[分组与同源核查](snapshot/context/data-checks.json)、[目录说明节选](snapshot/context/data-guide.md) |
+| T027 的哪些样例出现分差，少样本用了哪些图 | [样例分数和数字索引](snapshot/experiments/EXP-088/examples.csv)、[少样本索引](snapshot/experiments/EXP-088/support.csv)、[原始划分核查](snapshot/materials/dense-fm-plan/split-evidence.json)。样例按条件选取，全体得分见 [scores.csv](snapshot/experiments/EXP-088/scores.csv) |
 | 模型及使用条件 | [八份权重的大小、摘要和网格信息](snapshot/materials/dense-fm-plan/weights.json)、[主干加载代码](src/dense_probe/backbone.py)、[实验配置](configs/dense_probe/probe.json) |
 | 论文读到了哪里 | [保留库](snapshot/research/lit/library.json)、[可质疑前提](snapshot/research/lit/DOUBTS.md)、[方法卡](snapshot/cards/)、[网页检索记录](snapshot/research/lit/web/)、[早期资料索引](misc/) |
 | 查领域外方法与反例 | [筛选依据](snapshot/context/venue-audit/) 和 [顶会库清单](atlas/index.json)。`./bin/cloud atlas borrow --brief FILE` 可用[公开说明格式](../../../skills/venue-atlas/references/borrow.md)在入选名单中检索 |
 | 从云端传回意见 | 把稿件放在 [review/](review/)，服务器拉取后即出现在 `research/cloud/`。涉及实验执行和批准时重新读服务器活动账本 |
 | 被请来执笔方案或收获 | 先读[看板全文](snapshot/BOARD.md)，再读接力消息点名的 `snapshot/research/consult/C编号/PROMPT.md`，回复写进 `review/C编号-序号.md`（见 [review/README.md](review/README.md)） |
 
-[派生裁图统计](snapshot/context/crop-registry.json)供估计规模，与原始发布、实际入选样本分开解释。数据核查基于上次导出时的文件，云端无法重新检查服务器原件。网页回答和检索记录可能含误引，按保留库中的核验、阅读深度和原文定位使用。顶会库保留可用标题、摘要、作者、出处、等级和核查记录，支持文本检索。向量模型和索引留在服务器。公开仓库按“除数据外都公开”导出：给执笔方的提示词带上全部约束和课题事实，原始数据、医学图像、逐样本表和权重留在服务器，[只留在服务器的附件](snapshot/README.md)会列出原因。
+[派生裁图统计](snapshot/context/crop-registry.json)供估计规模，与原始发布、实际入选样本分开解释。数据核查基于上次导出时的文件，云端无法重新检查服务器原件。网页回答和检索记录可能含误引，按保留库中的核验、阅读深度和原文定位使用。顶会库保留可用标题、摘要、作者、出处、等级和核查记录，支持文本检索。向量模型和索引留在服务器。给执笔方的提示词带上全部约束和课题事实。快照包含公开数据的数字索引和选中样例的分数，原始数据、医学图像和权重留在服务器。[附件清单](snapshot/context/withheld.json)列出未导出原因。
 
 ## 服务器与云端同步
 
@@ -67,5 +68,5 @@ rh hub setup --repo https://github.com/OWNER/REPO --checkout "$HOME/auto-researc
 之后 `rh hub push` 会运行上面的刷新，只提交本目录，推送前再查一遍数据、图像、权重和凭据。
 
 - 刷新会重新生成 `snapshot/`。如果更改过顶会库，加 `--atlas` 重建压缩分片。服务器仍使用原来的知识库入口，本地活动库和方法卡已归入课题的 `.research/knowledge/`。
-- 新一轮自动带上活动任务、有效笔记、顾问回贴与逐条意见、Gradient、看图回答、实验摘要、参数和看板卡片。额外报告由 `portable/snapshot.py` 的 `MATERIALS` 选择。汇总 CSV 与统计图先核实无原始样本和个人信息，再把活动账本中的相对路径及 SHA-256 加入 `reviewed.json` 对应实验。检查 `snapshot/README.md` 是否列出预期附件。收起或清空的内容以最新有效视图为准。
+- 新一轮自动带上活动任务、有效笔记、执笔方回贴与逐条意见、Gradient、看图回答、实验摘要、参数和看板卡片。额外材料来自 `portable/snapshot.py` 的 `MATERIALS` 和任务引用的小型文档。导出器会检查已登记的表格和统计图，已有的 `reviewed.json` 仍可按路径及 SHA-256 核对。检查 `snapshot/README.md` 是否列出预期附件。收起或清空的内容以最新有效视图为准。
 - 核查差异、暂存文件和测试结果后按授权提交并推送。刷新本身不联网，GitHub 展示上次已推送的状态。旧提交仍保留当时的版本，过去曾同步的文件不会因本地撤销自动从 Git 历史消失。不要向其他课题分发这一份研究记录。

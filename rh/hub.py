@@ -21,6 +21,7 @@ Settings live in `.research/hub.json` on the server (local paths stay local):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -343,6 +344,8 @@ def _push(project: Path, message: str, dry_run: bool, reason: str) -> Dict[str, 
         raise RHError("还没有配置公开仓库。先运行 rh hub setup --repo <GitHub 地址> --checkout <本机检出路径>（见 docs/RELAY.md）")
     co = Path(cfg["checkout"])
     note = "" if dry_run else _sync_remote(co, cfg["branch"])
+    # Edits made while the exporter or network is busy should still trigger a reminder.
+    record_digest, _ = _record_state(project)
     if cfg["export"] == "builtin":
         counts = export(project, co / cfg["mirror"], cfg)
     else:
@@ -382,7 +385,8 @@ def _push(project: Path, message: str, dry_run: bool, reason: str) -> Dict[str, 
         delay *= 2
     state = read_json(project / CONFIG, {}) or {}
     if result["pushed"]:
-        state["last_push"] = {"at": now_iso(), "commit": result["commit"], "reason": reason or message}
+        state["last_push"] = {"at": now_iso(), "commit": result["commit"], "reason": reason or message,
+                              "record_digest": record_digest}
         write_json(project / CONFIG, state)
     elif result.get("error"):
         raise RHError("已在本机提交 %s，但推送失败：%s\n网络恢复后运行 rh hub push 重试（不要强推）。" %
@@ -404,12 +408,9 @@ def after(project: Path, reason: str) -> str:
         return "未能推送到公开仓库：%s。Gemini/Claude 暂时读不到最新内容，稍后运行 rh hub push。" % str(exc)[:400]
 
 
-def stale(project: Path) -> Optional[str]:
-    """A plain reminder when research files changed after the last push."""
-    cfg = load(project)
-    if not cfg:
-        return None
-    last = parse_iso(((cfg.get("last_push") or {}).get("at")))
+def _record_state(project: Path) -> Tuple[str, float]:
+    """Compare the same filesystem across exports. Its clock may differ from the host's."""
+    stamps = {}
     newest = 0.0
     research, exps = Path(project) / "research", Path(project) / "experiments"
     # Records only: run outputs under experiments/ can be huge and are not what the hub mirrors.
@@ -417,10 +418,26 @@ def stale(project: Path) -> Optional[str]:
     files += [f for pattern in ("*/*.json", "*/*.md") for f in exps.glob(pattern)] if exps.is_dir() else []
     for f in files:
         if "recycle" not in f.parts and f.is_file():
-            newest = max(newest, f.stat().st_mtime)
+            info = f.stat()
+            stamps[str(f.relative_to(project))] = (info.st_size, info.st_mtime_ns)
+            newest = max(newest, info.st_mtime)
+    return hashlib.sha256(json.dumps(stamps, sort_keys=True).encode()).hexdigest(), newest
+
+
+def stale(project: Path) -> Optional[str]:
+    """A plain reminder when research files changed after the last push."""
+    cfg = load(project)
+    if not cfg:
+        return None
+    previous = cfg.get("last_push") or {}
+    last = parse_iso(previous.get("at"))
     if not last:
         return "公开仓库还没有推送过，Gemini/Claude 看不到本课题。运行 rh hub push"
-    if newest > last.timestamp() + 1:
+    digest, newest = _record_state(project)
+    # Older installations only have the push time until their next successful push.
+    saved = previous.get("record_digest")
+    changed = digest != saved if saved else newest > last.timestamp() + 1
+    if changed:
         return "上次推送后课题有新变化（上次 %s）。阶段完成或收工前运行 rh hub push" % cfg["last_push"]["at"][:16]
     return None
 

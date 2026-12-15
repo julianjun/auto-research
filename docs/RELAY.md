@@ -49,6 +49,6 @@ rh hub setup --repo https://github.com/OWNER/REPO --checkout /path/to/local/clon
 rh hub push
 ```
 
-此后 Codex 在生成提示词、退回、核对和收工时自动推送，你不用再说“推送到远端”。`rh hub status` 可以看上次推送和未推送的变化。课题包有自己的导出脚本时，加 `--export` 和 `--paths`，见对应课题包的 README。
+此后 Codex 在生成提示词、退回、核对和收工时自动推送。用 `rh hub status` 查看上次推送的提交和待推送文件数。状态提醒会把当前记录的路径、大小和修改时间与上次导出前的记录比较，避免共享磁盘和服务器时钟不同步引起误报。课题包有自己的导出脚本时，加 `--export` 和 `--paths`，见对应课题包的 README。
 
 想让提示词只带公开约束，配置时加 `--guarded`。

@@ -326,6 +326,17 @@ class HubTest(RelayCase):
         board = (self.co / "projects/demo/BOARD.md").read_text(encoding="utf-8")
         self.assertIn("批准方案 " + self.round, board)
 
+    def test_sync_reminder_uses_the_record_state_when_clocks_differ(self):
+        # A network share can timestamp files minutes ahead of the application host.
+        p = self.project
+        with patch.object(hub, "now_iso", return_value="2000-01-01T00:00:00+00:00"):
+            self.assertTrue(hub.push(p)["pushed"])
+        self.assertIsNone(hub.stale(p))
+        (p / "research" / "new.md").write_text("新增记录\n", encoding="utf-8")
+        self.assertIn("有新变化", hub.stale(p))
+        self.assertTrue(hub.push(p)["pushed"])
+        self.assertIsNone(hub.stale(p))
+
     def test_secrets_and_data_files_stop_the_push(self):
         p = self.project
         (p / "research" / "leak.md").write_text("token ghp_" + "a" * 36 + "\n", encoding="utf-8")
