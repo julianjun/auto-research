@@ -606,3 +606,11 @@ https://doi.org/10.1016/j.compbiomed.2026.112109
 
 https://doi.org/10.1038/s41597-026-06761-y
 
+## Virchow2: Scaling Self-Supervised Mixed Magnification Models in Pathology
+
+https://arxiv.org/pdf/2408.00738
+
+## One Tile, Multiple Instances: Rethinking MIL for Sparse Diagnostic Evidence
+
+https://arxiv.org/abs/2610.04853
+

@@ -1192,5 +1192,65 @@
     "title": "Unsqueeze [CLS] Bottleneck to Learn Rich Representations",
     "why": "文献分级入库",
     "linked": "2026-12-14T22:44:35+08:00"
+  },
+  {
+    "id": "CARD:dosovitskiy2021-image-is-worth-16x16",
+    "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:06+08:00"
+  },
+  {
+    "id": "CARD:beyer2022-better-plain-vit-baselines",
+    "title": "Better plain ViT baselines for ImageNet-1k",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:06+08:00"
+  },
+  {
+    "id": "CARD:thapa2026-frozen-clip-dinov2-features",
+    "title": "Frozen CLIP and DINOv2 Features for Detecting AI-Generated Images: The Effect of Layer and Pooling",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:06+08:00"
+  },
+  {
+    "id": "CARD:meivar2026-object-only-is-not",
+    "title": "Object-Only Is Not Context-Free: A Counterfactual Diagnostic for Context Removal in Object Retrieval",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:07+08:00"
+  },
+  {
+    "id": "CARD:ciernik2026-attentive-multi-layer-fusion",
+    "title": "Attentive Multi-Layer Fusion for Vision Transformers",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:07+08:00"
+  },
+  {
+    "id": "CARD:jose2025-dinov2-meets-text-unified",
+    "title": "DINOv2 Meets Text: A Unified Framework for Image- and Pixel-Level Vision-Language Alignment",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:07+08:00"
+  },
+  {
+    "id": "CARD:psomas2026-attention-please-revisiting-attentive",
+    "title": "Attention, Please! Revisiting Attentive Probing Through the Lens of Efficiency",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:07+08:00"
+  },
+  {
+    "id": "CARD:chowdhury2025-prompt-cam-making-vision",
+    "title": "Prompt-CAM: Making Vision Transformers Interpretable for Fine-Grained Analysis",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:07+08:00"
+  },
+  {
+    "id": "CARD:psomas2023-keep-it-simpool-who",
+    "title": "Keep It SimPool: Who Said Supervised Transformers Suffer from Attention Deficit?",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:07+08:00"
+  },
+  {
+    "id": "CARD:baxevanakis2026-do-all-vision-transformers",
+    "title": "Do All Vision Transformers Need Registers? A Cross-Architectural Reassessment",
+    "why": "WR-042",
+    "linked": "2026-12-15T12:54:07+08:00"
   }
 ]

@@ -195,6 +195,9 @@
 - ⬜ **CaMIL: Causal Multiple Instance Learning for Whole Slide Image Classification**（Proceedings of the AAAI Conference on Artificial Intelligence 2024） · needs_fulltext
 - ⬜ **Unsqueeze [CLS] Bottleneck to Learn Rich Representations**（Computer Vision – ECCV 2024 2024） · needs_fulltext
 - ⬜ **RankMix: Data Augmentation for Weakly Supervised Learning of Classifying Whole Slide Images with Diverse Sizes and Imbalanced Categories**（2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2023） · needs_fulltext
+- ⬜ **An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale**（arXiv 2021） · needs_fulltext
+- ⬜ **Attentive Multi-Layer Fusion for Vision Transformers**（arXiv 2026） · needs_fulltext
+- ⬜ **Attention, Please! Revisiting Attentive Probing Through the Lens of Efficiency**（arXiv 2026） · needs_fulltext
 
 ## 部分保留
 
@@ -250,6 +253,15 @@
 - ⬜ **Resolution and tissue context across eight pathology foundation models: A controlled field-of-view study**（Computers in Biology and Medicine 2027） · needs_fulltext
 - ⬜ **Incentivizing DINOv3 Adaptation for Medical Vision Tasks via Feature Disentanglement**（MIDL 2026）
 - ⬜ **A Large-Scale Peripheral Blood Cell Dataset for Automated Hematological Analysis**（Scientific Data 2026） · needs_fulltext
+- ⬜ **Better plain ViT baselines for ImageNet-1k**（arXiv 2022）
+- ⬜ **Frozen CLIP and DINOv2 Features for Detecting AI-Generated Images: The Effect of Layer and Pooling**（出处待核 2026） · needs_fulltext
+- ⬜ **Object-Only Is Not Context-Free: A Counterfactual Diagnostic for Context Removal in Object Retrieval**（arXiv 2026）
+- ⬜ **Virchow2: Scaling Self-Supervised Mixed Magnification Models in Pathology**（arXiv 2024）
+- ⬜ **DINOv2 Meets Text: A Unified Framework for Image- and Pixel-Level Vision-Language Alignment**（arXiv 2025）
+- ⬜ **Prompt-CAM: Making Vision Transformers Interpretable for Fine-Grained Analysis**（arXiv 2025）
+- ⬜ **Keep It SimPool: Who Said Supervised Transformers Suffer from Attention Deficit?**（International Conference on Computer Vision (2023) 2023）
+- ⬜ **One Tile, Multiple Instances: Rethinking MIL for Sparse Diagnostic Evidence**（arXiv 2026）
+- ⬜ **Do All Vision Transformers Need Registers? A Cross-Architectural Reassessment**（arXiv 2026）
 
 ## 浅层备查
 
@@ -310,5 +322,13 @@
 - ⬜ **Contextual Multi-Label Identification of Plant Species in Multi-Species Plots**（CLEF Working Notes, CEUR-WS Vol. 4283 2026）
 - ⬜ **The 9th AI City Challenge**（IEEE/CVF ICCV Workshops 2025）
 - ⬜ **SUGARCREPE++ Dataset: Vision-Language Model Sensitivity to Semantic and Lexical Alterations**（NeurIPS Datasets and Benchmarks Track 2024）
+- ⬜ **Toward integrated multimodal artificial intelligence in bone marrow examination: current state and open challenges**（Blood Research 2026）
+- ⬜ **Contextual Vision Transformers for Robust Representation Learning**（arXiv 2023）
+- ⬜ **Cracks in the Foundation: How Data-Hungry and Sensitive to Domain Shift are Vision Foundation Models for Computational Pathology?**（出处待核 2026）
+- ⬜ **SimpleP2G: Importance of Image Encoders for Gene Expression Prediction from Pathology Images**（bioRxiv (Cold Spring Harbor Laboratory) 2026）
+- ⬜ **Virchow: A Million-Slide Digital Pathology Foundation Model**（arXiv 2024）
+- ⬜ **Phikon-v2: A large and public feature extractor for biomarker prediction**（arXiv 2024）
+- ⬜ **Rethinking Cross-Generator Image Forgery Detection through DINOv3**（arXiv 2025）
+- ⬜ **Channel-Aware Probing for Multi-Channel Imaging**（arXiv 2026）
 </details>
 
