@@ -196,14 +196,14 @@
 | Bridging the Objective Gap: A Unified Pre-Training Framework for Few-Shot Medical Image Se（IJCAI 2026） | — | — | 证据针对原型匹配流程。 |
 | Anatomy-Anchored Self-Supervision: Distilling Vision Foundation Models for Invariant Ultra（MICCAI 2026） | — | — | 区域生成器用过图像与掩膜对。 |
 | Register and [CLS] tokens induce a decoupling of local and global features in large ViTs（NeurIPS 2025） | — | — | 注意力图外观不足以说明局部信息的用途。 |
-| SINDER: Repairing the Singular Defects of DINOv2（ECCV 2024） | — | 表 2，DINOv2-giant 上 CAUSE 无监督分割，VOC2012 不加和加 CRF 时 mIoU 分别提高 7.1 和 6.3 点。 | 需要微调，作者报告 V100 约 6 小时。不能外推到小骨干和血细胞。 |
+| SINDER: Repairing the Singular Defects of DINOv2（ECCV 2024） | — | — | 结果针对所分析的模型及修复方式。 |
 | INSID3: Training-Free In-Context Segmentation with DINOv3（CVPR 2026） | — | — | 对伪影训练来源的解释仍属假说。 |
-| DenseDINO: Boosting Dense Self-Supervised Learning with Token-Based Point-Level Consistenc（IJCAI 2023） | — | 表 1，300 轮 ViT-S/16 的 DINO* 和 DenseDINO 分类为 70.4、69.7，分割为 56.1、63.3。表 2 固定两张 224 和四张 96 视图，后四张从全局改为局部，DINO 分类 56.1 到 58.8，分割 42.6 到 39.7。 | 表 2 正文把 58.8 写成 58，按表列数值。裁剪尺度变化不等同于单独开关局部损失。 |
-| Near, far: Patch-ordering enhances vision foundation models' scene understanding（ICLR 2025） | — | 表 2，ViT-B/14 的 DINOv2R 与 NeCo 在 COCO-Things 为 84.8 对 86.4，COCO-Stuff 为 59.3 对 64.1，Pascal VOC 为 80.2 对 84.4，ADE20K 为 43.0 对 46.5。均为线性分割 mIoU。 | 早期预印本和正式版摘要数字不同。额外训练会更新骨干。约 19 GPU 小时是作者硬件下的开销。 |
+| DenseDINO: Boosting Dense Self-Supervised Learning with Token-Based Point-Level Consistenc（IJCAI 2023） | — | — | 坐标对应依赖已知视图变换。 |
+| Near, far: Patch-ordering enhances vision foundation models' scene understanding（ICLR 2025） | — | — | 邻居排序取决于教师表征和参照池。 |
 | Learning Sparse Visual Representations via Spatial-Semantic Factorization（ICML 2026） | — | — | 结果依赖容量和读出协议。 |
 | Are Object-Centric Representations Better at Compositional Generalization?（ICML 2026） | — | — | 场景难度和数据量改变结论。 |
-| Simplifying DINO via Coding Rate Regularization（ICML 2025） | — | 表 3，ViT-B/16 的 ADE20K 冻结线性 mIoU 从 32.5 到 36.9。表 2 的 COCO 检测 AP 从 1.8 到 2.5，为 DINO 和 SimDINO。 | 图 4 的 COCO 训练稳定性比较也用 DINO 与 SimDINO。目标整体替换不单独检验 KoLeo。 |
-| You Don’t Need Domain-Specific Data Augmentations When Scaling Self-Supervised Learning（NeurIPS 2024） | — | 表 1 的 ViT-L/14 在 ImageNet-22k 用无缩放裁剪加掩码，ImageNet-1k 线性准确率 84.0%，ADE20K mIoU 43.5。 | 引言中的至少 10 分援引旧工作。Shared 与删除全部增强不同，不能推出血细胞短训的方向。 |
+| Simplifying DINO via Coding Rate Regularization（ICML 2025） | — | — | 不同训练预算下的稳定性不能直接互推。 |
+| You Don’t Need Domain-Specific Data Augmentations When Scaling Self-Supervised Learning（NeurIPS 2024） | — | — | 不能外推到小样本或其他训练预算。 |
 | Franca: Nested Matryoshka Clustering for Scalable Visual Representation Learning（CVPR 2026） | — | — | 原始 DINOv2 未针对直接截断训练。 |
 | Improving 2D Feature Representations by 3D-Aware Fine-Tuning（ECCV 2024） | — | — | 几何信息与配准质量影响结果。 |
 | DINO-Tracker: Taming DINO for Self-Supervised Point Tracking in a Single Video（ECCV 2024） | — | — | 有测试时优化成本。 |
@@ -225,10 +225,3 @@
 | The Extra Tokens Matter: Disentangled Representation Learning with Vision Transformers（ICML 2026） | — | — | 解耦指标与任务表现应分开解释。 |
 | ExPLoRA: Parameter-Efficient Extended Pre-Training to Adapt Vision Transformers under Doma（ICML 2025） | — | — | 可训练参数量不等于总计算开销。 |
 | Towards Seamless Adaptation of Pre-trained Models for Visual Place Recognition（ICLR 2024） | — | — | 有监督适配，另有重排开销。 |
-| CrIBo: Self-Supervised Learning via Cross-Image Object-Level Bootstrapping（ICLR 2024） | 未验证能否迁移到血涂片。 | 表 2，COCO 预训练 300 轮 ViT-S/16 的 Pascal VOC 线性分割 mIoU，复现 DINO 为 43.9，CrIBo 为 61.0。 | 多物体自然场景的对象匹配有收益，不能据此认定血涂片的对象能被可靠分开。 |
-| Current Pathology Foundation Models are unrobust to Medical Center Differences（arXiv 2025） | 未验证能否迁移到血涂片。 | 表 2，Phikon-v2 的中心识别准确率 0.993、癌种识别准确率 0.830，UNI 为 0.956 和 0.713。 | 近邻同类与同中心计数比依赖抽样与基率。两个任务的准确率差无法衡量来源对下游错误的因果贡献。 |
-| Learning from Noisy Labels for Long-tailed Data via Optimal Transport（arXiv 2024） | 未验证能否迁移到血涂片。 | 合成长尾 CIFAR，失衡比 100、噪声率 0.5，表 1 最优准确率相对 SFA 在 CIFAR-10 为 81.70 对 75.17，CIFAR-100 为 43.36 对 39.73。 | 不能由合成类别噪声推定医生的缺标机制，也不能把小损失与干净标签等同。 |
-| SatDINO: A Deep Dive into Self-Supervised Pretraining for Remote Sensing（arXiv 2025） | 未验证能否迁移到血涂片。 | 表 2，UC Merced 多尺度平均近邻准确率，SatDINO8 为 94.82%，Scale-MAE 为 84.58%。 | §3 的辅助目标从图像预测地面采样距离，推理无需外部距离元数据。没有在血涂片上评测。 |
-| Soft Equivariance Regularization for Invariant Self-Supervised Learning（ICLR 2026） | 未验证能否迁移到血涂片。 | 表 2，同为双视图，DINO 与加 SER 的 ImageNet-1k 线性 Top-1 为 67.37% 和 67.63%，ImageNet-Sketch 为 17.13% 和 18.07%。 | 显式几何变换和真实染色变化的语义不同。该研究不构成光度不变性对血细胞有害的证据。 |
-| Benchmarking Self-Supervised Learning on Diverse Pathology Datasets（CVPR 2023） | 未验证能否迁移到血涂片。 | 作者按 200 个 ImageNet 等效轮次比较多种自监督方法，线性读出和微调的优胜者不一致。 | 骨干和训练配置有别，等效轮次不保证计算量相同。病理结果仅用来界定类比。 |
-| SparseDet: Improving Sparsely Annotated Object Detection with Pseudo-positive Mining（ICCV 2023） | 未验证能否迁移到血涂片。 | 作者把候选区域分成已标、潜在未标和背景，比较五种稀疏划分。摘要给出三档平均增益 2.6、3.9 和 9.6 mAP。 | 人工删框与医生按目标选择性标注存在区别，具体涨幅须注明缺标协议。 |

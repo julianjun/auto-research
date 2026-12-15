@@ -1252,29 +1252,5 @@
     "title": "Do All Vision Transformers Need Registers? A Cross-Architectural Reassessment",
     "why": "WR-042",
     "linked": "2026-12-15T12:54:07+08:00"
-  },
-  {
-    "id": "CARD:kang2023-benchmarking-self-supervised-learning",
-    "title": "Benchmarking Self-Supervised Learning on Diverse Pathology Datasets",
-    "why": "WR-043",
-    "linked": "2026-12-15T16:51:10+08:00"
-  },
-  {
-    "id": "CARD:suri2023-sparsedet-improving-sparsely-annotated",
-    "title": "SparseDet: Improving Sparsely Annotated Object Detection with Pseudo-positive Mining",
-    "why": "WR-043",
-    "linked": "2026-12-15T16:51:10+08:00"
-  },
-  {
-    "id": "CARD:lebailly2024-cribo-self-supervised-learning",
-    "title": "CrIBo: Self-Supervised Learning via Cross-Image Object-Level Bootstrapping",
-    "why": "WR-043",
-    "linked": "2026-12-15T16:51:41+08:00"
-  },
-  {
-    "id": "CARD:lee2026-soft-equivariance-regularization-invaria",
-    "title": "Soft Equivariance Regularization for Invariant Self-Supervised Learning",
-    "why": "WR-043",
-    "linked": "2026-12-15T16:51:41+08:00"
   }
 ]

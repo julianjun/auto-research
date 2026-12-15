@@ -1,6 +1,6 @@
 # 惯例与反例
 
-只呈现已保留的提取。书目核验不保证内容正确，引用前核查原表与协议。
+只呈现已保留的提取。书目核验不保证内容正确，引用前核查原表与协议。做法和想法可以借，报告的数值未经本课题复现，只作参考。
 
 ## Synergizing Deep Learning and Biological Heuristics for Extreme Long-Tail White Blood Cell Classification
 
@@ -468,7 +468,7 @@ https://proceedings.neurips.cc/paper_files/paper/2025/hash/30ef7106aa507365d26fa
 
 ## Vision Transformers Need Registers
 
-- 来源 WR-035 · 领域版图 · full-text+code · WR-035 P21，网页端记录。正文选读 §2–3，图3–8，表1–3，附录图12–15、表5。dinov2/models/vision_transformer.py 225–250。WR-043 核图 3–4。
+- 来源 WR-035 · 领域版图 · full-text+code · WR-035 P21，网页端记录。正文选读 §2–3，图3–8，表1–3，附录图12–15、表5。dinov2/models/vision_transformer.py 225–250
 - 惯例 查层、训练时刻与任务，再看非异常对照
 - 反例与边界 同表 OpenCLIP 三列下降，P22 不另训可恢复大部
 - 可比性 P21 A B 与 P08 有作者重叠，借 P20 流程实测干预
@@ -492,7 +492,7 @@ https://openaccess.thecvf.com/content/CVPR2026/html/Shi_Vision_Transformers_Need
 
 ## Denoising Vision Transformers
 
-- 来源 WR-035 · 近邻领域 · full-text · WR-035 P24，网页端记录。选读 图2–3、§5 表1–6，补充 A/B、表S1–S3、图S8。WR-043 本地核对。ECCV 正文选读，图 1，表 2–4。
+- 来源 WR-035 · 近邻领域 · full-text · WR-035 P24，网页端记录。选读 图2–3、§5 表1–6，补充 A/B、表S1–S3、图S8
 - 惯例 用位置嵌入输入和另训无位置模型作对照
 - 反例与边界 表2 DeiT-III 深度 δ1 72.16→71.36。附表S2 只加位置均值也不升
 - 可比性 P24 B C 与 P21 平行，表2、4 实测有和无寄存器底座
@@ -1428,9 +1428,9 @@ https://proceedings.neurips.cc/paper_files/paper/2025/hash/01bcbd34b02f3da9700a3
 
 ## SINDER: Repairing the Singular Defects of DINOv2
 
-- 来源 WR-036 · 通用证据 · full-text · WR-036 #061，报告第 31 页。书目与摘要，摘要、奇异方向分析与下游验证。WR-043 本地核对。ECCV 正文选读，算法 1、§5、表 2–4。
-- 惯例 通过受约束的微调削弱异常特征方向，评估冻结修复后骨干的分类、分割与深度估计。
-- 反例与边界 需要微调，作者报告 V100 约 6 小时。不能外推到小骨干和血细胞。
+- 来源 WR-036 · 通用证据 · abstract-only · WR-036 #061，报告第 31 页。书目与摘要，摘要、奇异方向分析与下游验证
+- 惯例 分析权重中的奇异方向并微调修复。
+- 反例与边界 结果针对所分析的模型及修复方式。
 - 可比性 通用视觉方向的SINDER，分析权重中的奇异方向并微调修复。
 https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/1055_ECCV_2024_paper.php
 
@@ -1444,17 +1444,17 @@ https://openaccess.thecvf.com/content/CVPR2026/html/Cuttano_INSID3_Training-Free
 
 ## DenseDINO: Boosting Dense Self-Supervised Learning with Token-Based Point-Level Consistency
 
-- 来源 WR-036 · 通用证据 · full-text · WR-036 #063，报告第 31 页。本地核对正文选段，表 1，DINO* 与 DenseDINO 的 300 轮结果。WR-043 本地核对。IJCAI 正文选读，§4.1–4.3、表 1–3、图 5。
-- 惯例 在视图重叠区域设置对应的参考点，同时优化整图与点级一致性。
-- 反例与边界 表 2 正文把 58.8 写成 58，按表列数值。裁剪尺度变化不等同于单独开关局部损失。
+- 来源 WR-036 · 通用证据 · full-text · WR-036 #063，报告第 31 页。本地核对正文选段，表 1，DINO* 与 DenseDINO 的 300 轮结果
+- 惯例 用跨视图同一点的对应关系监督图块。
+- 反例与边界 坐标对应依赖已知视图变换。
 - 可比性 通用视觉方向的DenseDINO，用跨视图同一点的对应关系监督图块。
 https://www.ijcai.org/proceedings/2023/188
 
 ## Near, far: Patch-ordering enhances vision foundation models' scene understanding
 
-- 来源 WR-036 · 通用证据 · full-text · WR-036 #064，报告第 31 页。书目与摘要，会议摘要，patch 邻居排序。WR-043 本地核对。ICLR 2025 正文选读，§4、表 2、4、7，与 arXiv v1 对读。
-- 惯例 在已有视觉骨干上继续训练，通过可微排序约束教师与学生的局部近邻次序。
-- 反例与边界 早期预印本和正式版摘要数字不同。额外训练会更新骨干。约 19 GPU 小时是作者硬件下的开销。
+- 来源 WR-036 · 通用证据 · abstract-only · WR-036 #064，报告第 31 页。书目与摘要，会议摘要，patch 邻居排序
+- 惯例 通过师生邻居排序进行图块后训练。
+- 反例与边界 邻居排序取决于教师表征和参照池。
 - 可比性 通用视觉方向的NeCo，通过师生邻居排序进行图块后训练。
 https://proceedings.iclr.cc/paper_files/paper/2025/hash/fbc9981dd6316378aee7fd5975250f21-Abstract-Conference.html
 
@@ -1476,17 +1476,17 @@ https://proceedings.mlr.press/v306/kapl26b.html
 
 ## Simplifying DINO via Coding Rate Regularization
 
-- 来源 WR-036 · 通用证据 · full-text · WR-036 #069，报告第 32 页。书目与摘要，PMLR 267 摘要。WR-043 本地核对。ICML 正文选读，表 1–3、图 4、附录 F。
-- 惯例 以表征对齐和编码率正则重新设计训练目标，分别和 DINO、DINOv2 对照。
-- 反例与边界 图 4 的 COCO 训练稳定性比较也用 DINO 与 SimDINO。目标整体替换不单独检验 KoLeo。
+- 来源 WR-036 · 通用证据 · abstract-only · WR-036 #069，报告第 32 页。书目与摘要，PMLR 267 摘要
+- 惯例 以显式编码率正则简化自蒸馏目标。
+- 反例与边界 不同训练预算下的稳定性不能直接互推。
 - 可比性 通用视觉方向的SimDINO，以显式编码率正则简化自蒸馏目标。
 https://proceedings.mlr.press/v267/wu25ar.html
 
 ## You Don’t Need Domain-Specific Data Augmentations When Scaling Self-Supervised Learning
 
-- 来源 WR-036 · 通用证据 · full-text · WR-036 #072，报告第 33 页。书目与摘要，主会摘要。WR-043 本地核对。NeurIPS 正文选读，§1、图 1–3、表 1–4、§5。
-- 惯例 区分独立增强、共享增强、仅裁剪缩放和仅裁剪，并核查数据规模与训练时间对结果的影响。
-- 反例与边界 引言中的至少 10 分援引旧工作。Shared 与删除全部增强不同，不能推出血细胞短训的方向。
+- 来源 WR-036 · 通用证据 · abstract-only · WR-036 #072，报告第 33 页。书目与摘要，主会摘要
+- 惯例 比较只做裁剪和常规增强的规模效应。
+- 反例与边界 不能外推到小样本或其他训练预算。
 - 可比性 通用视觉方向的仅裁剪的 DINOv2，比较只做裁剪和常规增强的规模效应。
 https://proceedings.neurips.cc/paper_files/paper/2024/hash/d2964af7bd4e891297a39dc9085fa754-Abstract-Conference.html
 
@@ -1657,60 +1657,4 @@ https://proceedings.mlr.press/v267/khanna25a.html
 - 反例与边界 有监督适配，另有重排开销。
 - 可比性 地点识别方向的SelaVPR，将全局地点检索和局部匹配结合。
 https://iclr.cc/virtual/2024/poster/18569
-
-## CrIBo: Self-Supervised Learning via Cross-Image Object-Level Bootstrapping
-
-- 来源 WR-043 · 通用证据 · full-text · WR-043 本地核对。ICLR 正文选读，§3，表 1–5。
-- 惯例 用跨视图联合聚类形成对象，结合记忆库做跨图对象自蒸馏，保留全图损失。
-- 反例与边界 多物体自然场景的对象匹配有收益，不能据此认定血涂片的对象能被可靠分开。
-- 可比性 多目标图像中，跨图对象对应能否改善局部表征？
-https://proceedings.iclr.cc/paper_files/paper/2024/file/cc8c6b9d89f7a898a29f58869b238e46-Paper-Conference.pdf
-
-## Current Pathology Foundation Models are unrobust to Medical Center Differences
-
-- 来源 WR-043 · 近邻领域 · full-text · WR-043 本地核对。arXiv 正文选读，§3.1、§5、式 1、表 2。
-- 惯例 以同类和同中心近邻数的比值描述邻域组成，另训练分类器识别癌种和中心。
-- 反例与边界 近邻同类与同中心计数比依赖抽样与基率。两个任务的准确率差无法衡量来源对下游错误的因果贡献。
-- 可比性 同一组织病理队列中，近邻更常共享癌种还是医疗中心？
-https://arxiv.org/abs/2501.18055
-
-## Learning from Noisy Labels for Long-tailed Data via Optimal Transport
-
-- 来源 WR-043 · 相同约束 · full-text · WR-043 本地核对。arXiv 正文选读，§1、§4.1、表 1。
-- 惯例 在有长尾和错标的数据上比较不同筛选准则及最优传输标签分配。
-- 反例与边界 不能由合成类别噪声推定医生的缺标机制，也不能把小损失与干净标签等同。
-- 可比性 类别不平衡如何影响噪声标签的筛选？
-https://arxiv.org/abs/2408.03977
-
-## SatDINO: A Deep Dive into Self-Supervised Pretraining for Remote Sensing
-
-- 来源 WR-043 · 通用证据 · full-text · WR-043 本地核对。arXiv 正文选读，§3、表 2 和表 8。
-- 惯例 用多尺度视图、均匀采样及预测地面采样距离的辅助目标预训练卫星图像模型。
-- 反例与边界 §3 的辅助目标从图像预测地面采样距离，推理无需外部距离元数据。没有在血涂片上评测。
-- 可比性 同一地物成像比例改变时，遥感特征如何保持稳定？
-https://arxiv.org/abs/2508.21402
-
-## Soft Equivariance Regularization for Invariant Self-Supervised Learning
-
-- 来源 WR-043 · 通用证据 · full-text · WR-043 本地核对。ICLR 2026 正文选读，§3–4、表 2、10–11，报告幻灯片 16–18。
-- 惯例 在中间层约束空间特征随已知几何变换而变，另测全局表示的分类性能。
-- 反例与边界 显式几何变换和真实染色变化的语义不同。该研究不构成光度不变性对血细胞有害的证据。
-- 可比性 如何保留位置和方向线索，同时让整体分类对几何变换稳定？
-https://proceedings.iclr.cc/paper_files/paper/2026/file/3be6511c8f56d0dca4b5ed59fdf9b2f4-Paper-Conference.pdf
-
-## Benchmarking Self-Supervised Learning on Diverse Pathology Datasets
-
-- 来源 WR-043 · 近邻领域 · full-text · WR-043 本地核对。CVPR 正文选读，§3–5、训练配置与分类和实例分割对照。
-- 惯例 用组织病理切片预训练多种骨干，比较线性读出、微调、少标签条件和实例分割。
-- 反例与边界 骨干和训练配置有别，等效轮次不保证计算量相同。病理结果仅用来界定类比。
-- 可比性 在组织病理上，改变自监督方法和改变训练来源的作用能否区分？
-https://openaccess.thecvf.com/content/CVPR2023/html/Kang_Benchmarking_Self-Supervised_Learning_on_Diverse_Pathology_Datasets_CVPR_2023_paper.html
-
-## SparseDet: Improving Sparsely Annotated Object Detection with Pseudo-positive Mining
-
-- 来源 WR-043 · 通用证据 · full-text · WR-043 本地核对。ICCV 正文选读，图 1、§3–4、表 1 及多种缺标划分。
-- 惯例 挖掘潜在漏标区域，用双视图一致性监督这些区域，并保留已知前景与背景的监督。
-- 反例与边界 人工删框与医生按目标选择性标注存在区别，具体涨幅须注明缺标协议。
-- 可比性 存在漏标目标时，检测器会怎样学习未知区域？
-https://openaccess.thecvf.com/content/ICCV2023/html/Suri_SparseDet_Improving_Sparsely_Annotated_Object_Detection_with_Pseudo-positive_Mining_ICCV_2023_paper.html
 

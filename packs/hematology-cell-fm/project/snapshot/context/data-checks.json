@@ -1734,55 +1734,5 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
-  },
-  {
-    "id": "mll23-int-publication-v1",
-    "name": "MLL23 与 DinoBloom INT",
-    "aliases": [
-      "LabAnonymous",
-      "MLL23",
-      "DinoBloom"
-    ],
-    "version": "Scientific Data 12, 1773 与 Zenodo 14277609",
-    "group": "数据源与公开版本。没有原训练逐图名单。",
-    "scope": "核对预训练使用的文献证据，不能作未接触外测",
-    "facts": "数据论文背景列 DinoBloom 为既有使用者（参考 16）。Methods 从 41,906 张去重后为 41,621 张，仍可含同细胞不同焦点或裁剪。HemaRAI 2026 §4 明确关联 MLL23 与原内部来源。公开版 CC BY 4.0。https://doi.org/10.1038/s41597-025-06223-x",
-    "limit": "可确认来源级预训练接触，无法证明公开版与作者某一权重的入训图逐张相同。不能按发表时间视作全新外域。",
-    "sources": {
-      "scratch/wr043-audit/mll.txt": "f24c274ad2d40590fe5c85736b412106eaf033575dc5b96c8b21f80a8ca3d482",
-      "scratch/wr043-audit/mll-zen.json": "85cfa60fd29b80fd44eda0a8fecbcb476e2a5d0b61f233f020f3bd3fb9d02c85",
-      "scratch/wr043-audit/lastshift.txt": "4c1a2e4d3812c17adf7bc1a2c09747c5a9519f1dd23abcdeb1e186a984b28b7a"
-    },
-    "manifests": {},
-    "recorded": "2026-12-15T16:57:48+08:00",
-    "by": "codex_coder",
-    "manifest_checked": false,
-    "changed": [],
-    "version_mismatch": false
-  },
-  {
-    "id": "leukemiaattri-recapture-s13",
-    "name": "LeukemiaAttri 四种 100 倍采集",
-    "aliases": [
-      "DinoBloom",
-      "LeukemiaAttri"
-    ],
-    "version": "MICCAI 2024 §2 与 Diagnostics 2026 §4.9、附表 S13、File S2",
-    "scope": "同源重拍及标注来源冲突。直接核对论文各自口径",
-    "group": "同一实验室同一批视野，论文外测按 47 人聚类。发表汇总的四个采集条件不独立。",
-    "facts": "原始论文写 H_100X_C2 为人工标注来源，外测研究 File S2 写 H_100X_C1。外测四域 H1/H2/L1/L2 各有 7622/7708/5168/4977 个计入的细胞，原始细胞分母 4282/4344/2938/2855。https://doi.org/10.3390/diagnostics16244187",
-    "limit": "不能由同名同号或四组汇总推出逐细胞配对。对照按各文的采集编号报告。不能判定差异由转标、设备或模型中的哪一项引起。此记录不扩展原数据许可。",
-    "sources": {
-      "scratch/wr043-audit/attr.txt": "11f92d25c6f2c6abbcc6ecf1ef5163248eefeff085f82e02c19b771e8d3f2953",
-      "scratch/wr043-audit/harmony.txt": "f9111c19510ec18158b8f3a2dcd867efb194bcc3facd10007645668fde94cca9",
-      "scratch/wr043-audit/h-supp.txt": "7ee81e51b36fc3deadcdadbbae39447b61f347c2e808b86049a0b0a5f4c13caa",
-      "scratch/wr043-audit/h-pre.txt": "2a5863c305a0558e68c9e9b033e4de90ef965d6ff81cdba302fffd81f8b31a83"
-    },
-    "manifests": {},
-    "recorded": "2026-12-15T16:57:48+08:00",
-    "by": "codex_coder",
-    "manifest_checked": false,
-    "changed": [],
-    "version_mismatch": false
   }
 ]

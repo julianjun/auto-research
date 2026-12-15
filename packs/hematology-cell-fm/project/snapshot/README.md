@@ -6,7 +6,6 @@
 
 - [T035　DinoBloom 特征怎么用？血细胞任务中被忽略的惯例与例外](lines/T035.md)
   - [T036](research/tasks/T036.md)　待验收
-- [T037　DinoBloom 怎么训？用同一批图像，能否学到更稳健、更利于分割和检测的血细胞特征？](lines/T037.md)
 
 ## 待研究员决定
 
