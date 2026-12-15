@@ -1,1 +1,124 @@
-{}
+{
+  "T022": {
+    "outline": {
+      "goal": "DinoBloom 和 RedDino 跨库检测、分割的瓶颈在特征、读出还是使用条件？零标注、少样本和专家对照能否区分？",
+      "branches": [
+        {
+          "key": "detection",
+          "question": "目标域零标注时，整视野漏检源于尺度、定位还是排序？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "segmentation",
+          "question": "给准框后，轮廓高分有多少可由框本身解释？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "pipeline",
+          "question": "把漏检和多报也计入，换定位器会改变主干排序吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "few-shot",
+          "question": "少量目标标注能同时改善定位和边界吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "detector",
+          "question": "同条件下，检测专家的跨库表现如何？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "segmenter",
+          "question": "完整训练的分割专家能达到什么水平？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "decoder",
+          "question": "换强解码器后，特征上限和归因会变吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "expert-extent",
+          "question": "与 DINO 检测、TransNetR 等专家比较是否仍成立？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "breadth",
+          "question": "浆细胞之外，在其他真实白细胞来源上能复现吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        }
+      ]
+    }
+  },
+  "T023": {
+    "outline": {
+      "goal": "DinoBloom 在血细胞任务中哪些习惯会误导判断？如何区分真实形态、采集捷径和使用方式，并验证实际后果？",
+      "branches": [
+        {
+          "key": "stain",
+          "question": "共同偏色是否比逐颗偏色更容易造成病例漏判？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "readout",
+          "question": "做 MIL 时，单细胞只取 CLS 足够吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "shortcut",
+          "question": "高分能被导出信息、低频颜色或病例构成解释吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "copies",
+          "question": "同一患者的重复图片会改变病例权重吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "colour",
+          "question": "颜色属性能答对，是看见了局部形态还是猜到了类名？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "reference",
+          "question": "红细胞是背景干扰还是判断大小的标尺？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "grid",
+          "question": "分类稳定时，半格位移仍会破坏定位或轮廓吗？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "human",
+          "question": "人眼复核能否确认干预后诊断线索仍可辨？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        },
+        {
+          "key": "specificity",
+          "question": "异常是否具有血细胞特异性并造成真实任务损失？",
+          "scope": "open",
+          "contrast": "只保留原问题"
+        }
+      ]
+    }
+  }
+}
