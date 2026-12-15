@@ -173,6 +173,7 @@ cd ~/my-project && rh init --title "small-lesion-seg"
 | `rh web build/save-reply/ingest/followup/reading/mark` | 网页版 GPT 调研：任务包 → 人类信使 → 核验入库 → 阅读清单 |
 | `rh consult build T003 [--to gemini\|claude\|agy]` | 请执笔方出方案：带研究员原话、全部约束和公开仓库链接的提示词 |
 | `rh relay [C003] [--to …]` / `rh relay author agy` | 现在轮到谁、要转发的原话；换执笔方；设默认执笔方 |
+| `rh consult letter C003 [--facts …]` | 退回信还没转发时按现行格式重写，补本地事实，审稿表态不变 |
 | `rh relay rules [--for bounce] [--check 文件]` | 给执笔方手写消息时必须带上的东西（新对话自足、五路检索、本地事实、博弈空间），并检查手写稿 |
 | `rh consult save/review/draft/check/show/list` | 带回回复（粘贴、`--from-branch`、`--inbox`）→ 审稿（分歧退回一次）→ 保留原话起草方案 → 收获核对事实 |
 | `rh consult build T002 --results` | 请执笔方做本轮收获与小结，本地助手只核对事实 |

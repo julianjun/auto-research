@@ -189,6 +189,8 @@ def _lint(project: Path, c: Dict[str, Any], out: Dict[str, Any]) -> None:
         missing = handoff.lint(path.read_text(encoding="utf-8"), handoff.kind_of(name, c.get("mode") or "plan"))
         if missing:
             out["lint"] = missing
+            out["lint_fix"] = ("让 Codex 运行 rh consult letter %s 按现行格式重写这封信" % c["id"] if c["status"] == "returned"
+                               else "让 Codex 对照 rh relay rules 补齐提示词")
 
 
 def _last(project: Path, c: Dict[str, Any], prefix: str) -> str:
@@ -217,7 +219,7 @@ def render(b: Dict[str, Any], full: bool = True) -> str:
     L = ["%s　%s　执笔：%s" % (b["id"], "收获与小结" if b["mode"] == "results" else "出方案", b["author"]), "  " + steps,
          "  现在：" + b["todo"]]
     if b.get("lint"):
-        L.append("  ⚠ 这份消息可能缺：%s（Codex 可对照 rh relay rules 补齐）" % "；".join(b["lint"]))
+        L.append("  ⚠ 这份消息可能缺：%s。%s" % ("；".join(b["lint"]), b.get("lint_fix") or ""))
     if b.get("how") and b.get("message"):
         L.append("  怎么发：" + b["how"])
     if b.get("send_to") and b.get("message"):

@@ -54,7 +54,8 @@ E1 这行属于思考过程，不是方案
 ### 痛点与方向
 #### D1 最值得检验的判断
 - 一句话：大家默认只读汇总位置，可能丢了局部线索。
-- 为什么可能是痛点：P03 在同条件对照里看到平均读出更好。
+- **为什么可能是痛点（串起最强支持与最强反证）**：
+  P03 在同条件对照里看到平均读出更好。
 - 参考：P01、P03
 
 ### 实验建议
@@ -111,6 +112,9 @@ class RealReplyTest(RelayCase):
         self.assertNotIn("原文与反证", parsed["items"]["E1"]["text"])  # tables after an item stay out of it
         self.assertNotIn("参考来源", parsed["items"]["E2"]["text"] + parsed["sections"].get("给本地助手的提醒", ""))
         self.assertEqual(consult.quality(parsed), [])
+        d1 = parsed["items"]["D1"]["fields"]
+        self.assertEqual(d1["why"], "P03 在同条件对照里看到平均读出更好。")
+        self.assertNotIn("P03", d1["plain"])
         digest = handoff.plan_digest(parsed["items"], parsed["refs"], parsed["sections"])
         self.assertIn("P03：", digest)
         self.assertNotIn("实际查询词", digest)  # the search log is not part of the plan
@@ -165,6 +169,30 @@ class FreshConversationTest(RelayCase):
                        "它不一定对", "不讨好任何一方", "完整的新版本", "````markdown"):
             self.assertIn(needle, letter)
         self.assertNotIn("实际查询词 | 在哪查", letter.split("## 附录")[0])  # no search log in the body
+
+    def test_an_unsent_letter_can_be_rebuilt_with_more_facts(self):
+        p = self.project
+        c = consult.build(p, self.round)
+        with self.assertRaisesRegex(RHError, "没有等研究员转发"):
+            consult.rewrite_letter(p, c["id"])
+        consult.save_reply(p, c["id"], GOOD_REPLY)
+        write_json(p / "scratch/review.json", dict(
+            consult=c["id"], summary="方向认同，颜色那项的对照有分歧", strengths="逐层对比最可能撞出意外，颜色扰动是好的大胆尝试",
+            items=[dict(id="D1", stance="adopt", note="作为主问题"), dict(id="E1", stance="adopt", note="照做"), self.dispute]))
+        consult.review(p, c["id"], "scratch/review.json")
+        pd = consult.find(p, c["id"])
+        (pd / "RETURN-1.md").write_text("# 本地助手的审稿意见\n请回应 E2。\n", encoding="utf-8")  # a letter in the old format
+        b = relay.baton(p, c["id"])
+        self.assertIn("rh consult letter %s" % c["id"], b["lint_fix"])
+        out = consult.rewrite_letter(p, c["id"], facts="研究员说：只关心病人级的结论")
+        self.assertEqual((out["letter"], out["facts"]), ("RETURN-1.md", 1))
+        letter = (pd / "RETURN-1.md").read_text(encoding="utf-8")
+        self.assertEqual(handoff.lint(letter, "bounce"), [])
+        self.assertIn("研究员说：只关心病人级的结论", letter)
+        self.assertEqual(json.loads((pd / "review-1.json").read_text())["local_facts"], ["研究员说：只关心病人级的结论"])
+        self.assertEqual([f.read_text(encoding="utf-8") for f in (pd / "old").iterdir()], ["# 本地助手的审稿意见\n请回应 E2。\n"])
+        self.assertNotIn("lint", relay.baton(p, c["id"]))
+        self.assertEqual(consult.detail(p, c["id"])["status"], "returned")  # stances and state unchanged
 
     def test_followup_written_by_hand_is_checked(self):
         p = self.project

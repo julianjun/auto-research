@@ -52,7 +52,9 @@ ITEM = re.compile(r"^(?:实验|方向|建议)?\s*([DE])\s?(\d{1,2})(?=$|[\s.:：
 TRAILER = re.compile(r"^(?:参考来源|来源|引用的著作|引用来源|参考资料|资料来源|Works cited|Sources|References)\s*[:：]?$", re.I)
 REF_ROW = re.compile(r"^\|\s*\**([PK]\d{1,3})\**\s*\|")
 DATA_BUDGET = 3500
-FIELD = re.compile(r"^\s*[-*]?\s*\**\s*(%s)\s*\**\s*[:：]\s*\**\s*(.*)$" % "|".join(sorted(FIELDS, key=len, reverse=True)))
+# A label may carry a note: "为什么可能是痛点（串起最强支持与最强反证）：".
+FIELD = re.compile(r"^\s*[-*]?\s*\**\s*(%s)\s*(?:[（(][^）)\n]{0,80}[）)])?\s*\**\s*[:：]\s*\**\s*(.*)$" %
+                   "|".join(sorted(FIELDS, key=len, reverse=True)))
 SECTION = re.compile(r"^(?:[一二三四五六七八九十\d]+[.、．]\s*)?(%s)(?=$|[\s（(:：])" % "|".join(SECTIONS))
 URL = re.compile(r"https?://[^\s)\]>，。、；\"'<]+")
 
@@ -980,6 +982,51 @@ def _return_text(project: Path, pd: Path, meta: Dict[str, Any], result: Dict[str
     return "\n".join(L)
 
 
+def _fact_lines(text: str) -> List[str]:
+    rows = [" ".join(x.strip(" -").split()) for x in (text or "").splitlines() if x.strip(" -")]
+    if len(rows) > 12 or not all(4 <= len(x) <= 400 for x in rows):
+        raise RHError("本地事实每行一条，最多 12 条，每条 4–400 字")
+    return rows
+
+
+def rewrite_letter(project: Path, cid: str, facts: str = "") -> Dict[str, Any]:
+    """Rebuild the unsent return letter in the current format from the saved review, optionally
+    adding local facts. Stances and decisions do not change; the old letter is kept in old/."""
+    from . import hub
+    project = Path(project)
+    pd = find(project, cid)
+    with file_lock(project / ".research" / "locks" / "consult.lock"):
+        meta = _meta(pd)
+        if meta.get("status") != "returned":
+            raise RHError("%s 现在没有等研究员转发的退回信" % cid)
+        letters = sorted(pd.glob("RETURN-*.md"), key=lambda f: int(f.stem.split("-")[1]))
+        if not letters:
+            raise RHError("%s 找不到退回信" % cid)
+        n = int(letters[-1].stem.split("-")[1])
+        added = _fact_lines(facts)
+        if meta.get("mode") == "results":
+            if added:
+                raise RHError("收获的更正信不带本地事实，结果都在信里")
+            text = _harvest_return(project, pd, meta, [c for c in meta.get("checks") or [] if c.get("returned")][-1])
+        else:
+            result = read_json(pd / ("review-%d.json" % n), None)
+            if not isinstance(result, dict) or not result.get("items"):
+                raise RHError("%s 缺少这封退回信对应的审稿记录 review-%d.json" % (cid, n))
+            if added:
+                merged_facts = list(result.get("local_facts") or []) + [x for x in added if x not in (result.get("local_facts") or [])]
+                if len(merged_facts) > 12:
+                    raise RHError("本地事实合计最多 12 条")
+                result["local_facts"] = merged_facts
+                write_json(pd / ("review-%d.json" % n), result)
+            text = _return_text(project, pd, meta, result, merged(pd))
+        old = pd / "old"
+        old.mkdir(exist_ok=True)
+        letters[-1].replace(old / ("RETURN-%d-%s.md" % (n, re.sub(r"\D", "", now_iso())[:14])))
+        atomic_write(pd / ("RETURN-%d.md" % n), _for_web(project, text))
+    pushed = hub.after(project, "%s 退回信按现行格式重写" % cid)
+    return {"consult": cid, "letter": "RETURN-%d.md" % n, "facts": len(added), "chars": len(text), "hub": pushed}
+
+
 def _raise_decision(project: Path, meta: Dict[str, Any], item: Dict[str, Any], proposal: Dict[str, Any],
                     answer: str = "") -> str:
     advisor = meta["advisor"]
@@ -1400,6 +1447,9 @@ def build_parser() -> argparse.ArgumentParser:
     rv.add_argument("id")
     rv.add_argument("--file", required=True, help="项目内 JSON，格式见 research-copilot/references/relay.md")
     rv.add_argument("--final", action="store_true", help="不再退回执笔方，分歧直接交研究员（研究员要求时用）")
+    lt = s.add_parser("letter", help="退回信还没转发时，按现行格式重写（新对话可用、附第一版方案和本地事实），可补本地事实")
+    lt.add_argument("id")
+    lt.add_argument("--facts", default="", help="追加给执笔方的本地事实，每行一条，研究员口头说的注明“研究员说”")
     ck = s.add_parser("check", help="核对收获与小结里的事实；读错的退回一次，不同解读并排保留")
     ck.add_argument("id")
     ck.add_argument("--file", required=True)
@@ -1461,6 +1511,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(relay.render(relay.baton(project, args.id), full=False))
         elif result["decisions_created"]:
             print("仍有分歧，已交研究员拍板：" + "、".join(result["decisions_created"]))
+    elif args.action == "letter":
+        result = rewrite_letter(project, args.id, args.facts)
+        print("已按现行格式重写 %s 的 %s（%d 字%s），旧信留在 old/。" % (
+            args.id, result["letter"], result["chars"], "，补了 %d 条本地事实" % result["facts"] if result["facts"] else ""))
+        if result.get("hub"):
+            print(result["hub"])
+        print(relay.render(relay.baton(project, args.id), full=False))
     elif args.action == "check":
         result = check(project, args.id, args.file)
         print("已核对 %s：%s" % (args.id, result["summary"]))

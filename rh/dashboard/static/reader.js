@@ -194,7 +194,7 @@ function relayBox(c,b,onChange){
     relaySteps(b),
     h("div",{class:"relay-now"},marker(b.holder?"轮到"+who:"已完成",b.holder==="研究员"?"":"teal"),h("span",{},b.todo)),
     b.issues?.length?h("ul",{class:"small consult-issues"},b.issues.map(x=>h("li",{},x))):null,
-    b.lint?.length?h("div",{class:"small consult-issues"},"这份消息可能缺：",b.lint.join("；"),"。可以让本地助手对照 rh relay rules 补齐"):null,
+    b.lint?.length?h("div",{class:"small consult-issues"},"这份消息可能缺：",b.lint.join("；"),"。",b.lint_fix||""):null,
     b.how&&b.send_to?h("div",{class:"small relay-how"},h("strong",{},"怎么发　"),b.how):null,
     b.send_to?h("div",{class:"row relay-copy"},
       button(b.send_to===LOCAL_NAME?"复制给本地助手的话":"复制给 "+b.send_to+"（新对话用）",()=>copyRelay(c.id),"btn small primary"),
