@@ -1,0 +1,30 @@
+{
+  "id": "C007",
+  "task": "T038",
+  "line": "T037",
+  "channel": "gemini",
+  "advisor": "Gemini 网页版",
+  "rules": 3,
+  "round_hours": "6 小时",
+  "ask": "请按本轮实测和原问题解读这七项。研究员已选 E4/E5 峰值学习率 7.071×10⁻⁵，微批 16 累积 8，教师动量从 0.994 趋近 1。两项从通用小模型独立出发，单种子 42，区间只反映评测样本波动，逐项未做多重校正。不要把 800 步局部对照和成品模型直接混排。E1 的 518 只测 DinoBloom-B。E3 按 WBCAtt+ 500 张开发图校准，只对过阈值的 DINOv2-B 做原头干预。E5 未设全标组，F3 规则在训练区 100 张图中也忽略了 80.48% 的粉红色候选像素，该颜色分组不是细胞真值。E6甲汇总表中的校正指 CBR，普通目标标准化单列在原表。E6乙涂片主比较每袋最多 256，518 每袋最多 64，骨髓用全部合格实例。逐项对照和区间可查项目 scripts/t038/README.md 里的表与图。",
+  "extra": "",
+  "facts": "",
+  "status": "built",
+  "created": "2026-12-16T00:51:06+08:00",
+  "by": "codex_coder",
+  "via": "cli",
+  "replies": [],
+  "decisions": {},
+  "returns": 0,
+  "mode": "results",
+  "experiments": [
+    "EXP-112",
+    "EXP-113",
+    "EXP-114",
+    "EXP-115",
+    "EXP-116",
+    "EXP-117",
+    "EXP-118"
+  ],
+  "snapshot": "0edace1883884d3a7d0956e33940daf6c0db5491696e90e742aedc3efb1c9f71"
+}
