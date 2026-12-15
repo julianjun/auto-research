@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict
 
-from . import constraints, consult, hub, records
+from . import constraints, consult, handoff, hub, records
 from .util import RHError
 
 
@@ -39,7 +39,7 @@ def summary_prompt(task: Dict[str, Any]) -> str:
         "缺失信息写明未说明。只讲本轮待选项，不执行、不代我拍板。"
         "再独立复核 GPT 的取舍，检查偏离原意、数据泄漏、对照不公平和可能白跑的地方。"
         "最后单列「可直接转给 GPT · %s」，按实验原题列出分歧、依据、影响和最小改法。"
-        "没有实质分歧就直说。" % (tag, task["id"], tag)
+        "没有实质分歧就直说。" % (tag, task["id"], tag) + handoff.REVIEW_REMINDER
     )
 
 
@@ -122,6 +122,7 @@ def build(project: Path, tid: str, version: str = "") -> Dict[str, Any]:
         "看哪个指标、什么变化才有意义，变好、变差或看不出差别各能说明什么、不能说明什么。举例标明是假设。"
         "交代预计耗时、资源和最可能白跑的原因。",
         "", "## 再独立复核",
+        handoff.REVIEW_REMINDER,
         "先按我的原话判断，再对照 GPT（Codex）终审后的取舍。尤其核对原建议被拆分或改动后是否仍回答原问题。"
         "检查数据用途与泄漏、对照是否公平、能否区分其他解释、重复劳动和预算。不要为了反对而挑刺，也不要默认 GPT 正确。"
         "把确实会改变决定的问题和只需说明的局限分开。涉及外部事实请查原文并附链接，无法核实就说明。",

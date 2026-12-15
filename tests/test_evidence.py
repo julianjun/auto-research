@@ -5,7 +5,7 @@ import json
 import re
 from unittest.mock import patch
 
-from rh import consult, gradients, handoff, ledger, relay, story
+from rh import consult, gradients, handoff, ledger, readable, relay, story
 from rh.util import RHError, read_json, write_json
 from tests.test_consult import GOOD_REPLY, card
 from tests.test_gradients import fixture, sample_reply
@@ -26,21 +26,23 @@ class PlanPromptTest(RelayCase):
         c = consult.build(p, self.round)
         prompt = consult.detail(p, c["id"])["prompt"]
         for needle in ("别人的结果只是参考，我们自己跑出来的才是证据", "oral、spotlight", "workshop", "能自己试就自己试",
-                       "文献报告，未经本地验证", "本地结果也要连着做法读", "实验个数不设上限", "2–3 小时",
+                       "文献报告，未经本地验证", "本地结果也要连着做法读", "实验个数不设上限", "不超过 3 小时",
+                       "不设下限", "不凑时长", "并行重叠的时间只算一次", "本轮合计 X 分钟",
                        "### 依赖的外部结果", "### 时间预算", "核实外部说法", "想法和值不值得做由你和研究员判断"):
             self.assertIn(needle, prompt)
-        for gone in ("宁少勿滥", "3–5 个为宜", "一眼能看完"):
+        for gone in ("宁少勿滥", "3–5 个为宜", "一眼能看完", "目标约", "合计约", "2–3 小时"):
             self.assertNotIn(gone, prompt)
         self.assertEqual(handoff.lint(prompt, "plan"), [])
 
     def test_the_researcher_sets_the_round_length_once(self):
         p = self.project
-        self.assertIn("2–3 小时", self.cli("relay", "budget"))
-        self.cli("relay", "budget", "3–4", "小时")
-        self.assertEqual(consult.round_hours(p), "3–4 小时")
+        self.assertIn("不超过 3 小时，不设下限", self.cli("relay", "budget"))
+        self.assertIn("不超过 2 小时", self.cli("relay", "budget", "1–2", "小时"))
+        self.assertEqual(consult.round_hours(p), "1–2 小时")
+        self.assertIn("不超过 2 小时", self.cli("relay", "rules", "--for", "plan"))
         prompt = consult.detail(p, consult.build(p, self.round)["id"])["prompt"]
-        self.assertIn("合计约 3–4 小时", prompt)
-        self.assertNotIn("2–3 小时", prompt)
+        self.assertIn("不超过 2 小时", prompt)
+        self.assertNotIn("不超过 3 小时", prompt)
         with self.assertRaises(RHError):
             consult.set_round_hours(p, "很久")
 
@@ -66,6 +68,62 @@ class PlanPromptTest(RelayCase):
 
 
 class ReplyQualityTest(RelayCase):
+    def test_three_digit_experiment_id_survives_but_decisions_are_not_proposals(self):
+        parsed = consult.parse(GOOD_REPLY.replace("E2", "E100") + "\nD001 人类决定\n")
+        self.assertEqual(set(parsed["items"]), {"D1", "E1", "E100"})
+        self.assertIsNotNone(readable.ADVISOR_REF.fullmatch("C001#E100"))
+        self.assertEqual(consult.quality(parsed), [])
+
+    def test_only_elapsed_time_is_capped_and_short_rounds_pass(self):
+        for duration in ("12 分钟", "半小时", "1.5 h", "两小时", "180 分钟", "2–3 小时"):
+            with self.subTest(duration=duration):
+                text = GOOD_REPLY.replace("本轮合计约 1 小时", "本轮合计 " + duration)
+                self.assertEqual(consult.quality(consult.parse(text)), [])
+        parallel = GOOD_REPLY.replace("40 分钟", "2 小时").replace("1 小时", "2 小时")
+        self.assertEqual(consult.quality(consult.parse(parallel)), [])
+        for duration in ("181 分钟", "3 小时 1 分钟", "2–4 小时", "3.5 h", "三个半小时", "3 小时半"):
+            with self.subTest(duration=duration):
+                text = GOOD_REPLY.replace("本轮合计约 1 小时", "**本轮合计**：" + duration)
+                self.assertIn("超过上限 3 小时", consult.quality(consult.parse(text))[0])
+
+    def test_explicit_parallel_total_wins_over_serial_and_gpu_subtotals(self):
+        for before in ("串行合计 240 分钟", "各卡合计 4 卡时"):
+            text = GOOD_REPLY.replace("本轮合计约 1 小时", before + "。\n**本轮合计**：120 分钟")
+            self.assertEqual(consult.quality(consult.parse(text)), [])
+        text = GOOD_REPLY.replace("本轮合计约 1 小时", "前两项合计 90 分钟。\n本轮合计 200 分钟")
+        self.assertIn("超过上限", consult.quality(consult.parse(text))[0])
+
+    def test_revisions_keep_the_pack_limit_but_need_their_own_totals_and_sources(self):
+        p = self.project
+        self.cli("relay", "budget", "45", "分钟")
+        cid = consult.build(p, self.round)["id"]
+        self.cli("relay", "budget", "3", "小时")
+        self.assertIn("超过上限 45 分钟", consult.save_reply(p, cid, GOOD_REPLY)["issues"][0])
+        followup = relay.baton(p, cid)
+        for text in [followup["message"], followup["short"]]:
+            self.assertIn("不超过 45 分钟，不设下限", text)
+            self.assertNotIn("目标约", text)
+        revised = GOOD_REPLY.split("### 依赖的外部结果")[0] + "### 我不确定的地方\n暂无"
+        gaps = consult.save_reply(p, cid, revised)["issues"]
+        for label in ("时间预算", "依赖的外部结果"):
+            self.assertTrue(any(label in gap for gap in gaps))
+        fits = GOOD_REPLY.replace("1 小时", "40 分钟")
+        self.assertEqual(consult.save_reply(p, cid, fits)["issues"], [])
+        self.review(cid, self.adopt_all_but(DISPUTE))
+        letter = relay.baton(p, cid)["message"].split("## 附录")[0]
+        self.assertIn("不超过 45 分钟，不设下限", letter)
+        self.assertNotIn("目标约", letter)
+        consult.save_reply(p, cid, GOOD_REPLY)
+        final = relay.baton(p, cid)
+        self.assertEqual(final["step"], 3)
+        self.assertIn("超过上限 45 分钟", final["message"])
+        self.assertIn("不擅自叫停", final["message"])
+
+    def test_old_rules_dont_require_a_total(self):
+        reply = re.sub(r"### 时间预算\n[^\n]+\n", "", GOOD_REPLY)
+        self.assertEqual(consult.quality(consult.parse(reply), rules=2), [])
+        self.assertIn("本轮合计", consult.quality(consult.parse(reply))[0])
+
     def test_count_is_free_but_every_item_needs_a_time_and_the_external_table(self):
         parsed = consult.parse(MANY)
         self.assertEqual(len([i for i in parsed["items"] if i.startswith("E")]), 11)
@@ -94,7 +152,7 @@ class ReplyQualityTest(RelayCase):
         c = consult.build(p, self.round)
         pd = consult.find(p, c["id"])
         meta = read_json(pd / "consult.json")
-        self.assertEqual((meta["rules"], meta["round_hours"]), (consult.RULES, "2–3 小时"))
+        self.assertEqual((meta["rules"], meta["round_hours"]), (consult.RULES, "3 小时"))
         meta.pop("rules")
         write_json(pd / "consult.json", meta)
         old_style = re.sub(r"### 依赖的外部结果\n(?:\|[^\n]*\n)+\n", "", GOOD_REPLY).replace("- 代价：40 分钟，单卡\n", "")
@@ -131,7 +189,7 @@ class ReviewerRoleTest(RelayCase):
         self.assertEqual(b["step"], 4)
         ask = b["ask_author"]
         for needle in (result["decisions_created"][0], "颜色扰动用随机抖动，还是真实来源差异？", "随机改颜色",
-                       "结果无法归因到颜色", "不必迎合任何一方", "不用重写方案"):
+                       "结果无法归因到颜色", "不必迎合任何一方", "不用重写方案", "文献结果只作参考"):
             self.assertIn(needle, ask)
         self.assertIn("拿不准时", relay.render(b))
 

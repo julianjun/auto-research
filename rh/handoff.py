@@ -46,7 +46,7 @@ LANE_HINTS: Dict[str, Tuple[str, ...]] = {
 
 # A round is sized by wall-clock time, not by a count: cheap experiments that may teach us something
 # are always worth adding, and a round that runs for a day slows the whole loop down.
-ROUND_HOURS = "2–3 小时"
+ROUND_HOURS = "3 小时"
 
 # Researchers lost rounds to plans that took a paper's numbers as settled. Even top venues publish
 # leaked splits, lucky seeds and the odd fabrication. Ideas and methods travel; results are claims
@@ -77,11 +77,27 @@ EXTERNAL_HOW = ("把方案依赖的每条外部数值或结论列成一行。“
                 "或“只作参考：复现需要多少算力或时间”。方案不依赖任何外部结果时写一句“无”。")
 
 
+def upper_bound(hours: str) -> str:
+    """Keep earlier range settings usable without suggesting a minimum."""
+    return re.sub(r"^\s*(?:\d+(?:\.\d+)?|[一两二三四五六七八九十半]+)\s*(?:个?小时|分钟|天|h|min)?"
+                  r"\s*[-–—~～至到]\s*(?=\d|[一两二三四五六七八九十半])", "", hours.strip(), flags=re.I)
+
+
+def round_limit(hours: str) -> str:
+    return "本轮预计总时长不超过 %s，不设下限。能提前完成就提前结束，不凑时长。" % upper_bound(hours)
+
+
 def round_rule(hours: str = ROUND_HOURS) -> str:
-    return ("**实验个数不设上限，控制的是总时长。** 本轮全部实验在现有算力上合计约 %s内跑完，能并行的写明并行。"
-            "每个实验的“代价”写预计时长，最后在“%s”里写各项时长和本轮合计。"
-            "又快又便宜、可能带来新信息的实验尽管加，不必为了凑少而删；单项太贵的拆小、换便宜的近似，"
-            "或写进“痛点与方向”并说明需要多少资源。" % (hours, TIME))
+    return ("**实验个数不设上限。** " + round_limit(hours) +
+            "按现有算力从第一项开始算到最后一项结束，并行重叠的时间只算一次。"
+            "每个实验的“代价”写预计时长，最后在“%s”里写并行安排和本轮合计。"
+            "优先安排便宜、能带来新信息的验证。预计超出上限时先拆小或换便宜的近似，"
+            "其余想法写进“痛点与方向”并说明需要多少资源。" % TIME)
+
+
+TIME_FORMAT = "写各项预计时长和并行安排，最后单列“本轮合计 X 分钟”，填并行后的实际等待时间估计。"
+REVIEW_REMINDER = ("文献结果只作参考，不能代替本地实测。引用本地数字时核对数据、划分、配置和种子。"
+                   "按并行后的用时核对整轮上限，短轮不凑时长。")
 
 
 FRESH = ("**这是一次全新的对话，请只依据本消息工作。** 你看不到之前的任何聊天，本消息已包含需要的全部背景。"
@@ -131,7 +147,7 @@ def search_table() -> List[str]:
             "| --- | --- | --- | --- | --- |"]
 
 
-def rules(kind: str = "plan") -> str:
+def rules(kind: str = "plan", hours: str = ROUND_HOURS) -> str:
     """The checklist for a message the local assistant writes by hand."""
     if kind not in KINDS:
         raise RHError("--for 选 %s" % " / ".join(KINDS))
@@ -156,7 +172,7 @@ def rules(kind: str = "plan") -> str:
     if kind in ("plan", "followup", "bounce"):
         L += ["", "## 强制检索（原样放进消息）", "", *search_duty()]
         L += ["", "## 外部结果只作参考（原样放进消息）", "", *EVIDENCE]
-        L += ["", "## 一轮的大小（原样放进消息）", "", round_rule() + "（时长以课题设定为准）"]
+        L += ["", "## 一轮的大小（原样放进消息）", "", round_rule(hours), TIME_FORMAT]
         L += ["", "## 回复格式", "", PLAN_ONLY, "",
               "固定标题：检索记录（表格，每次一行，第二列写五路之一）、第一印象、痛点与方向（D1…）、实验建议（E1…）、"
               "%s（表格）、%s、术语小抄、我不确定的地方、给本地助手的提醒%s。每个实验写：一句话、为什么做、大概怎么做（2–5 步）、"
@@ -191,7 +207,7 @@ _CHECKS: Dict[str, List[Tuple[str, Tuple[str, ...]]]] = {
     "json": [("约定的 JSON 回复格式", ("JSON",))],
     "evidence": [("外部结果只作参考：自己跑的才是证据，能用小实验验证就自己测", ("只是参考", "只作参考", "未经本地验证"))],
     "external": [("“%s”表：方案依赖的外部说法、可信度和本轮怎么处理" % EXTERNAL, (EXTERNAL,))],
-    "budget": [("一轮按总时长控制（不限实验个数），每个实验写预计时长", ("总时长", "合计约", TIME))],
+    "budget": [("整轮总时长只有上限，逐项估时并列出并行后的合计", ("总时长", TIME))],
 }
 _PLAN_RULES = ["evidence", "external", "budget"]
 _NEEDS = {"plan": ["fresh", "words", "facts", "format", "precedent", "plan_only", *_PLAN_RULES],
@@ -233,14 +249,14 @@ def kind_of(name: str, mode: str) -> str:
     return "bounce" if name.startswith("RETURN") else "followup" if name.startswith("FOLLOWUP") else "plan"
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Optional[Sequence[str]] = None, hours: str = ROUND_HOURS) -> int:
     p = argparse.ArgumentParser(prog="rh relay rules",
                                 description="给执笔方写提示词、补做、退回或交接文档时必须带上的东西；--check 检查手写的消息")
     p.add_argument("--for", dest="kind", default="plan", choices=list(KINDS))
     p.add_argument("--check", default="", help="检查一份手写消息缺了什么")
     args = p.parse_args(list(argv or []))
     if not args.check:
-        print(rules(args.kind))
+        print(rules(args.kind, hours))
         return 0
     path = Path(args.check)
     if not path.is_file():

@@ -28,9 +28,9 @@ DEFAULT_ADVISOR = CHANNELS["gemini"]
 MAX_REPLY = 2 * 1024 * 1024
 MIN_SEARCHES = handoff.MIN_SEARCHES
 MAX_OBJECTIONS = 3
-# Packets built under the current rules ask for the external-results table and per-item timings.
-# Older packets are judged by the rules they were written under.
-RULES = 2
+# v2 added per-item estimates and the external-results table. v3 also asks
+# for elapsed time after parallelism. Keep previously issued packets intact.
+RULES = 3
 STANCES = {"adopt": "采用", "adapt": "小改后采用", "defer": "暂缓", "disagree": "有分歧"}
 # Only these justify sending a proposal back. Ideal conditions that cannot be met are not here:
 # they become an adapt with a stated limitation, never a veto.
@@ -59,10 +59,11 @@ SECTIONS = ("检索记录", "第一印象", "痛点与方向", "实验建议", h
 # Sections whose lines mention proposals by number without proposing anything.
 NOT_ITEMS = ("回应审稿", "术语小抄", handoff.EXTERNAL, handoff.TIME)
 # "两小时"、"约 1.5 h"、"40 分钟"、"半天"：a cost that says how long it takes.
-DURATION = re.compile(r"(?:\d+(?:\.\d+)?|[一两二三四五六七八九十半几]+)\s*(?:个)?\s*(?:小时|分钟|天|h\b|hr|hours?|min|GPU\s*时|卡时)",
+DURATION = re.compile(r"(?:\d+(?:\.\d+)?|[一两二三四五六七八九十半几]+)\s*(?:个)?\s*(?:小时|分钟|秒|天|h\b|hr|hours?|min|GPU\s*时|卡时)",
                       re.I)
 # Gemini sometimes writes "实验 E1：…" or "**E1.** …"; a table row ("| E1 | …") is never a new proposal.
-ITEM = re.compile(r"^(?:实验|方向|建议)?\s*([DE])\s?(\d{1,2})(?=$|[\s.:：、)）\-—])[\s.:：、)）\-—]*(.*)$")
+# E100 is a proposal too. D001 and later three-digit D numbers belong to the decision ledger.
+ITEM = re.compile(r"^(?:实验|方向|建议)?\s*(E|D(?!\s?\d{3}))\s?(\d{1,9})(?=$|[\s.:：、)）\-—])[\s.:：、)）\-—]*(.*)$")
 # Web answers end with a list of sources; it belongs to no section.
 TRAILER = re.compile(r"^(?:参考来源|来源|引用的著作|引用来源|参考资料|资料来源|Works cited|Sources|References)\s*[:：]?$", re.I)
 REF_ROW = re.compile(r"^\|?\s*\**([PK]\d{1,3})\**\s*[|\t]")
@@ -388,7 +389,7 @@ def _prompt(meta: Dict[str, Any], brief: Dict[str, Any], facts: List[str], story
         *handoff.external_table(),
         "",
         "### " + handoff.TIME,
-        "每个实验的预计时长、哪些可以并行、本轮合计（目标约 %s）。" % (meta.get("round_hours") or handoff.ROUND_HOURS),
+        handoff.TIME_FORMAT,
         "",
         "### 术语小抄",
         "- 术语：一句大白话解释",
@@ -440,7 +441,7 @@ def round_hours(project: Path) -> str:
 def set_round_hours(project: Path, text: str) -> str:
     text = " ".join((text or "").split())
     if not 1 <= len(text) <= 40 or not re.search(r"\d|[一两二三四五六七八九十半]", text):
-        raise RHError("写一个时长，例如“2–3 小时”或“半天”（最多 40 字）")
+        raise RHError("写一个时长上限，例如“90 分钟”或“3 小时”（最多 40 字）")
     path = Path(project) / ".research" / "relay.json"
     cfg = read_json(path, {}) or {}
     cfg.update(round_hours=text, round_hours_at=now_iso())
@@ -730,6 +731,10 @@ def merged(pd: Path) -> Dict[str, Any]:
             if item.get("steps") or "how" in item["fields"]:
                 old["steps"] = item.get("steps") or []
             old["revised"] = True
+        if meta.get("rules", 1) >= 3:
+            # A revision may change both its sources and its parallel schedule.
+            for section in (handoff.TIME, handoff.EXTERNAL):
+                result["sections"].pop(section, None)
         result["sections"].update({k: v for k, v in part["sections"].items() if v})
         result["glossary"].update(part["glossary"])
         result["responses"].update(part["responses"])
@@ -755,7 +760,45 @@ def slim(parsed: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     return out
 
 
-def quality(parsed: Dict[str, Any], rules: int = RULES) -> List[str]:
+def _minutes(text: str) -> Optional[float]:
+    """Read a stated duration or the upper end of a range. Never guess elapsed time from GPU hours."""
+    text = handoff.upper_bound(text).replace("两", "二")
+    text = text.replace("个半小时", "小时30分钟").replace("小时半", "小时30分钟")
+    match = re.match(r"(\d+(?:\.\d+)?|[一二三四五六七八九十半])\s*个?\s*"
+                     r"(小时|hours?|hrs?|h|分钟|mins?|秒|天)(?:\s*(\d+)\s*(?:分钟|mins?))?", text, re.I)
+    if not match:
+        return None
+    number, unit, minutes = match.groups()
+    if number == "半":
+        value = 0.5
+    elif number[0].isdigit():
+        value = float(number)
+    else:
+        value = "〇一二三四五六七八九十".index(number)
+    if unit == "天":
+        return value * 1440
+    if unit == "小时" or unit.lower().startswith("h"):
+        return value * 60 + int(minutes or 0)
+    return value / 60 if unit == "秒" else value
+
+
+def _budget_issue(section: str, hours: str) -> str:
+    # The author supplies the elapsed estimate. Summing individual costs double-counts parallel jobs.
+    # Prefer the requested final line even when a serial subtotal appears before it.
+    text = section.replace("*", "")
+    labels = r"本轮合计" if "本轮合计" in text else r"总时长|总耗时|墙钟时间|合计|总计"
+    estimates = re.findall(r"(?:%s)\s*[：:|]?\s*(?:预计|约|不超过|≤|为)*\s*([^\n，。|]{1,64})" % labels, text)
+    total = _minutes(estimates[-1]) if estimates else None
+    if total is None or total <= 0:
+        return "请在“时间预算”里写清并行后的预计用时，单列“本轮合计 X 分钟”。没有最低时长要求"
+    limit = _minutes(hours)
+    if limit is not None and total > limit:
+        return "本轮预计用时 %g 分钟，超过上限 %s。请调整并行安排或缩小单项开销，无需凑满预算" % (
+            total, handoff.upper_bound(hours))
+    return ""
+
+
+def quality(parsed: Dict[str, Any], rules: int = RULES, hours: str = handoff.ROUND_HOURS) -> List[str]:
     """What a reply still lacks. rules is the version the packet was built under."""
     issues = []
     exps = [i for i in parsed["items"].values() if i["kind"] == "experiment"]
@@ -791,6 +834,10 @@ def quality(parsed: Dict[str, Any], rules: int = RULES) -> List[str]:
         if not parsed["sections"].get(handoff.EXTERNAL):
             issues.append("缺少“%s”：列出方案依赖的外部说法、出处与可信度、我们测过没有，以及本轮是自己验证还是只作参考"
                           "（不依赖就写“无”）" % handoff.EXTERNAL)
+    if rules >= 3 and exps:
+        issue = _budget_issue(parsed["sections"].get(handoff.TIME, ""), hours)
+        if issue:
+            issues.append(issue)
     if not parsed["sections"].get("我不确定的地方"):
         issues.append("缺少“我不确定的地方”，请说明证据边界")
     if not parsed["sections"].get("第一印象"):
@@ -798,6 +845,10 @@ def quality(parsed: Dict[str, Any], rules: int = RULES) -> List[str]:
     if parsed["memory"] >= 3 and parsed["memory"] > parsed["read"] + parsed["abstract"]:
         issues.append("多数参考标为凭记忆、未核实，请去检索并给出能打开的原文链接")
     return issues
+
+
+def _packet_issues(parsed: Dict[str, Any], meta: Dict[str, Any]) -> List[str]:
+    return quality(parsed, meta.get("rules", 1), meta.get("round_hours") or handoff.ROUND_HOURS)
 
 
 def save_reply(project: Path, cid: str, text: str, via: str = "cli") -> Dict[str, Any]:
@@ -819,7 +870,7 @@ def save_reply(project: Path, cid: str, text: str, via: str = "cli") -> Dict[str
         meta.update(status="replied", replied=now_iso(), reply_via=via)
         write_json(pd / "consult.json", meta)
     parsed = merged(pd)
-    return dict(meta, n_items=len(parsed["items"]), issues=quality(parsed, meta.get("rules", 1)))
+    return dict(meta, n_items=len(parsed["items"]), issues=_packet_issues(parsed, meta))
 
 
 def _brief(project: Path, pd: Path, meta: Dict[str, Any]) -> Dict[str, Any]:
@@ -852,7 +903,7 @@ def _digest_of(parsed: Dict[str, Any]) -> str:
     return handoff.plan_digest(parsed["items"], parsed.get("refs") or {}, parsed.get("sections") or {})
 
 
-def _complete_version(hours: str = handoff.ROUND_HOURS) -> List[str]:
+def _complete_version() -> List[str]:
     return ["- **交一份完整的新版本**。保留的方向和实验按原编号完整写出，撤回的说明理由，新增的接着编号。",
             "- 本次以正文的五路检索要求和下面的回复格式为准，优先于旧稿、审稿意见和附录中的旧要求。"
             "只列这一次实际做的查询，不重贴上一轮的检索记录和文献长表。",
@@ -869,7 +920,7 @@ def _complete_version(hours: str = handoff.ROUND_HOURS) -> List[str]:
             "- 胆量：稳妥 / 大胆",
             "- 代价：预计时长（几小时或几分钟）、算力、局限和停止条件。", "- 参考：给出原文链接、阅读深度和关键表格或代码位置。", "",
             "### " + handoff.EXTERNAL, handoff.EXTERNAL_HOW, *handoff.external_table(), "",
-            "### " + handoff.TIME, "各项预计时长、哪些可以并行、本轮合计（目标约 %s）。" % hours, "",
+            "### " + handoff.TIME, handoff.TIME_FORMAT, "",
             "### 术语小抄", "### 我不确定的地方", "### 给本地助手的提醒"]
 
 
@@ -880,15 +931,15 @@ def followup_texts(project: Path, cid: str) -> Dict[str, str]:
     if not meta.get("replies"):
         raise RHError("%s 还没有回复" % cid)
     parsed = merged(pd)
-    issues = quality(parsed, meta.get("rules", 1))
+    issues = _packet_issues(parsed, meta)
     if not issues:
         raise RHError("%s 的回复已满足检索、链接、编号、参照做法和胆量要求，不需要补做" % cid)
     gaps = ["%d. %s" % (k, x) for k, x in enumerate(issues, 1)]
     short = "\n".join(["你上一次的回复还差这些。请补齐后交一份完整的新版本（所有编号完整写出，没改的也照抄），格式不变：", ""] + gaps +
                       ["", "仍然要求：本次五路检索（文献、做法、数据、代码、跨领域）每路至少 2 次，合计至少 10 次不同查询，每个实验写参照做法；每条参考给链接并标注"
                        " [读过原文] / [只看了摘要] / [凭记忆，未核实]；不确定就直说，不要编造。"
-                       "别人的结果只作参考，能用小实验验证的就设计成实验去测；每个实验写预计时长，本轮合计约 %s。"
-                       % (meta.get("round_hours") or handoff.ROUND_HOURS) + handoff.PLAN_ONLY])
+                       "别人的结果只作参考，能用小实验验证的就设计成实验去测。"
+                       + handoff.round_limit(meta.get("round_hours") or handoff.ROUND_HOURS) + handoff.TIME_FORMAT + handoff.PLAN_ONLY])
     brief = _brief(project, pd, meta)
     full = "\n".join([
         "# 请补做，交一份完整的新版本（%s · %s）" % (cid, meta["advisor"]), "", handoff.FRESH, "",
@@ -900,7 +951,7 @@ def followup_texts(project: Path, cid: str) -> Dict[str, str]:
         "## 四、本地数据与资源（你在网上查不到）", "", *_data_block(brief), "",
         "## 五、先检索，再设计", "", *handoff.search_duty(MIN_SEARCHES), "",
         "## 六、别人的结果只是参考", "", *handoff.EVIDENCE, "", handoff.round_rule(meta.get("round_hours") or handoff.ROUND_HOURS), "",
-        "## 七、请这样回复", "", *_complete_version(meta.get("round_hours") or handoff.ROUND_HOURS), "",
+        "## 七、请这样回复", "", *_complete_version(), "",
         "---", "", "## 附录：第一次交给你的任务说明全文（背景和格式备查；和上文冲突时以上文为准）", "", _original(project, pd), ""])
     return {"full": _for_web(project, full), "short": _for_web(project, short)}
 
@@ -1122,7 +1173,7 @@ def _return_text(project: Path, pd: Path, meta: Dict[str, Any], result: Dict[str
           "## 七、请这样回复", "",
           "- 先写“### 回应审稿”，逐条回应上面提到的每个编号，例如 `- E3：不接受。理由……（链接）`、"
           "`- E2：部分接受，改为……` 或 `- E1：接受，已改为……`。审稿没提到的实验也要逐个再检查一遍。",
-          *_complete_version(meta.get("round_hours") or handoff.ROUND_HOURS), "",
+          *_complete_version(), "",
           "---", "", "## 附录：第一次交给你的任务说明全文（背景和格式备查；回复要求以第七节为准）", "",
           _original(project, pd), ""]
     return "\n".join(L)
@@ -1264,10 +1315,11 @@ def _bare(text: str) -> str:
 def _faithful(consults: Dict[str, Dict[str, Any]], runs: List[Dict[str, Any]]) -> None:
     """A card that says it adopts the author's idea as is must keep the author's one-liner.
     Rewording into the reviewer's own vocabulary is a change, and changes are labelled."""
+    from .readable import ADVISOR_REF
     for run in runs:
         ref = run.get("from_advisor") or ""
-        m = re.fullmatch(r"(C\d{3,})#(E\d{1,2})", ref)
-        if not m or (run.get("changes") or "").strip() != "原样采用":
+        m = ADVISOR_REF.fullmatch(ref)
+        if not m or not m.group(2).startswith("E") or (run.get("changes") or "").strip() != "原样采用":
             continue
         item = (((consults.get(m.group(1)) or {}).get("parsed") or {}).get("items") or {}).get(m.group(2)) or {}
         said = _bare((item.get("fields") or {}).get("plain", ""))
@@ -1490,7 +1542,7 @@ def list_consults(project: Path) -> List[Dict[str, Any]]:
         drafts = sorted(pd.glob("review-*.json"), key=lambda p: int(p.stem.split("-")[1]))
         meta.update(dir=rel(pd, project), review=read_json(pd / "review.json", None) if meta["status"] == "reviewed" else None,
                     first_review=read_json(drafts[-1], None) if drafts else None,
-                    parsed=parsed, issues=quality(parsed, meta.get("rules", 1)) if parsed else [],
+                    parsed=parsed, issues=_packet_issues(parsed, meta) if parsed else [],
                     followups=len(list(pd.glob("FOLLOWUP-*.md"))))
         out.append(meta)
     return out

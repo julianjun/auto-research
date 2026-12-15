@@ -163,6 +163,8 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
                            "值不值得做不归你判断。只有碰硬线、事实错误、结果无法解释或明显超出时间预算的分歧才交我拍板，最多 3 条，"
                            "用大白话问我，每个问题写清两边的说法和各自的代价，让我能原样转给执笔方听听意见。"
                            "没有分歧就起草方案送审，让我在看板上读懂后批准。" % (author, cid))
+        if c.get("issues"):
+            out["message"] += "\n终审时逐条核对这些提示，不自动再退回。\n" + "\n".join(c["issues"])
     else:
         opened = _open_decisions(project, c)
         stage = disp.get("stage")
@@ -181,6 +183,9 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
             out.update(step=6, holder=LOCAL, todo="Codex 按批准的实验执行，跑完自动入库并生成收获提示词", message=EXECUTE % (c["task"], c["task"]))
         else:
             out.update(step=6, holder="", todo="本轮已结束。需要复盘时说“收获 %s”" % c["task"])
+    if out["step"] in (1, 3) and c.get("rules", 1) >= 3:
+        out["message"] += "\n" + handoff.round_limit(c.get("round_hours") or handoff.ROUND_HOURS)
+        out["message"] += "研究是否继续由我决定，不擅自叫停。"
     return out
 
 
@@ -196,7 +201,8 @@ def _ask_author(project: Path, c: Dict[str, Any], dids: List[str]) -> str:
     L = ["# 研究员想先听听你的看法（%s · 待拍板的 %d 个问题）" % (c["id"], len(dids)), "",
          "这是关于你交的修改稿的待定问题。本地助手（Codex，另一个 AI）和你看法不同，研究员拿不准，想先听你怎么看再拍板。"
          "如果你看不到之前的对话，下面已写全两边的说法。请逐条回答：你倾向哪个选项、理由和依据、选错的代价。"
-         "可以改变主意，也可以坚持，不必迎合任何一方。只回答这些问题，不用重写方案，也不用贴检索记录。", ""]
+         "可以改变主意，也可以坚持，不必迎合任何一方。只回答这些问题，不用重写方案，也不用贴检索记录。",
+         handoff.REVIEW_REMINDER, ""]
     for k, did in enumerate(dids, 1):
         try:
             d = records.load(project, did)[0]
@@ -297,8 +303,8 @@ class _Parser(argparse.ArgumentParser):
             return argparse.Namespace(action="rules", rest=args[1:])
         if args[:1] == ["budget"]:
             a = argparse.ArgumentParser(prog="rh relay budget",
-                                        description="一轮实验的总时长（不限实验个数）。不写参数时显示当前设定，默认 2–3 小时")
-            a.add_argument("hours", nargs="*", help="例如 2–3 小时、半天")
+                                        description="设置整轮并行后的预计用时上限。默认最多 %s，能提前结束，不限实验个数。" % handoff.ROUND_HOURS)
+            a.add_argument("hours", nargs="*", help="例如 90 分钟、2 小时。省略时显示当前上限")
             ns = a.parse_args(args[1:])
             ns.action = "budget"
             return ns
@@ -316,7 +322,7 @@ class _Parser(argparse.ArgumentParser):
 
 def build_parser() -> argparse.ArgumentParser:
     p = _Parser(prog="rh relay", description="接力进度：现在轮到谁、研究员要转发的原话。"
-                "设定默认执笔方：rh relay author gemini|claude|agy；一轮总时长：rh relay budget 2–3 小时；"
+                "设定默认执笔方：rh relay author gemini|claude|agy；一轮用时上限：rh relay budget 90 分钟；"
                 "给执笔方手写消息前看 rh relay rules")
     p.add_argument("id", nargs="?", default="", help="C003 看接力，T003 复制待审方案的 Gemini 讲解提示词。不写列出进行中的接力")
     p.add_argument("--to", choices=sorted(consult.CHANNELS), help="把这个包改交给另一位执笔方（只在等执笔方时可用）")
@@ -327,14 +333,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(list(argv or []))
     if args.action == "rules":
-        return handoff.main(args.rest)
+        project = find_project(required=False)
+        return handoff.main(args.rest, consult.round_hours(project) if project else handoff.ROUND_HOURS)
     project = find_project()
     if args.action == "budget":
+        hours = consult.set_round_hours(project, " ".join(args.hours)) if args.hours else consult.round_hours(project)
+        print("每轮并行后的预计总时长不超过 %s，不设下限，不凑时长，实验个数不限。" % handoff.upper_bound(hours))
         if args.hours:
-            text = consult.set_round_hours(project, " ".join(args.hours))
-            print("以后每轮方案按合计约 %s 设计，实验个数不限。已发出的提示词不变，新生成的才用新时长。" % text)
-        else:
-            print("每轮合计约 %s，实验个数不限。改：rh relay budget 3–4 小时" % consult.round_hours(project))
+            print("只对新生成的接力包生效，已发出的提示词不变。")
         return 0
     if args.action == "author":
         consult.set_default_channel(project, args.channel)

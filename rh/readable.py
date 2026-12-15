@@ -24,8 +24,8 @@ STEP_LIMIT = 120
 GLOSSARY_LIMIT = 40
 COMMON = {"ai", "gpu", "cpu", "ok", "id", "gb", "mb", "min", "ms", "px"}
 WORD = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9]*(?:[-/][A-Za-z0-9]+)*")
-NOT_JARGON = re.compile(r"(?:EXP|OBS|PAIN|LOOK)-\d+|[TQHIDFC]\d{3,}|[DE]\d{1,2}|C\d{3,}#[DE]\d{1,2}")
-ADVISOR_REF = re.compile(r"(C\d{3,})#([DE]\d{1,2})")
+NOT_JARGON = re.compile(r"(?:EXP|OBS|PAIN|LOOK)-\d+|[TQHIDFC]\d{3,}|[DE]\d+|C\d{3,}#[DE]\d+")
+ADVISOR_REF = re.compile(r"(C\d{3,})#(D\d{1,2}|E\d+)")
 
 
 def _text(row: Dict[str, Any], key: str, limit: int) -> str:
