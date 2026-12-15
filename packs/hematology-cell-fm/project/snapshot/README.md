@@ -5,7 +5,7 @@
 ## 主线和轮次
 
 - [T035　DinoBloom 特征怎么用？血细胞任务中被忽略的惯例与例外](lines/T035.md)
-  - [T036](research/tasks/T036.md)　待改稿
+  - [T036](research/tasks/T036.md)　方案待审
 
 ## 待研究员决定
 
@@ -14,6 +14,10 @@
 ## 研究实验
 
 当前没有活动研究实验。
+
+## 复核材料
+
+- [materials/t036-final-6coA4Xtf/att-readme.md](materials/t036-final-6coA4Xtf/att-readme.md)
 
 ## 知识库
 

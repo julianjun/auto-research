@@ -1450,5 +1450,125 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "bm49-names-v2-19",
+    "name": "BM-Cells49",
+    "version": "Figshare 33238200 v2",
+    "scope": "原始诊断名称与人数，逐折对照标注框。",
+    "group": "患者，按五个互斥测试折合并，487 人。",
+    "facts": "非血液系统疾病156、B细胞淋巴瘤55、白血病未细分55、急髓白血病44、再障21、急淋白血病21、多发性骨髓瘤20、骨髓增生异常综合征20、贫血待查15、免疫性血小板减少12、骨髓瘤IgG型10、非霍奇金淋巴瘤10、骨髓瘤IgA型9、原发性血小板增多9、急髓M2型7、慢淋7、重型再障6、缺铁性贫血5、真性红细胞增多5。27587个框的宽高及图内边界通过元数据核查。",
+    "limit": "所列为发布名称，非血液系统疾病不等于健康。按明确上下位关系合并后本轮候选七组369人、19428框。未判断裁图清晰度或临床可分性。",
+    "manifests": {
+      "bm_cells49/metadata/five_fold_split.xlsx": "bb276dfac9a1cdb51d9af52e5ef298710a0445fdd56d5e579f81ad92e6439ab9",
+      "bm_cells49/raw/figshare_v2.json": "22f9bc79e9ccbc0bc34635017382b27d47615f0102001d5acd331b61869ab9aa"
+    },
+    "sources": {
+      "scratch/t036-final-6coA4Xtf/facts.py": "48e032840c85adee1e110bde205025567c135c0e4edd78a7549b9d4da8c976ea",
+      "scratch/t036-final-6coA4Xtf/facts.txt": "6d57e52b16b6d3d90236e992ba266979802bcc7602df6165338bc8f5c0ce478a"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T14:07:46+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "cytologia-roster-23",
+    "name": "CytologIA",
+    "version": "GFHC 完整发布表与挑战关联名单",
+    "scope": "完整23类的图数与框数。",
+    "group": "按母图 NAME 聚合，两个名单不相交。",
+    "facts": "关联名单训练48417张原图52748框，留出20751张原图22689框。两侧均有23类，每类至少714及305框。",
+    "limit": "论文报告的46479/22689图与本地名单按母图计数不一致。按名单研究分区报告，不复现榜单。",
+    "manifests": {
+      "cytologia/cytologia_labels.csv": "b11a4dc3e5f7b552ff502a9ad7e2957fb6b8a9fd181002d93229e3df4eda9783",
+      "cytologia/_provenance/split_reference/cytologia_original_train.csv": "b51ecd00c4832e33042c690ffef223ae74b77c28ecab20cb80750bb9f2d56c94",
+      "cytologia/_provenance/split_reference/cytologia_original_test.csv": "92084bb631145e8c6a7a8b41df5c8a8dc8738956797dca7a19176ce0c42f735a"
+    },
+    "sources": {
+      "scratch/t036-final-6coA4Xtf/facts.py": "48e032840c85adee1e110bde205025567c135c0e4edd78a7549b9d4da8c976ea",
+      "scratch/t036-final-6coA4Xtf/facts.txt": "6d57e52b16b6d3d90236e992ba266979802bcc7602df6165338bc8f5c0ce478a"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T14:07:46+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "leukemiaattri-h100-label-join",
+    "name": "LeukemiaAttri",
+    "version": "H_100X_C1 和 H_100X_C2 原发布训练与测试标注",
+    "scope": "跨相机候选键、类码一致性、训练和测试视野名交叉。",
+    "group": "文件名与视野内 cell_id。",
+    "facts": "C2 训练1677视野，与两台相机的测试视野名均无交叉。测试共有2189对同名同号且同类别的候选，剔除 none 后1841对。原文第2节说明 C2 由专家标注，其他视图由单应变换转标后人工检查。",
+    "limit": "同号同标签不构成解剖配对证据。作者仓库公开供研究的下载和训练说明，未查到独立数据许可。无权推定可再分发。",
+    "manifests": {
+      "leukemiaattri/raw/H_100X_C1/json_labels/train.json": "e427a4bd296106ef3a43fdb27c464b1a46802e3bb8b571ffe6ae8d48ca7947ec",
+      "leukemiaattri/raw/H_100X_C1/json_labels/test.json": "21985f8b575e6c2c551d9a7e0aae0dac9d8b20998a938eda9874f9469fc20d3f",
+      "leukemiaattri/raw/H_100X_C2/json_labels/train.json": "2597a8afb544ff090c8c4dbdaca323580afff256a1fee230066ecd90f9db4dbb",
+      "leukemiaattri/raw/H_100X_C2/json_labels/test.json": "1af084be0ac0895b9a08200880b9c3e985975369ad14e610a9abb81c1eb5811c"
+    },
+    "sources": {
+      "scratch/t036-final-6coA4Xtf/facts.py": "48e032840c85adee1e110bde205025567c135c0e4edd78a7549b9d4da8c976ea",
+      "scratch/t036-final-6coA4Xtf/facts.txt": "6d57e52b16b6d3d90236e992ba266979802bcc7602df6165338bc8f5c0ce478a",
+      "scratch/t036-final-6coA4Xtf/attr-author.txt": "9525beee174d6453e112a1b706d4fe54b6d34d63efb8d5acede3e30043ed07a4",
+      "scratch/t036-final-6coA4Xtf/attr.txt": "11f92d25c6f2c6abbcc6ecf1ef5163248eefeff085f82e02c19b771e8d3f2953"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T14:07:46+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "wbcatt-attributes-11-support",
+    "name": "WBCAtt+",
+    "version": "pbc_attr_v1_ccrop_all.csv",
+    "scope": "原发布训练区的类内属性支持。",
+    "group": "按同源底图隔离，按白细胞种类切片。",
+    "facts": "11个属性均为类别变量，核形6值、颗粒类型和颜色各4值，未见核仁字段。单核细胞的空泡两类389/440，染色质密度342/487，嗜酸粒细胞的颗粒色只有一个取值。",
+    "limit": "未扣除跨区同源副本。不能从单一取值切片判断是否辨认属性。",
+    "manifests": {
+      "wbcatt_plus/data/wbcattplus-main/wbcattplus-main/dataset_txt/pbc_attr_v1_ccrop_all.csv": "5061872d1eaef209231895aac66a1af2a201019755ce9d64d9bcb80408f128cd"
+    },
+    "sources": {
+      "scratch/t036-final-6coA4Xtf/facts.py": "48e032840c85adee1e110bde205025567c135c0e4edd78a7549b9d4da8c976ea",
+      "scratch/t036-final-6coA4Xtf/facts.txt": "6d57e52b16b6d3d90236e992ba266979802bcc7602df6165338bc8f5c0ce478a",
+      "scratch/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T14:07:46+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "ku-wbc-band-support",
+    "name": "KU-Optofil PBC → WBCBench 2026",
+    "version": "Zenodo 17333317 与赛后修正标签 bb00cc1a",
+    "scope": "常规五类外的杆状核候选。",
+    "group": "源按已知患者，目标按送检病例。",
+    "facts": "KU 已知患者训练中 band_neutrophil 65 张，WBCBench 真实原图留出 BNE 126 张。",
+    "limit": "标注稀少，须把含杆状核的六类任务与五类任务分别训练和报告。未按患者数推算效能。",
+    "manifests": {
+      "ku_optofil_pbc/raw/metadata_with_patient_level_splits.csv": "71c1bdbe14ff09e99030bff216999bdef2bd311d16ed426dd7d2fb8422c0b44c",
+      "wbcbench2026/metadata/labels.csv": "7050e6c3e7f8c24837f2e6e24a09a5d7d289a8a12a00ffe991daef688144e80b"
+    },
+    "sources": {
+      "scratch/t036-final-6coA4Xtf/facts.py": "48e032840c85adee1e110bde205025567c135c0e4edd78a7549b9d4da8c976ea",
+      "scratch/t036-final-6coA4Xtf/facts.txt": "6d57e52b16b6d3d90236e992ba266979802bcc7602df6165338bc8f5c0ce478a"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T14:07:46+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
   }
 ]

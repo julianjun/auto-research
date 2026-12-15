@@ -1,0 +1,185 @@
+{
+  "consult": "C002",
+  "strengths": "终稿对常规五类可能过于容易的反驳值得采纳。同类细胞内看形态、同一病例换汇总方法，能直接检验单图上的差别最终是否影响病例判断。",
+  "summary": "三处分歧已解决，保留五个方向，层深和图块处理分开选。用真实分组和同等预算落实对照，校正两个容易误读的地方。换读出有增益只能说明信息更容易读出，未发现提升也可能因为区间过宽。",
+  "items": [
+    {
+      "id": "D1",
+      "stance": "adapt",
+      "title": "最值得检验的判断：冻结 DinoBloom 末层单 [CLS] 的“细粒度与跨域瓶颈”，究竟来自读出方式（层深、背景/离群图块、单向量压缩），还是末层 [CLS] 本身已足够？",
+      "note": "保留开放问题。换读出可能只在某些任务更好，也可能增加背景干扰。",
+      "change": "把背景、染色和局部信息丢失保留为竞争解释。任务差异、注意力和宽区间都不能证明机制、等价或应当转向。只报告同一协议下哪些信息更容易读出。"
+    },
+    {
+      "id": "E1",
+      "stance": "adapt",
+      "title": "零参数单细胞读出基线：末层 [CLS] vs 均匀 Patch Mean（含跨数据集、跨仪器与细粒度高梯度）",
+      "note": "接受对只看常规五类的反驳。另测杆状核、多细类、同类内部的形态属性和两台相机。",
+      "change": "按问题拆开勾选，保留等维主比较。CytologIA 用可追溯的原图名单，测试端20751图含22689框，不冒称复现论文划分。属性按11个分类任务处理，去同源副本，核形与空泡有标注，核仁没有。相机按作者高倍C2作为专家标注源，先核使用范围与配对，未确认的只到视野层。"
+    },
+    {
+      "id": "E2",
+      "stance": "adapt",
+      "title": "正交机制诊断：E2a 层深度选择 vs E2b 最终 LN 前离群图块与前景加权",
+      "note": "保留独立的层深与末层图块诊断，保留软降权和等数随机删块。",
+      "change": "层间同维比较与同层图块筛选分卡。先看归一化前模长，池化用归一化后图块，删除只发生在读出端。按区域面积校正富集，高范数未形成双峰不作否决。没有带寄存器的匹配权重，不能归因为缺少寄存器。默认B，层深和图块对照加L做同规格复核，未实测不写大模型必然掉点。"
+    },
+    {
+      "id": "E3",
+      "stance": "adapt",
+      "title": "患者级 MIL 的 $2\\times 2$ 解耦（全覆盖 5 个 MIL 库）：换单细胞读出 vs 换病例聚合器",
+      "note": "两种替代读出分别和默认读出交叉两种汇总方式，合并计算为六组。五库都留，另保留两项库内参照。",
+      "change": "同一汇总器内比较、两种收益的差、替代读出加简单均值与默认读出加注意力的直接差，三者分开。更正我首审对 Sidhom 标签的概括，入组参考分子检测，主要差异是其他白血病亚型构成。Haemorasis 用本地质控处理版。BM-Cells49 按明确子型归并为7组369人。外测与库内参照隔离，不将同一批人计作两次复验。"
+    },
+    {
+      "id": "E4",
+      "stance": "adapt",
+      "title": "大胆尝试（单细胞侧）：极轻量多查询注意力探测（AbMILP / EP）能否在同参数预算下击败 [CLS]？",
+      "note": "保留单查询、四查询和同预算的整图分类器。",
+      "change": "单查询使用无额外自注意力的简化头，四查询是本轮设置。按实际参数各自匹配整图头并列明差额。用掩膜面积与随机参照校验注意力位置。位置集中而分类持平，只说明本任务未观察到分类收益。"
+    },
+    {
+      "id": "E5",
+      "stance": "adapt",
+      "title": "大胆尝试（患者级 MIL 侧）：单细胞版 DI-MIL——把一颗细胞免训练拆成 $k$ 个胞内子实例",
+      "note": "保留每细胞三组、随机分组、相同的病例汇总器和五库。",
+      "change": "保留随机等分，另按每颗细胞的真实组大小随机打乱，隔离组大小影响。不按前两个测试队列的结果中途筛掉其他库。掩膜只检验对应关系。只约束这套三组分解，不能从一次持平否定所有多向量方法。"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "DinoBloom 分类和病例分型的实验范围",
+      "url": "https://arxiv.org/pdf/2404.05022",
+      "note": "图1及第2、3节。224像素。Acevedo 未用于预训练，原文库内分类与本轮固定源头跨库外测分开。",
+      "result": "verified"
+    },
+    {
+      "claim": "DinoBloom 的公开前向与预归一化输出",
+      "url": "https://github.com/marrlab/DinoBloom/blob/6c5e86de45a1c40649b61ed0b8b6d50afa363bfc/dinov2/models/vision_transformer.py#L246-L325",
+      "note": "forward_features 返回 x_prenorm、归一化图块及 CLS，常规前向送入头的是 CLS。不据此断言原文每一项评测用相同读出。",
+      "result": "verified"
+    },
+    {
+      "claim": "所有 DinoBloom 权重默认位置表必为 518 像素",
+      "url": "https://huggingface.co/MarrLab/DinoBloom/blob/e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff/README.md",
+      "note": "本地同版 S/B 权重只读头部含 257 个位置，无寄存器参数。模型卡按224像素加载。L/G 只核对公开版本清单，未加载。",
+      "result": "wrong"
+    },
+    {
+      "claim": "上游线性评测保留拼接及最后四层备选",
+      "url": "https://github.com/facebookresearch/dinov2/blob/7764ea0/dinov2/eval/linear.py",
+      "note": "create_linear_input、setup_linear_classifiers。拼接包含最后一层图块均值，不是单独图块均值的胜负证据。",
+      "result": "verified"
+    },
+    {
+      "claim": "P13 同一表的平均、整图与选择性读出",
+      "url": "https://openaccess.thecvf.com/content/ICCV2025/papers/Przewiezlikowski_Beyond_cls_Exploring_the_True_Potential_of_Masked_Image_Modeling_ICCV_2025_paper.pdf",
+      "note": "表1，DINOv2-B 为81.9、83.2、83.5，不给血细胞预设涨点。",
+      "result": "verified"
+    },
+    {
+      "claim": "P14 的自然图像对照",
+      "url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/7cf40d1ede4b494931bea0eeb836c650-Paper-Conference.pdf",
+      "note": "ICLR 2026 表2，83.2与84.0，0.8M与1.4M。表1单查询数学形式与库中带多层和自注意力的默认配置需区分。",
+      "result": "verified"
+    },
+    {
+      "claim": "四查询是本轮变体",
+      "url": "https://github.com/billpsomas/efficient-probing/blob/main/poolings/ep.py",
+      "note": "实现默认32个查询，有值投影。不能按新增四个标量计容量。",
+      "result": "verified"
+    },
+    {
+      "claim": "P18 不同模型拼接收益反向",
+      "url": "https://arxiv.org/pdf/2408.00738v3",
+      "note": "表 A9 加权 F1。Virchow2 为80.0到80.4，Phikon为76.9到73.0。",
+      "result": "verified"
+    },
+    {
+      "claim": "高范数图块的出现位置",
+      "url": "https://arxiv.org/pdf/2506.08010v5",
+      "note": "图2的主要模型为 OpenCLIP，不能代替 DinoBloom 的实证。",
+      "result": "verified"
+    },
+    {
+      "claim": "模长测量点",
+      "url": "https://arxiv.org/pdf/2603.25803v1",
+      "note": "第3.3节，最终归一化之前测量。",
+      "result": "verified"
+    },
+    {
+      "claim": "语音任务的参照",
+      "url": "https://arxiv.org/pdf/2210.08634v2",
+      "note": "SUPERB @ SLT 2022 按任务学习冻结隐层加权。没有证明单细胞图上哪层更好。",
+      "result": "verified"
+    },
+    {
+      "claim": "P15 的效应量",
+      "url": "https://openreview.net/forum?id=EwTZStKZET",
+      "note": "首轮无法独立核实，终稿不将其作为效应量或依据。",
+      "result": "unverified"
+    },
+    {
+      "claim": "P21 三组分解可复核",
+      "url": "https://arxiv.org/pdf/2610.04853v1",
+      "note": "预印本式3是聚类分配，式4是原始向量先取均值再归一化。没有使用未核实的8.53倍，也不当作顶会方法或白血病证据。",
+      "result": "verified"
+    },
+    {
+      "claim": "K03 为病例输出",
+      "url": "https://github.com/marrlab/GenBloom/blob/main/inference_genbloom.ipynb",
+      "note": "第3、4节先读取细胞向量，再输入患者模型，未证明该向量是怎么读出的。",
+      "result": "verified"
+    },
+    {
+      "claim": "预存特征袋只能核对格式",
+      "url": "https://huggingface.co/datasets/MarrLab/DinoBloom_hemato_embeddings",
+      "note": "说明列409、189、106人及每袋N×768。不同读出要用同一批原细胞重新提取。",
+      "result": "verified"
+    },
+    {
+      "claim": "Sidhom 的 APL 是单靠形态判断",
+      "url": "https://doi.org/10.1038/s41698-021-00179-y",
+      "note": "患者纳入方法写明分子检查，其他 AML 核查易位阴性。更正首审和修订稿中容易误读的描述。",
+      "result": "wrong"
+    },
+    {
+      "claim": "CytologIA 名单和论文图数相同",
+      "url": "https://doi.org/10.1038/s41698-026-01484-0",
+      "note": "本地两名单不相交，原图48417/20751，框52748/22689，23类齐。",
+      "result": "wrong"
+    },
+    {
+      "claim": "WBCAtt+ 11项包含核仁",
+      "url": "https://github.com/apple2373/wbcattplus/blob/main/README.md",
+      "note": "11项可测核形、核质比、染色质、空泡等，没有核仁列。WBCAtt 原文说明标注者知道细胞大类，须做同类内核查。",
+      "result": "wrong"
+    },
+    {
+      "claim": "高倍相机的标注源",
+      "url": "https://papers.miccai.org/miccai-2024/paper/4180_paper.pdf",
+      "note": "第2节写明高倍C2由两位血液专家标注，其他视图转标复核。2189对同键同标签，剔除 none 剩1841对候选。",
+      "result": "verified"
+    },
+    {
+      "claim": "LeukemiaAttri 独立数据再利用许可",
+      "url": "https://github.com/intelligentMachines-ITU/Blood-Cancer-Dataset-Lukemia-Attri-MICCAI-2024/blob/5e81ff040905557387b1bb9c4e147cff48ac2f36/README.md",
+      "note": "作者提供研究下载与训练说明，尚未取得单独的数据许可文本。单列相机项核适用条款，不妨碍其余实验。",
+      "result": "unverified"
+    },
+    {
+      "claim": "骨髓跨库成熟阶段对应",
+      "url": "https://www.cancerimagingarchive.net/collection/bone-marrow-cytomorphology_mll/",
+      "note": "原标注表 PMO、MYB、MMZ、NGB、NGS 明确，目标按11至15分开，不合并异常类。",
+      "result": "verified"
+    },
+    {
+      "claim": "BM-Cells49 病例分组及标注边界",
+      "url": "https://doi.org/10.6084/m9.figshare.33238200.v2",
+      "note": "487人、19种原名，明确归并且每组至少15人后七组369人。全部27587框坐标均在标注图尺寸内，未检测裁图图像质量。",
+      "result": "verified"
+    }
+  ],
+  "at": "2026-12-15T14:08:51+08:00",
+  "by": "codex_coder"
+}
