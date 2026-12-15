@@ -5,7 +5,7 @@
 ## 主线和轮次
 
 - [T035　DinoBloom 特征怎么用？血细胞任务中被忽略的惯例与例外](lines/T035.md)
-  - [T036](research/tasks/T036.md)　待设计
+  - [T036](research/tasks/T036.md)　待改稿
 
 ## 待研究员决定
 

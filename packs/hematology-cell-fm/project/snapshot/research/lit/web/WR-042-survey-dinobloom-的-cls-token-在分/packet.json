@@ -1,8 +1,8 @@
 {
-  "id": "WR-041",
+  "id": "WR-042",
   "mode": "survey",
-  "title": "DinoBloom 特征在血细胞任务中的用法与实际比较依据",
-  "created": "2026-12-15T11:42:03+08:00",
+  "title": "DinoBloom 的 CLS Token 在分类与患者级多实例学习中的比较证据",
+  "created": "2026-12-15T12:06:14+08:00",
   "status": "ready",
   "idea": null,
   "papers": [],
