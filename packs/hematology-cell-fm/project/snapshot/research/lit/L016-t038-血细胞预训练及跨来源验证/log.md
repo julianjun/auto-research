@@ -17,14 +17,15 @@ year_from: 2023
 obs: []
 idea: null
 n_results: 15
-picked: []
-screened: false
+picked: [4, 7]
+screened: true
 created: "2026-12-15T19:42:38+08:00"
 author: codex_coder
 warnings:
 - openalex 对查询“DinoBloom hematology pretraining”rate_limited（可设置 OPENALEX_API_KEY）
 - openalex 对查询“blood cell foundation model self supervised learning”rate_limited（可设置 OPENALEX_API_KEY）
 - openalex 对查询“morphology blood cell segmentation pretraining”rate_limited（可设置 OPENALEX_API_KEY）
+screened_at: "2026-12-15T19:46:27+08:00"
 ---
 
 # 检索日志 L016：T038 血细胞预训练及跨来源验证
@@ -60,6 +61,8 @@ warnings:
 ## 筛选记录
 
 <!-- 用 `rh lit pick L016 <序号> --why "..."` 记录每篇入选理由；全部看完后 `rh lit pick L016 --done`。 -->
+- #4 DinoBloom: A Foundation Model for Generalizable Cell Embeddings in Hematology（Medical Image Computing and Computer Assisted Intervention – MICCAI 2024 2024）— 核对 DinoBloom 原始资料、同领域大规模预训练的相关书目。第二篇留作检索线索，原文未核前不作依据。
+- #7 Generalizable representations of hematologic morphology through large-scale cell-centric pretraining（ 2026）— 核对 DinoBloom 原始资料、同领域大规模预训练的相关书目。第二篇留作检索线索，原文未核前不作依据。
 
 ## 结论
 

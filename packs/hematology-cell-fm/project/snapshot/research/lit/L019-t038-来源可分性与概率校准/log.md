@@ -14,13 +14,14 @@ year_from: null
 obs: []
 idea: null
 n_results: 10
-picked: []
-screened: false
+picked: [4]
+screened: true
 created: "2026-12-15T19:43:39+08:00"
 author: codex_coder
 warnings:
 - openalex 对查询“domain distinguishability domain generalization”rate_limited（可设置 OPENALEX_API_KEY）
 - openalex 对查询“calibration under dataset shift”rate_limited（可设置 OPENALEX_API_KEY）
+screened_at: "2026-12-15T19:46:27+08:00"
 ---
 
 # 检索日志 L019：T038 来源可分性与概率校准
@@ -50,6 +51,7 @@ warnings:
 ## 筛选记录
 
 <!-- 用 `rh lit pick L019 <序号> --why "..."` 记录每篇入选理由；全部看完后 `rh lit pick L019 --done`。 -->
+- #4 Calibration, Uncertainty, and Data Efficiency of Deep Learning Chest Radiograph Classifiers Under Cross-Dataset Distribution Shift: A Multi-Dataset Benchmark（ 2026）— 跨数据集置信度问题相同。医学影像预印本，仅作核查线索，不引用该文数值。
 
 ## 结论
 

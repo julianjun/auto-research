@@ -17,14 +17,15 @@ year_from: null
 obs: []
 idea: null
 n_results: 15
-picked: []
-screened: false
+picked: [12]
+screened: true
 created: "2026-12-15T19:43:02+08:00"
 author: codex_coder
 warnings:
 - openalex 对查询“DINO pretraining dense local features”rate_limited（可设置 OPENALEX_API_KEY）
 - openalex 对查询“vision transformers outlier patch artifacts”rate_limited（可设置 OPENALEX_API_KEY）
 - openalex 对查询“dense self supervised learning object detection”rate_limited（可设置 OPENALEX_API_KEY）
+screened_at: "2026-12-15T19:46:27+08:00"
 ---
 
 # 检索日志 L017：T038 视觉预训练与密集特征核查
@@ -60,6 +61,7 @@ warnings:
 ## 筛选记录
 
 <!-- 用 `rh lit pick L017 <序号> --why "..."` 记录每篇入选理由；全部看完后 `rh lit pick L017 --done`。 -->
+- #12 Understanding Outlier-tokens in Vision Transformers: The Scratchpad Hypothesis and an Outlier-Window Attention Mechanism（ 2026）— 题名直接涉及异常图块，预印本只作核查线索，未据此断定血细胞存在异常。
 
 ## 结论
 

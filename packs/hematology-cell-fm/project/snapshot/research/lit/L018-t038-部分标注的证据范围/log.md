@@ -17,14 +17,15 @@ year_from: null
 obs: []
 idea: null
 n_results: 14
-picked: []
-screened: false
+picked: [2, 5, 6]
+screened: true
 created: "2026-12-15T19:43:24+08:00"
 author: codex_coder
 warnings:
 - openalex 对查询“object detection missing annotations”rate_limited（可设置 OPENALEX_API_KEY）
 - openalex 对查询“sparsely annotated object detection”rate_limited（可设置 OPENALEX_API_KEY）
 - openalex 对查询“multi task partially annotated data”rate_limited（可设置 OPENALEX_API_KEY）
+screened_at: "2026-12-15T19:46:27+08:00"
 ---
 
 # 检索日志 L018：T038 部分标注的证据范围
@@ -59,6 +60,9 @@ warnings:
 ## 筛选记录
 
 <!-- 用 `rh lit pick L018 <序号> --why "..."` 记录每篇入选理由；全部看完后 `rh lit pick L018 --done`。 -->
+- #2 Modeling Missing Annotations for Incremental Learning in Object Detection（2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW) 2022）— 分别覆盖增量类别缺标、整项任务缺标和实例稀疏标注，便于核查材料能否支持稿件说法。
+- #5 DiffusionMTL: Learning Multi-Task Denoising Diffusion Model from Partially Annotated Data（2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) 2024）— 分别覆盖增量类别缺标、整项任务缺标和实例稀疏标注，便于核查材料能否支持稿件说法。
+- #6 SparseDet: Improving Sparsely Annotated Object Detection with Pseudo-positive Mining（2023 IEEE/CVF International Conference on Computer Vision (ICCV) 2023）— 分别覆盖增量类别缺标、整项任务缺标和实例稀疏标注，便于核查材料能否支持稿件说法。
 
 ## 结论
 

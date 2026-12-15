@@ -1734,5 +1734,67 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "pcmmd-crop-annotations-v1",
+    "name": "PCMMD · MMDB",
+    "version": "MMDB-main 的 segmentation 分支，裁图与同名 JSON",
+    "scope": "逐个核对两类裁图同名文件及 shapes 中至少三点的 polygon。",
+    "group": "按分支内的同名裁图匹配。回到视野时按母图和已知重拍组。",
+    "facts": "3,546 张裁图，3,540 份同名 JSON，少 6 份。另有 24 份为空。至少一个三点以上轮廓的裁图 3,516 张，其中浆细胞 1,597、非浆细胞 1,919。共有 3,527 个多边形，9 份含多个。",
+    "limit": "仅核文件、类型和点数，不保证几何有效、逐像素质量或视野标全。原文 Cell Labeling 图 2 说明红细胞不标，边界截断对象有不标实例。不能解释每一个具体漏标。",
+    "sources": {
+      "scratch/t038-review/check-data.py": "c511b8c04df318da7a0c1c75376c3b5911345fdfd9173069564fd0e74ccfd5e8",
+      "scratch/t038-review/metadata-check-v2.txt": "05dc9f193e70a30d608197cbd04b816ced3fe0df9fd56cbb22555ee2e94065e1",
+      "scratch/t038-review/pcmmd-paper-note.txt": "681a1295fee99b2ad8656fca29594c8b3d1728c79dc898b96cd8dd4b95bb4e96"
+    },
+    "aliases": [],
+    "manifests": {},
+    "recorded": "2026-12-15T20:11:18+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "univali-yolo-polygons-v10",
+    "name": "UNIVALI Leukocyte",
+    "version": "Zenodo 17743609，dataset-yolo.zip，Roboflow v10",
+    "scope": "排除 macOS 附加目录，核对标签字段和版本说明。",
+    "group": "以发布图为单位，父图、增强兄弟与患者对应未知。",
+    "facts": "11,651 份标签，13,026 行，行长 11–113，均为类别编号加成对坐标，14 类含碎片 986、伪影 160、幼红细胞 44。README.roboflow.txt 记载 640 方形拉伸和增强。",
+    "limit": "是多边形行，不是原生五列检测框。格式核对不保证点序、贴边准确度和父图独立。",
+    "sources": {
+      "scratch/t038-review/check-data.py": "c511b8c04df318da7a0c1c75376c3b5911345fdfd9173069564fd0e74ccfd5e8",
+      "scratch/t038-review/metadata-check-v2.txt": "05dc9f193e70a30d608197cbd04b816ced3fe0df9fd56cbb22555ee2e94065e1",
+      "scratch/t038-review/univali-release.txt": "22c619c6a7268baaca95799fe3e5b6f7e9885363a6ccfb823d4732c9baf514dd"
+    },
+    "aliases": [],
+    "manifests": {},
+    "recorded": "2026-12-15T20:11:18+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "leukemiaattri-11-views-bbox-v1",
+    "name": "LeukemiaAttri",
+    "version": "原包本机 11 组，含 L_100X_C2 的 labels.zip",
+    "scope": "逐组统计 train/test JSON 和框宽高。",
+    "group": "同视野的多相机和多倍率有重拍，按可追溯母视野分组。",
+    "facts": "20 张散放 JSON 统计 98,790 条框记录，加压缩包内两份共 104,941 条。宽或高非正共 49 条。",
+    "limit": "行数不代表独立细胞数或有效框数。未逐框核越界、逐细胞确认配对，L_10X_C1 未见独立目录。",
+    "sources": {
+      "scratch/t038-review/check-data.py": "c511b8c04df318da7a0c1c75376c3b5911345fdfd9173069564fd0e74ccfd5e8",
+      "scratch/t038-review/metadata-check-v2.txt": "05dc9f193e70a30d608197cbd04b816ced3fe0df9fd56cbb22555ee2e94065e1"
+    },
+    "aliases": [],
+    "manifests": {},
+    "recorded": "2026-12-15T20:11:18+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
   }
 ]
