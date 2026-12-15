@@ -12,7 +12,7 @@
     "checks": 61
   },
   "files": {
-    "BOARD.md": "85dfcc0c017efa396a89636dde03b946fbfe80313e813534317a7698cb141f5b",
+    "BOARD.md": "8b300e6ab47fb42492028063f20d97988b0e0932db89b859f0f4c124e58139a9",
     "README.md": "3580291828c1ba122eff608e96d1f1cce99c690222e5cb4ad29c4751a60c0491",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
@@ -552,6 +552,6 @@
     "research/tasks/T031.md": "70056a7cdda78fa4cc1dd1165e822aad989c26ef3d10bad0b3badfb254da6e6d",
     "research/tasks/T032.md": "700aafdb33add075972fb3aa5f3c0235e1e0f5a9c2da86b186036e3843fe2849",
     "research/tasks/T033.md": "cf6e22818d6fa849dfc72369e6d5c4bfc4cade05388f820acdeb95167315f6f7",
-    "research/tasks/T034.md": "a4eb43de573cb6916a004005efc0599083895867bc134c76e8b783dfddbec573"
+    "research/tasks/T034.md": "5d7311b1178d1533023848ba994a42301ba6fe38ef2e90b365428aac43b2051d"
   }
 }
