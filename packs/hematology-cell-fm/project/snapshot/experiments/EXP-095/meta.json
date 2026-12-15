@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env CUDA_VISIBLE_DEVICES=0 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 1",
   "params": {
     "round": "T036",
@@ -71,9 +71,9 @@
   ],
   "created": "2026-12-15T16:03:50+08:00",
   "started": "2026-12-15T16:03:50+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T16:03:50+08:00",
+  "ended": "2026-12-15T16:08:26+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:09:19+08:00",
   "git": {
     "commit": null
   },
@@ -82,8 +82,32 @@
     "version": "T036"
   },
   "metrics": {
-    "overall": {},
-    "slices": {}
+    "overall": {
+      "five_wbc / patch - cls": -17.5604,
+      "five_ku / patch - cls": 0.3365,
+      "five_shift / patch - cls": -17.8969,
+      "six_wbc / patch - cls": -8.0497,
+      "six_ku / patch - cls": 0.0748,
+      "six_shift / patch - cls": -8.1245,
+      "matek / patch - cls": -4.1102,
+      "five_wbc_aux / knn_patch - knn_cls": -24.4924,
+      "five_wbc_aux / concat - cls": -0.4436,
+      "five_wbc_aux / pca - cls": -2.631,
+      "five_ku_aux / knn_patch - knn_cls": -6.1144,
+      "five_ku_aux / concat - cls": 0.0155,
+      "five_ku_aux / pca - cls": -1.0403,
+      "five_shift_aux / knn_patch - knn_cls": -18.378,
+      "six_wbc_aux / knn_patch - knn_cls": -20.3752,
+      "six_wbc_aux / concat - cls": -1.67,
+      "six_wbc_aux / pca - cls": 0.4679,
+      "six_ku_aux / knn_patch - knn_cls": -5.0227,
+      "six_ku_aux / concat - cls": -1.5488,
+      "six_ku_aux / pca - cls": -1.5254,
+      "six_shift_aux / knn_patch - knn_cls": -15.3526,
+      "matek_aux / knn_patch - knn_cls": -20.6346,
+      "matek_aux / concat - cls": 3.9022,
+      "matek_aux / pca - cls": 3.3185
+    }
   },
   "human_digest": {
     "category": "research",
@@ -93,11 +117,69 @@
       "只用真实原图。第二条迁移只测与属性库共同留出的底图。",
       "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "五类换库时整图摘要为78.97%，图块平均为61.41%。后者纠正122张却新增3203张错例。另一条迁移中拼接反而比整图高3.90个百分点。",
+    "headline_metrics": [
+      "five_wbc / patch - cls"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "换一个数据集，哪些细胞最容易认错？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "跨库五类",
+        "同库五类",
+        "跨库六类",
+        "同库六类",
+        "另一跨库五类"
+      ],
+      "rows": [
+        [
+          "末层整图",
+          78.97,
+          97.33,
+          66.48,
+          84.28,
+          83.82
+        ],
+        [
+          "平均图块",
+          61.41,
+          97.66,
+          58.43,
+          84.35,
+          79.71
+        ],
+        [
+          "两者拼接",
+          78.53,
+          97.34,
+          64.81,
+          82.73,
+          87.73
+        ],
+        [
+          "拼接再降维",
+          76.34,
+          96.29,
+          66.95,
+          82.75,
+          87.14
+        ]
+      ],
+      "caption": "前四列从 KU 训练，换到 WBCBench 真实图。最后一列从 AML-Matek 训练，测 Acevedo 共同留出的3092张图。拼接和降维是辅助对照。"
+    }
   },
   "purpose": "常规五类可能太容易。杆状核和分叶核很像，换库后更容易暴露两种取法的差异。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:09:19+08:00",
+    "by": "codex_coder",
+    "observed": "五类图块平均减整图，同库高0.34个百分点，跨库低17.56个点，95%区间为低20.61至14.73个点。跨库六类低8.05个点。另一迁移低4.11个点。",
+    "attribution": "换库后图块平均少认对了许多分叶核和嗜酸粒细胞。只凭读出对比无法归因于染色。AML-Matek 只能按图留验证。",
+    "text": "五类换库时整图摘要为78.97%，图块平均为61.41%。后者纠正122张却新增3203张错例。另一条迁移中拼接反而比整图高3.90个百分点。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/round.json",
@@ -107,12 +189,12 @@
   "artifacts": {
     "figures": [],
     "tables": [
-      "experiments/EXP-095/classes.csv",
-      "experiments/EXP-095/confusion.csv",
+      "experiments/EXP-095/scores.csv",
       "experiments/EXP-095/contrasts.csv",
+      "experiments/EXP-095/classes.csv",
       "experiments/EXP-095/errors.csv",
-      "experiments/EXP-095/fits.csv",
-      "experiments/EXP-095/scores.csv"
+      "experiments/EXP-095/confusion.csv",
+      "experiments/EXP-095/fits.csv"
     ],
     "badcases": []
   }

@@ -1,0 +1,195 @@
+{
+  "id": "EXP-100",
+  "title": "降低异常图块的影响，能比随机删块更好吗？",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env CUDA_VISIBLE_DEVICES=0 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 5",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6,
+    "card": 5,
+    "gpu": 0
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": {
+    "text": "高范数图块可能偏向背景，定向处理未必比等量随机删有效。",
+    "at": "2026-12-15T16:08:26+08:00"
+  },
+  "lens": "lens.background-shortcut",
+  "tags": [
+    "branch:depth"
+  ],
+  "created": "2026-12-15T16:08:26+08:00",
+  "started": "2026-12-15T16:08:27+08:00",
+  "ended": "2026-12-15T16:11:59+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:12:48+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "WBCAtt+、KU-WBCBench与BMC-BM49",
+    "version": "T036"
+  },
+  "metrics": {
+    "overall": {
+      "five_wbc / soft - patch": 14.6044,
+      "five_wbc / trim - random": 13.0124,
+      "five_wbc / trim - patch": 13.1763,
+      "five_wbc / soft - cls": -2.956,
+      "five_wbc / trim - cls": -4.3841,
+      "five_wbc / patch - cls": -17.5604,
+      "five_wbc / random - cls": -17.3965,
+      "five_ku / soft - patch": -0.7436,
+      "five_ku / trim - random": -1.1461,
+      "five_ku / trim - patch": -0.8511,
+      "five_ku / soft - cls": -0.407,
+      "five_ku / trim - cls": -0.5146,
+      "five_ku / patch - cls": 0.3365,
+      "five_ku / random - cls": 0.6315,
+      "five_shift / soft - patch": 15.348,
+      "bone / soft - patch": 0.0572,
+      "bone / trim - random": -0.0849,
+      "bone / trim - patch": 0.1179,
+      "bone / soft - cls": -1.9479,
+      "bone / trim - cls": -1.8872,
+      "bone / patch - cls": -2.0051,
+      "bone / random - cls": -1.8023
+    }
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "特别大的图块可能落在背景，也可能在细胞核里。直接删掉一批图块，还可能只是碰巧减少了噪声。",
+    "how_brief": "看数值特别大的图块落在哪里，再比较保留、去掉、随机删同样多和只降低权重四种做法。",
+    "guardrails": [
+      "位置扣除面积基线，分类对照随机删同数图块。",
+      "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
+    ],
+    "takeaway": "外周血换库时，降权把图块平均从61.41%拉到76.02%，仍低于整图摘要78.97%。去异常比等量随机删高13.01个百分点。骨髓上两种处理都未明显改善。",
+    "headline_metrics": [
+      "bone / soft - patch"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "降低异常图块的影响，能比随机删块更好吗？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "外周血跨库",
+        "外周血同库",
+        "骨髓跨库"
+      ],
+      "rows": [
+        [
+          "末层整图",
+          78.97,
+          97.33,
+          45.82
+        ],
+        [
+          "全图平均",
+          61.41,
+          97.66,
+          43.81
+        ],
+        [
+          "降低异常块权重",
+          76.02,
+          96.92,
+          43.87
+        ],
+        [
+          "去掉异常块",
+          74.59,
+          96.81,
+          43.93
+        ],
+        [
+          "等量随机删除",
+          61.58,
+          97.96,
+          44.01
+        ]
+      ],
+      "caption": "空间核查使用另一个属性库的3092张底图。最高5%图块中背景占66.94%，原图背景占49.26%。不据此认定错误来自背景。"
+    }
+  },
+  "purpose": "特别大的图块可能落在背景，也可能在细胞核里。直接删掉一批图块，还可能只是碰巧减少了噪声。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:12:48+08:00",
+    "by": "codex_coder",
+    "observed": "在外周血跨库，软降权比全图平均高14.60个百分点，配对区间11.76至17.68。去异常比等量随机删高13.01个点，区间10.35至15.88。骨髓两差为0.06和−0.08个点。",
+    "attribution": "位置和分类并非同一图库，不能确定染色或背景是原因。随机删除固定一次，骨髓未重现明确优势。",
+    "text": "外周血换库时，降权把图块平均从61.41%拉到76.02%，仍低于整图摘要78.97%。去异常比等量随机删高13.01个百分点。骨髓上两种处理都未明显改善。",
+    "next": null
+  },
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-100/scores.csv",
+      "experiments/EXP-100/contrasts.csv",
+      "experiments/EXP-100/classes.csv",
+      "experiments/EXP-100/errors.csv",
+      "experiments/EXP-100/confusion.csv",
+      "experiments/EXP-100/fits.csv"
+    ],
+    "badcases": []
+  }
+}

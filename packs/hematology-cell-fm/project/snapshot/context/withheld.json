@@ -16,5 +16,29 @@
     "file": "checks.csv",
     "category": "tables",
     "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-098",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-099",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-100",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-101",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
   }
 ]

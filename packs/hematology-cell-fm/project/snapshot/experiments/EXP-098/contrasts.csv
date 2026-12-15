@@ -1,0 +1,4 @@
+task,contrast,diff_pp,low_pp,high_pp,bootstrap,p_centered,p_holm
+sidhom,sphere - cls,-5.1879,-11.0703,-0.7588,1000,0.055944055944055944,0.16783216783216784
+sidhom,sphere - even,-2.9412,-7.3529,0.0,1000,0.1838161838161838,0.3676323676323676
+sidhom,sphere - shuffle,0.0,0.0,0.0,1000,1.0,1.0

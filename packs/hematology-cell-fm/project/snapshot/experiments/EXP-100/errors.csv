@@ -1,0 +1,22 @@
+task,contrast,gain,loss,both
+five_wbc,soft - patch,2811,115,10890
+five_wbc,trim - random,2876,144,10757
+five_wbc,trim - patch,2757,129,10876
+five_wbc,soft - cls,135,520,13566
+five_wbc,trim - cls,130,583,13503
+five_wbc,patch - cls,122,3203,10883
+five_wbc,random - cls,139,3324,10762
+five_ku,soft - patch,4,10,4827
+five_ku,trim - random,2,9,4827
+five_ku,trim - patch,2,10,4827
+five_ku,soft - cls,9,10,4822
+five_ku,trim - cls,8,11,4821
+five_ku,patch - cls,12,7,4825
+five_ku,random - cls,11,7,4825
+bone,soft - patch,15,8,2903
+bone,trim - random,66,69,2861
+bone,trim - patch,93,77,2834
+bone,soft - cls,322,694,2596
+bone,trim - cls,304,667,2623
+bone,patch - cls,320,699,2591
+bone,random - cls,316,676,2614

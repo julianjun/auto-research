@@ -1,0 +1,4 @@
+task,contrast,gain,loss,both
+sidhom,sphere - cls,1,4,71
+sidhom,sphere - even,0,2,72
+sidhom,sphere - shuffle,0,0,72

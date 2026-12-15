@@ -1,0 +1,5 @@
+task,contrast,gain,loss,both
+camera_C2,patch - cls,139,130,997
+camera_C1,patch - cls,152,234,842
+view_C2,patch - cls,144,134,1020
+view_C1,patch - cls,155,238,863

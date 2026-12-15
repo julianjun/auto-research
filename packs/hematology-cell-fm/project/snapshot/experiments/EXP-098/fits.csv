@@ -1,0 +1,5 @@
+task,method,fold,epochs,best_epoch,val_BA,n_train,n_val,n_test,parameters
+sidhom,cls,0,8,2,0.8999999761581421,103,26,106,198530
+sidhom,sphere,0,15,9,1.0,103,26,106,198530
+sidhom,even,0,16,10,0.800000011920929,103,26,106,198530
+sidhom,shuffle,0,14,8,0.8999999761581421,103,26,106,198530

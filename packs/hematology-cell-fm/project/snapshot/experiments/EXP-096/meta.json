@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env CUDA_VISIBLE_DEVICES=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 2",
   "params": {
     "round": "T036",
@@ -71,9 +71,9 @@
   ],
   "created": "2026-12-15T16:03:50+08:00",
   "started": "2026-12-15T16:03:50+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T16:03:50+08:00",
+  "ended": "2026-12-15T16:07:59+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:09:20+08:00",
   "git": {
     "commit": null
   },
@@ -82,8 +82,62 @@
     "version": "T036"
   },
   "metrics": {
-    "overall": {},
-    "slices": {}
+    "overall": {
+      "att_cell_size / patch - cls": 0.1204,
+      "att_cell_shape / patch - cls": -0.8565,
+      "att_nucleus_shape / patch - cls": -2.4216,
+      "att_nuclear_cytoplasmic_ratio / patch - cls": -0.0413,
+      "att_chromatin_density / patch - cls": 0.8029,
+      "att_chromatin_density_mono / patch - cls": -0.0759,
+      "att_cytoplasm_vacuole / patch - cls": -2.8104,
+      "att_cytoplasm_vacuole_mono / patch - cls": -0.7814,
+      "att_cytoplasm_texture / patch - cls": -0.9918,
+      "att_cytoplasm_colour / patch - cls": -0.4144,
+      "att_granule_type / patch - cls": -0.1223,
+      "att_granule_colour / patch - cls": -0.2068,
+      "att_granularity / patch - cls": 0.0,
+      "att_macro / patch - cls": -0.6311,
+      "cyto / patch - cls": 1.2839,
+      "att_cell_size_aux / knn_patch - knn_cls": -2.704,
+      "att_cell_size_aux / concat - cls": 0.4112,
+      "att_cell_size_aux / pca - cls": -1.1703,
+      "att_cell_shape_aux / knn_patch - knn_cls": -7.599,
+      "att_cell_shape_aux / concat - cls": -0.6357,
+      "att_cell_shape_aux / pca - cls": -1.7132,
+      "att_nucleus_shape_aux / knn_patch - knn_cls": -7.97,
+      "att_nucleus_shape_aux / concat - cls": -0.4169,
+      "att_nucleus_shape_aux / pca - cls": -1.9596,
+      "att_nuclear_cytoplasmic_ratio_aux / knn_patch - knn_cls": -2.4,
+      "att_nuclear_cytoplasmic_ratio_aux / concat - cls": 0.299,
+      "att_nuclear_cytoplasmic_ratio_aux / pca - cls": -0.9701,
+      "att_chromatin_density_aux / knn_patch - knn_cls": -7.1221,
+      "att_chromatin_density_aux / concat - cls": -0.5958,
+      "att_chromatin_density_aux / pca - cls": -4.3172,
+      "att_cytoplasm_vacuole_aux / knn_patch - knn_cls": -6.0949,
+      "att_cytoplasm_vacuole_aux / concat - cls": -0.082,
+      "att_cytoplasm_vacuole_aux / pca - cls": -2.9802,
+      "att_cytoplasm_texture_aux / knn_patch - knn_cls": -7.5066,
+      "att_cytoplasm_texture_aux / concat - cls": 0.1427,
+      "att_cytoplasm_texture_aux / pca - cls": -1.3959,
+      "att_cytoplasm_colour_aux / knn_patch - knn_cls": -10.1932,
+      "att_cytoplasm_colour_aux / concat - cls": -0.1337,
+      "att_cytoplasm_colour_aux / pca - cls": -0.5279,
+      "att_granule_type_aux / knn_patch - knn_cls": -4.8519,
+      "att_granule_type_aux / concat - cls": 0.0,
+      "att_granule_type_aux / pca - cls": 0.1173,
+      "att_granule_colour_aux / knn_patch - knn_cls": -4.5816,
+      "att_granule_colour_aux / concat - cls": -0.0373,
+      "att_granule_colour_aux / pca - cls": 0.0601,
+      "att_granularity_aux / knn_patch - knn_cls": -4.1023,
+      "att_granularity_aux / concat - cls": 0.1057,
+      "att_granularity_aux / pca - cls": 0.2294,
+      "att_macro_aux / knn_patch - knn_cls": -5.9205,
+      "att_macro_aux / concat - cls": -0.0857,
+      "att_macro_aux / pca - cls": -1.3298,
+      "cyto_aux / knn_patch - knn_cls": -2.0383,
+      "cyto_aux / concat - cls": 1.3257,
+      "cyto_aux / pca - cls": -0.0298
+    }
   },
   "human_digest": {
     "category": "research",
@@ -93,11 +147,50 @@
       "按母图统计。11项真实属性逐项分类，类内另报。",
       "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "图块平均在23类由82.93%提高到84.22%，但在11项形态属性上平均低0.63个百分点。只看单核细胞，空泡和染色质均未分出高下。",
+    "headline_metrics": [
+      "att_macro / patch - cls"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "认得细胞大类，也看得清细微形态吗？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "二十三类",
+        "十一属性平均",
+        "单核内空泡",
+        "单核内染色质"
+      ],
+      "rows": [
+        [
+          "末层整图",
+          82.93,
+          90.28,
+          89.51,
+          72.48
+        ],
+        [
+          "平均图块",
+          84.22,
+          89.65,
+          88.73,
+          72.4
+        ]
+      ],
+      "caption": "按原图或底图配对。多类任务有效22621框，属性留出3092张，单核444张。结果只反映一次训练。"
+    }
   },
   "purpose": "只靠细胞种类，就可能猜对颗粒颜色。例如训练中嗜酸粒细胞的颗粒色只有一种，整体准确率高也可能看不出同类内部的差别。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:09:20+08:00",
+    "by": "codex_coder",
+    "observed": "图块平均在23类高1.28个百分点，区间0.86至1.78。11个属性等权平均低0.63个点，区间低1.05至0.18。单核两项区间均跨零。",
+    "attribution": "多细类与单一形态属性使用不同图库，不能把两者的差值直接当作机制证据。",
+    "text": "图块平均在23类由82.93%提高到84.22%，但在11项形态属性上平均低0.63个百分点。只看单核细胞，空泡和染色质均未分出高下。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/round.json",
@@ -107,12 +200,12 @@
   "artifacts": {
     "figures": [],
     "tables": [
-      "experiments/EXP-096/classes.csv",
-      "experiments/EXP-096/confusion.csv",
+      "experiments/EXP-096/scores.csv",
       "experiments/EXP-096/contrasts.csv",
+      "experiments/EXP-096/classes.csv",
       "experiments/EXP-096/errors.csv",
-      "experiments/EXP-096/fits.csv",
-      "experiments/EXP-096/scores.csv"
+      "experiments/EXP-096/confusion.csv",
+      "experiments/EXP-096/fits.csv"
     ],
     "badcases": []
   }

@@ -1,0 +1,9 @@
+task,method,label,n,recall
+sidhom,cls,AML,72,98.61111111111111
+sidhom,cls,APL,34,11.764705882352942
+sidhom,sphere,AML,72,100.0
+sidhom,sphere,APL,34,0.0
+sidhom,even,AML,72,100.0
+sidhom,even,APL,34,5.882352941176471
+sidhom,shuffle,AML,72,100.0
+sidhom,shuffle,APL,34,0.0

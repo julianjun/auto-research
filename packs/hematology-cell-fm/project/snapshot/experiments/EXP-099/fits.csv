@@ -1,0 +1,3 @@
+task,method,C,val_BA,iterations
+camera,cls,0.01,0.6557307243347168,160
+camera,patch,1.0,0.6290106177330017,160

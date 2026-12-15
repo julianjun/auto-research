@@ -106,7 +106,14 @@
   ],
   "artifacts": {
     "figures": [],
-    "tables": [],
+    "tables": [
+      "experiments/EXP-098/classes.csv",
+      "experiments/EXP-098/confusion.csv",
+      "experiments/EXP-098/contrasts.csv",
+      "experiments/EXP-098/errors.csv",
+      "experiments/EXP-098/fits.csv",
+      "experiments/EXP-098/scores.csv"
+    ],
     "badcases": []
   }
 }

@@ -1,0 +1,12 @@
+task,method,truth,pred,n
+sidhom,cls,AML,AML,71
+sidhom,cls,AML,APL,1
+sidhom,cls,APL,AML,30
+sidhom,cls,APL,APL,4
+sidhom,sphere,AML,AML,72
+sidhom,sphere,APL,AML,34
+sidhom,even,AML,AML,72
+sidhom,even,APL,AML,32
+sidhom,even,APL,APL,2
+sidhom,shuffle,AML,AML,72
+sidhom,shuffle,APL,AML,34

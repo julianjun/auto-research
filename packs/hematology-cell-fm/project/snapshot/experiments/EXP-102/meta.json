@@ -1,0 +1,112 @@
+{
+  "id": "EXP-102",
+  "title": "让模型自己挑图块，能多认出哪些细节？",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env CUDA_VISIBLE_DEVICES=2 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 7",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6,
+    "card": 7,
+    "gpu": 2
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": {
+    "text": "四查询可能提高部分属性，但未必优于同参数整图头。",
+    "at": "2026-12-15T16:10:27+08:00"
+  },
+  "lens": "lens.probe-with-control",
+  "tags": [
+    "branch:local"
+  ],
+  "created": "2026-12-15T16:10:27+08:00",
+  "started": "2026-12-15T16:10:27+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T16:10:27+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "KU-WBCBench+WBCAtt+与CytologIA",
+    "version": "T036"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "增加参数本身就可能提高准确率。即使模型关注了细胞核，也未必因此认对更多细胞。",
+    "how_brief": "让模型用一个或四个查询挑图块。单查询和原线性分类器比，四查询再和参数一样多的整图分类器比。",
+    "guardrails": [
+      "单查询比线性头多768个参数，四查询与同参整图头直接比较。",
+      "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "增加参数本身就可能提高准确率。即使模型关注了细胞核，也未必因此认对更多细胞。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}

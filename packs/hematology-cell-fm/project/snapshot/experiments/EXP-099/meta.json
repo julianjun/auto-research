@@ -1,0 +1,164 @@
+{
+  "id": "EXP-099",
+  "title": "同一视野换相机，哪种取法更稳？",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env CUDA_VISIBLE_DEVICES=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 3",
+  "params": {
+    "round": "T036",
+    "model": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "7764ea0",
+    "variant": "b",
+    "size": 224,
+    "seed": 42,
+    "target_minutes": 60,
+    "hard_stop": false,
+    "gpus_per_run": 1,
+    "single_layers": [
+      6,
+      9,
+      11,
+      12
+    ],
+    "last_four": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "bag_hidden": 128,
+    "logistic_C": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "bootstrap": 1000,
+    "grid": 16,
+    "batch": 128,
+    "knn": 20,
+    "mil_epochs": 35,
+    "mil_patience": 6,
+    "mil_lr": 0.001,
+    "mil_batch": 16,
+    "probe_epochs": 8,
+    "probe_patience": 3,
+    "probe_lr": 0.001,
+    "weight_decay": 0.0001,
+    "aggregation": "balanced_accuracy",
+    "precision": "autocast_fp16_fp32_reductions",
+    "kmeans_iterations": 10,
+    "k": 3,
+    "mad_factor": 3,
+    "epsilon": 1e-06,
+    "workers": 6,
+    "card": 3,
+    "gpu": 1
+  },
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": {
+    "text": "相机改变可能对图块平均影响更大，未确认配对的细胞不能支持同细胞结论。",
+    "at": "2026-12-15T16:08:04+08:00"
+  },
+  "lens": "lens.matched-domain",
+  "tags": [
+    "branch:single"
+  ],
+  "created": "2026-12-15T16:08:04+08:00",
+  "started": "2026-12-15T16:08:04+08:00",
+  "ended": "2026-12-15T16:09:25+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:11:11+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "LeukemiaAttri",
+    "version": "T036"
+  },
+  "metrics": {
+    "overall": {
+      "camera_C2 / patch - cls": 0.6795,
+      "camera_C1 / patch - cls": 3.4061,
+      "camera_shift / patch - cls": 2.7266,
+      "view_C2 / patch - cls": 0.2484,
+      "view_C1 / patch - cls": 3.4302,
+      "view_shift / patch - cls": 3.1818
+    }
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "同一细胞重拍可以减少病例构成差异。另一台相机的标签由原图转移而来，错位也会造成掉分。",
+    "how_brief": "在 LeukemiaAttri 的同一台高倍显微镜上，比较换相机前后两种读出的变化。",
+    "guardrails": [
+      "只用专家源相机训练，测试按视野成组。",
+      "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
+    ],
+    "takeaway": "两种取法换相机后都下降。图块平均少降2.73个百分点，但区间跨零，暂时无法判断谁更稳。",
+    "headline_metrics": [
+      "camera_shift / patch - cls"
+    ],
+    "display": {
+      "priority": "normal",
+      "title": "同一视野换相机，哪种取法更稳？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "标注相机",
+        "重拍相机",
+        "同视野原相机",
+        "同视野重拍"
+      ],
+      "rows": [
+        [
+          "末层整图",
+          47.11,
+          39.12,
+          47.43,
+          38.9
+        ],
+        [
+          "图块平均",
+          47.78,
+          42.52,
+          47.68,
+          42.33
+        ]
+      ],
+      "caption": "前两列按配准和相互最近位置核对，1791对、670个视野。后两列放宽到全部1841个候选，仅作同视野参照。重拍标签由标注相机转移。"
+    }
+  },
+  "purpose": "同一细胞重拍可以减少病例构成差异。另一台相机的标签由原图转移而来，错位也会造成掉分。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:11:11+08:00",
+    "by": "codex_coder",
+    "observed": "换相机后整图低7.99个百分点，图块平均低5.26个点。两种变化相差2.73个点，视野配对95%区间为−2.82到9.77。",
+    "attribution": "稀有类别的样本少，标签转移与局部配准偏差也可能影响比较。只在同一显微镜的两台相机上核对。",
+    "text": "两种取法换相机后都下降。图块平均少降2.73个百分点，但区间跨零，暂时无法判断谁更稳。",
+    "next": null
+  },
+  "config_snapshot": [
+    {
+      "snapshot": "config/round.json",
+      "source": "configs/cls_readout/round.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-099/scores.csv",
+      "experiments/EXP-099/contrasts.csv",
+      "experiments/EXP-099/classes.csv",
+      "experiments/EXP-099/errors.csv",
+      "experiments/EXP-099/confusion.csv",
+      "experiments/EXP-099/fits.csv"
+    ],
+    "badcases": []
+  }
+}

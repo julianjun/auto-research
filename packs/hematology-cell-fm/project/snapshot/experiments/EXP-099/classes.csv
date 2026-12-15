@@ -1,0 +1,105 @@
+task,method,label,n,recall
+camera_C2,cls,abnormal promyelocyte,152,2.6315789473684212
+camera_C2,cls,atypical lymphocyte,193,69.94818652849742
+camera_C2,cls,basophil,3,0.0
+camera_C2,cls,eosinophil,32,59.375
+camera_C2,cls,lymphoblast,188,60.1063829787234
+camera_C2,cls,lymphocyte,86,56.97674418604651
+camera_C2,cls,metamyelocyte,24,45.833333333333336
+camera_C2,cls,monoblast,119,15.126050420168067
+camera_C2,cls,monocyte,101,25.742574257425744
+camera_C2,cls,myeloblast,268,66.41791044776119
+camera_C2,cls,myelocyte,113,84.070796460177
+camera_C2,cls,neutrophil,492,96.13821138211382
+camera_C2,cls,promonocyte,20,30.0
+camera_C2,patch,abnormal promyelocyte,152,1.9736842105263157
+camera_C2,patch,atypical lymphocyte,193,90.67357512953367
+camera_C2,patch,basophil,3,0.0
+camera_C2,patch,eosinophil,32,65.625
+camera_C2,patch,lymphoblast,188,68.61702127659575
+camera_C2,patch,lymphocyte,86,55.81395348837209
+camera_C2,patch,metamyelocyte,24,37.5
+camera_C2,patch,monoblast,119,10.92436974789916
+camera_C2,patch,monocyte,101,29.702970297029704
+camera_C2,patch,myeloblast,268,56.343283582089555
+camera_C2,patch,myelocyte,113,80.53097345132744
+camera_C2,patch,neutrophil,492,93.4959349593496
+camera_C2,patch,promonocyte,20,30.0
+camera_C1,cls,abnormal promyelocyte,152,1.3157894736842106
+camera_C1,cls,atypical lymphocyte,193,89.11917098445596
+camera_C1,cls,basophil,3,0.0
+camera_C1,cls,eosinophil,32,31.25
+camera_C1,cls,lymphoblast,188,71.80851063829788
+camera_C1,cls,lymphocyte,86,39.53488372093023
+camera_C1,cls,metamyelocyte,24,12.5
+camera_C1,cls,monoblast,119,1.680672268907563
+camera_C1,cls,monocyte,101,20.792079207920793
+camera_C1,cls,myeloblast,268,55.223880597014926
+camera_C1,cls,myelocyte,113,76.99115044247787
+camera_C1,cls,neutrophil,492,93.29268292682927
+camera_C1,cls,promonocyte,20,15.0
+camera_C1,patch,abnormal promyelocyte,152,6.578947368421052
+camera_C1,patch,atypical lymphocyte,193,98.96373056994818
+camera_C1,patch,basophil,3,33.333333333333336
+camera_C1,patch,eosinophil,32,78.125
+camera_C1,patch,lymphoblast,188,57.97872340425532
+camera_C1,patch,lymphocyte,86,26.74418604651163
+camera_C1,patch,metamyelocyte,24,0.0
+camera_C1,patch,monoblast,119,0.8403361344537815
+camera_C1,patch,monocyte,101,27.722772277227723
+camera_C1,patch,myeloblast,268,53.35820895522388
+camera_C1,patch,myelocyte,113,84.95575221238938
+camera_C1,patch,neutrophil,492,74.1869918699187
+camera_C1,patch,promonocyte,20,10.0
+view_C2,cls,abnormal promyelocyte,158,2.5316455696202533
+view_C2,cls,atypical lymphocyte,197,70.05076142131979
+view_C2,cls,basophil,3,0.0
+view_C2,cls,eosinophil,32,59.375
+view_C2,cls,lymphoblast,191,60.20942408376963
+view_C2,cls,lymphocyte,87,56.32183908045977
+view_C2,cls,metamyelocyte,26,50.0
+view_C2,cls,monoblast,120,15.0
+view_C2,cls,monocyte,105,24.761904761904763
+view_C2,cls,myeloblast,277,65.70397111913357
+view_C2,cls,myelocyte,121,83.47107438016529
+view_C2,cls,neutrophil,503,95.82504970178927
+view_C2,cls,promonocyte,21,33.333333333333336
+view_C2,patch,abnormal promyelocyte,158,2.5316455696202533
+view_C2,patch,atypical lymphocyte,197,90.35532994923858
+view_C2,patch,basophil,3,0.0
+view_C2,patch,eosinophil,32,65.625
+view_C2,patch,lymphoblast,191,68.58638743455498
+view_C2,patch,lymphocyte,87,55.172413793103445
+view_C2,patch,metamyelocyte,26,38.46153846153846
+view_C2,patch,monoblast,120,10.833333333333334
+view_C2,patch,monocyte,105,30.476190476190474
+view_C2,patch,myeloblast,277,55.5956678700361
+view_C2,patch,myelocyte,121,80.16528925619835
+view_C2,patch,neutrophil,503,93.43936381709742
+view_C2,patch,promonocyte,21,28.571428571428573
+view_C1,cls,abnormal promyelocyte,158,1.8987341772151898
+view_C1,cls,atypical lymphocyte,197,89.34010152284264
+view_C1,cls,basophil,3,0.0
+view_C1,cls,eosinophil,32,31.25
+view_C1,cls,lymphoblast,191,72.25130890052355
+view_C1,cls,lymphocyte,87,39.08045977011494
+view_C1,cls,metamyelocyte,26,11.538461538461538
+view_C1,cls,monoblast,120,1.6666666666666667
+view_C1,cls,monocyte,105,20.0
+view_C1,cls,myeloblast,277,54.87364620938628
+view_C1,cls,myelocyte,121,76.85950413223141
+view_C1,cls,neutrophil,503,92.6441351888668
+view_C1,cls,promonocyte,21,14.285714285714286
+view_C1,patch,abnormal promyelocyte,158,6.962025316455696
+view_C1,patch,atypical lymphocyte,197,98.98477157360406
+view_C1,patch,basophil,3,33.333333333333336
+view_C1,patch,eosinophil,32,78.125
+view_C1,patch,lymphoblast,191,57.068062827225134
+view_C1,patch,lymphocyte,87,26.436781609195403
+view_C1,patch,metamyelocyte,26,0.0
+view_C1,patch,monoblast,120,0.8333333333333334
+view_C1,patch,monocyte,105,26.666666666666668
+view_C1,patch,myeloblast,277,53.068592057761734
+view_C1,patch,myelocyte,121,85.12396694214875
+view_C1,patch,neutrophil,503,74.15506958250496
+view_C1,patch,promonocyte,21,9.523809523809524

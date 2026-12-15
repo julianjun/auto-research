@@ -14,13 +14,21 @@
 
 ## 研究实验
 
-- [EXP-095　换一个数据集，哪些细胞最容易认错？](experiments/EXP-095/meta.json)　
-  - [classes](experiments/EXP-095/classes.csv) · [confusion](experiments/EXP-095/confusion.csv) · [contrasts](experiments/EXP-095/contrasts.csv) · [errors](experiments/EXP-095/errors.csv) · [fits](experiments/EXP-095/fits.csv) · [scores](experiments/EXP-095/scores.csv)
-- [EXP-096　认得细胞大类，也看得清细微形态吗？](experiments/EXP-096/meta.json)　
-  - [classes](experiments/EXP-096/classes.csv) · [confusion](experiments/EXP-096/confusion.csv) · [contrasts](experiments/EXP-096/contrasts.csv) · [errors](experiments/EXP-096/errors.csv) · [fits](experiments/EXP-096/fits.csv) · [scores](experiments/EXP-096/scores.csv)
-- [EXP-097　读中间层，还是读最后一层？](experiments/EXP-097/meta.json)　
-  - [classes](experiments/EXP-097/classes.csv) · [confusion](experiments/EXP-097/confusion.csv) · [contrasts](experiments/EXP-097/contrasts.csv) · [errors](experiments/EXP-097/errors.csv) · [fits](experiments/EXP-097/fits.csv) · [scores](experiments/EXP-097/scores.csv)
+- [EXP-095　换一个数据集，哪些细胞最容易认错？](experiments/EXP-095/meta.json)　五类换库时整图摘要为78.97%，图块平均为61.41%。后者纠正122张却新增3203张错例。另一条迁移中拼接反而比整图高3.90个百分点。
+  - [scores](experiments/EXP-095/scores.csv) · [contrasts](experiments/EXP-095/contrasts.csv) · [classes](experiments/EXP-095/classes.csv) · [errors](experiments/EXP-095/errors.csv) · [confusion](experiments/EXP-095/confusion.csv) · [fits](experiments/EXP-095/fits.csv)
+- [EXP-096　认得细胞大类，也看得清细微形态吗？](experiments/EXP-096/meta.json)　图块平均在23类由82.93%提高到84.22%，但在11项形态属性上平均低0.63个百分点。只看单核细胞，空泡和染色质均未分出高下。
+  - [scores](experiments/EXP-096/scores.csv) · [contrasts](experiments/EXP-096/contrasts.csv) · [classes](experiments/EXP-096/classes.csv) · [errors](experiments/EXP-096/errors.csv) · [confusion](experiments/EXP-096/confusion.csv) · [fits](experiments/EXP-096/fits.csv)
+- [EXP-097　读中间层，还是读最后一层？](experiments/EXP-097/meta.json)　平均末四层在骨髓外测多认对一部分晚幼粒细胞，五类平均高3.06个百分点。外周血跨库仅高0.18个点。学习层权重没有重现骨髓收益。
+  - [scores](experiments/EXP-097/scores.csv) · [contrasts](experiments/EXP-097/contrasts.csv) · [classes](experiments/EXP-097/classes.csv) · [errors](experiments/EXP-097/errors.csv) · [confusion](experiments/EXP-097/confusion.csv) · [fits](experiments/EXP-097/fits.csv)
 - [EXP-098　每颗细胞拆成三组，患者判断会更准吗？](experiments/EXP-098/meta.json)　
+  - [classes](experiments/EXP-098/classes.csv) · [confusion](experiments/EXP-098/confusion.csv) · [contrasts](experiments/EXP-098/contrasts.csv) · [errors](experiments/EXP-098/errors.csv) · [fits](experiments/EXP-098/fits.csv) · [scores](experiments/EXP-098/scores.csv)
+- [EXP-099　同一视野换相机，哪种取法更稳？](experiments/EXP-099/meta.json)　两种取法换相机后都下降。图块平均少降2.73个百分点，但区间跨零，暂时无法判断谁更稳。
+  - [scores](experiments/EXP-099/scores.csv) · [contrasts](experiments/EXP-099/contrasts.csv) · [classes](experiments/EXP-099/classes.csv) · [errors](experiments/EXP-099/errors.csv) · [confusion](experiments/EXP-099/confusion.csv) · [fits](experiments/EXP-099/fits.csv)
+- [EXP-100　降低异常图块的影响，能比随机删块更好吗？](experiments/EXP-100/meta.json)　外周血换库时，降权把图块平均从61.41%拉到76.02%，仍低于整图摘要78.97%。去异常比等量随机删高13.01个百分点。骨髓上两种处理都未明显改善。
+  - [scores](experiments/EXP-100/scores.csv) · [contrasts](experiments/EXP-100/contrasts.csv) · [classes](experiments/EXP-100/classes.csv) · [errors](experiments/EXP-100/errors.csv) · [confusion](experiments/EXP-100/confusion.csv) · [fits](experiments/EXP-100/fits.csv)
+- [EXP-101　换细胞表示，还是换病例汇总方法？](experiments/EXP-101/meta.json)　
+  - [classes](experiments/EXP-101/classes.csv) · [confusion](experiments/EXP-101/confusion.csv) · [contrasts](experiments/EXP-101/contrasts.csv) · [errors](experiments/EXP-101/errors.csv) · [fits](experiments/EXP-101/fits.csv) · [scores](experiments/EXP-101/scores.csv)
+- [EXP-102　让模型自己挑图块，能多认出哪些细节？](experiments/EXP-102/meta.json)　
 
 ## 本地登记过的准备和核查
 
@@ -37,6 +45,10 @@
 - EXP-095　checks.csv　含逐样本列：file
 - EXP-096　checks.csv　含逐样本列：file
 - EXP-097　checks.csv　含逐样本列：file
+- EXP-098　checks.csv　含逐样本列：file
+- EXP-099　checks.csv　含逐样本列：file
+- EXP-100　checks.csv　含逐样本列：file
+- EXP-101　checks.csv　含逐样本列：file
 
 ## 知识库
 

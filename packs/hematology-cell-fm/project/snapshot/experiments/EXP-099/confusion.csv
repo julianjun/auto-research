@@ -1,0 +1,685 @@
+task,method,truth,pred,n
+camera_C2,cls,abnormal promyelocyte,abnormal promyelocyte,4
+camera_C2,cls,abnormal promyelocyte,eosinophil,1
+camera_C2,cls,abnormal promyelocyte,lymphoblast,25
+camera_C2,cls,abnormal promyelocyte,metamyelocyte,5
+camera_C2,cls,abnormal promyelocyte,monoblast,1
+camera_C2,cls,abnormal promyelocyte,monocyte,1
+camera_C2,cls,abnormal promyelocyte,myeloblast,60
+camera_C2,cls,abnormal promyelocyte,myelocyte,14
+camera_C2,cls,abnormal promyelocyte,neutrophil,23
+camera_C2,cls,abnormal promyelocyte,promonocyte,18
+camera_C2,cls,atypical lymphocyte,atypical lymphocyte,135
+camera_C2,cls,atypical lymphocyte,lymphoblast,6
+camera_C2,cls,atypical lymphocyte,lymphocyte,14
+camera_C2,cls,atypical lymphocyte,monoblast,1
+camera_C2,cls,atypical lymphocyte,monocyte,7
+camera_C2,cls,atypical lymphocyte,myeloblast,15
+camera_C2,cls,atypical lymphocyte,myelocyte,11
+camera_C2,cls,atypical lymphocyte,neutrophil,1
+camera_C2,cls,atypical lymphocyte,promonocyte,3
+camera_C2,cls,basophil,monocyte,1
+camera_C2,cls,basophil,neutrophil,2
+camera_C2,cls,eosinophil,eosinophil,19
+camera_C2,cls,eosinophil,monocyte,5
+camera_C2,cls,eosinophil,neutrophil,8
+camera_C2,cls,lymphoblast,abnormal promyelocyte,1
+camera_C2,cls,lymphoblast,lymphoblast,113
+camera_C2,cls,lymphoblast,lymphocyte,15
+camera_C2,cls,lymphoblast,myeloblast,58
+camera_C2,cls,lymphoblast,promonocyte,1
+camera_C2,cls,lymphocyte,lymphoblast,14
+camera_C2,cls,lymphocyte,lymphocyte,49
+camera_C2,cls,lymphocyte,monoblast,1
+camera_C2,cls,lymphocyte,myeloblast,21
+camera_C2,cls,lymphocyte,myelocyte,1
+camera_C2,cls,metamyelocyte,metamyelocyte,11
+camera_C2,cls,metamyelocyte,monocyte,1
+camera_C2,cls,metamyelocyte,myelocyte,7
+camera_C2,cls,metamyelocyte,neutrophil,4
+camera_C2,cls,metamyelocyte,promonocyte,1
+camera_C2,cls,monoblast,lymphoblast,2
+camera_C2,cls,monoblast,monoblast,18
+camera_C2,cls,monoblast,myeloblast,81
+camera_C2,cls,monoblast,myelocyte,2
+camera_C2,cls,monoblast,promonocyte,16
+camera_C2,cls,monocyte,abnormal promyelocyte,2
+camera_C2,cls,monocyte,basophil,1
+camera_C2,cls,monocyte,eosinophil,3
+camera_C2,cls,monocyte,lymphoblast,3
+camera_C2,cls,monocyte,metamyelocyte,2
+camera_C2,cls,monocyte,monocyte,26
+camera_C2,cls,monocyte,myeloblast,11
+camera_C2,cls,monocyte,neutrophil,39
+camera_C2,cls,monocyte,promonocyte,14
+camera_C2,cls,myeloblast,lymphoblast,55
+camera_C2,cls,myeloblast,lymphocyte,2
+camera_C2,cls,myeloblast,metamyelocyte,1
+camera_C2,cls,myeloblast,monoblast,4
+camera_C2,cls,myeloblast,myeloblast,178
+camera_C2,cls,myeloblast,myelocyte,13
+camera_C2,cls,myeloblast,neutrophil,3
+camera_C2,cls,myeloblast,promonocyte,12
+camera_C2,cls,myelocyte,metamyelocyte,9
+camera_C2,cls,myelocyte,monoblast,1
+camera_C2,cls,myelocyte,monocyte,1
+camera_C2,cls,myelocyte,myeloblast,4
+camera_C2,cls,myelocyte,myelocyte,95
+camera_C2,cls,myelocyte,neutrophil,2
+camera_C2,cls,myelocyte,promonocyte,1
+camera_C2,cls,neutrophil,basophil,1
+camera_C2,cls,neutrophil,eosinophil,3
+camera_C2,cls,neutrophil,lymphoblast,1
+camera_C2,cls,neutrophil,metamyelocyte,4
+camera_C2,cls,neutrophil,monocyte,3
+camera_C2,cls,neutrophil,myeloblast,4
+camera_C2,cls,neutrophil,myelocyte,3
+camera_C2,cls,neutrophil,neutrophil,473
+camera_C2,cls,promonocyte,eosinophil,2
+camera_C2,cls,promonocyte,metamyelocyte,1
+camera_C2,cls,promonocyte,monocyte,6
+camera_C2,cls,promonocyte,myelocyte,1
+camera_C2,cls,promonocyte,neutrophil,4
+camera_C2,cls,promonocyte,promonocyte,6
+camera_C2,patch,abnormal promyelocyte,abnormal promyelocyte,3
+camera_C2,patch,abnormal promyelocyte,eosinophil,1
+camera_C2,patch,abnormal promyelocyte,lymphoblast,34
+camera_C2,patch,abnormal promyelocyte,lymphocyte,1
+camera_C2,patch,abnormal promyelocyte,metamyelocyte,4
+camera_C2,patch,abnormal promyelocyte,monocyte,3
+camera_C2,patch,abnormal promyelocyte,myeloblast,56
+camera_C2,patch,abnormal promyelocyte,myelocyte,18
+camera_C2,patch,abnormal promyelocyte,neutrophil,17
+camera_C2,patch,abnormal promyelocyte,promonocyte,15
+camera_C2,patch,atypical lymphocyte,atypical lymphocyte,175
+camera_C2,patch,atypical lymphocyte,lymphocyte,5
+camera_C2,patch,atypical lymphocyte,monocyte,2
+camera_C2,patch,atypical lymphocyte,myeloblast,9
+camera_C2,patch,atypical lymphocyte,myelocyte,2
+camera_C2,patch,basophil,myeloblast,1
+camera_C2,patch,basophil,neutrophil,1
+camera_C2,patch,basophil,promonocyte,1
+camera_C2,patch,eosinophil,eosinophil,21
+camera_C2,patch,eosinophil,monocyte,3
+camera_C2,patch,eosinophil,myeloblast,3
+camera_C2,patch,eosinophil,neutrophil,4
+camera_C2,patch,eosinophil,promonocyte,1
+camera_C2,patch,lymphoblast,abnormal promyelocyte,5
+camera_C2,patch,lymphoblast,lymphoblast,129
+camera_C2,patch,lymphoblast,lymphocyte,13
+camera_C2,patch,lymphoblast,monocyte,1
+camera_C2,patch,lymphoblast,myeloblast,40
+camera_C2,patch,lymphocyte,abnormal promyelocyte,3
+camera_C2,patch,lymphocyte,lymphoblast,20
+camera_C2,patch,lymphocyte,lymphocyte,48
+camera_C2,patch,lymphocyte,myeloblast,15
+camera_C2,patch,metamyelocyte,metamyelocyte,9
+camera_C2,patch,metamyelocyte,myelocyte,7
+camera_C2,patch,metamyelocyte,neutrophil,8
+camera_C2,patch,monoblast,lymphoblast,5
+camera_C2,patch,monoblast,lymphocyte,2
+camera_C2,patch,monoblast,monoblast,13
+camera_C2,patch,monoblast,myeloblast,78
+camera_C2,patch,monoblast,myelocyte,9
+camera_C2,patch,monoblast,neutrophil,2
+camera_C2,patch,monoblast,promonocyte,10
+camera_C2,patch,monocyte,abnormal promyelocyte,1
+camera_C2,patch,monocyte,atypical lymphocyte,1
+camera_C2,patch,monocyte,lymphoblast,2
+camera_C2,patch,monocyte,lymphocyte,1
+camera_C2,patch,monocyte,metamyelocyte,2
+camera_C2,patch,monocyte,monoblast,1
+camera_C2,patch,monocyte,monocyte,30
+camera_C2,patch,monocyte,myeloblast,12
+camera_C2,patch,monocyte,neutrophil,28
+camera_C2,patch,monocyte,promonocyte,23
+camera_C2,patch,myeloblast,abnormal promyelocyte,1
+camera_C2,patch,myeloblast,basophil,2
+camera_C2,patch,myeloblast,lymphoblast,72
+camera_C2,patch,myeloblast,lymphocyte,7
+camera_C2,patch,myeloblast,metamyelocyte,1
+camera_C2,patch,myeloblast,monoblast,3
+camera_C2,patch,myeloblast,monocyte,4
+camera_C2,patch,myeloblast,myeloblast,151
+camera_C2,patch,myeloblast,myelocyte,8
+camera_C2,patch,myeloblast,neutrophil,2
+camera_C2,patch,myeloblast,promonocyte,17
+camera_C2,patch,myelocyte,abnormal promyelocyte,1
+camera_C2,patch,myelocyte,lymphoblast,1
+camera_C2,patch,myelocyte,metamyelocyte,9
+camera_C2,patch,myelocyte,monocyte,1
+camera_C2,patch,myelocyte,myeloblast,4
+camera_C2,patch,myelocyte,myelocyte,91
+camera_C2,patch,myelocyte,neutrophil,5
+camera_C2,patch,myelocyte,promonocyte,1
+camera_C2,patch,neutrophil,abnormal promyelocyte,1
+camera_C2,patch,neutrophil,basophil,2
+camera_C2,patch,neutrophil,eosinophil,2
+camera_C2,patch,neutrophil,lymphoblast,3
+camera_C2,patch,neutrophil,lymphocyte,2
+camera_C2,patch,neutrophil,metamyelocyte,7
+camera_C2,patch,neutrophil,monocyte,5
+camera_C2,patch,neutrophil,myeloblast,2
+camera_C2,patch,neutrophil,myelocyte,4
+camera_C2,patch,neutrophil,neutrophil,460
+camera_C2,patch,neutrophil,promonocyte,4
+camera_C2,patch,promonocyte,lymphocyte,1
+camera_C2,patch,promonocyte,monocyte,7
+camera_C2,patch,promonocyte,myeloblast,1
+camera_C2,patch,promonocyte,neutrophil,5
+camera_C2,patch,promonocyte,promonocyte,6
+camera_C1,cls,abnormal promyelocyte,abnormal promyelocyte,2
+camera_C1,cls,abnormal promyelocyte,atypical lymphocyte,1
+camera_C1,cls,abnormal promyelocyte,eosinophil,15
+camera_C1,cls,abnormal promyelocyte,lymphoblast,39
+camera_C1,cls,abnormal promyelocyte,metamyelocyte,3
+camera_C1,cls,abnormal promyelocyte,monocyte,3
+camera_C1,cls,abnormal promyelocyte,myeloblast,61
+camera_C1,cls,abnormal promyelocyte,myelocyte,13
+camera_C1,cls,abnormal promyelocyte,neutrophil,13
+camera_C1,cls,abnormal promyelocyte,promonocyte,2
+camera_C1,cls,atypical lymphocyte,atypical lymphocyte,172
+camera_C1,cls,atypical lymphocyte,lymphoblast,2
+camera_C1,cls,atypical lymphocyte,lymphocyte,11
+camera_C1,cls,atypical lymphocyte,monocyte,1
+camera_C1,cls,atypical lymphocyte,myeloblast,7
+camera_C1,cls,basophil,atypical lymphocyte,1
+camera_C1,cls,basophil,neutrophil,2
+camera_C1,cls,eosinophil,eosinophil,10
+camera_C1,cls,eosinophil,lymphoblast,4
+camera_C1,cls,eosinophil,monocyte,1
+camera_C1,cls,eosinophil,myeloblast,1
+camera_C1,cls,eosinophil,neutrophil,16
+camera_C1,cls,lymphoblast,abnormal promyelocyte,2
+camera_C1,cls,lymphoblast,atypical lymphocyte,7
+camera_C1,cls,lymphoblast,lymphoblast,135
+camera_C1,cls,lymphoblast,lymphocyte,10
+camera_C1,cls,lymphoblast,monoblast,1
+camera_C1,cls,lymphoblast,myeloblast,33
+camera_C1,cls,lymphocyte,abnormal promyelocyte,1
+camera_C1,cls,lymphocyte,atypical lymphocyte,15
+camera_C1,cls,lymphocyte,lymphoblast,22
+camera_C1,cls,lymphocyte,lymphocyte,34
+camera_C1,cls,lymphocyte,myeloblast,14
+camera_C1,cls,metamyelocyte,eosinophil,1
+camera_C1,cls,metamyelocyte,lymphocyte,1
+camera_C1,cls,metamyelocyte,metamyelocyte,3
+camera_C1,cls,metamyelocyte,monocyte,1
+camera_C1,cls,metamyelocyte,myeloblast,4
+camera_C1,cls,metamyelocyte,myelocyte,3
+camera_C1,cls,metamyelocyte,neutrophil,10
+camera_C1,cls,metamyelocyte,promonocyte,1
+camera_C1,cls,monoblast,eosinophil,1
+camera_C1,cls,monoblast,lymphoblast,11
+camera_C1,cls,monoblast,lymphocyte,3
+camera_C1,cls,monoblast,monoblast,2
+camera_C1,cls,monoblast,myeloblast,98
+camera_C1,cls,monoblast,promonocyte,4
+camera_C1,cls,monocyte,abnormal promyelocyte,1
+camera_C1,cls,monocyte,atypical lymphocyte,3
+camera_C1,cls,monocyte,eosinophil,2
+camera_C1,cls,monocyte,lymphoblast,9
+camera_C1,cls,monocyte,lymphocyte,1
+camera_C1,cls,monocyte,monocyte,21
+camera_C1,cls,monocyte,myeloblast,21
+camera_C1,cls,monocyte,neutrophil,39
+camera_C1,cls,monocyte,promonocyte,4
+camera_C1,cls,myeloblast,abnormal promyelocyte,1
+camera_C1,cls,myeloblast,atypical lymphocyte,1
+camera_C1,cls,myeloblast,lymphoblast,103
+camera_C1,cls,myeloblast,lymphocyte,4
+camera_C1,cls,myeloblast,monoblast,2
+camera_C1,cls,myeloblast,monocyte,2
+camera_C1,cls,myeloblast,myeloblast,148
+camera_C1,cls,myeloblast,myelocyte,4
+camera_C1,cls,myeloblast,neutrophil,2
+camera_C1,cls,myeloblast,promonocyte,1
+camera_C1,cls,myelocyte,lymphoblast,5
+camera_C1,cls,myelocyte,lymphocyte,6
+camera_C1,cls,myelocyte,metamyelocyte,7
+camera_C1,cls,myelocyte,monocyte,1
+camera_C1,cls,myelocyte,myeloblast,4
+camera_C1,cls,myelocyte,myelocyte,87
+camera_C1,cls,myelocyte,neutrophil,3
+camera_C1,cls,neutrophil,abnormal promyelocyte,3
+camera_C1,cls,neutrophil,atypical lymphocyte,2
+camera_C1,cls,neutrophil,eosinophil,3
+camera_C1,cls,neutrophil,lymphoblast,12
+camera_C1,cls,neutrophil,monocyte,4
+camera_C1,cls,neutrophil,myeloblast,6
+camera_C1,cls,neutrophil,myelocyte,3
+camera_C1,cls,neutrophil,neutrophil,459
+camera_C1,cls,promonocyte,eosinophil,2
+camera_C1,cls,promonocyte,monocyte,2
+camera_C1,cls,promonocyte,myeloblast,7
+camera_C1,cls,promonocyte,neutrophil,6
+camera_C1,cls,promonocyte,promonocyte,3
+camera_C1,patch,abnormal promyelocyte,abnormal promyelocyte,10
+camera_C1,patch,abnormal promyelocyte,eosinophil,12
+camera_C1,patch,abnormal promyelocyte,lymphoblast,40
+camera_C1,patch,abnormal promyelocyte,lymphocyte,2
+camera_C1,patch,abnormal promyelocyte,monocyte,3
+camera_C1,patch,abnormal promyelocyte,myeloblast,61
+camera_C1,patch,abnormal promyelocyte,myelocyte,18
+camera_C1,patch,abnormal promyelocyte,neutrophil,4
+camera_C1,patch,abnormal promyelocyte,promonocyte,2
+camera_C1,patch,atypical lymphocyte,atypical lymphocyte,191
+camera_C1,patch,atypical lymphocyte,myeloblast,1
+camera_C1,patch,atypical lymphocyte,myelocyte,1
+camera_C1,patch,basophil,abnormal promyelocyte,1
+camera_C1,patch,basophil,basophil,1
+camera_C1,patch,basophil,promonocyte,1
+camera_C1,patch,eosinophil,eosinophil,25
+camera_C1,patch,eosinophil,lymphoblast,1
+camera_C1,patch,eosinophil,myeloblast,3
+camera_C1,patch,eosinophil,neutrophil,3
+camera_C1,patch,lymphoblast,abnormal promyelocyte,1
+camera_C1,patch,lymphoblast,atypical lymphocyte,3
+camera_C1,patch,lymphoblast,lymphoblast,109
+camera_C1,patch,lymphoblast,lymphocyte,7
+camera_C1,patch,lymphoblast,monocyte,1
+camera_C1,patch,lymphoblast,myeloblast,66
+camera_C1,patch,lymphoblast,myelocyte,1
+camera_C1,patch,lymphocyte,abnormal promyelocyte,5
+camera_C1,patch,lymphocyte,atypical lymphocyte,18
+camera_C1,patch,lymphocyte,lymphoblast,16
+camera_C1,patch,lymphocyte,lymphocyte,23
+camera_C1,patch,lymphocyte,myeloblast,24
+camera_C1,patch,metamyelocyte,eosinophil,11
+camera_C1,patch,metamyelocyte,myeloblast,2
+camera_C1,patch,metamyelocyte,myelocyte,8
+camera_C1,patch,metamyelocyte,neutrophil,3
+camera_C1,patch,monoblast,atypical lymphocyte,3
+camera_C1,patch,monoblast,lymphoblast,29
+camera_C1,patch,monoblast,monoblast,1
+camera_C1,patch,monoblast,monocyte,1
+camera_C1,patch,monoblast,myeloblast,71
+camera_C1,patch,monoblast,myelocyte,14
+camera_C1,patch,monocyte,abnormal promyelocyte,4
+camera_C1,patch,monocyte,atypical lymphocyte,3
+camera_C1,patch,monocyte,basophil,1
+camera_C1,patch,monocyte,eosinophil,15
+camera_C1,patch,monocyte,lymphoblast,14
+camera_C1,patch,monocyte,monocyte,28
+camera_C1,patch,monocyte,myeloblast,15
+camera_C1,patch,monocyte,myelocyte,1
+camera_C1,patch,monocyte,neutrophil,19
+camera_C1,patch,monocyte,promonocyte,1
+camera_C1,patch,myeloblast,abnormal promyelocyte,1
+camera_C1,patch,myeloblast,atypical lymphocyte,5
+camera_C1,patch,myeloblast,basophil,1
+camera_C1,patch,myeloblast,eosinophil,4
+camera_C1,patch,myeloblast,lymphoblast,89
+camera_C1,patch,myeloblast,lymphocyte,9
+camera_C1,patch,myeloblast,monocyte,8
+camera_C1,patch,myeloblast,myeloblast,143
+camera_C1,patch,myeloblast,myelocyte,7
+camera_C1,patch,myeloblast,promonocyte,1
+camera_C1,patch,myelocyte,abnormal promyelocyte,1
+camera_C1,patch,myelocyte,eosinophil,1
+camera_C1,patch,myelocyte,lymphoblast,3
+camera_C1,patch,myelocyte,lymphocyte,1
+camera_C1,patch,myelocyte,metamyelocyte,1
+camera_C1,patch,myelocyte,monocyte,1
+camera_C1,patch,myelocyte,myeloblast,7
+camera_C1,patch,myelocyte,myelocyte,96
+camera_C1,patch,myelocyte,neutrophil,2
+camera_C1,patch,neutrophil,abnormal promyelocyte,2
+camera_C1,patch,neutrophil,atypical lymphocyte,1
+camera_C1,patch,neutrophil,basophil,1
+camera_C1,patch,neutrophil,eosinophil,100
+camera_C1,patch,neutrophil,lymphoblast,5
+camera_C1,patch,neutrophil,metamyelocyte,1
+camera_C1,patch,neutrophil,monocyte,4
+camera_C1,patch,neutrophil,myeloblast,9
+camera_C1,patch,neutrophil,myelocyte,4
+camera_C1,patch,neutrophil,neutrophil,365
+camera_C1,patch,promonocyte,eosinophil,7
+camera_C1,patch,promonocyte,myeloblast,7
+camera_C1,patch,promonocyte,myelocyte,2
+camera_C1,patch,promonocyte,neutrophil,2
+camera_C1,patch,promonocyte,promonocyte,2
+view_C2,cls,abnormal promyelocyte,abnormal promyelocyte,4
+view_C2,cls,abnormal promyelocyte,eosinophil,1
+view_C2,cls,abnormal promyelocyte,lymphoblast,26
+view_C2,cls,abnormal promyelocyte,metamyelocyte,5
+view_C2,cls,abnormal promyelocyte,monoblast,1
+view_C2,cls,abnormal promyelocyte,monocyte,1
+view_C2,cls,abnormal promyelocyte,myeloblast,62
+view_C2,cls,abnormal promyelocyte,myelocyte,15
+view_C2,cls,abnormal promyelocyte,neutrophil,23
+view_C2,cls,abnormal promyelocyte,promonocyte,20
+view_C2,cls,atypical lymphocyte,atypical lymphocyte,138
+view_C2,cls,atypical lymphocyte,lymphoblast,6
+view_C2,cls,atypical lymphocyte,lymphocyte,15
+view_C2,cls,atypical lymphocyte,monoblast,1
+view_C2,cls,atypical lymphocyte,monocyte,7
+view_C2,cls,atypical lymphocyte,myeloblast,15
+view_C2,cls,atypical lymphocyte,myelocyte,11
+view_C2,cls,atypical lymphocyte,neutrophil,1
+view_C2,cls,atypical lymphocyte,promonocyte,3
+view_C2,cls,basophil,monocyte,1
+view_C2,cls,basophil,neutrophil,2
+view_C2,cls,eosinophil,eosinophil,19
+view_C2,cls,eosinophil,monocyte,5
+view_C2,cls,eosinophil,neutrophil,8
+view_C2,cls,lymphoblast,abnormal promyelocyte,1
+view_C2,cls,lymphoblast,lymphoblast,115
+view_C2,cls,lymphoblast,lymphocyte,15
+view_C2,cls,lymphoblast,myeloblast,59
+view_C2,cls,lymphoblast,promonocyte,1
+view_C2,cls,lymphocyte,lymphoblast,15
+view_C2,cls,lymphocyte,lymphocyte,49
+view_C2,cls,lymphocyte,monoblast,1
+view_C2,cls,lymphocyte,myeloblast,21
+view_C2,cls,lymphocyte,myelocyte,1
+view_C2,cls,metamyelocyte,metamyelocyte,13
+view_C2,cls,metamyelocyte,monocyte,1
+view_C2,cls,metamyelocyte,myelocyte,7
+view_C2,cls,metamyelocyte,neutrophil,4
+view_C2,cls,metamyelocyte,promonocyte,1
+view_C2,cls,monoblast,lymphoblast,2
+view_C2,cls,monoblast,monoblast,18
+view_C2,cls,monoblast,myeloblast,82
+view_C2,cls,monoblast,myelocyte,2
+view_C2,cls,monoblast,promonocyte,16
+view_C2,cls,monocyte,abnormal promyelocyte,2
+view_C2,cls,monocyte,basophil,1
+view_C2,cls,monocyte,eosinophil,4
+view_C2,cls,monocyte,lymphoblast,3
+view_C2,cls,monocyte,metamyelocyte,2
+view_C2,cls,monocyte,monocyte,26
+view_C2,cls,monocyte,myeloblast,12
+view_C2,cls,monocyte,neutrophil,40
+view_C2,cls,monocyte,promonocyte,15
+view_C2,cls,myeloblast,lymphoblast,60
+view_C2,cls,myeloblast,lymphocyte,2
+view_C2,cls,myeloblast,metamyelocyte,1
+view_C2,cls,myeloblast,monoblast,4
+view_C2,cls,myeloblast,myeloblast,182
+view_C2,cls,myeloblast,myelocyte,13
+view_C2,cls,myeloblast,neutrophil,3
+view_C2,cls,myeloblast,promonocyte,12
+view_C2,cls,myelocyte,metamyelocyte,10
+view_C2,cls,myelocyte,monoblast,1
+view_C2,cls,myelocyte,monocyte,1
+view_C2,cls,myelocyte,myeloblast,4
+view_C2,cls,myelocyte,myelocyte,101
+view_C2,cls,myelocyte,neutrophil,2
+view_C2,cls,myelocyte,promonocyte,2
+view_C2,cls,neutrophil,abnormal promyelocyte,1
+view_C2,cls,neutrophil,basophil,1
+view_C2,cls,neutrophil,eosinophil,3
+view_C2,cls,neutrophil,lymphoblast,1
+view_C2,cls,neutrophil,metamyelocyte,4
+view_C2,cls,neutrophil,monocyte,3
+view_C2,cls,neutrophil,myeloblast,4
+view_C2,cls,neutrophil,myelocyte,4
+view_C2,cls,neutrophil,neutrophil,482
+view_C2,cls,promonocyte,eosinophil,2
+view_C2,cls,promonocyte,metamyelocyte,1
+view_C2,cls,promonocyte,monocyte,6
+view_C2,cls,promonocyte,myelocyte,1
+view_C2,cls,promonocyte,neutrophil,4
+view_C2,cls,promonocyte,promonocyte,7
+view_C2,patch,abnormal promyelocyte,abnormal promyelocyte,4
+view_C2,patch,abnormal promyelocyte,eosinophil,1
+view_C2,patch,abnormal promyelocyte,lymphoblast,35
+view_C2,patch,abnormal promyelocyte,lymphocyte,1
+view_C2,patch,abnormal promyelocyte,metamyelocyte,4
+view_C2,patch,abnormal promyelocyte,monocyte,3
+view_C2,patch,abnormal promyelocyte,myeloblast,58
+view_C2,patch,abnormal promyelocyte,myelocyte,19
+view_C2,patch,abnormal promyelocyte,neutrophil,17
+view_C2,patch,abnormal promyelocyte,promonocyte,16
+view_C2,patch,atypical lymphocyte,atypical lymphocyte,178
+view_C2,patch,atypical lymphocyte,lymphocyte,6
+view_C2,patch,atypical lymphocyte,monocyte,2
+view_C2,patch,atypical lymphocyte,myeloblast,9
+view_C2,patch,atypical lymphocyte,myelocyte,2
+view_C2,patch,basophil,myeloblast,1
+view_C2,patch,basophil,neutrophil,1
+view_C2,patch,basophil,promonocyte,1
+view_C2,patch,eosinophil,eosinophil,21
+view_C2,patch,eosinophil,monocyte,3
+view_C2,patch,eosinophil,myeloblast,3
+view_C2,patch,eosinophil,neutrophil,4
+view_C2,patch,eosinophil,promonocyte,1
+view_C2,patch,lymphoblast,abnormal promyelocyte,5
+view_C2,patch,lymphoblast,lymphoblast,131
+view_C2,patch,lymphoblast,lymphocyte,13
+view_C2,patch,lymphoblast,monocyte,1
+view_C2,patch,lymphoblast,myeloblast,41
+view_C2,patch,lymphocyte,abnormal promyelocyte,3
+view_C2,patch,lymphocyte,lymphoblast,21
+view_C2,patch,lymphocyte,lymphocyte,48
+view_C2,patch,lymphocyte,myeloblast,15
+view_C2,patch,metamyelocyte,metamyelocyte,10
+view_C2,patch,metamyelocyte,monocyte,1
+view_C2,patch,metamyelocyte,myelocyte,7
+view_C2,patch,metamyelocyte,neutrophil,8
+view_C2,patch,monoblast,lymphoblast,5
+view_C2,patch,monoblast,lymphocyte,2
+view_C2,patch,monoblast,monoblast,13
+view_C2,patch,monoblast,myeloblast,78
+view_C2,patch,monoblast,myelocyte,9
+view_C2,patch,monoblast,neutrophil,2
+view_C2,patch,monoblast,promonocyte,11
+view_C2,patch,monocyte,abnormal promyelocyte,1
+view_C2,patch,monocyte,atypical lymphocyte,1
+view_C2,patch,monocyte,lymphoblast,2
+view_C2,patch,monocyte,lymphocyte,1
+view_C2,patch,monocyte,metamyelocyte,2
+view_C2,patch,monocyte,monoblast,1
+view_C2,patch,monocyte,monocyte,32
+view_C2,patch,monocyte,myeloblast,12
+view_C2,patch,monocyte,neutrophil,28
+view_C2,patch,monocyte,promonocyte,25
+view_C2,patch,myeloblast,abnormal promyelocyte,1
+view_C2,patch,myeloblast,basophil,2
+view_C2,patch,myeloblast,lymphoblast,78
+view_C2,patch,myeloblast,lymphocyte,7
+view_C2,patch,myeloblast,metamyelocyte,1
+view_C2,patch,myeloblast,monoblast,3
+view_C2,patch,myeloblast,monocyte,4
+view_C2,patch,myeloblast,myeloblast,154
+view_C2,patch,myeloblast,myelocyte,8
+view_C2,patch,myeloblast,neutrophil,2
+view_C2,patch,myeloblast,promonocyte,17
+view_C2,patch,myelocyte,abnormal promyelocyte,1
+view_C2,patch,myelocyte,lymphoblast,1
+view_C2,patch,myelocyte,metamyelocyte,10
+view_C2,patch,myelocyte,monocyte,1
+view_C2,patch,myelocyte,myeloblast,5
+view_C2,patch,myelocyte,myelocyte,97
+view_C2,patch,myelocyte,neutrophil,5
+view_C2,patch,myelocyte,promonocyte,1
+view_C2,patch,neutrophil,abnormal promyelocyte,1
+view_C2,patch,neutrophil,basophil,2
+view_C2,patch,neutrophil,eosinophil,2
+view_C2,patch,neutrophil,lymphoblast,3
+view_C2,patch,neutrophil,lymphocyte,2
+view_C2,patch,neutrophil,metamyelocyte,7
+view_C2,patch,neutrophil,monocyte,5
+view_C2,patch,neutrophil,myeloblast,2
+view_C2,patch,neutrophil,myelocyte,5
+view_C2,patch,neutrophil,neutrophil,470
+view_C2,patch,neutrophil,promonocyte,4
+view_C2,patch,promonocyte,lymphocyte,1
+view_C2,patch,promonocyte,monocyte,7
+view_C2,patch,promonocyte,myeloblast,2
+view_C2,patch,promonocyte,neutrophil,5
+view_C2,patch,promonocyte,promonocyte,6
+view_C1,cls,abnormal promyelocyte,abnormal promyelocyte,3
+view_C1,cls,abnormal promyelocyte,atypical lymphocyte,1
+view_C1,cls,abnormal promyelocyte,eosinophil,15
+view_C1,cls,abnormal promyelocyte,lymphoblast,40
+view_C1,cls,abnormal promyelocyte,metamyelocyte,3
+view_C1,cls,abnormal promyelocyte,monocyte,3
+view_C1,cls,abnormal promyelocyte,myeloblast,61
+view_C1,cls,abnormal promyelocyte,myelocyte,13
+view_C1,cls,abnormal promyelocyte,neutrophil,17
+view_C1,cls,abnormal promyelocyte,promonocyte,2
+view_C1,cls,atypical lymphocyte,atypical lymphocyte,176
+view_C1,cls,atypical lymphocyte,lymphoblast,2
+view_C1,cls,atypical lymphocyte,lymphocyte,11
+view_C1,cls,atypical lymphocyte,monocyte,1
+view_C1,cls,atypical lymphocyte,myeloblast,7
+view_C1,cls,basophil,atypical lymphocyte,1
+view_C1,cls,basophil,neutrophil,2
+view_C1,cls,eosinophil,eosinophil,10
+view_C1,cls,eosinophil,lymphoblast,4
+view_C1,cls,eosinophil,monocyte,1
+view_C1,cls,eosinophil,myeloblast,1
+view_C1,cls,eosinophil,neutrophil,16
+view_C1,cls,lymphoblast,abnormal promyelocyte,2
+view_C1,cls,lymphoblast,atypical lymphocyte,7
+view_C1,cls,lymphoblast,lymphoblast,138
+view_C1,cls,lymphoblast,lymphocyte,10
+view_C1,cls,lymphoblast,monoblast,1
+view_C1,cls,lymphoblast,myeloblast,33
+view_C1,cls,lymphocyte,abnormal promyelocyte,1
+view_C1,cls,lymphocyte,atypical lymphocyte,15
+view_C1,cls,lymphocyte,lymphoblast,23
+view_C1,cls,lymphocyte,lymphocyte,34
+view_C1,cls,lymphocyte,myeloblast,14
+view_C1,cls,metamyelocyte,eosinophil,1
+view_C1,cls,metamyelocyte,lymphocyte,1
+view_C1,cls,metamyelocyte,metamyelocyte,3
+view_C1,cls,metamyelocyte,monocyte,1
+view_C1,cls,metamyelocyte,myeloblast,4
+view_C1,cls,metamyelocyte,myelocyte,3
+view_C1,cls,metamyelocyte,neutrophil,12
+view_C1,cls,metamyelocyte,promonocyte,1
+view_C1,cls,monoblast,eosinophil,1
+view_C1,cls,monoblast,lymphoblast,11
+view_C1,cls,monoblast,lymphocyte,3
+view_C1,cls,monoblast,monoblast,2
+view_C1,cls,monoblast,myeloblast,99
+view_C1,cls,monoblast,promonocyte,4
+view_C1,cls,monocyte,abnormal promyelocyte,2
+view_C1,cls,monocyte,atypical lymphocyte,3
+view_C1,cls,monocyte,eosinophil,2
+view_C1,cls,monocyte,lymphoblast,10
+view_C1,cls,monocyte,lymphocyte,1
+view_C1,cls,monocyte,monocyte,21
+view_C1,cls,monocyte,myeloblast,22
+view_C1,cls,monocyte,neutrophil,40
+view_C1,cls,monocyte,promonocyte,4
+view_C1,cls,myeloblast,abnormal promyelocyte,1
+view_C1,cls,myeloblast,atypical lymphocyte,1
+view_C1,cls,myeloblast,lymphoblast,107
+view_C1,cls,myeloblast,lymphocyte,5
+view_C1,cls,myeloblast,monoblast,2
+view_C1,cls,myeloblast,monocyte,2
+view_C1,cls,myeloblast,myeloblast,152
+view_C1,cls,myeloblast,myelocyte,4
+view_C1,cls,myeloblast,neutrophil,2
+view_C1,cls,myeloblast,promonocyte,1
+view_C1,cls,myelocyte,lymphoblast,5
+view_C1,cls,myelocyte,lymphocyte,7
+view_C1,cls,myelocyte,metamyelocyte,7
+view_C1,cls,myelocyte,monocyte,1
+view_C1,cls,myelocyte,myeloblast,5
+view_C1,cls,myelocyte,myelocyte,93
+view_C1,cls,myelocyte,neutrophil,3
+view_C1,cls,neutrophil,abnormal promyelocyte,6
+view_C1,cls,neutrophil,atypical lymphocyte,2
+view_C1,cls,neutrophil,eosinophil,3
+view_C1,cls,neutrophil,lymphoblast,12
+view_C1,cls,neutrophil,monocyte,4
+view_C1,cls,neutrophil,myeloblast,7
+view_C1,cls,neutrophil,myelocyte,3
+view_C1,cls,neutrophil,neutrophil,466
+view_C1,cls,promonocyte,eosinophil,2
+view_C1,cls,promonocyte,monocyte,2
+view_C1,cls,promonocyte,myeloblast,8
+view_C1,cls,promonocyte,neutrophil,6
+view_C1,cls,promonocyte,promonocyte,3
+view_C1,patch,abnormal promyelocyte,abnormal promyelocyte,11
+view_C1,patch,abnormal promyelocyte,eosinophil,14
+view_C1,patch,abnormal promyelocyte,lymphoblast,40
+view_C1,patch,abnormal promyelocyte,lymphocyte,2
+view_C1,patch,abnormal promyelocyte,monocyte,3
+view_C1,patch,abnormal promyelocyte,myeloblast,63
+view_C1,patch,abnormal promyelocyte,myelocyte,18
+view_C1,patch,abnormal promyelocyte,neutrophil,5
+view_C1,patch,abnormal promyelocyte,promonocyte,2
+view_C1,patch,atypical lymphocyte,atypical lymphocyte,195
+view_C1,patch,atypical lymphocyte,myeloblast,1
+view_C1,patch,atypical lymphocyte,myelocyte,1
+view_C1,patch,basophil,abnormal promyelocyte,1
+view_C1,patch,basophil,basophil,1
+view_C1,patch,basophil,promonocyte,1
+view_C1,patch,eosinophil,eosinophil,25
+view_C1,patch,eosinophil,lymphoblast,1
+view_C1,patch,eosinophil,myeloblast,3
+view_C1,patch,eosinophil,neutrophil,3
+view_C1,patch,lymphoblast,abnormal promyelocyte,1
+view_C1,patch,lymphoblast,atypical lymphocyte,3
+view_C1,patch,lymphoblast,lymphoblast,109
+view_C1,patch,lymphoblast,lymphocyte,8
+view_C1,patch,lymphoblast,monocyte,1
+view_C1,patch,lymphoblast,myeloblast,68
+view_C1,patch,lymphoblast,myelocyte,1
+view_C1,patch,lymphocyte,abnormal promyelocyte,5
+view_C1,patch,lymphocyte,atypical lymphocyte,18
+view_C1,patch,lymphocyte,lymphoblast,17
+view_C1,patch,lymphocyte,lymphocyte,23
+view_C1,patch,lymphocyte,myeloblast,24
+view_C1,patch,metamyelocyte,abnormal promyelocyte,1
+view_C1,patch,metamyelocyte,eosinophil,12
+view_C1,patch,metamyelocyte,myeloblast,2
+view_C1,patch,metamyelocyte,myelocyte,8
+view_C1,patch,metamyelocyte,neutrophil,3
+view_C1,patch,monoblast,atypical lymphocyte,3
+view_C1,patch,monoblast,lymphoblast,29
+view_C1,patch,monoblast,monoblast,1
+view_C1,patch,monoblast,monocyte,1
+view_C1,patch,monoblast,myeloblast,72
+view_C1,patch,monoblast,myelocyte,14
+view_C1,patch,monocyte,abnormal promyelocyte,5
+view_C1,patch,monocyte,atypical lymphocyte,3
+view_C1,patch,monocyte,basophil,1
+view_C1,patch,monocyte,eosinophil,16
+view_C1,patch,monocyte,lymphoblast,15
+view_C1,patch,monocyte,monocyte,28
+view_C1,patch,monocyte,myeloblast,16
+view_C1,patch,monocyte,myelocyte,1
+view_C1,patch,monocyte,neutrophil,19
+view_C1,patch,monocyte,promonocyte,1
+view_C1,patch,myeloblast,abnormal promyelocyte,1
+view_C1,patch,myeloblast,atypical lymphocyte,5
+view_C1,patch,myeloblast,basophil,1
+view_C1,patch,myeloblast,eosinophil,4
+view_C1,patch,myeloblast,lymphoblast,94
+view_C1,patch,myeloblast,lymphocyte,9
+view_C1,patch,myeloblast,monocyte,8
+view_C1,patch,myeloblast,myeloblast,147
+view_C1,patch,myeloblast,myelocyte,7
+view_C1,patch,myeloblast,promonocyte,1
+view_C1,patch,myelocyte,abnormal promyelocyte,1
+view_C1,patch,myelocyte,eosinophil,2
+view_C1,patch,myelocyte,lymphoblast,3
+view_C1,patch,myelocyte,lymphocyte,1
+view_C1,patch,myelocyte,metamyelocyte,1
+view_C1,patch,myelocyte,monocyte,1
+view_C1,patch,myelocyte,myeloblast,7
+view_C1,patch,myelocyte,myelocyte,103
+view_C1,patch,myelocyte,neutrophil,2
+view_C1,patch,neutrophil,abnormal promyelocyte,2
+view_C1,patch,neutrophil,atypical lymphocyte,1
+view_C1,patch,neutrophil,basophil,1
+view_C1,patch,neutrophil,eosinophil,100
+view_C1,patch,neutrophil,lymphoblast,5
+view_C1,patch,neutrophil,metamyelocyte,1
+view_C1,patch,neutrophil,monocyte,4
+view_C1,patch,neutrophil,myeloblast,11
+view_C1,patch,neutrophil,myelocyte,5
+view_C1,patch,neutrophil,neutrophil,373
+view_C1,patch,promonocyte,eosinophil,7
+view_C1,patch,promonocyte,lymphoblast,1
+view_C1,patch,promonocyte,myeloblast,7
+view_C1,patch,promonocyte,myelocyte,2
+view_C1,patch,promonocyte,neutrophil,2
+view_C1,patch,promonocyte,promonocyte,2

@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env CUDA_VISIBLE_DEVICES=2 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 4",
   "params": {
     "round": "T036",
@@ -71,9 +71,9 @@
   ],
   "created": "2026-12-15T16:03:51+08:00",
   "started": "2026-12-15T16:03:51+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T16:03:51+08:00",
+  "ended": "2026-12-15T16:09:56+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:11:11+08:00",
   "git": {
     "commit": null
   },
@@ -82,8 +82,24 @@
     "version": "T036"
   },
   "metrics": {
-    "overall": {},
-    "slices": {}
+    "overall": {
+      "five_wbc / last4 - cls": 0.1781,
+      "five_wbc / L6 - cls": -7.978,
+      "five_wbc / L9 - cls": -5.5575,
+      "five_wbc / L11 - cls": 1.0443,
+      "five_wbc / learned - cls": 0.03,
+      "five_ku / last4 - cls": -0.1386,
+      "five_ku / L6 - cls": -0.1394,
+      "five_ku / L9 - cls": 0.2865,
+      "five_ku / L11 - cls": 0.3742,
+      "five_ku / learned - cls": 0.217,
+      "five_shift / last4 - cls": 0.3168,
+      "bone / last4 - cls": 3.061,
+      "bone / L6 - cls": -9.5099,
+      "bone / L9 - cls": -5.9001,
+      "bone / L11 - cls": -8.0089,
+      "bone / learned - cls": -0.9592
+    }
   },
   "human_digest": {
     "category": "research",
@@ -93,11 +109,71 @@
       "第九到十二层用于末四层。预设单层另报。",
       "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "平均末四层在骨髓外测多认对一部分晚幼粒细胞，五类平均高3.06个百分点。外周血跨库仅高0.18个点。学习层权重没有重现骨髓收益。",
+    "headline_metrics": [
+      "bone / last4 - cls"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "读中间层，还是读最后一层？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "骨髓跨库",
+        "外周血跨库",
+        "外周血同库"
+      ],
+      "rows": [
+        [
+          "末层整图",
+          45.82,
+          78.97,
+          97.33
+        ],
+        [
+          "第九至十二层平均",
+          48.88,
+          79.15,
+          97.19
+        ],
+        [
+          "第六层",
+          36.31,
+          70.99,
+          97.19
+        ],
+        [
+          "第九层",
+          39.92,
+          73.41,
+          97.61
+        ],
+        [
+          "第十一层",
+          37.81,
+          80.02,
+          97.7
+        ],
+        [
+          "学习末四层权重",
+          44.86,
+          79.0,
+          97.54
+        ]
+      ],
+      "caption": "骨髓按467位含目标细胞的患者统计，外周血跨库按148份送检样本。骨髓训练端按图验证，不能确认患者隔离。"
+    }
   },
   "purpose": "中间层可能保留了细微形态，也可能更依赖染色。只看同一个库里的分数，很难区分这两种可能。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:11:11+08:00",
+    "by": "codex_coder",
+    "observed": "骨髓五类从45.82%到48.88%，末四层减末层为3.06个百分点，95%区间2.19至3.96。外周血跨库差0.18个点，区间−1.53至1.78。",
+    "attribution": "骨髓中晚幼粒细胞召回升17.86个百分点，分叶核却降7.87个点。不同成熟阶段的取舍不能直接解释成末层丢失纹理。",
+    "text": "平均末四层在骨髓外测多认对一部分晚幼粒细胞，五类平均高3.06个百分点。外周血跨库仅高0.18个点。学习层权重没有重现骨髓收益。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/round.json",
@@ -107,12 +183,12 @@
   "artifacts": {
     "figures": [],
     "tables": [
-      "experiments/EXP-097/classes.csv",
-      "experiments/EXP-097/confusion.csv",
+      "experiments/EXP-097/scores.csv",
       "experiments/EXP-097/contrasts.csv",
+      "experiments/EXP-097/classes.csv",
       "experiments/EXP-097/errors.csv",
-      "experiments/EXP-097/fits.csv",
-      "experiments/EXP-097/scores.csv"
+      "experiments/EXP-097/confusion.csv",
+      "experiments/EXP-097/fits.csv"
     ],
     "badcases": []
   }
