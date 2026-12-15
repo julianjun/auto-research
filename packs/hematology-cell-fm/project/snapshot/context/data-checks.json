@@ -1796,5 +1796,28 @@
     "manifest_checked": false,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "t039-att-pbc-headers",
+    "name": "WBCAtt+ 与 Acevedo PBC",
+    "version": "pbcseg_final_v1 及 PBC v1 原发布",
+    "scope": "WBCAtt+ 原始测试分区去重前的 3099 个文件名与原库父图的 JPEG 尺寸。",
+    "group": "同源底图，按原发布名称去掉 _ccrop 配对，患者未知。",
+    "facts": "3099 个属性库文件与 3099 个对应原图均读到文件头。WBCAtt+ 均为 360×360，Acevedo 3022 个为 360×363，77 个为 366×369。两种输入应各按原发布独立提特征。",
+    "limit": "仅查文件头和父图对应关系，未解码图像或比较模型。去重后共同留出 3092 张的版本边界仍适用，不算独立重复。",
+    "sources": {
+      "scratch/t039/final/input-metadata.py": "5b67537fdaba296d7a63b69d394642d223c228e963a18bd257f68adbedae543c",
+      "scratch/t039/final/input-metadata.txt": "7e9c4b10a4baa69414ed446eae3511dd4be0317cf6f64aa1163d15d3bff9d829"
+    },
+    "manifests": {
+      "wbcatt_plus/data/wbcattplus-main/wbcattplus-main/dataset_txt/pbc_attr_v1_ccrop_all.csv": "5061872d1eaef209231895aac66a1af2a201019755ce9d64d9bcb80408f128cd",
+      "wbcatt_plus/raw/pbcseg_final_v1.tar.download.json": "be5a64331deb42cfb7f597fd701d3587b40a4fbfc3a7ac3b70d723a9b1ff0918"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T23:15:57+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
   }
 ]

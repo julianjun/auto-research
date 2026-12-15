@@ -1,0 +1,48 @@
+{
+  "id": "EXP-106",
+  "title": "T038 病例袋准备与来源隔离",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 $CONDA_PREFIX/bin/python -u scripts/t038/prepare.py mil",
+  "params": {},
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-15T23:19:30+08:00",
+  "started": "2026-12-15T23:20:27+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T23:20:27+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "同一尺度各模型使用同一袋。",
+    "how_brief": "从原工作簿与固定涂片清单汇总，逐袋关联图像。",
+    "guardrails": [
+      "仅生成固定名单与本地输入，不运行研究比较。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "同一尺度各模型使用同一袋。",
+  "config_snapshot": [],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}

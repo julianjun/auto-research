@@ -1,0 +1,61 @@
+{
+  "id": "EXP-105",
+  "title": "T038 外部标注与换机配对准备",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 $CONDA_PREFIX/bin/python -u scripts/t038/prepare.py extra camera",
+  "params": {},
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-15T23:17:24+08:00",
+  "started": "2026-12-15T23:23:22+08:00",
+  "ended": "2026-12-15T23:25:16+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T23:27:05+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "prepared": 2
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "跨库测试只比较有相应真值且符合研究用途的部分。",
+    "how_brief": "按原包编号关联掩膜，逐视野核对相机几何。",
+    "guardrails": [
+      "不作模型评测，不上传样本。"
+    ],
+    "takeaway": "双相机几何核验通过 1791/1841 对。",
+    "headline_metrics": [
+      "prepared"
+    ],
+    "display": {}
+  },
+  "purpose": "跨库测试只比较有相应真值且符合研究用途的部分。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-15T23:27:05+08:00",
+    "by": "codex_coder",
+    "observed": "有效 Raabin 927，SSL 300/100，KRD 排重 599，ALLocate 1372 框，UNIVALI 留 496 框。相机 1841 对候选中 1791 对通过几何核验。",
+    "attribution": null,
+    "text": "非标准灰阶忽略，保留所有原 JPEG 可解码图像。",
+    "next": null
+  },
+  "config_snapshot": [],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}

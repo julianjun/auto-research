@@ -8,7 +8,7 @@
   - [T036](research/tasks/T036.md)　待验收
   - [T039](research/tasks/T039.md)　待设计
 - [T037　DinoBloom 的预训练有哪些局限？同等数据规模下，怎样让血细胞基础模型更稳健？](lines/T037.md)
-  - [T038](research/tasks/T038.md)　方案待审
+  - [T038](research/tasks/T038.md)　方案已批
 
 ## 待研究员决定
 
@@ -45,6 +45,11 @@
 
 - [EXP-094　核对冻结权重与读出形状](experiments/EXP-094/meta.json)
 - [EXP-103　从本地预测独立复核八项汇总](experiments/EXP-103/meta.json)
+- [EXP-104　T038 发布图与标注清单准备](experiments/EXP-104/meta.json)
+- [EXP-105　T038 外部标注与换机配对准备](experiments/EXP-105/meta.json)
+- [EXP-106　T038 病例袋准备与来源隔离](experiments/EXP-106/meta.json)
+- [EXP-107　T038 单细胞续训池准备](experiments/EXP-107/meta.json)
+- [EXP-108　T038 权重格式和随机输入前向核验](experiments/EXP-108/meta.json)
 
 ## 复核材料
 

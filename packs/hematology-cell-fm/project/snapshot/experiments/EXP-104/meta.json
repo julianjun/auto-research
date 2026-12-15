@@ -1,0 +1,61 @@
+{
+  "id": "EXP-104",
+  "title": "T038 发布图与标注清单准备",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 $CONDA_PREFIX/bin/python -u scripts/t038/prepare.py wbca cyto marrow",
+  "params": {},
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-15T23:14:34+08:00",
+  "started": "2026-12-15T23:15:03+08:00",
+  "ended": "2026-12-15T23:20:52+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T23:23:22+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "prepared": 3
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "避免七项分别读原包和重复解码。",
+    "how_brief": "按原发布对齐底图、五折患者与框，生成私有可重建缓存。",
+    "guardrails": [
+      "不做科研比较，图像不入仓库。"
+    ],
+    "takeaway": "骨髓 1952/509 视野，去重后五类 15094/6510 框。",
+    "headline_metrics": [
+      "prepared"
+    ],
+    "display": {}
+  },
+  "purpose": "避免七项分别读原包和重复解码。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-15T23:23:22+08:00",
+    "by": "codex_coder",
+    "observed": "WBCAtt+ 10276，BM 2461，CytologIA 排重后 75233 框，五类训练 15094 留出 6510。",
+    "attribution": null,
+    "text": "对齐原件分区，排除重复和冲突。",
+    "next": null
+  },
+  "config_snapshot": [],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}
