@@ -12,8 +12,8 @@
     "checks": 79
   },
   "files": {
-    "BOARD.md": "856e7c3b128fca985c813606f59a0887e3e7e33fe256f282cabe16769240118a",
-    "README.md": "e13095832f98c4e441e03b3c7c2cb56c01bda023a1ac7a87ead69ce81831b2c4",
+    "BOARD.md": "a7e8ef57b08bacbd40dbe20e964d4d4bdcdbcdd3b7d358ad71c96ce7b7893d84",
+    "README.md": "f7455ebf752da059e7209562d8bbc26b02e18c7670c373c5bd031feb16b39599",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
     "cards/alawode2026-from-multi-resolution-cells.md": "be2fe07e16f385bbfb1f099b55f5cf500459b16ea75422acd4f3e17fc607f6fb",
@@ -493,11 +493,11 @@
     "experiments/EXP-104/meta.json": "e1a3b4fbc5ff11890ca2a4d938746e90b5311258a9020cd9b466885839c2db5b",
     "experiments/EXP-105/meta.json": "eaf6b9a8a2ae434df6bf183c9542e48c36451581defd8a5ca4a7b9f2db413fbc",
     "experiments/EXP-106/meta.json": "14ac7a2aeb6f0be659ec6f47e61eddbc56be63238ef01c550b50e483d2fb16e1",
-    "experiments/EXP-107/meta.json": "4cf3a895acf40dd5b3e8a30cc496037f5761ff6dca6f113fdcce081ee4e542b1",
+    "experiments/EXP-107/meta.json": "1bd114967415b57a670ac6e36fa77d104e107596254d08ce11a9e62b094951f8",
     "experiments/EXP-108/config/run.json": "c34ba168f00d57797346dc73a4a9af2a78613e933c64bed2fdbd70b9c09c54b1",
     "experiments/EXP-108/formats.csv": "520e6fc64be46cde07156b5b7e3f7475d43b34a3d822f245e542dd8e21c1dde5",
     "experiments/EXP-108/meta.json": "816101a480638c784b24a76f6362eb334ca9fbf5e47a7da799d0a319d803a0bf",
-    "lines/T035.md": "7a1aa8a4f3c66f513327d48a100f900c001f7e6c8895b23ddf006bbb147baeec",
+    "lines/T035.md": "e1ff1a45a638820a82190bb673aa97a500ee561cbe1045635063ca24ef348420",
     "lines/T037.md": "89333b7f2879cf7dc8403368adb3b1ccc11ef6d50e99506f306dae86358f40c2",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
     "research/CONSTRAINTS.md": "45f0ddd7497facbfd2e2221a40bfd5955212a3e1b4c51cb47d56fb84502a3548",
@@ -743,6 +743,6 @@
     "research/tasks/T036.md": "28f715701b17518e27de6374a4306251778ac3b1ef2d0b6d95cad0c220f21382",
     "research/tasks/T037.md": "a2ed4c4850cf54898c45c12c8c95551db36200a36564829bd0370c24bfd4d1f0",
     "research/tasks/T038.md": "7ca1e7b35a72d82322c99a574d10c5a1fcb14f0d7d79f2950b1a85ac69997187",
-    "research/tasks/T039.md": "7af2201ea5c4f09d2eb7ad381290b1325dff7bbf9ea7d5af9ab2cc3185193805"
+    "research/tasks/T039.md": "6898ed68dc74031c6511c4376bf95eb46acdb3e3208169158cea8f43f6dcb304"
   }
 }

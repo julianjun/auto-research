@@ -18,7 +18,7 @@
   "started": "2026-12-15T23:24:35+08:00",
   "ended": "2026-12-15T23:31:07+08:00",
   "exit_code": 0,
-  "updated": "2026-12-15T23:31:07+08:00",
+  "updated": "2026-12-15T23:32:36+08:00",
   "git": {
     "commit": null
   },
@@ -36,13 +36,22 @@
     "guardrails": [
       "按原始字节和同尺寸像素双检，患者不可追溯。"
     ],
-    "takeaway": "",
+    "takeaway": "两来源备齐 20000 张，患者身份未知。",
     "headline_metrics": [
       "prepared"
     ],
     "display": {}
   },
   "purpose": "续训样本不混入下游评测。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-15T23:32:36+08:00",
+    "by": "codex_coder",
+    "observed": "AML-Matek 与 BMC 各 10000 张可解码单细胞，按输入字节和统一图像像素核交叉。",
+    "attribution": null,
+    "text": "仅备材料，未评价特征。",
+    "next": null
+  },
   "config_snapshot": [],
   "artifacts": {
     "figures": [],
