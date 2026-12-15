@@ -6,11 +6,11 @@
 
 相同五类白细胞在三个目标上的宏 F1 和淋巴细胞召回出现明显差异。
 
-表1，源Acevedo，224像素，5次划分，线性探针macro-F1按域内/Matek/MLL23/Raabin顺序，DinoBloom-L=0.997/0.648/0.552/0.385，DinoBloom-B=0.997/0.635/0.553/0.448，DinoBloom-S=0.995/0.613/0.671/0.341，DINOv2-B=0.991/0.595/0.650/0.444，RedDino=0.994/0.544/0.704/0.450。附录A.13表，15编码器未校准ECE域内=0.004、三目标均值=0.348。
+表1，源Acevedo，224像素，5次划分，线性探针macro-F1按域内/Matek/MLL23/Raabin顺序，DinoBloom-L=0.997/0.648/0.552/0.385，DinoBloom-B=0.997/0.635/0.553/0.448，DinoBloom-S=0.995/0.613/0.671/0.341，DINOv2-B=0.991/0.595/0.650/0.444，RedDino=0.994/0.544/0.704/0.450。附录A.13表，15编码器未校准ECE域内=0.004、三目标均值=0.348。 补充 A.5 的 0.133 是有监督微调 DINOv2-S 后 Matek 与 MLL23 的宏 F1 增量之差。
 
 Acevedo（BloodMNIST@224）、Matek-LMU、MLL23、Raabin-WBC，共同五类
 
-【原文】图像级划分。以Acevedo为源时，三目标均可能进入DinoBloom预训练，采集因素与预训练暴露未解耦。附录A.14显示模型排名还受输入分辨率影响。【核查】论文列出项目页，未核实公开代码仓库。
+【原文】图像级划分。以Acevedo为源时，三目标均可能进入DinoBloom预训练，采集因素与预训练暴露未解耦。附录A.14显示模型排名还受输入分辨率影响。【核查】论文列出项目页，未核实公开代码仓库。 三个目标有预训练接触风险。0.133 属于 DINOv2-S 监督微调的增益差。
 
 https://papers.miccai.org/miccai-2026-sat/HemaRAI_001.html
 
@@ -20,11 +20,11 @@ https://papers.miccai.org/miccai-2026-sat/HemaRAI_001.html
 
 同患者多视图中，患者排序与原始细胞比例误差可以同时指向不同的结论。
 
-表2，KU→Bodzas/DeepAPL，各自共有类别macro-F1中位数，DinoBloom-B源端微调=0.83/0.44，线性探针=0.78/0.47，DINOv2-B线性探针=0.36/0.30。表3，七源微调DinoBloom-B留一中心，八类macro-F1/原始细胞召回，KU=0.687/0.123，DeepAPL=0.684/0.948，Bodzas=0.927/0.922。 §4.9 正文转述补表 S13，八源冻结特征在 LeukemiaAttri 标注视图六类宏 F1=0.297，原始细胞召回=0.280，患者急慢性分组 AUROC=0.97，比例平均低估 37 个百分点，统一分母低估 40 个百分点。
+表2，KU→Bodzas/DeepAPL，各自共有类别macro-F1中位数，DinoBloom-B源端微调=0.83/0.44，线性探针=0.78/0.47，DINOv2-B线性探针=0.36/0.30。表3，七源微调DinoBloom-B留一中心，八类macro-F1/原始细胞召回，KU=0.687/0.123，DeepAPL=0.684/0.948，Bodzas=0.927/0.922。 §4.9 正文转述补表 S13，八源冻结特征在 LeukemiaAttri 标注视图六类宏 F1=0.297，原始细胞召回=0.280，患者急慢性分组 AUROC=0.97，比例平均低估 37 个百分点，统一分母低估 40 个百分点。 补表 S13a，1.7 倍裁图，冻结 DinoBloom-B 加分类头。H1/H2/L1/L2 原始细胞分母 4282/4344/2938/2855，召回率 28.0%/62.5%/41.8%/52.2%。同一 H1 下 DINOv2-B 为 12.4%。
 
 KU-Optofil、MLL23、Bodzas、DeepAPL、Park、Acevedo、Raabin-WBC、AML-Cytomorphology_LMU，另测LeukemiaData、LeukemiaAttri
 
-【原文】KU是发现问题的中心，六种子配对检验属探索性。LeukemiaAttri四种采集来自同一实验室的相同视野的重拍，覆盖并非完全一致。MLL23可能参与预训练，部分来源无患者标识。代码和划分清单需向作者索取，患者分析基于已挑选的细胞。
+【原文】KU是发现问题的中心，六种子配对检验属探索性。LeukemiaAttri四种采集来自同一实验室的相同视野的重拍，覆盖并非完全一致。MLL23可能参与预训练，部分来源无患者标识。代码和划分清单需向作者索取，患者分析基于已挑选的细胞。 补表按各采集统计，分母不等。File S2 把 H1 称作标注来源，原数据论文 §2 写 H2。全源移除反应性淋巴细胞的对照系外测计划后追加。
 
 https://www.mdpi.com/2075-4418/16/24/4187
 
@@ -613,4 +613,74 @@ https://arxiv.org/pdf/2408.00738
 ## One Tile, Multiple Instances: Rethinking MIL for Sparse Diagnostic Evidence
 
 https://arxiv.org/abs/2610.04853
+
+## Current Pathology Foundation Models are unrobust to Medical Center Differences
+
+同一组织病理队列中，近邻更常共享癌种还是医疗中心？
+
+表 2，Phikon-v2 的中心识别准确率 0.993、癌种识别准确率 0.830，UNI 为 0.956 和 0.713。 近邻同类与同中心计数比依赖抽样与基率。两个任务的准确率差无法衡量来源对下游错误的因果贡献。
+
+表 2，Phikon-v2 的中心识别准确率 0.993、癌种识别准确率 0.830，UNI 为 0.956 和 0.713。
+
+多中心组织病理图块，区分中心标签和生物学标签。
+
+近邻同类与同中心计数比依赖抽样与基率。两个任务的准确率差无法衡量来源对下游错误的因果贡献。
+
+https://arxiv.org/abs/2501.18055
+
+## Learning from Noisy Labels for Long-tailed Data via Optimal Transport
+
+类别不平衡如何影响噪声标签的筛选？
+
+合成长尾 CIFAR，失衡比 100、噪声率 0.5，表 1 最优准确率相对 SFA 在 CIFAR-10 为 81.70 对 75.17，CIFAR-100 为 43.36 对 39.73。 不能由合成类别噪声推定医生的缺标机制，也不能把小损失与干净标签等同。
+
+合成长尾 CIFAR，失衡比 100、噪声率 0.5，表 1 最优准确率相对 SFA 在 CIFAR-10 为 81.70 对 75.17，CIFAR-100 为 43.36 对 39.73。
+
+CIFAR-10、CIFAR-100 合成噪声和不平衡，另有 WebVision。
+
+不能由合成类别噪声推定医生的缺标机制，也不能把小损失与干净标签等同。
+
+https://arxiv.org/abs/2408.03977
+
+## SatDINO: A Deep Dive into Self-Supervised Pretraining for Remote Sensing
+
+同一地物成像比例改变时，遥感特征如何保持稳定？
+
+表 2，UC Merced 多尺度平均近邻准确率，SatDINO8 为 94.82%，Scale-MAE 为 84.58%。 §3 的辅助目标从图像预测地面采样距离，推理无需外部距离元数据。没有在血涂片上评测。
+
+表 2，UC Merced 多尺度平均近邻准确率，SatDINO8 为 94.82%，Scale-MAE 为 84.58%。
+
+fMoW-RGB 预训练，多库多尺度检索与分类。
+
+§3 的辅助目标从图像预测地面采样距离，推理无需外部距离元数据。没有在血涂片上评测。
+
+https://arxiv.org/abs/2508.21402
+
+## Illusion of competence: vision–language models provide confident but inaccurate explanations in cytological diagnostics
+
+冻结 DinoBloom-S，在 Acevedo 拟合两层分类头，比较本库和 MLL23 测试表现。
+
+混淆集中在相邻成熟阶段。固定权重仅训练两层感知机，分别报告每类训练量与外测口径。
+
+图 3 正文，Acevedo 每类训练 100 图时域内加权 F1 为 0.87。每类训练 200 图时 MLL23 为 0.54。训练量不同，不能用相减值估计同一模型的跌幅。
+
+Acevedo 分类，每类训练量 1 至 200。MLL23 只评价相交类别。MLL23 与 DinoBloom 预训练有接触风险。
+
+与 HemaRAI 的部分数据来源重合。目标库经由训练量、任务定义、采集条件和预训练经历等因素共同变化。
+
+https://doi.org/10.1038/s41598-026-60372-6
+
+## Comparing Computational Pathology Foundation Models using Representational Similarity Analysis
+
+组织病理模型的图块相似性更能区分玻片还是疾病？
+
+染色归一化后同玻片的相似性仍较高。
+
+表 3 中 UNI2 玻片和疾病特异性 Cliff’s delta 为 0.751、0.144，Prov-GigaPath 为 0.762、0.138。表 7 染色归一化后两者的玻片指标分别变化 −0.059、−0.050。
+
+病理图块按玻片、疾病关系分层，统计五批的效应量。
+
+并未分离光学、制片和样本构成的贡献，也没有直接测量白细胞预测错误。
+
+https://proceedings.mlr.press/v297/mishra26a.html
 

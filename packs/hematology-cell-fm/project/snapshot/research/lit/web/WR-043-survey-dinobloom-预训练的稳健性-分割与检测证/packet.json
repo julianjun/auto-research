@@ -3,7 +3,7 @@
   "mode": "survey",
   "title": "DinoBloom 预训练的稳健性、分割与检测证据",
   "created": "2026-12-15T15:59:18+08:00",
-  "status": "replied",
+  "status": "ingested",
   "idea": null,
   "papers": [],
   "venues": [
@@ -19,5 +19,55 @@
   "by": "codex_coder",
   "replied": "2026-12-15T16:30:17+08:00",
   "parsed_papers": 18,
-  "parsed_rows": 0
+  "parsed_rows": 0,
+  "ingested": "2026-12-15T16:32:05+08:00",
+  "n_papers": 18,
+  "verified": 18,
+  "unverified": 0,
+  "verify_pending": 0,
+  "cards_created": [],
+  "source_review": {
+    "automated": {
+      "verified": 15,
+      "unverified": 0,
+      "verify_pending": 3,
+      "coverage": [
+        {
+          "key": "field",
+          "label": "领域版图",
+          "returned": 3,
+          "verified": 3
+        },
+        {
+          "key": "protocol",
+          "label": "相同约束",
+          "returned": 2,
+          "verified": 2
+        },
+        {
+          "key": "neighbor",
+          "label": "近邻领域",
+          "returned": 2,
+          "verified": 1
+        },
+        {
+          "key": "general",
+          "label": "通用证据",
+          "returned": 11,
+          "verified": 9
+        }
+      ]
+    },
+    "checked_at": "2026-12-15T16:51:11+08:00",
+    "source": "WR-043 README.md",
+    "evidence": "逐项核对原文及正式出处。初检未决为 SER、Kang、SparseDet。回传原件保留。"
+  },
+  "triage_counts": {
+    "full": 14,
+    "partial": 4,
+    "shallow": 0,
+    "inbox": 0,
+    "reject": 0
+  },
+  "active_cards": 14
 }

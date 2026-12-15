@@ -21,7 +21,7 @@ bibliography_evidence:
 - "https://openaccess.thecvf.com/content/CVPR2026/html/Rehman_Uni-Hema_Unified_Model_for_Digital_Hematopathology_CVPR_2026_paper.html"
 card_scope: algo_full
 read_depth: full-text
-evidence_loc: full-text｜主文通读，CVPR正文§1–5、表1–2并核对arXiv v2。官方仓库uni_hema_Scc.py含线性探针及权重下载配置，未实测下载，未核补充文件。
+evidence_loc: full-text｜主文通读，CVPR正文§1–5、表1–2并核对arXiv v2。官方仓库uni_hema_Scc.py含线性探针及权重下载配置，未实测下载，未核补充文件。。WR-043 本地核对。CVPR 2026 正文选读，§4.1–4.3、表 1–2。
 depth_gap: needs_code_check
 ---
 
@@ -41,7 +41,7 @@ depth_gap: needs_code_check
 
 ## 适用边界与失效条件
 <!-- 什么数据/设定下它会失效（作者承认的 + 你推断的） -->
-【核查】表2标为未见集，§4.1也列出Bio-Net和BBBC041Seg，WBCAtt还派生问答样本。需核查各阶段实际划分。§4.3分类沿用DinoBloom评测，官方仓库有各数据集训练和测试标注配置与线性拟合，不能将表2整体视作固定源分类头外测。
+【核查】表2标为未见集，§4.1也列出Bio-Net和BBBC041Seg，WBCAtt还派生问答样本。需核查各阶段实际划分。§4.3分类沿用DinoBloom评测，官方仓库有各数据集训练和测试标注配置与线性拟合，不能将表2整体视作固定源分类头外测。 DINO-DETR 是检测器。数据量、骨干、标签信息均未与 DinoBloom 对齐。
 
 ## 可迁移模块
 <!-- 哪个部件可以搬到别的问题上；搬过去需要满足什么前提 -->
@@ -52,7 +52,7 @@ depth_gap: needs_code_check
 https://github.com/intelligentMachines-ITU/Uni-Hema
 【原文】1×NVIDIA RTX 4090，完整训练约8天，显存占用unknown。
 文称46个公开数据集，包括Raabin、BMC、LeukemiaAttri、AneRBC、Acevedo、C-NMC、WBCAtt、Bio-Net、BBBC041Seg
-表1，Raabin/BMC分类F1=98.8/86.2，LeukemiaAttri H_100x_C2检测mAP50=49.8、形态F1=75.8，六集平均分割Dice=91.7，TransNetR=93.7。表2，Uni-Hema在Bio-Net检测mAP50=54.7、BBBC041Seg分割Dice=86.2、WBCAtt形态F1-Macro=91.6。
+表1，Raabin/BMC分类F1=98.8/86.2，LeukemiaAttri H_100x_C2检测mAP50=49.8、形态F1=75.8，六集平均分割Dice=91.7，TransNetR=93.7。表2，Uni-Hema在Bio-Net检测mAP50=54.7、BBBC041Seg分割Dice=86.2、WBCAtt形态F1-Macro=91.6。 正式版 §4.2 按六阶段训练，在联合阶段后分别微调检测和分割模块。
 
 ## 与我们课题的关系
 <!-- 可选：它和我们哪个 OBS/H/I 相关 -->
@@ -61,4 +61,4 @@ https://github.com/intelligentMachines-ITU/Uni-Hema
 ## 笔记
 
 
-[来源: WR-001 · 阅读深度: full-text · 依据: full-text｜主文通读，CVPR正文§1–5、表1–2并核对arXiv v2。官方仓库uni_hema_Scc.py含线性探针及权重下载配置，未实测下载，未核补充文件。]
+[来源: WR-001 · 阅读深度: full-text · 依据: full-text｜主文通读，CVPR正文§1–5、表1–2并核对arXiv v2。官方仓库uni_hema_Scc.py含线性探针及权重下载配置，未实测下载，未核补充文件。。WR-043 本地核对。CVPR 2026 正文选读，§4.1–4.3、表 1–2。]

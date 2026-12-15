@@ -164,7 +164,7 @@
 - ⬜ **Register and [CLS] tokens induce a decoupling of local and global features in large ViTs**（NeurIPS 2025） · needs_fulltext
 - ⬜ **SINDER: Repairing the Singular Defects of DINOv2**（ECCV 2024） · needs_fulltext
 - ⬜ **INSID3: Training-Free In-Context Segmentation with DINOv3**（CVPR 2026）
-- ⬜ **DenseDINO: Boosting Dense Self-Supervised Learning with Token-Based Point-Level Consistency**（IJCAI 2023）
+- ⬜ **DenseDINO: Boosting Dense Self-Supervised Learning with Token-Based Point-Level Consistency**（IJCAI 2023） · needs_fulltext
 - ⬜ **Near, far: Patch-ordering enhances vision foundation models' scene understanding**（ICLR 2025） · needs_fulltext
 - ⬜ **Learning Sparse Visual Representations via Spatial-Semantic Factorization**（ICML 2026） · needs_fulltext
 - ⬜ **Are Object-Centric Representations Better at Compositional Generalization?**（ICML 2026） · needs_fulltext
@@ -198,6 +198,10 @@
 - ⬜ **An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale**（arXiv 2021） · needs_fulltext
 - ⬜ **Attentive Multi-Layer Fusion for Vision Transformers**（arXiv 2026） · needs_fulltext
 - ⬜ **Attention, Please! Revisiting Attentive Probing Through the Lens of Efficiency**（arXiv 2026） · needs_fulltext
+- ⬜ **CrIBo: Self-Supervised Learning via Cross-Image Object-Level Bootstrapping**（ICLR 2024） · needs_code_check
+- ⬜ **Soft Equivariance Regularization for Invariant Self-Supervised Learning**（ICLR 2026） · needs_code_check
+- ⬜ **Benchmarking Self-Supervised Learning on Diverse Pathology Datasets**（CVPR 2023） · needs_code_check
+- ⬜ **SparseDet: Improving Sparsely Annotated Object Detection with Pseudo-positive Mining**（ICCV 2023） · needs_fulltext
 
 ## 部分保留
 
@@ -262,6 +266,11 @@
 - ⬜ **Keep It SimPool: Who Said Supervised Transformers Suffer from Attention Deficit?**（International Conference on Computer Vision (2023) 2023）
 - ⬜ **One Tile, Multiple Instances: Rethinking MIL for Sparse Diagnostic Evidence**（arXiv 2026）
 - ⬜ **Do All Vision Transformers Need Registers? A Cross-Architectural Reassessment**（arXiv 2026）
+- ⬜ **Current Pathology Foundation Models are unrobust to Medical Center Differences**（arXiv 2025）
+- ⬜ **Learning from Noisy Labels for Long-tailed Data via Optimal Transport**（arXiv 2024）
+- ⬜ **SatDINO: A Deep Dive into Self-Supervised Pretraining for Remote Sensing**（arXiv 2025）
+- ⬜ **Illusion of competence: vision–language models provide confident but inaccurate explanations in cytological diagnostics**（Scientific Reports 2026）
+- ⬜ **Comparing Computational Pathology Foundation Models using Representational Similarity Analysis**（Machine Learning for Health Symposium 2026）
 
 ## 浅层备查
 
