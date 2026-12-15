@@ -1627,5 +1627,112 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "ku-wbc-6-source-content",
+    "name": "KU-Optofil 与 WBCBench 2026",
+    "aliases": [
+      "KU-Optofil PBC",
+      "WBCBench 2026"
+    ],
+    "version": "KU 17333317 患者版与 WBCBench bb00cc1a 真实原图留出",
+    "scope": "五类及加杆状核六类，排重与目标标签一致性。",
+    "group": "KU 已知患者，WBCBench 送检病例或涂片。",
+    "facts": "KU 原包按唯一文件名匹配并核对类别，划分以患者表为准。六类17037/2344/4898，共24279张、24278种字节内容，重复项未跨患者、分区或类。目标真实原图六类14931张，含48份送检样本的126张杆状核。元数据和图包类别、送检键一致。目标未见字节重复，源和目标相同文件SHA256数为零。",
+    "limit": "只按文件字节，不能排除重编码和重拍。目标按送检键分组，不作患者级推断。",
+    "manifests": {
+      "ku_optofil_pbc/raw/metadata_with_patient_level_splits.csv": "71c1bdbe14ff09e99030bff216999bdef2bd311d16ed426dd7d2fb8422c0b44c",
+      "ku_optofil_pbc/raw/dataset.zip.download.json": "fdb7662afc11cd6a5fd5c10f2a9a4aac649025641f1ae7788eaa5f9d7719a647",
+      "wbcbench2026/metadata/labels.csv": "7050e6c3e7f8c24837f2e6e24a09a5d7d289a8a12a00ffe991daef688144e80b",
+      "wbcbench2026/metadata/label_changes.csv": "0cc951c60913fb14f478437fcc4d0cc4003245fee5a49d12b5c7f749e4bfab29"
+    },
+    "sources": {
+      "scratch/t036-hour-mc7DB4CB/byte-cross.py": "d897fce4f5113500da3eb902cbfac82f6078c23dcbd90f3dec248e854d0aa1d0",
+      "scratch/t036-hour-mc7DB4CB/byte-cross.txt": "6d4b89a20c051676c9a5033e0cc681ec066c1bc4c78efb62d6829afaebe625d1"
+    },
+    "recorded": "2026-12-15T15:51:14+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "hehr-apl-signed-cross-md5",
+    "name": "AML-Hehr 与 APL–AML · Sidhom",
+    "aliases": [
+      "AML-Hehr",
+      "Sidhom"
+    ],
+    "version": "TCIA v1 清单与 Figshare 14294675 v1",
+    "scope": "训练源与目标签发图之间的文件指纹。",
+    "group": "库内按患者，目标仅签发图。",
+    "facts": "Sidhom 原始签发图15632张，按文件内容去重剩15599张，未签发图不纳入。与 Hehr 发布表81213种MD5比对，交叉零。",
+    "limit": "仅核精确文件重复，尚未核当前有效解码数，不能以此证明患者独立。",
+    "manifests": {
+      "aml-hehr/AML-Cytomorphology_MLL_Helmholtz_v1.sums": "887b13786bb669f40c9ffdef7940179a8b120c31975917ef454e0f23494a2525",
+      "apl-aml/raw/SOURCE_IDENTITY.json": "b36d61099222168a77317df051f5fe0940903a21774e654e15ab020c96622a91",
+      "apl-aml/raw/Images_metadata_table.csv": "8b2dac771b3fce050c40dfae89bf6eb2ea0938664f6da95259d0dfd2f8634408"
+    },
+    "sources": {
+      "scratch/t036-hour-mc7DB4CB/byte-cross.py": "d897fce4f5113500da3eb902cbfac82f6078c23dcbd90f3dec248e854d0aa1d0",
+      "scratch/t036-hour-mc7DB4CB/byte-cross.txt": "6d4b89a20c051676c9a5033e0cc681ec066c1bc4c78efb62d6829afaebe625d1",
+      "scratch/t036-hour-mc7DB4CB/workload.py": "73909ab27459851b20d3f552980bab3b10963399117596b4a63757424d773cbc",
+      "scratch/t036-hour-mc7DB4CB/workload.txt": "cb7d84a26ca3e6312b3b3313d16854b2fc4e4e487a7eb05e2e840ab29e6e4047"
+    },
+    "recorded": "2026-12-15T15:51:14+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "haemorasis-qc9-fixed-512",
+    "name": "Haemorasis",
+    "version": "mil_haemorasis_1497425eabc2e37b",
+    "scope": "已处理版本中固定袋成员和计时分母。",
+    "group": "344份涂片或病例，训练241、验证34、测试69。",
+    "facts": "冻结表七个文件的SHA256全部匹配。固定成员表与病例表逐袋数量一致，每袋取已有细胞数与512的较小者。训练115872、验证16225、测试34278，合计166375个不同样本键。",
+    "limit": "上限只作用于该处理版，未做图像有效性重验。细胞数量不能代替病例数。",
+    "manifests": {
+      "_cell_crops/v3/LATEST_DOWNSTREAM_READY.json": "44fa0d4de1ac23ed7fa268c69f2fde767484a917783a02fd5bd1eb4e3c221d4b",
+      "_cell_crops/v3/downstream_releases/mil_haemorasis_1497425eabc2e37b/freeze.json": "62547ef7664ddc63042577cab0bef2a7e4949e2d57ef97ed5ee4737215cab1b6",
+      "_cell_crops/v3/downstream_releases/mil_haemorasis_1497425eabc2e37b/acceptance.json": "db1a46be804c3f9938df0a3487b4b7f67f12441e302da7f3e34f5873987bd70f"
+    },
+    "sources": {
+      "scratch/t036-hour-mc7DB4CB/workload.py": "73909ab27459851b20d3f552980bab3b10963399117596b4a63757424d773cbc",
+      "scratch/t036-hour-mc7DB4CB/workload.txt": "cb7d84a26ca3e6312b3b3313d16854b2fc4e4e487a7eb05e2e840ab29e6e4047",
+      "scratch/t036-hour-mc7DB4CB/verify-fixed.py": "106b6b69266c7d693457b23714490dc796a4d76033451d85e00b34d0122da5f6",
+      "scratch/t036-hour-mc7DB4CB/verify-fixed.txt": "4b022d30826e6db5763ba0d45bcad84b37f35ade3260d62e830abc5e47fd4b7c"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T15:51:14+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "leukemiaattri-author-research-20261215",
+    "name": "LeukemiaAttri",
+    "version": "MICCAI 2024 论文和官方项目说明，README 0ff043df，2026-12-15",
+    "scope": "作者开放的研究入口和两机位发布情况。",
+    "group": "高倍同视野的两台相机。",
+    "facts": "原文及作者仓库明示供研究，给出下载、训练、测试及引用说明。作者云盘顶层列12个子目录，含本地要核对的两个高倍机位。",
+    "limit": "发布目录顶层及仓库根目录未见单独数据许可。开放科研入口不证明再分发权。仅核对公开材料，未确认逐细胞配对。",
+    "manifests": {
+      "leukemiaattri/raw/H_100X_C1/json_labels/test.json": "21985f8b575e6c2c551d9a7e0aae0dac9d8b20998a938eda9874f9469fc20d3f",
+      "leukemiaattri/raw/H_100X_C2/json_labels/test.json": "1af084be0ac0895b9a08200880b9c3e985975369ad14e610a9abb81c1eb5811c"
+    },
+    "sources": {
+      "scratch/t036-final-6coA4Xtf/attr-author.txt": "9525beee174d6453e112a1b706d4fe54b6d34d63efb8d5acede3e30043ed07a4",
+      "scratch/t036-final-6coA4Xtf/attr.txt": "11f92d25c6f2c6abbcc6ecf1ef5163248eefeff085f82e02c19b771e8d3f2953",
+      "scratch/t036-hour-mc7DB4CB/attr-publication.txt": "f4bfc16c6db4f427ebc8c612f35ad55d69f77db20bceae4afe791cf0a03f6d33"
+    },
+    "aliases": [],
+    "recorded": "2026-12-15T15:51:14+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
   }
 ]
