@@ -1,0 +1,249 @@
+{
+  "consult": "C004",
+  "strengths": "二稿把“换中层或简单读出就能追平”与“在相同起点下改变训练选择”分开检验。颜色同时看改对与改错，视野监督固定同一批患者和隐藏掩膜。即使所有模型都没有明显差异，也能说明这些条件下缺少改预训练的依据。",
+  "summary": "首稿 E1、E4、E5 三处分歧已回应。保留二稿六项，按原意把 E6 的单细胞与病例两项分别列入审批。五路共 18 条检索，自述的阅读深度不能独立确认。根据二稿正文补齐被末尾提醒覆盖的条目。技术修订限于可执行的尺寸、分母、病例袋规模、计分与结论边界。两队列估计 145 和 155 分钟，合计 300 卡分钟，预留 25 分钟。当前没有计时或模型实测，若实测超出余量，记录未完成范围，不能拿不同进度做公平比较。",
+  "items": [
+    {
+      "id": "D1",
+      "stance": "adapt",
+      "title": "单细胞居中续训与删去局部裁剪，是真导致了密集定位/边界信息缺失，还是只把几何信息折叠/推离了末层？",
+      "note": "接受分层和不同读出能力的比较。",
+      "change": "所有读出都落后时可定位到所测任务与读出范围，不能推断任何解码方式都找不回信息。没有首创性核定。"
+    },
+    {
+      "id": "D2",
+      "stance": "adapt",
+      "title": "染色不变性与显色语义保留的双向检验：颜色究竟是 DinoBloom 的真痛点还是伪痛点？",
+      "note": "采用两种相反的颜色问题。",
+      "change": "区分人工变色、去色与真实换机，冻结结果不能单独归因训练时的颜色增强。"
+    },
+    {
+      "id": "D3",
+      "stance": "adapt",
+      "title": "异构与不完整血细胞标注接入自监督预训练：同源条件下是净增益，还是会引发维度坍缩与漏标负样本污染？",
+      "note": "保留同源切片和模拟漏标。",
+      "change": "本轮只测掩膜与随机删实例。附加监督、漏标和有效秩的关系分开描述，不能声称已验证多种标注混用或临床选择性漏标。"
+    },
+    {
+      "id": "D4",
+      "stance": "adapt",
+      "title": "ViT/DINO 结构病灶（高范数异常、CLS 背景捷径、KoLeo 过度排斥）在血细胞上哪些根在预训练、哪些推理期即可修补？",
+      "note": "保留高范数、背景位置与正则开关的独立检查。",
+      "change": "相似度落在目标外不直接说明模型决策依赖背景。某一干预无效只说明该方法在所测配置下失效。"
+    },
+    {
+      "id": "E1",
+      "stance": "adapt",
+      "title": "亚细胞分割与完整视野定位的“分层×三档读出”解耦探针",
+      "note": "接受核质、整细胞、同库和跨库四种口径以及中层与末层三档读出。",
+      "change": "中心热图按分数一对一落框算中心平均精度和召回。仅可构造预测框的同库分支另按交并比 0.5 算框平均精度。518 为插值对照，固定训练样本供各模型共享。未标对象、伪影单列。"
+    },
+    {
+      "id": "E2",
+      "stance": "adapt",
+      "title": "必须先跑类内属性熵筛选：切勿在颗粒颜色恒定的 WBCAtt+ 细胞大类上硬算线性探针，请先输出每个大类×属性的取值分布表，只对次要取值占比≥5% 的子集跑“原图/灰度”对照，并把多数类基线一并落盘。",
+      "note": "保留三档扰动、双相机候选及类内三种训测。",
+      "change": "可变属性、样本下限和回退条件只看训练区。人工色偏强度、灰度口径预先固定。候选配对若未获许可或映射不明，不影响其他比较。"
+    },
+    {
+      "id": "E3",
+      "stance": "adapt",
+      "title": "的 NeurIPS 2025 神经元干预不要简化为删除图块：请按论文 Algorithm 1 在独立校准集上筛查 MLP 寄存器神经元并将激活重定向至新增 test-time register token；若 ViT-S 上根本未观测到高范数异常（最大范数 < 3×中位数），直接如实记录“无显著高范数异常”，不要强改阈值凑数。",
+      "note": "采用相似度、有效秩与推理期干预。",
+      "change": "校准只取开发区，独立拟合本项探针。算法 1 筛选，算法 2 重定向。无异常记录跳过。分别报告落框、落掩膜及面积基准。按特征维度和样本数解释有效秩。"
+    },
+    {
+      "id": "E4",
+      "stance": "adapt",
+      "title": "B（恢复 8 个局部视角）与 E4-A/C 的计算量非完全等价：修正全局损失分母后消除了损失权重混杂，但每步前向多出 8 个 96×96 局部裁图，导致等步数不等于等前向图像像素量；本轮通过同步评测 400 步快照辅助比对，但严格等 FLOPs 对照需留待下轮。",
+      "note": "保留 A/B/C 和三个快照。",
+      "change": "三组同一微批和起点，98 像素局部裁图，B 全局项仍乘 2 除 4，局部项除 18。训练增量含额外算力。学习率按公开示例明确换算，降率重跑单列。队列总计 80 卡分钟。仅估计这次短训的开关效应。"
+    },
+    {
+      "id": "E5",
+      "stance": "adapt",
+      "title": "严守患者折隔离与 ignore 阈值核验：E5 的 F0–F3 只能使用 BM-Cells49 v2 官方训练折（折 2–5，389 人），绝不可碰折 1 测试集（98 人），且四组训练池剔除 5 张零标注视野；F3 开跑前先在 100 张训练视野上打印 ignore_index 覆盖比例，确保合理落在未标非空白区域而非覆盖全图或为空。",
+      "note": "保留同源 F0 至 F3。",
+      "change": "首折按实际非空视野计数。F3 固定用训练图亮度与饱和度，不能偷用隐藏真值。F2 对 F1 是新增不完整监督的净效应，F3 对 F2 是屏蔽策略的净效应，均不能独立量出漏标相对全标的代价。"
+    },
+    {
+      "id": "E6",
+      "stance": "adapt",
+      "title": "干净跨库单细胞稳健性、概率校准与病例级 MIL 的拆解复核",
+      "note": "依照原文把两个子项分别送审。",
+      "change": "同源去重后双向五类，目标适配单列，核对类内方差定义。病例按原分区，二稿没有指定每袋上限，拟固定每袋至多 64 个细胞以适配六个模型与插值对照，需在本版明示审批。病例未见与来源未列名分开。"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "DinoBloom 原文训练与下游范围",
+      "result": "verified",
+      "url": "https://papers.miccai.org/miccai-2024/paper/3584_paper.pdf",
+      "note": "图 1、§2–3、图 3。删除全局与局部裁图间损失，原文无标准定量检测与分割下游。13 来源含整库外留，不能直接视作实际训练量。"
+    },
+    {
+      "claim": "公开权重示例对应配置和损失分母",
+      "result": "verified",
+      "url": "https://github.com/marrlab/DinoBloom/blob/6c5e86de45a1c40649b61ed0b8b6d50afa363bfc/dinov2/train/ssl_meta_arch.py#L348-L374",
+      "note": "同时对照 configs/ssl_default_config.yaml、configs/train/custom.yaml、utils/config.py、train/train.py、data/augmentations.py。默认叠加示例时的有效分支与原始训练日志分开。"
+    },
+    {
+      "claim": "RedDino 的非重叠 224 切片、局部裁剪及正则讨论",
+      "result": "verified",
+      "url": "https://papers.miccai.org/miccai-2025/paper/4083_paper.pdf",
+      "note": "§2.1、§3.1、图 2 是红细胞场景。公开提交 65d1380 的 train/dinov2/train/ssl_meta_arch.py 第 388 行是条件分支。"
+    },
+    {
+      "claim": "Uni-Hema 分阶段以及检测分割对照范围",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Rehman_Uni-Hema_Unified_Model_for_Digital_Hematopathology_CVPR_2026_paper.pdf",
+      "note": "§4.1–4.3 给出阶段，表 2 没有 DinoBloom 检测和分割的对照分数。"
+    },
+    {
+      "claim": "DINOv3 长训练的密集表征现象",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2508.10104",
+      "note": "§4.1、图 5–7 是沿训练过程看同一模型族，作者明确区分高范数与空间一致性。"
+    },
+    {
+      "claim": "Two Global Crops Suffice 的实验范围",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2609.28187",
+      "note": "表 2、3，ImageNet-1k，ViT-L/16。对仅用 iBOT 损失的表述限于该文实现和数据，未在本地血细胞验证。"
+    },
+    {
+      "claim": "模型规模与高范数现象",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2309.16588",
+      "note": "图 4、5 按模型规模观察，再测位置预测和重建，不能默认在 S/B 出现同等后果。"
+    },
+    {
+      "claim": "Vision Transformers Need More Than Registers",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Shi_Vision_Transformers_Need_More_Than_Registers_CVPR_2026_paper.pdf",
+      "note": "表 1、图 2 和表 2。作者分别看高范数和最高分图块是否落在目标内。"
+    },
+    {
+      "claim": "SparseDet 的稀疏检测标注",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Suri_SparseDet_Improving_Sparsely_Annotated_Object_Detection_with_Pseudo-positive_Mining_ICCV_2023_paper.pdf",
+      "note": "图 2、§4.1、表 1、4 的标注删除条件不同，不能据此断言选择性医学标注出现伤害。"
+    },
+    {
+      "claim": "BloodCellFM 初始权重、数据、选择偏差和对照模型",
+      "result": "verified",
+      "url": "https://doi.org/10.21203/rs.3.rs-11839172/v1",
+      "note": "2026-11-30 预印本。已查正文、补表 S1、S2 和五个对照，作者说明选第 50,000 步时参考过外部基准。"
+    },
+    {
+      "claim": "PCMMD 的标注范围",
+      "result": "verified",
+      "url": "https://www.nature.com/articles/s41597-025-04459-1",
+      "note": "Cell Labeling 图 2。红细胞作背景，边缘不完整对象有未标案例。本地原包 JSON 文件数与非空轮廓文件数有别，不能倒推全视野漏标率。"
+    },
+    {
+      "claim": "其他领域的实验边界与新补查的原文出处",
+      "result": "verified",
+      "url": "https://github.com/julianjun/auto-research/blob/main/packs/hematology-cell-fm/project/misc/t038-reading.md",
+      "note": "正文逐篇记录原文位置与选读深度。部分书目服务限流，原始出版方文件可读时单独说明。"
+    },
+    {
+      "claim": "两组名录中的 18 个数据名称逐库核对",
+      "result": "verified",
+      "url": "https://github.com/julianjun/auto-research/blob/main/packs/hematology-cell-fm/project/misc/t038-data.md",
+      "note": "分开记录框、轮廓、核质、全细胞与混合前景，另核预训练接触和发布许可。"
+    },
+    {
+      "claim": "DinoBloom 训练采用 224 像素",
+      "url": "https://papers.miccai.org/miccai-2024/paper/3584_paper.pdf",
+      "note": "会议正文第 4 页用 224×224。518 在其他评测脚本中是默认值，本地 DinoBloom 使用 257 个位置向量，518 为插值对照。",
+      "result": "verified"
+    },
+    {
+      "claim": "E4 的局部裁图为 96 像素",
+      "url": "https://github.com/marrlab/DinoBloom/blob/6c5e86de45a1c40649b61ed0b8b6d50afa363bfc/dinov2/configs/train/custom.yaml#L80-L85",
+      "note": "有效配置是 98 像素，96 在另一模型的注释中。A/C 的局部张数为 1，仍做局部前向，匹配损失不生效。B 相对 A 增 7 张。",
+      "result": "wrong"
+    },
+    {
+      "claim": "公开实现的各项权重及学习率",
+      "url": "https://github.com/marrlab/DinoBloom/blob/6c5e86de45a1c40649b61ed0b8b6d50afa363bfc/dinov2/train/ssl_meta_arch.py#L348-L374",
+      "note": "默认 KoLeo 0.1、iBOT 权重 1、掩码概率 0.5、比例 0.1–0.5。示例单列 iBOT 头，Sinkhorn-Knopp，base_lr 0.0002 对应 1024，utils/config.py 第 23 行开根缩放。全局项保留乘 2 再除 4，仅 B 的局部项除 18。",
+      "result": "verified"
+    },
+    {
+      "claim": "视觉几何读出实验与适用范围",
+      "url": "https://arxiv.org/pdf/2607.01987",
+      "note": "§2.1、表 1、图 2。深度等任务的逐块与空间读出，作者的空间解码器不同于此处的两层小卷积。",
+      "result": "verified"
+    },
+    {
+      "claim": "DeAP 书目与低参数读出",
+      "url": "https://eckerlab.org/projects/deap/",
+      "note": "作者项目页与 timojl/deap 的 Readme.md 核实 Lüddecke、Ecker，TMLR 2025，冻结主干上的局部交叉注意力读出。",
+      "result": "verified"
+    },
+    {
+      "claim": "DeAP 是否固定为单层、表 1 的参数和模型数",
+      "url": "https://openreview.net/forum?id=neMAx4uBlh",
+      "note": "OpenReview 正文在本机返回 403。项目页图注与文字的层数有出入，不引用精确配置或表中数字，不以此复现。",
+      "result": "unverified"
+    },
+    {
+      "claim": "PiB 与相似度的含义",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Shi_Vision_Transformers_Need_More_Than_Registers_CVPR_2026_paper.pdf",
+      "note": "§4.1 式 3 的确为余弦。原文在单标注目标图像看最高分图块是否落框，表 1 的 42.7 和 41.5 属于 ViT 与 +Register 两行。多实例任一框及落掩膜均需标明改动。",
+      "result": "verified"
+    },
+    {
+      "claim": "神经元筛选与推理期干预",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/51bae6441380c4c4cab87f430be89ac2-Paper-Conference.pdf",
+      "note": "附录 A.3 的算法 1 找神经元，算法 2 把选定神经元的最大激活复制到新寄存器，在其余位置清零。A.4 讨论超参。",
+      "result": "verified"
+    },
+    {
+      "claim": "有效秩的测量范围",
+      "url": "https://proceedings.mlr.press/v202/garrido23a.html",
+      "note": "RankMe §3、图 1 使用奇异值分布熵的指数。原文亦讨论高秩的退化例，不能按不同维度的秩排泛化强弱。",
+      "result": "verified"
+    },
+    {
+      "claim": "CheckList 行为测试",
+      "url": "https://aclanthology.org/2020.acl-main.442.pdf",
+      "note": "正文区分不变性与有方向的预期变化。灰度对照用来描述原图显色信息能否读出，不能独立诊断增强因果。",
+      "result": "verified"
+    },
+    {
+      "claim": "SatlasPretrain 的平均提升均相对纯自监督",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Bastani_SatlasPretrain_A_Large-Scale_Dataset_for_Remote_Sensing_Image_Understanding_ICCV_2023_paper.pdf",
+      "note": "原文写相对次优基线约 6%，不能把它当作同图像量下只加监督的净效应。",
+      "result": "wrong"
+    },
+    {
+      "claim": "HemaRAI 统计口径与无标签校正",
+      "url": "https://arxiv.org/pdf/2608.25148",
+      "note": "表 1 的 DinoBloom-L 为 224 像素下 MLL23 第 10。0.35 为 15 个编码器乘 3 目标域的均值。§3 按源头预测的类等权取均值、合并类内方差，有单例和单类回退。",
+      "result": "verified"
+    },
+    {
+      "claim": "CytologIA 的许可",
+      "url": "https://www.data.gouv.fr/datasets/cytologia",
+      "note": "data.gouv.fr 元数据为 lov2，按来源区分 DataCite 版本。",
+      "result": "verified"
+    },
+    {
+      "claim": "BM-Cells49 扣除零标注图的首折分母",
+      "url": "https://figshare.com/articles/dataset/BM-Cells49_A_Fine-Grained_Dataset_for_49-ClassInstance_Segmentation_of_Bone_Marrow_Blood_Cells/33238200/2",
+      "note": "五折工作簿逐条与 annotation.json 对应。首折训练 1,956 张扣 4，测试 510 张扣 1，剩下 21,778 和 5,809 个标注实例。患者仍为 389 与 98。",
+      "result": "verified"
+    }
+  ],
+  "at": "2026-12-15T21:49:03+08:00",
+  "by": "codex_coder",
+  "local_facts": [
+    "研究员指定本轮禁用 SegPC 2021，Raabin 分割只用裁图。两卡并行整轮上限 180 分钟。",
+    "WBCAtt+ 和 Acevedo 共底图，排重后训练 6156、验证 1028、测试 3092。CytologIA 两份母图名单训练 48417，测试 20751，覆盖 23 类。",
+    "BM-Cells49 训练 389 人、1952 个非空视野，测试 98 人、509 个非空视野。骨髓标注包含非白细胞类别。",
+    "Haemorasis 固定清单 344 袋、166375 张候选裁图，涂片或病例隔离。BMC 本地是有来源说明的公开镜像。"
+  ]
+}
