@@ -2068,5 +2068,161 @@
     "title": "A low-rank decoder bottleneck bounds reliability in foundation-model perturbation prediction",
     "why": "文献分级入库",
     "linked": "2026-12-15T21:29:14+08:00"
+  },
+  {
+    "id": "CARD:wang2022-deep-learning-bone-marrow",
+    "title": "Deep learning for bone marrow cell detection and classification on whole-slide images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:27+08:00"
+  },
+  {
+    "id": "CARD:das2022-efficient-blood-cell-segmentation",
+    "title": "An Efficient Blood-Cell Segmentation for the Detection of Hematological Disorders",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:27+08:00"
+  },
+  {
+    "id": "CARD:pacheco2024-vertex-proportion-loss-multi",
+    "title": "Vertex Proportion Loss for Multi-class Cell Detection from Label Proportions",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:27+08:00"
+  },
+  {
+    "id": "CARD:inayat2024-few-shot-domain-adaptive",
+    "title": "Few-Shot Domain Adaptive Object Detection for Microscopic Images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:27+08:00"
+  },
+  {
+    "id": "CARD:qin2023-medical-image-understanding-pretrained",
+    "title": "Medical Image Understanding with Pretrained Vision Language Models: A Comprehensive Study",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:27+08:00"
+  },
+  {
+    "id": "CARD:butoi2023-universeg-universal-medical-image",
+    "title": "UniverSeg: Universal Medical Image Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:27+08:00"
+  },
+  {
+    "id": "CARD:rakic2024-tyche-stochastic-context-learning",
+    "title": "Tyche: Stochastic In-Context Learning for Medical Image Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:28+08:00"
+  },
+  {
+    "id": "CARD:wong2024-scribbleprompt-fast-flexible-interactiv",
+    "title": "ScribblePrompt: Fast and Flexible Interactive Segmentation for Any Biomedical Image",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:28+08:00"
+  },
+  {
+    "id": "CARD:yang2025-prompt-as-knowledge-bank",
+    "title": "Prompt as Knowledge Bank: Boost Vision-language model via Structural Representation for zero-shot medical detection",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:28+08:00"
+  },
+  {
+    "id": "CARD:yi2025-idpa-instance-decoupled-prompt",
+    "title": "iDPA: Instance Decoupled Prompt Attention for Incremental Medical Object Detection",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:28+08:00"
+  },
+  {
+    "id": "CARD:wong2025-multiverseg-scalable-interactive-segmen",
+    "title": "MultiverSeg: Scalable Interactive Segmentation of Biomedical Imaging Datasets with In-Context Guidance",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:28+08:00"
+  },
+  {
+    "id": "CARD:tang2025-similarity-memory-prior-is",
+    "title": "Similarity Memory Prior is All You Need for Medical Image Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:28+08:00"
+  },
+  {
+    "id": "CARD:chen2025-un-sam-domain-adaptive",
+    "title": "UN-SAM: Domain-adaptive self-prompt segmentation for universal nuclei images",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:29+08:00"
+  },
+  {
+    "id": "CARD:chen2025-contour-flow-constraint-preserving",
+    "title": "Contour Flow Constraint: Preserving Global Shape Similarity for Deep Learning-Based Image Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:29+08:00"
+  },
+  {
+    "id": "CARD:liao2025-focaltransnet-hybrid-focal-enhanced",
+    "title": "FocalTransNet: A Hybrid Focal-Enhanced Transformer Network for Medical Image Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:29+08:00"
+  },
+  {
+    "id": "CARD:sultani2022-towards-low-cost-efficient",
+    "title": "Towards Low-Cost and Efficient Malaria Detection",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:29+08:00"
+  },
+  {
+    "id": "CARD:danish2024-improving-single-domain-generalized",
+    "title": "Improving Single Domain-Generalized Object Detection: A Focus on Diversification and Alignment",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:29+08:00"
+  },
+  {
+    "id": "CARD:mossina2025-conformal-prediction-image-segmentat",
+    "title": "Conformal Prediction for Image Segmentation Using Morphological Prediction Sets",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:29+08:00"
+  },
+  {
+    "id": "CARD:beyer2023-flexivit-one-model-all",
+    "title": "FlexiViT: One Model for All Patch Sizes",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:29+08:00"
+  },
+  {
+    "id": "CARD:minderer2023-scaling-open-vocabulary-object",
+    "title": "Scaling Open-Vocabulary Object Detection",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:30+08:00"
+  },
+  {
+    "id": "CARD:wang2023-hierarchical-open-vocabulary-universal",
+    "title": "Hierarchical Open-vocabulary Universal Image Segmentation",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:30+08:00"
+  },
+  {
+    "id": "CARD:xu2023-multi-modal-queried-object",
+    "title": "Multi-modal Queried Object Detection in the Wild",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:30+08:00"
+  },
+  {
+    "id": "CARD:liu2024-grounding-dino-marrying-dino",
+    "title": "Grounding DINO: Marrying DINO with Grounded Pre-training for Open-Set Object Detection",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:30+08:00"
+  },
+  {
+    "id": "CARD:fu2025-llmdet-learning-strong-open",
+    "title": "LLMDet: Learning Strong Open-Vocabulary Object Detectors under the Supervision of Large Language Models",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:30+08:00"
+  },
+  {
+    "id": "CARD:zhang2025-assessing-pre-trained-models",
+    "title": "Assessing Pre-Trained Models for Transfer Learning Through Distribution of Spectral Components",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:30+08:00"
+  },
+  {
+    "id": "CARD:amininaieni2026-countgd-generalized-prompting-op",
+    "title": "CountGD++: Generalized Prompting for Open-World Counting",
+    "why": "文献分级入库",
+    "linked": "2026-12-15T22:20:31+08:00"
   }
 ]

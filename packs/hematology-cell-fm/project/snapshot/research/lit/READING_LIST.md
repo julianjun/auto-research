@@ -334,6 +334,32 @@
 - ⬜ **CellDuality: Unlocking Biological Reasoning in LLMs with Self-Supervised RLVR**（ICLR 2026） · needs_fulltext
 - ⬜ **CellAgent: LLM-Driven Multi-Agent Framework for Natural Language-Based Single-Cell Analysis**（ICLR 2026） · needs_fulltext
 - ⬜ **A low-rank decoder bottleneck bounds reliability in foundation-model perturbation prediction**（NeurIPS 2026） · needs_fulltext
+- ⬜ **Deep learning for bone marrow cell detection and classification on whole-slide images**（Medical Image Analysis 2022） · needs_fulltext
+- ⬜ **An Efficient Blood-Cell Segmentation for the Detection of Hematological Disorders**（IEEE Transactions on Cybernetics 2022） · needs_fulltext
+- ⬜ **Vertex Proportion Loss for Multi-class Cell Detection from Label Proportions**（MICCAI 2024） · needs_fulltext
+- ⬜ **Few-Shot Domain Adaptive Object Detection for Microscopic Images**（MICCAI 2024） · needs_fulltext
+- ⬜ **Medical Image Understanding with Pretrained Vision Language Models: A Comprehensive Study**（ICLR 2023） · needs_fulltext
+- ⬜ **UniverSeg: Universal Medical Image Segmentation**（ICCV 2023） · needs_fulltext
+- ⬜ **Tyche: Stochastic In-Context Learning for Medical Image Segmentation**（CVPR 2024） · needs_fulltext
+- ⬜ **ScribblePrompt: Fast and Flexible Interactive Segmentation for Any Biomedical Image**（ECCV 2024） · needs_fulltext
+- ⬜ **Prompt as Knowledge Bank: Boost Vision-language model via Structural Representation for zero-shot medical detection**（ICLR 2025） · needs_fulltext
+- ⬜ **iDPA: Instance Decoupled Prompt Attention for Incremental Medical Object Detection**（ICML 2025） · needs_fulltext
+- ⬜ **MultiverSeg: Scalable Interactive Segmentation of Biomedical Imaging Datasets with In-Context Guidance**（ICCV 2025） · needs_fulltext
+- ⬜ **Similarity Memory Prior is All You Need for Medical Image Segmentation**（ICCV 2025） · needs_fulltext
+- ⬜ **UN-SAM: Domain-adaptive self-prompt segmentation for universal nuclei images**（Medical Image Analysis 2025） · needs_fulltext
+- ⬜ **Contour Flow Constraint: Preserving Global Shape Similarity for Deep Learning-Based Image Segmentation**（IEEE Transactions on Image Processing 2025） · needs_fulltext
+- ⬜ **FocalTransNet: A Hybrid Focal-Enhanced Transformer Network for Medical Image Segmentation**（IEEE Transactions on Image Processing 2025） · needs_fulltext
+- ⬜ **Towards Low-Cost and Efficient Malaria Detection**（CVPR 2022） · needs_fulltext
+- ⬜ **Improving Single Domain-Generalized Object Detection: A Focus on Diversification and Alignment**（CVPR 2024） · needs_fulltext
+- ⬜ **Conformal Prediction for Image Segmentation Using Morphological Prediction Sets**（MICCAI 2025） · needs_fulltext
+- ⬜ **FlexiViT: One Model for All Patch Sizes**（CVPR 2023） · needs_fulltext
+- ⬜ **Scaling Open-Vocabulary Object Detection**（NeurIPS 2023） · needs_fulltext
+- ⬜ **Hierarchical Open-vocabulary Universal Image Segmentation**（NeurIPS 2023） · needs_fulltext
+- ⬜ **Multi-modal Queried Object Detection in the Wild**（NeurIPS 2023） · needs_fulltext
+- ⬜ **Grounding DINO: Marrying DINO with Grounded Pre-training for Open-Set Object Detection**（ECCV 2024） · needs_fulltext
+- ⬜ **LLMDet: Learning Strong Open-Vocabulary Object Detectors under the Supervision of Large Language Models**（CVPR 2025） · needs_fulltext
+- ⬜ **Assessing Pre-Trained Models for Transfer Learning Through Distribution of Spectral Components**（AAAI 2025） · needs_fulltext
+- ⬜ **CountGD++: Generalized Prompting for Open-World Counting**（CVPR 2026） · needs_fulltext
 
 ## 部分保留
 
