@@ -230,10 +230,13 @@ function consultBlock(c){
   const answers=c.parsed?.responses||{};
   const glossary=Object.entries(c.parsed?.glossary||{});
   const p=c.parsed;
-  const lanes=p?["文献","做法","数据","代码","跨领域"].map(x=>(p.lanes||[]).includes(x)?x:"缺"+x).join(" · "):"";
+  const counts=Object.entries(p?.lane_counts||{});
+  const other=(p?.searches||0)-counts.reduce((total,[,n])=>total+n,0);
+  const lanes=counts.map(([name,n])=>name+" "+n).concat(other>0?["未归类 "+other]:[]).join(" · ");
   const searched=p?h("div",{class:"small muted consult-stats"},
-    "检索 "+p.searches+" 次（"+lanes+"）　读原文 "+p.read+" · 只看摘要 "+p.abstract+(p.memory?" · 凭记忆 "+p.memory:"")+
-    "　链接 "+p.urls+(p.refs?" · 参考清单 "+p.refs+" 篇":"")+"　完整回复在 "+c.dir+"/replies/"):null;
+    "本版记录 "+p.searches+" 条查询"+(lanes?"（按新五路识别　"+lanes+"）":"")+
+    "　自报读原文 "+p.read+" · 只看摘要 "+p.abstract+(p.memory?" · 凭记忆 "+p.memory:"")+
+    "　累计链接 "+p.urls+(p.refs?" · 参考 "+p.refs+" 条":"")):null;
   return h("section",{class:"consult"},
     h("div",{class:"row"},marker(c.id,"teal"),h("strong",{},"执笔："+c.advisor)),
     relayBox(c,DISPATCHES?.batons?.[c.id]),

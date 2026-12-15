@@ -135,7 +135,7 @@ _CHECKS: Dict[str, List[Tuple[str, Tuple[str, ...]]]] = {
     "facts": [("本地数据与资源（执笔方查不到的事实）", ("本地数据", "本地事实", "服务器上核实", "本地资源", "服务器上的数据"))],
     "format": [("按 E1、E2 编号的实验建议和固定字段", ("E1",)), ("每个实验的“一句话”", ("一句话",))],
     "precedent": [("每个实验的“参照做法”（别人怎么做过）", ("参照做法", "参照", "先例"))],
-    "plan_only": [("只交方案本身，不贴搜索日志", ("搜索日志", "只交方案", "方案本身"))],
+    "plan_only": [("只交方案本身，不贴搜索日志", ("不要贴搜索日志", "不贴搜索日志", "只交方案", "只交完整方案"))],
     "first_plan": [("执笔方上一版的方案", ("第一版", "上一版", "上一次的方案", "你的方案"))],
     "review": [("本地助手的审稿意见", ("审稿",))],
     "negotiate": [("留出博弈空间：不盲从、不硬撑、不讨好", ("不要盲从", "全盘接受", "讨好", "奉承"))],
@@ -143,8 +143,8 @@ _CHECKS: Dict[str, List[Tuple[str, Tuple[str, ...]]]] = {
     "json": [("约定的 JSON 回复格式", ("JSON",))],
 }
 _NEEDS = {"plan": ["fresh", "words", "facts", "format", "precedent", "plan_only"],
-          "followup": ["fresh", "words", "first_plan", "format", "precedent", "complete"],
-          "bounce": ["fresh", "words", "facts", "first_plan", "review", "negotiate", "complete", "precedent"],
+          "followup": ["fresh", "words", "facts", "first_plan", "format", "precedent", "complete", "plan_only"],
+          "bounce": ["fresh", "words", "facts", "first_plan", "review", "negotiate", "complete", "precedent", "plan_only"],
           "harvest": ["fresh", "json"], "harvest_return": ["fresh", "json", "complete"]}
 
 
@@ -158,11 +158,15 @@ def lint(text: str, kind: str = "plan") -> List[str]:
     if kind not in KINDS:
         raise RHError("--for 选 %s" % " / ".join(KINDS))
     missing = []
+    if kind in ("followup", "bounce"):
+        text = text.split("## 附录：第一次交给你的任务说明全文", 1)[0]
     for key in _NEEDS[kind]:
         for label, words in _CHECKS[key]:
             if not any(w in text for w in words):
                 missing.append(label)
     if kind in ("plan", "followup", "bounce"):
+        if not re.search(r"(?:每路|各路|五路各|五路分别|每一路)\s*至少\s*(?:[2-9]\d*|1\d+|两|二|三|四|五)\s*次", text):
+            missing.append("本次五路检索每路至少 2 次不同查询，合计至少 10 次")
         lacking = [name for name, _ in LANES if not any(w.casefold() in text.casefold() for w in LANE_HINTS[name])]
         if lacking:
             missing.append("强制检索缺少这几路：" + "、".join(lacking))

@@ -97,6 +97,26 @@ P05 的结论能否迁移还不清楚。
 
 
 class RealReplyTest(RelayCase):
+    def test_summaries_and_end_notes_are_not_queries_or_papers(self):
+        pasted = WEB_PASTE.replace("实际检索日 2026-12-15。", "* 实际检索日 2026-12-15。\n* 自报 [读过原文] 2 篇")
+        pasted = pasted.replace("### 原文与反证", "- 路线小结：还没找到更多比较。\n### 原文与反证（[只看了摘要] 1 篇）")
+        url = "https://papers.example.org/" + "x" * 210 + ".pdf"
+        pasted = pasted.replace("https://papers.example.org/p01", "[%s](%s)" % (url, url))
+        for text in (pasted, pasted.replace("|", "\t")):
+            p = consult.parse(text)
+            self.assertEqual((p["searches"], p["read"], p["abstract"]), (11, 2, 1))
+            self.assertIn(url, p["refs"]["P01"])
+
+    def test_one_query_cannot_cover_two_lanes_or_hide_in_the_total(self):
+        unbalanced = GOOD_REPLY.replace("| 8 | 代码 |", "| 8 | 文献 |")
+        p = consult.parse(unbalanced)
+        self.assertEqual(p["searches"], 10)
+        self.assertEqual(p["lane_counts"]["代码"], 1)  # the site and result still mention code
+        self.assertTrue(any("代码" in issue and "至少 2 次" in issue for issue in consult.quality(p)))
+        duplicate = GOOD_REPLY.replace("feature extractor return value", "OFFICIAL    eval script readout")
+        p = consult.parse(duplicate)
+        self.assertEqual((p["searches"], p["lane_counts"]["代码"]), (9, 1))
+
     def test_a_long_web_paste_yields_the_plan_and_its_references(self):
         parsed = consult.parse(WEB_PASTE)
         self.assertEqual(sorted(parsed["items"]), ["D1", "E1", "E2"])
@@ -137,6 +157,17 @@ class FreshConversationTest(RelayCase):
             id="set-a", name="公开集甲", version="v1 · 2020", scope="单张图 · 1,000 张 · 5 类", group="无病人键",
             facts="许可 CC BY 4.0", limit="发现 12 组重复，与预训练数据可能重叠", sources={}, manifests={}, aliases=[])})
 
+    def test_researcher_named_datasets_precede_unrelated_and_repeat_audits(self):
+        def audit(name, v):
+            return dict(name=name, version=v, group="图", limit="无患者键", scope="分类",
+                        aliases=[], changed=[], version_mismatch=False)
+        checks = [audit("普通图片库", "v1"), audit("优先图片库", "v1"), audit("优先图片库", "v2")]
+        with patch("rh.datachecks.find", return_value={"checks": checks}):
+            rows = consult._local_data(self.project, words=[{"text": "优先图片库"}])
+        self.assertIn("优先图片库（v1", rows[0])
+        self.assertIn("普通图片库", rows[1])
+        self.assertIn("优先图片库（v2", rows[2])
+
     def test_every_generated_message_passes_its_own_checklist(self):
         p = self.project
         self.facts_fixture()
@@ -168,7 +199,13 @@ class FreshConversationTest(RelayCase):
         for needle in ("研究员说：只关心病人级的结论", "公开集甲没有病人编号", "你的第一版方案", "#### E2 颜色扰动下的稳定性",
                        "它不一定对", "不讨好任何一方", "完整的新版本", "````markdown"):
             self.assertIn(needle, letter)
-        self.assertNotIn("实际查询词 | 在哪查", letter.split("## 附录")[0])  # no search log in the body
+        body = letter.split("## 附录")[0]
+        self.assertIn("实际查询词 | 在哪查", body)  # blank current template only
+        self.assertNotIn("readout position frozen encoder", body)
+        self.assertIn("每路至少 2 次", body)
+        self.assertIn("合计至少 10 次", body)
+        self.assertIn("- 参照做法：", body)
+        self.assertTrue(handoff.lint(letter.replace("每路至少 2 次", "需要时补查", 1), "bounce"))
 
     def test_an_unsent_letter_can_be_rebuilt_with_more_facts(self):
         p = self.project
@@ -238,6 +275,19 @@ class FreshConversationTest(RelayCase):
         row = next(x for x in board["consults"] if x["id"] == c["id"])
         self.assertNotIn("sections", row["parsed"])
         self.assertEqual(row["parsed"]["searches"], 10)
+
+    def test_revision_needs_its_own_searches_and_shows_current_text(self):
+        p = self.project
+        c = consult.build(p, self.round)
+        consult.save_reply(p, c["id"], GOOD_REPLY)
+        revised = GOOD_REPLY[GOOD_REPLY.index("## 第一印象"):].replace("比较每一层两种读出方式的效果", "只比较中间层")
+        revised = revised.replace("- 参照做法：没找到先例，查过 color jitter readout stability。\n", "")
+        saved = consult.save_reply(p, c["id"], revised)
+        self.assertTrue(any("检索记录只有 0 条" in x for x in saved["issues"]))
+        self.assertTrue(any("E2 没写" in x for x in saved["issues"]))
+        parsed = consult.merged(consult.find(p, c["id"]))
+        self.assertNotIn("比较每一层两种读出方式的效果", parsed["items"]["E1"]["text"])
+        self.assertIn("只比较中间层", parsed["items"]["E1"]["text"])
 
 
 class HarvestFreshTest(RelayCase):
