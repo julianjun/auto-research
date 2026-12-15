@@ -180,12 +180,22 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
             out.update(step=5, holder="研究员", todo="在 %s 待审方案上方复制给 Gemini 讲解并复核，"
                        "有意见先交给 GPT 评估，再勾选决定要跑的实验" % c["task"])
         elif stage == "approved" and task.get("status") not in ("review", "done"):
-            out.update(step=6, holder=LOCAL, todo="Codex 按批准的实验执行，跑完自动入库并生成收获提示词", message=EXECUTE % (c["task"], c["task"]))
+            out.update(step=6, holder=LOCAL, send_to=LOCAL, todo="Codex 按批准的实验执行，跑完自动入库并生成收获提示词", message=EXECUTE % (c["task"], c["task"]))
         else:
             out.update(step=6, holder="", todo="本轮已结束。需要复盘时说“收获 %s”" % c["task"])
-    if out["step"] in (1, 3) and c.get("rules", 1) >= 3:
-        out["message"] += "\n" + handoff.round_limit(c.get("round_hours") or handoff.ROUND_HOURS)
-        out["message"] += "研究是否继续由我决定，不擅自叫停。"
+    if out["send_to"] == LOCAL:
+        compute = consult.compute_note(project)
+        reviewing = out["step"] in (1, 3) and c.get("rules", 1) >= 3
+        issued = handoff.upper_bound(c.get("round_hours") or handoff.ROUND_HOURS)
+        current = handoff.upper_bound(consult.round_hours(project)) if compute else issued
+        if reviewing:
+            out["message"] += "\n" + (handoff.round_limit(issued) if issued == current else
+                                      "原包按 %s 核验回贴。" % issued)
+            out["message"] += "核对并行排队估时，也检查节省开销后对照能否回答原问题。研究是否继续由我决定，不擅自叫停。"
+        if compute:
+            if not reviewing or issued != current:
+                out["message"] += "\n按当前课题的并行排期，整轮不超过 %s。" % current
+            out["message"] += "\n" + compute
     return out
 
 
@@ -303,7 +313,7 @@ class _Parser(argparse.ArgumentParser):
             return argparse.Namespace(action="rules", rest=args[1:])
         if args[:1] == ["budget"]:
             a = argparse.ArgumentParser(prog="rh relay budget",
-                                        description="设置整轮并行后的预计用时上限。默认最多 %s，能提前结束，不限实验个数。" % handoff.ROUND_HOURS)
+                                        description="查看或设置本课题整轮并行后的预计用时上限。能提前结束，不限实验个数。")
             a.add_argument("hours", nargs="*", help="例如 90 分钟、2 小时。省略时显示当前上限")
             ns = a.parse_args(args[1:])
             ns.action = "budget"
@@ -334,11 +344,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(list(argv or []))
     if args.action == "rules":
         project = find_project(required=False)
-        return handoff.main(args.rest, consult.round_hours(project) if project else handoff.ROUND_HOURS)
+        return handoff.main(args.rest, consult.round_hours(project) if project else handoff.ROUND_HOURS,
+                            consult.compute_note(project) if project else "")
     project = find_project()
     if args.action == "budget":
         hours = consult.set_round_hours(project, " ".join(args.hours)) if args.hours else consult.round_hours(project)
         print("每轮并行后的预计总时长不超过 %s，不设下限，不凑时长，实验个数不限。" % handoff.upper_bound(hours))
+        compute = consult.compute_note(project)
+        if compute:
+            print(compute)
         if args.hours:
             print("只对新生成的接力包生效，已发出的提示词不变。")
         return 0

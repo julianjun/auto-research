@@ -91,13 +91,16 @@ def round_rule(hours: str = ROUND_HOURS) -> str:
     return ("**实验个数不设上限。** " + round_limit(hours) +
             "按现有算力从第一项开始算到最后一项结束，并行重叠的时间只算一次。"
             "每个实验的“代价”写预计时长，最后在“%s”里写并行安排和本轮合计。"
-            "优先安排便宜、能带来新信息的验证。预计超出上限时先拆小或换便宜的近似，"
+            "探索时先看结果能否区分几种解释。同样能回答问题时选省时的做法。"
+            "如果没有差异，能排除什么？别为了留出大段余量而删掉关键对照、样本覆盖或必要重复。"
+            "预计超出上限时先优化排队、去掉重复计算，仍超时再收窄问题，保留完整对照。"
             "其余想法写进“痛点与方向”并说明需要多少资源。" % TIME)
 
 
-TIME_FORMAT = "写各项预计时长和并行安排，最后单列“本轮合计 X 分钟”，填并行后的实际等待时间估计。"
+TIME_FORMAT = ("写各项预计时长、估算依据和并行排队安排。优先参考同条件实测，缺依据时注明，避免逐项和整轮重复加余量。计入排队与收尾，重叠只算一次。"
+               "最后单列“本轮合计 X 分钟”，填从首项启动到末项完成的预计用时。")
 REVIEW_REMINDER = ("文献结果只作参考，不能代替本地实测。引用本地数字时核对数据、划分、配置和种子。"
-                   "按并行后的用时核对整轮上限，短轮不凑时长。")
+                   "按并行排队后的用时核对整轮上限。检查有没有可省的重复计算，也检查是否因高估耗时而删掉了影响判断的对照或样本。")
 
 
 FRESH = ("**这是一次全新的对话，请只依据本消息工作。** 你看不到之前的任何聊天，本消息已包含需要的全部背景。"
@@ -147,7 +150,7 @@ def search_table() -> List[str]:
             "| --- | --- | --- | --- | --- |"]
 
 
-def rules(kind: str = "plan", hours: str = ROUND_HOURS) -> str:
+def rules(kind: str = "plan", hours: str = ROUND_HOURS, compute: str = "") -> str:
     """The checklist for a message the local assistant writes by hand."""
     if kind not in KINDS:
         raise RHError("--for 选 %s" % " / ".join(KINDS))
@@ -173,6 +176,8 @@ def rules(kind: str = "plan", hours: str = ROUND_HOURS) -> str:
         L += ["", "## 强制检索（原样放进消息）", "", *search_duty()]
         L += ["", "## 外部结果只作参考（原样放进消息）", "", *EVIDENCE]
         L += ["", "## 一轮的大小（原样放进消息）", "", round_rule(hours), TIME_FORMAT]
+        if compute:
+            L.append(compute)
         L += ["", "## 回复格式", "", PLAN_ONLY, "",
               "固定标题：检索记录（表格，每次一行，第二列写五路之一）、第一印象、痛点与方向（D1…）、实验建议（E1…）、"
               "%s（表格）、%s、术语小抄、我不确定的地方、给本地助手的提醒%s。每个实验写：一句话、为什么做、大概怎么做（2–5 步）、"
@@ -249,14 +254,14 @@ def kind_of(name: str, mode: str) -> str:
     return "bounce" if name.startswith("RETURN") else "followup" if name.startswith("FOLLOWUP") else "plan"
 
 
-def main(argv: Optional[Sequence[str]] = None, hours: str = ROUND_HOURS) -> int:
+def main(argv: Optional[Sequence[str]] = None, hours: str = ROUND_HOURS, compute: str = "") -> int:
     p = argparse.ArgumentParser(prog="rh relay rules",
                                 description="给执笔方写提示词、补做、退回或交接文档时必须带上的东西；--check 检查手写的消息")
     p.add_argument("--for", dest="kind", default="plan", choices=list(KINDS))
     p.add_argument("--check", default="", help="检查一份手写消息缺了什么")
     args = p.parse_args(list(argv or []))
     if not args.check:
-        print(rules(args.kind, hours))
+        print(rules(args.kind, hours, compute))
         return 0
     path = Path(args.check)
     if not path.is_file():

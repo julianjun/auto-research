@@ -187,7 +187,7 @@ def _project_facts(project: Path) -> List[str]:
     # author who cannot see the compute budget or the deadline designs plans nobody can run.
     keys = [("domain", "领域"), ("task", "任务")]
     if hub.share_open(project):
-        keys += [("target_venues", "目标投稿"), ("deadline", "截止"), ("compute", "算力"),
+        keys += [("target_venues", "目标投稿"), ("deadline", "截止"),
                  ("data_access", "数据"), ("advisor_requirements", "导师要求"), ("graduation_requirements", "发表要求")]
     for key, label in keys:
         value = meta.get(key)
@@ -196,6 +196,19 @@ def _project_facts(project: Path) -> List[str]:
             facts.append("- %s：%s" % (label, _cap(value, 400)))
     facts += ["- 硬约束：" + c for c in constraints.brief(project, public_only=not hub.share_open(project))]
     return facts
+
+
+def compute_note(project: Path) -> str:
+    """Share the charter's compute policy only where charter facts may already be shared."""
+    from . import hub
+    pm = Path(project) / "research" / "project.md"
+    if not hub.share_open(project) or not pm.is_file():
+        return ""
+    value = read_doc(pm)[0].get("compute")
+    text = "、".join(map(str, value)) if isinstance(value, list) else str(value or "").strip()
+    if not text or text in ("待定", "undecided"):
+        return ""
+    return _for_web(project, "课题算力安排　" + _cap(text, 400))
 
 
 def _local_data(project: Path, curated: str = "", words: Sequence[Dict[str, str]] = ()) -> List[str]:
@@ -293,8 +306,9 @@ def _task_block(brief: Dict[str, Any]) -> List[str]:
 
 
 def _data_block(brief: Dict[str, Any], extra: Sequence[str] = ()) -> List[str]:
+    compute = ["- " + brief["compute"]] if brief.get("compute") else []
     rows = list(extra) + list(brief.get("data") or [])
-    return [handoff.FACTS_NOTE, "", *(rows or ["- （服务器上还没有登记数据核查。需要哪些数据，请直接提出并给链接。）"])]
+    return [handoff.FACTS_NOTE, "", *compute, *(rows or ["- （服务器上还没有登记数据核查。需要哪些数据，请直接提出并给链接。）"])]
 
 
 def _prompt(meta: Dict[str, Any], brief: Dict[str, Any], facts: List[str], story_text: str, ask: str,
@@ -498,7 +512,7 @@ def build(project: Path, task_id: str, ask: str = "", advisor: str = "", extra: 
         # Everything a later message needs to stand alone in a new conversation.
         words = human_words(project, task_id, extra)
         brief = {"words": words, "frame": frame, "task": round_task(first_round, round_no),
-                 "data": _local_data(project, facts, words)}
+                 "compute": compute_note(project), "data": _local_data(project, facts, words)}
     with file_lock(project / ".research" / "locks" / "consult.lock"):
         d = root(project)
         d.mkdir(parents=True, exist_ok=True)
@@ -793,7 +807,7 @@ def _budget_issue(section: str, hours: str) -> str:
         return "请在“时间预算”里写清并行后的预计用时，单列“本轮合计 X 分钟”。没有最低时长要求"
     limit = _minutes(hours)
     if limit is not None and total > limit:
-        return "本轮预计用时 %g 分钟，超过上限 %s。请调整并行安排或缩小单项开销，无需凑满预算" % (
+        return "本轮预计用时 %g 分钟，超过上限 %s。先核对排队安排和重复计算，仍超时再收窄问题，保留关键对照" % (
             total, handoff.upper_bound(hours))
     return ""
 
@@ -941,6 +955,8 @@ def followup_texts(project: Path, cid: str) -> Dict[str, str]:
                        "别人的结果只作参考，能用小实验验证的就设计成实验去测。"
                        + handoff.round_limit(meta.get("round_hours") or handoff.ROUND_HOURS) + handoff.TIME_FORMAT + handoff.PLAN_ONLY])
     brief = _brief(project, pd, meta)
+    if brief.get("compute"):
+        short += "\n" + brief["compute"]
     full = "\n".join([
         "# 请补做，交一份完整的新版本（%s · %s）" % (cid, meta["advisor"]), "", handoff.FRESH, "",
         "来历：研究员请你为一条研究主线写实验方案（任务说明全文在附录）。你交了一版，但还差下面几处。"

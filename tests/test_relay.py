@@ -519,6 +519,37 @@ class HubTest(RelayCase):
         prompt = (p / consult.build(p, self.round, push=False)["dir"] / "PROMPT.md").read_text(encoding="utf-8")
         self.assertNotIn("每次探索不超过两小时", prompt)
 
+    def test_compute_policy_reaches_the_author_and_local_reviewer_without_changing_old_packets(self):
+        from rh.util import read_doc, write_doc
+        p = self.project
+        charter = p / "research/project.md"
+        meta, body = read_doc(charter)
+        policy = "默认四卡并行排队，CPU 按需使用，避免过度简化。"
+        write_doc(charter, dict(meta, compute=policy), body)
+        self.cli("relay", "budget", "6", "小时")
+        for args in [("budget",), ("rules", "--for", "plan")]:
+            self.assertIn(policy, self.cli("relay", *args))
+        cid = consult.build(p, self.round, push=False)["id"]
+        prompt = relay.baton(p, cid)["message"]
+        self.assertIn(policy, prompt.split("## 四、")[0])
+        consult.save_reply(p, cid, GOOD_REPLY.replace("本轮合计约 1 小时", "本轮合计 361 分钟"))
+        for message in consult.followup_texts(p, cid).values():
+            self.assertIn(policy, message.split("## 附录")[0])
+        consult.save_reply(p, cid, GOOD_REPLY)
+        self.assertIn(policy, relay.baton(p, cid)["message"])
+        self.review(cid, self.adopt_all_but(BounceOnceTest.dispute))
+        self.assertIn(policy, relay.baton(p, cid)["message"].split("## 附录")[0])
+        self.cli("relay", "budget", "5", "小时")
+        consult.save_reply(p, cid, GOOD_REPLY)
+        message = relay.baton(p, cid)["message"]
+        self.assertIn("原包按 6 小时", message)
+        self.assertIn("整轮不超过 5 小时", message)
+        self.assertEqual(consult.detail(p, cid)["prompt"], prompt)
+        hub.setup(p, "https://github.com/owner/name", str(self.co), mirror="projects/demo", share="guarded")
+        self.assertNotIn(policy, self.cli("relay", "rules", "--for", "plan"))
+        guarded = consult.build(p, self.round, push=False)
+        self.assertNotIn(policy, relay.baton(p, guarded["id"])["message"])
+
     def test_setup_refuses_bad_settings(self):
         with self.assertRaises(RHError):
             hub.setup(self.project, "not a url", str(self.co))

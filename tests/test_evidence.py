@@ -53,6 +53,23 @@ class PlanPromptTest(RelayCase):
         for needle in ("第 3 轮", "点名了要追的现象", "没有点名", "不要被上一轮框住", "能用小实验核实的外部说法", "不限个数"):
             self.assertIn(needle, later)
 
+    def test_custom_ceiling_keeps_informative_controls_and_counts_only_elapsed_time(self):
+        p = self.project
+        self.cli("relay", "budget", "6", "小时")
+        packet = consult.build(p, self.round)
+        prompt = consult.detail(p, packet["id"])["prompt"]
+        for needle in ("不超过 6 小时", "没有差异", "关键对照", "必要重复", "优化排队", "估算依据"):
+            self.assertIn(needle, prompt)
+        self.assertNotIn("先拆小或换便宜的近似", prompt)
+        for minutes in (15, 360, 361):
+            text = GOOD_REPLY.replace("本轮合计约 1 小时", f"各卡合计 720 卡分钟，本轮合计 {minutes} 分钟")
+            issues = consult.quality(consult.parse(text), hours=packet["round_hours"])
+            if minutes <= 360:
+                self.assertEqual(issues, [])
+            else:
+                self.assertIn("超过上限 6 小时", issues[0])
+                self.assertIn("保留关键对照", issues[0])
+
     def test_a_handwritten_prompt_without_the_evidence_rule_is_flagged(self):
         bare = consult.detail(self.project, consult.build(self.project, self.round)["id"])["prompt"]
         for words in ("别人的结果只是参考", "只当大致参考", "未经本地验证", "依赖的外部结果", "实验个数不设上限", "总时长",
