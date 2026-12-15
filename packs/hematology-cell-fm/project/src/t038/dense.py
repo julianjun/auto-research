@@ -46,7 +46,7 @@ def patches(net,x,layers,idx=None,intervention=None):
                 if i in buf:
                     z=net.norm(a[:,:1+side*side])
                     buf[i][j:j+len(a)].copy_(z[:,1:].reshape(len(a),side,side,-1))
-                    if i==12:cls.append(z[:,0].float())
+                    if i==12:cls.append(z[:,0].float().clone())
             j+=len(a)
     log('patches',total,side,'layers',layers,device,round(time.monotonic()-started,2))
     return buf,torch.cat(cls) if cls else None
@@ -348,7 +348,7 @@ def inspect_tokens(r,m,net,key,ii,neurons):
             for blk in net.blocks:z=blk(z)
             pre=z[:,1:257].float()
             raw.append(pre.norm(dim=-1));h=net.norm(z[:,:257])
-            post.append(h[:,1:].half());cls.append(h[:,0].float())
+            post.append(h[:,1:].half());cls.append(h[:,0].float().clone())
     p=torch.cat(post).float();cls=torch.cat(cls)
     sc=pib(r,m,key,cls,p,rows,mask)
     r.add(m,key,'rank',rank(cls),n=len(rows))

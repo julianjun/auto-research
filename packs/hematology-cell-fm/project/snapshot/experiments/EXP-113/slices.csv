@@ -1,0 +1,559 @@
+model,task,label,n,recall,prediction_counts,counts,entropy,eligible
+dino-s,att.rgb,Basophil,346,0.9913294797687862,343 0 1 2 0,,,
+dino-s,att.rgb,Eosinophil,924,0.9902597402597403,3 915 0 2 4,,,
+dino-s,att.rgb,Lymphocyte,367,0.9754768392370572,1 1 358 4 3,,,
+dino-s,att.rgb,Monocyte,444,0.9684684684684685,1 3 7 430 3,,,
+dino-s,att.rgb,Neutrophil,1011,0.990108803165183,0 4 0 6 1001,,,
+dino-s,att.hsv-1,Basophil,346,0.9826589595375722,340 0 2 4 0,,,
+dino-s,att.hsv-1,Eosinophil,924,0.9826839826839827,3 908 0 2 11,,,
+dino-s,att.hsv-1,Lymphocyte,367,0.9754768392370572,1 1 358 4 3,,,
+dino-s,att.hsv-1,Monocyte,444,0.9684684684684685,2 2 6 430 4,,,
+dino-s,att.hsv-1,Neutrophil,1011,0.9910979228486647,0 3 0 6 1002,,,
+dino-s,att.hsv+1,Basophil,346,0.9884393063583815,342 1 1 2 0,,,
+dino-s,att.hsv+1,Eosinophil,924,0.9924242424242424,3 917 0 2 2,,,
+dino-s,att.hsv+1,Lymphocyte,367,0.9645776566757494,2 2 354 6 3,,,
+dino-s,att.hsv+1,Monocyte,444,0.9684684684684685,4 3 4 430 3,,,
+dino-s,att.hsv+1,Neutrophil,1011,0.9851632047477745,0 9 0 6 996,,,
+dino-s,att.hsv-2,Basophil,346,0.976878612716763,338 0 3 5 0,,,
+dino-s,att.hsv-2,Eosinophil,924,0.9664502164502164,4 893 0 6 21,,,
+dino-s,att.hsv-2,Lymphocyte,367,0.9700272479564033,1 1 356 6 3,,,
+dino-s,att.hsv-2,Monocyte,444,0.9707207207207207,1 0 6 431 6,,,
+dino-s,att.hsv-2,Neutrophil,1011,0.9930761622156281,0 2 0 5 1004,,,
+dino-s,att.hsv+2,Basophil,346,0.9855491329479769,341 3 1 1 0,,,
+dino-s,att.hsv+2,Eosinophil,924,0.9956709956709957,3 920 0 1 0,,,
+dino-s,att.hsv+2,Lymphocyte,367,0.9536784741144414,3 5 350 6 3,,,
+dino-s,att.hsv+2,Monocyte,444,0.9572072072072072,4 8 3 425 4,,,
+dino-s,att.hsv+2,Neutrophil,1011,0.9653808110781404,0 29 0 6 976,,,
+dino-s,att.hsv-3,Basophil,346,0.9595375722543352,332 0 5 8 1,,,
+dino-s,att.hsv-3,Eosinophil,924,0.9307359307359307,7 860 4 12 41,,,
+dino-s,att.hsv-3,Lymphocyte,367,0.9700272479564033,1 1 356 5 4,,,
+dino-s,att.hsv-3,Monocyte,444,0.9752252252252253,0 0 4 433 7,,,
+dino-s,att.hsv-3,Neutrophil,1011,0.9930761622156281,1 1 0 5 1004,,,
+dino-s,att.hsv+3,Basophil,346,0.9797687861271677,339 6 0 1 0,,,
+dino-s,att.hsv+3,Eosinophil,924,0.9967532467532467,3 921 0 0 0,,,
+dino-s,att.hsv+3,Lymphocyte,367,0.9400544959128065,6 8 345 6 2,,,
+dino-s,att.hsv+3,Monocyte,444,0.9166666666666666,6 22 3 407 6,,,
+dino-s,att.hsv+3,Neutrophil,1011,0.9129574678536103,2 82 0 4 923,,,
+dino-s,att.gray,Basophil,346,0.930635838150289,322 11 2 5 6,,,
+dino-s,att.gray,Eosinophil,924,0.8214285714285714,8 759 0 50 107,,,
+dino-s,att.gray,Lymphocyte,367,0.7901907356948229,37 5 290 23 12,,,
+dino-s,att.gray,Monocyte,444,0.8986486486486487,4 25 2 399 14,,,
+dino-s,att.gray,Neutrophil,1011,0.9812067260138477,0 11 0 8 992,,,
+dino-s,support.Basophil.cell_size,,737,,,"{""small"": 547, ""big"": 190}",0.8234112608584232,True
+dino-s,support.Basophil.cell_shape,,737,,,"{""round"": 655, ""irregular"": 82}",0.5037104528712771,False
+dino-s,support.Basophil.nucleus_shape,,737,,,"{""irregular"": 303, ""segmented-bilobed"": 214, ""segmented-multilobed"": 136, ""unsegmented-indented"": 10, ""unsegmented-band"": 54, ""unsegmented-round"": 20}",1.9967930391416857,True
+dino-s,support.Basophil.nuclear_cytoplasmic_ratio,,737,,,"{""high"": 4, ""low"": 733}",0.04865288304068145,False
+dino-s,support.Basophil.chromatin_density,,737,,,"{""densely"": 737}",-0.0,False
+dino-s,support.Basophil.cytoplasm_vacuole,,737,,,"{""no"": 735, ""yes"": 2}",0.027045472328530787,False
+dino-s,support.Basophil.cytoplasm_texture,,737,,,"{""clear"": 737}",-0.0,False
+dino-s,support.Basophil.cytoplasm_colour,,737,,,"{""light blue"": 733, ""purple blue"": 4}",0.04865288304068145,False
+dino-s,support.Basophil.granule_type,,737,,,"{""coarse"": 734, ""small"": 3}",0.0381830925562886,False
+dino-s,support.Basophil.granule_colour,,737,,,"{""purple"": 737}",-0.0,False
+dino-s,support.Basophil.granularity,,737,,,"{""yes"": 737}",-0.0,False
+dino-s,support.Eosinophil.cell_size,,1871,,,"{""big"": 1188, ""small"": 683}",0.946791735676144,True
+dino-s,support.Eosinophil.cell_shape,,1871,,,"{""round"": 1723, ""irregular"": 148}",0.39900739995982715,False
+dino-s,support.Eosinophil.nucleus_shape,,1871,,,"{""unsegmented-band"": 196, ""segmented-multilobed"": 339, ""segmented-bilobed"": 1302, ""irregular"": 15, ""unsegmented-indented"": 12, ""unsegmented-round"": 7}",1.284205623343059,True
+dino-s,support.Eosinophil.nuclear_cytoplasmic_ratio,,1871,,,"{""low"": 1870, ""high"": 1}",0.006580386570956112,False
+dino-s,support.Eosinophil.chromatin_density,,1871,,,"{""densely"": 1857, ""loosely"": 14}",0.06359878151503164,False
+dino-s,support.Eosinophil.cytoplasm_vacuole,,1871,,,"{""no"": 1866, ""yes"": 5}",0.02669276152842782,False
+dino-s,support.Eosinophil.cytoplasm_texture,,1871,,,"{""clear"": 1871}",-0.0,False
+dino-s,support.Eosinophil.cytoplasm_colour,,1871,,,"{""light blue"": 1869, ""blue"": 2}",0.012091413711280988,False
+dino-s,support.Eosinophil.granule_type,,1871,,,"{""round"": 1870, ""nil"": 1}",0.006580386570956112,False
+dino-s,support.Eosinophil.granule_colour,,1871,,,"{""red"": 1871}",-0.0,False
+dino-s,support.Eosinophil.granularity,,1871,,,"{""yes"": 1871}",-0.0,False
+dino-s,support.Lymphocyte.cell_size,,736,,,"{""small"": 730, ""big"": 6}",0.06827770027642313,False
+dino-s,support.Lymphocyte.cell_shape,,736,,,"{""round"": 497, ""irregular"": 239}",0.9094493449648184,False
+dino-s,support.Lymphocyte.nucleus_shape,,736,,,"{""unsegmented-indented"": 139, ""unsegmented-round"": 575, ""irregular"": 22}",0.8837443764757124,True
+dino-s,support.Lymphocyte.nuclear_cytoplasmic_ratio,,736,,,"{""high"": 677, ""low"": 59}",0.4027534236213859,True
+dino-s,support.Lymphocyte.chromatin_density,,736,,,"{""densely"": 721, ""loosely"": 15}",0.14357127964837044,False
+dino-s,support.Lymphocyte.cytoplasm_vacuole,,736,,,"{""no"": 736}",-0.0,False
+dino-s,support.Lymphocyte.cytoplasm_texture,,736,,,"{""frosted"": 469, ""clear"": 267}",0.9449599145756427,False
+dino-s,support.Lymphocyte.cytoplasm_colour,,736,,,"{""blue"": 451, ""purple blue"": 261, ""light blue"": 24}",1.1244013864779037,True
+dino-s,support.Lymphocyte.granule_type,,736,,,"{""nil"": 735, ""small"": 1}",0.014898473452476023,False
+dino-s,support.Lymphocyte.granule_colour,,736,,,"{""nil"": 735, ""purple"": 1}",0.014898473452476023,False
+dino-s,support.Lymphocyte.granularity,,736,,,"{""no"": 735, ""yes"": 1}",0.014898473452476023,False
+dino-s,support.Monocyte.cell_size,,828,,,"{""big"": 718, ""small"": 110}",0.5652034879671232,True
+dino-s,support.Monocyte.cell_shape,,828,,,"{""irregular"": 468, ""round"": 360}",0.9876925088958034,False
+dino-s,support.Monocyte.nucleus_shape,,828,,,"{""unsegmented-indented"": 604, ""irregular"": 167, ""unsegmented-round"": 54, ""segmented-bilobed"": 3}",1.0840740444383288,True
+dino-s,support.Monocyte.nuclear_cytoplasmic_ratio,,828,,,"{""low"": 766, ""high"": 62}",0.3838736519455772,True
+dino-s,support.Monocyte.chromatin_density,,828,,,"{""loosely"": 487, ""densely"": 341}",0.9774543592730651,False
+dino-s,support.Monocyte.cytoplasm_vacuole,,828,,,"{""yes"": 388, ""no"": 440}",0.9971530725724462,True
+dino-s,support.Monocyte.cytoplasm_texture,,828,,,"{""frosted"": 729, ""clear"": 99}",0.5281098034628294,False
+dino-s,support.Monocyte.cytoplasm_colour,,828,,,"{""light blue"": 70, ""blue"": 379, ""purple blue"": 379}",1.3334401312676403,True
+dino-s,support.Monocyte.granule_type,,828,,,"{""nil"": 826, ""small"": 2}",0.024479319344178064,False
+dino-s,support.Monocyte.granule_colour,,828,,,"{""nil"": 826, ""pink"": 2}",0.024479319344178064,False
+dino-s,support.Monocyte.granularity,,828,,,"{""no"": 826, ""yes"": 2}",0.024479319344178064,False
+dino-s,support.Neutrophil.cell_size,,1984,,,"{""big"": 1182, ""small"": 802}",0.9733734351516486,True
+dino-s,support.Neutrophil.cell_shape,,1984,,,"{""round"": 1529, ""irregular"": 455}",0.7768496926677084,False
+dino-s,support.Neutrophil.nucleus_shape,,1984,,,"{""unsegmented-band"": 1335, ""unsegmented-round"": 6, ""unsegmented-indented"": 2, ""irregular"": 16, ""segmented-bilobed"": 376, ""segmented-multilobed"": 249}",1.3065759778276091,True
+dino-s,support.Neutrophil.nuclear_cytoplasmic_ratio,,1984,,,"{""low"": 1983, ""high"": 1}",0.006248249852699125,False
+dino-s,support.Neutrophil.chromatin_density,,1984,,,"{""densely"": 1962, ""loosely"": 22}",0.08792716036058143,False
+dino-s,support.Neutrophil.cytoplasm_vacuole,,1984,,,"{""no"": 1916, ""yes"": 68}",0.21539334182057257,False
+dino-s,support.Neutrophil.cytoplasm_texture,,1984,,,"{""clear"": 1984}",-0.0,False
+dino-s,support.Neutrophil.cytoplasm_colour,,1984,,,"{""light blue"": 1984}",-0.0,False
+dino-s,support.Neutrophil.granule_type,,1984,,,"{""small"": 1981, ""coarse"": 2, ""nil"": 1}",0.01773558475881435,False
+dino-s,support.Neutrophil.granule_colour,,1984,,,"{""pink"": 1934, ""purple"": 48, ""nil"": 2}",0.17583149096004733,False
+dino-s,support.Neutrophil.granularity,,1984,,,"{""yes"": 1983, ""no"": 1}",0.006248249852699125,False
+dino-s,cyto.rgb,B,209,0.45933014354066987,96 0 1 1 13 3 1 7 6 2 4 0 27 1 1 41 0 2 1 1 0 1 0,,,
+dino-s,cyto.rgb,BA,93,0.967741935483871,0 90 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0,,,
+dino-s,cyto.rgb,EO,243,0.9423868312757202,0 0 229 1 0 0 0 0 0 0 2 0 0 2 0 0 0 3 0 0 6 0 0,,,
+dino-s,cyto.rgb,Er,231,0.974025974025974,0 0 0 225 0 0 1 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+dino-s,cyto.rgb,LAM3,295,0.7898305084745763,7 0 0 0 233 0 4 1 0 1 2 2 6 2 3 14 0 7 5 5 0 3 0,,,
+dino-s,cyto.rgb,LF,193,0.7564766839378239,1 0 0 0 2 146 0 1 17 3 3 0 13 2 0 1 0 1 0 0 0 2 1,,,
+dino-s,cyto.rgb,LGL,215,0.8325581395348837,1 1 1 0 2 0 179 8 8 0 3 1 2 1 2 0 0 2 0 2 2 0 0,,,
+dino-s,cyto.rgb,LH_lyAct,173,0.7456647398843931,2 0 0 0 4 0 7 129 3 1 5 2 1 3 1 6 1 5 2 1 0 0 0,,,
+dino-s,cyto.rgb,LLC,285,0.7017543859649122,3 0 0 0 0 6 5 1 200 0 38 12 10 6 0 2 1 0 0 0 0 1 0,,,
+dino-s,cyto.rgb,LM,86,0.627906976744186,1 0 0 0 1 6 1 1 2 54 3 5 4 2 1 3 0 1 1 0 0 0 0,,,
+dino-s,cyto.rgb,LY,210,0.48095238095238096,2 0 0 0 2 7 12 6 39 4 101 9 11 0 2 4 1 2 0 0 0 8 0,,,
+dino-s,cyto.rgb,LZMG,83,0.5060240963855421,0 0 0 0 1 0 5 6 11 2 12 42 1 0 0 0 1 1 0 0 0 1 0,,,
+dino-s,cyto.rgb,LyB,296,0.6283783783783784,26 0 0 0 9 12 2 5 13 11 1 2 186 2 2 20 1 0 3 0 0 1 0,,,
+dino-s,cyto.rgb,Lysee,318,0.9465408805031447,0 0 2 0 2 1 2 0 0 0 2 0 0 301 0 1 0 4 0 0 2 0 1,,,
+dino-s,cyto.rgb,M,185,0.7567567567567568,0 0 0 0 3 0 0 2 0 0 0 0 0 1 140 0 17 1 1 20 0 0 0,,,
+dino-s,cyto.rgb,MBL,243,0.6213991769547325,29 1 0 0 10 0 0 6 0 2 0 1 19 1 3 151 5 1 13 1 0 0 0,,,
+dino-s,cyto.rgb,MM,161,0.782608695652174,0 1 1 0 0 0 4 0 0 0 0 0 0 0 17 1 126 3 0 1 7 0 0,,,
+dino-s,cyto.rgb,MO,254,0.8267716535433071,2 0 2 0 1 0 1 7 2 1 0 1 1 1 5 3 3 210 13 0 1 0 0,,,
+dino-s,cyto.rgb,MoB,151,0.5960264900662252,7 0 0 2 6 0 2 4 0 2 0 1 5 1 1 17 1 10 90 2 0 0 0,,,
+dino-s,cyto.rgb,PM,125,0.6,0 0 0 0 10 1 0 0 0 0 0 0 0 0 29 4 3 0 2 75 0 0 1,,,
+dino-s,cyto.rgb,PNN,659,0.9802731411229135,0 0 3 2 0 0 0 0 1 0 0 0 0 0 2 0 2 3 0 0 646 0 0,,,
+dino-s,cyto.rgb,SS,67,0.6119402985074627,2 0 0 1 0 6 1 2 3 1 1 1 8 0 0 0 0 0 0 0 0 41 0,,,
+dino-s,cyto.rgb,Thromb,225,0.9866666666666667,0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 222,,,
+dino-s,cyto.hsv-1,B,209,0.48325358851674644,101 0 1 1 12 2 1 6 7 1 3 0 23 1 1 43 0 2 2 1 0 1 0,,,
+dino-s,cyto.hsv-1,BA,93,0.967741935483871,0 90 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0,,,
+dino-s,cyto.hsv-1,EO,243,0.9300411522633745,0 0 226 1 0 0 0 0 0 0 2 0 0 2 0 0 0 3 1 0 8 0 0,,,
+dino-s,cyto.hsv-1,Er,231,0.974025974025974,0 0 0 225 0 0 1 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+dino-s,cyto.hsv-1,LAM3,295,0.7898305084745763,8 0 0 0 233 0 4 1 0 1 2 2 7 2 3 12 0 7 5 5 0 3 0,,,
+dino-s,cyto.hsv-1,LF,193,0.7461139896373057,0 0 0 0 2 144 0 1 16 3 3 0 13 2 0 1 0 2 0 0 1 4 1,,,
+dino-s,cyto.hsv-1,LGL,215,0.827906976744186,1 1 0 0 1 0 178 10 6 0 4 1 2 2 2 0 1 2 0 2 2 0 0,,,
+dino-s,cyto.hsv-1,LH_lyAct,173,0.7514450867052023,3 0 0 0 4 0 7 130 2 1 4 2 1 3 1 6 1 5 2 1 0 0 0,,,
+dino-s,cyto.hsv-1,LLC,285,0.6947368421052632,4 0 0 0 0 5 5 1 198 0 40 12 10 6 0 2 1 0 0 0 0 1 0,,,
+dino-s,cyto.hsv-1,LM,86,0.627906976744186,2 0 0 0 1 6 1 1 3 54 3 4 3 2 1 3 0 1 1 0 0 0 0,,,
+dino-s,cyto.hsv-1,LY,210,0.49047619047619045,2 0 0 1 1 6 12 7 36 6 103 9 11 0 2 4 1 2 0 0 0 7 0,,,
+dino-s,cyto.hsv-1,LZMG,83,0.5060240963855421,0 0 0 0 1 0 4 7 10 2 13 42 1 0 0 0 1 1 0 0 0 1 0,,,
+dino-s,cyto.hsv-1,LyB,296,0.6114864864864865,28 0 0 0 9 10 2 5 12 12 2 2 181 2 2 24 0 1 3 0 0 1 0,,,
+dino-s,cyto.hsv-1,Lysee,318,0.940251572327044,0 0 2 0 2 1 2 0 1 1 2 0 0 299 0 1 0 4 0 0 2 0 1,,,
+dino-s,cyto.hsv-1,M,185,0.7351351351351352,0 1 0 0 4 0 0 2 0 0 0 0 0 1 136 0 17 1 1 22 0 0 0,,,
+dino-s,cyto.hsv-1,MBL,243,0.5967078189300411,31 1 2 0 11 0 0 6 0 4 0 1 18 1 3 145 5 1 13 1 0 0 0,,,
+dino-s,cyto.hsv-1,MM,161,0.7763975155279503,0 0 1 0 0 0 4 1 0 0 0 0 0 0 17 1 125 2 0 1 9 0 0,,,
+dino-s,cyto.hsv-1,MO,254,0.8346456692913385,1 0 2 0 1 0 1 8 2 0 0 1 2 2 4 2 4 212 11 0 1 0 0,,,
+dino-s,cyto.hsv-1,MoB,151,0.5894039735099338,7 0 0 2 7 0 1 3 0 3 0 1 5 1 1 18 1 10 89 2 0 0 0,,,
+dino-s,cyto.hsv-1,PM,125,0.6,0 0 0 0 10 1 1 0 0 0 0 0 0 0 29 4 3 0 1 75 0 0 1,,,
+dino-s,cyto.hsv-1,PNN,659,0.9833080424886191,0 1 1 1 0 0 0 0 1 0 0 0 0 0 2 0 2 3 0 0 648 0 0,,,
+dino-s,cyto.hsv-1,SS,67,0.6567164179104478,2 0 0 1 0 6 1 1 2 1 1 1 7 0 0 0 0 0 0 0 0 44 0,,,
+dino-s,cyto.hsv-1,Thromb,225,0.9822222222222222,0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 221,,,
+dino-s,cyto.hsv+1,B,209,0.4449760765550239,93 0 1 1 13 3 1 7 7 2 4 0 28 1 1 41 0 2 2 1 0 1 0,,,
+dino-s,cyto.hsv+1,BA,93,0.978494623655914,0 91 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0,,,
+dino-s,cyto.hsv+1,EO,243,0.9670781893004116,0 0 235 0 0 0 0 0 0 0 2 0 0 2 0 0 0 2 0 0 2 0 0,,,
+dino-s,cyto.hsv+1,Er,231,0.974025974025974,0 0 0 225 0 0 1 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+dino-s,cyto.hsv+1,LAM3,295,0.7966101694915254,7 0 0 0 235 0 1 1 1 0 1 2 6 2 3 15 0 6 7 5 0 3 0,,,
+dino-s,cyto.hsv+1,LF,193,0.7668393782383419,0 0 0 0 2 148 0 0 17 3 4 0 12 2 0 1 0 1 0 0 1 1 1,,,
+dino-s,cyto.hsv+1,LGL,215,0.813953488372093,1 1 1 0 1 0 175 10 7 0 6 1 2 1 2 0 1 2 0 2 2 0 0,,,
+dino-s,cyto.hsv+1,LH_lyAct,173,0.7514450867052023,2 0 0 0 4 0 9 130 4 1 5 1 0 3 1 6 1 3 2 1 0 0 0,,,
+dino-s,cyto.hsv+1,LLC,285,0.7052631578947368,3 0 0 1 0 8 5 1 201 0 37 10 9 6 0 2 1 0 0 0 0 1 0,,,
+dino-s,cyto.hsv+1,LM,86,0.5581395348837209,2 0 0 0 1 9 1 1 2 48 5 5 4 2 1 3 0 1 1 0 0 0 0,,,
+dino-s,cyto.hsv+1,LY,210,0.48095238095238096,2 0 0 0 2 8 11 7 40 4 101 8 11 0 2 3 1 1 1 0 0 8 0,,,
+dino-s,cyto.hsv+1,LZMG,83,0.4819277108433735,0 0 0 0 1 0 5 6 13 2 13 40 1 0 0 0 1 0 0 0 0 1 0,,,
+dino-s,cyto.hsv+1,LyB,296,0.6351351351351351,26 0 0 0 7 12 2 5 13 10 2 2 188 2 2 17 2 0 5 0 0 1 0,,,
+dino-s,cyto.hsv+1,Lysee,318,0.9465408805031447,0 0 2 0 2 2 2 0 0 0 2 0 0 301 0 0 0 4 0 0 2 0 1,,,
+dino-s,cyto.hsv+1,M,185,0.7567567567567568,0 0 1 0 3 0 0 2 0 0 0 0 0 1 140 0 16 2 1 19 0 0 0,,,
+dino-s,cyto.hsv+1,MBL,243,0.5967078189300411,27 1 0 0 14 0 0 6 0 4 1 1 21 1 3 145 5 1 12 1 0 0 0,,,
+dino-s,cyto.hsv+1,MM,161,0.7701863354037267,0 1 2 0 0 0 3 0 0 0 0 0 0 0 20 1 124 3 0 0 7 0 0,,,
+dino-s,cyto.hsv+1,MO,254,0.8267716535433071,1 0 2 0 1 0 1 8 2 1 0 1 1 1 5 2 3 210 13 0 2 0 0,,,
+dino-s,cyto.hsv+1,MoB,151,0.6026490066225165,7 0 0 2 7 0 2 3 0 2 0 1 5 1 1 17 1 10 91 1 0 0 0,,,
+dino-s,cyto.hsv+1,PM,125,0.568,0 1 0 0 11 1 0 0 0 0 0 0 0 0 31 4 3 0 2 71 0 0 1,,,
+dino-s,cyto.hsv+1,PNN,659,0.9787556904400607,0 0 4 2 0 0 0 0 1 0 0 0 0 0 3 0 2 2 0 0 645 0 0,,,
+dino-s,cyto.hsv+1,SS,67,0.582089552238806,2 0 0 2 2 5 1 2 4 1 1 1 7 0 0 0 0 0 0 0 0 39 0,,,
+dino-s,cyto.hsv+1,Thromb,225,0.9822222222222222,0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 1 0 221,,,
+dino-s,cyto.hsv-2,B,209,0.5119617224880383,107 0 1 1 12 2 1 5 5 3 2 0 24 1 0 38 0 2 3 1 0 1 0,,,
+dino-s,cyto.hsv-2,BA,93,0.946236559139785,0 88 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 4 0 0,,,
+dino-s,cyto.hsv-2,EO,243,0.8847736625514403,0 0 215 0 0 0 0 0 0 0 2 0 0 2 0 0 0 6 0 0 18 0 0,,,
+dino-s,cyto.hsv-2,Er,231,0.9653679653679653,0 0 0 223 0 1 2 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+dino-s,cyto.hsv-2,LAM3,295,0.8033898305084746,6 0 0 0 237 0 4 1 0 1 2 2 9 3 3 10 0 6 3 5 0 3 0,,,
+dino-s,cyto.hsv-2,LF,193,0.7098445595854922,1 0 0 0 2 137 0 2 12 5 8 0 15 2 0 0 0 2 0 0 1 4 2,,,
+dino-s,cyto.hsv-2,LGL,215,0.8232558139534883,2 1 0 0 1 0 177 11 5 1 5 1 2 1 2 0 0 2 0 2 2 0 0,,,
+dino-s,cyto.hsv-2,LH_lyAct,173,0.7341040462427746,2 0 0 0 4 0 7 127 2 1 5 1 1 3 1 9 1 6 2 1 0 0 0,,,
+dino-s,cyto.hsv-2,LLC,285,0.6456140350877193,7 0 0 0 0 5 5 1 184 1 45 16 10 6 0 2 1 1 0 0 0 1 0,,,
+dino-s,cyto.hsv-2,LM,86,0.6744186046511628,1 0 0 0 1 4 1 1 2 58 3 4 3 3 0 3 0 1 1 0 0 0 0,,,
+dino-s,cyto.hsv-2,LY,210,0.49047619047619045,2 0 0 1 1 5 13 10 30 7 103 11 11 0 1 4 1 2 1 0 0 7 0,,,
+dino-s,cyto.hsv-2,LZMG,83,0.5421686746987951,0 0 0 0 0 0 2 7 8 4 13 45 0 0 0 0 1 1 0 0 0 2 0,,,
+dino-s,cyto.hsv-2,LyB,296,0.6013513513513513,32 0 0 0 7 10 3 5 9 12 2 2 178 2 2 26 0 1 3 0 0 2 0,,,
+dino-s,cyto.hsv-2,Lysee,318,0.940251572327044,0 0 1 0 2 3 1 0 1 1 3 0 1 299 0 1 0 2 0 0 2 0 1,,,
+dino-s,cyto.hsv-2,M,185,0.7297297297297297,0 1 0 0 4 0 0 3 0 0 0 0 0 0 135 0 15 1 1 25 0 0 0,,,
+dino-s,cyto.hsv-2,MBL,243,0.6049382716049383,29 1 1 0 11 0 0 6 0 3 0 1 16 2 2 147 5 3 14 2 0 0 0,,,
+dino-s,cyto.hsv-2,MM,161,0.7515527950310559,0 0 0 0 1 0 2 1 0 0 0 0 0 0 15 1 121 4 0 3 13 0 0,,,
+dino-s,cyto.hsv-2,MO,254,0.84251968503937,1 0 2 0 1 0 0 7 2 0 0 1 2 2 4 3 2 214 13 0 0 0 0,,,
+dino-s,cyto.hsv-2,MoB,151,0.5761589403973509,7 0 0 2 4 1 1 4 0 3 0 1 4 0 1 19 0 17 87 0 0 0 0,,,
+dino-s,cyto.hsv-2,PM,125,0.648,0 0 0 0 11 1 0 0 0 0 0 0 0 0 21 5 3 0 2 81 0 0 1,,,
+dino-s,cyto.hsv-2,PNN,659,0.9848254931714719,0 0 0 1 0 0 0 0 0 0 0 0 0 0 2 1 2 4 0 0 649 0 0,,,
+dino-s,cyto.hsv-2,SS,67,0.6417910447761194,2 0 0 0 1 6 2 1 3 1 1 1 6 0 0 0 0 0 0 0 0 43 0,,,
+dino-s,cyto.hsv-2,Thromb,225,0.9822222222222222,0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 221,,,
+dino-s,cyto.hsv+2,B,209,0.4354066985645933,91 0 2 1 11 4 1 5 11 1 4 0 31 1 1 40 0 0 4 0 0 1 0,,,
+dino-s,cyto.hsv+2,BA,93,0.956989247311828,0 89 2 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0,,,
+dino-s,cyto.hsv+2,EO,243,0.9711934156378601,0 1 236 0 0 0 0 0 0 0 2 0 0 1 0 0 0 2 0 0 1 0 0,,,
+dino-s,cyto.hsv+2,Er,231,0.9696969696969697,0 0 1 224 0 0 1 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+dino-s,cyto.hsv+2,LAM3,295,0.8067796610169492,7 0 0 0 238 0 0 1 1 0 2 1 7 3 1 11 0 6 8 5 0 4 0,,,
+dino-s,cyto.hsv+2,LF,193,0.7668393782383419,0 0 0 0 2 148 0 0 15 2 5 0 11 2 0 1 0 1 0 0 1 4 1,,,
+dino-s,cyto.hsv+2,LGL,215,0.786046511627907,0 3 2 0 1 0 169 11 9 1 11 1 1 1 2 0 0 0 0 2 1 0 0,,,
+dino-s,cyto.hsv+2,LH_lyAct,173,0.7225433526011561,2 0 0 0 4 0 10 125 5 1 6 0 2 3 1 6 1 3 3 1 0 0 0,,,
+dino-s,cyto.hsv+2,LLC,285,0.7017543859649122,4 0 1 0 0 10 4 2 200 0 39 10 7 5 0 1 0 0 0 0 0 1 1,,,
+dino-s,cyto.hsv+2,LM,86,0.45348837209302323,2 0 0 0 1 9 2 1 5 39 5 5 8 2 1 4 0 1 1 0 0 0 0,,,
+dino-s,cyto.hsv+2,LY,210,0.5238095238095238,3 0 0 1 2 9 7 7 37 5 110 6 8 0 1 4 1 1 0 0 0 7 1,,,
+dino-s,cyto.hsv+2,LZMG,83,0.42168674698795183,0 0 0 0 1 1 3 6 15 1 17 35 1 0 0 0 1 1 0 0 0 1 0,,,
+dino-s,cyto.hsv+2,LyB,296,0.6317567567567568,21 0 0 0 8 15 2 4 14 10 5 2 187 2 1 17 2 0 4 0 0 2 0,,,
+dino-s,cyto.hsv+2,Lysee,318,0.9465408805031447,0 0 3 0 2 3 2 0 1 0 1 0 1 301 0 0 0 1 0 0 3 0 0,,,
+dino-s,cyto.hsv+2,M,185,0.7783783783783784,0 0 1 0 4 0 0 2 1 0 0 0 0 1 144 0 10 1 2 19 0 0 0,,,
+dino-s,cyto.hsv+2,MBL,243,0.5390946502057613,32 2 3 0 19 1 1 7 1 0 2 1 23 1 1 131 3 0 13 2 0 0 0,,,
+dino-s,cyto.hsv+2,MM,161,0.7204968944099379,0 0 7 1 0 0 2 0 0 0 1 0 1 0 23 0 116 2 0 0 8 0 0,,,
+dino-s,cyto.hsv+2,MO,254,0.8070866141732284,1 0 4 0 1 0 1 9 2 1 0 0 2 1 4 2 3 205 17 0 1 0 0,,,
+dino-s,cyto.hsv+2,MoB,151,0.6225165562913907,6 0 0 2 9 1 1 2 0 2 0 1 6 0 1 16 1 9 94 0 0 0 0,,,
+dino-s,cyto.hsv+2,PM,125,0.504,0 1 0 0 14 1 2 0 0 0 0 0 0 0 32 5 3 0 3 63 0 0 1,,,
+dino-s,cyto.hsv+2,PNN,659,0.9499241274658573,0 1 17 2 0 0 0 0 1 0 0 0 0 1 3 0 5 3 0 0 626 0 0,,,
+dino-s,cyto.hsv+2,SS,67,0.5671641791044776,1 0 0 3 2 6 1 2 4 0 3 1 6 0 0 0 0 0 0 0 0 38 0,,,
+dino-s,cyto.hsv+2,Thromb,225,0.9733333333333334,0 0 0 0 0 0 0 0 0 0 1 0 0 3 0 0 0 0 1 0 1 0 219,,,
+dino-s,cyto.hsv-3,B,209,0.5311004784688995,111 0 1 1 8 1 2 5 3 3 1 0 20 3 0 42 0 3 3 1 0 1 0,,,
+dino-s,cyto.hsv-3,BA,93,0.9139784946236559,0 85 0 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 6 0 0,,,
+dino-s,cyto.hsv-3,EO,243,0.7407407407407407,0 0 180 1 0 0 0 0 0 0 2 0 0 2 0 0 3 9 0 0 46 0 0,,,
+dino-s,cyto.hsv-3,Er,231,0.9567099567099567,0 0 0 221 0 1 3 1 1 0 2 0 0 0 0 0 0 0 0 0 0 0 2,,,
+dino-s,cyto.hsv-3,LAM3,295,0.7694915254237288,10 0 0 0 227 0 4 1 0 2 2 1 5 4 2 13 0 9 4 5 0 6 0,,,
+dino-s,cyto.hsv-3,LF,193,0.6580310880829016,3 0 0 0 2 127 0 1 9 9 8 0 19 3 0 0 0 2 0 0 1 7 2,,,
+dino-s,cyto.hsv-3,LGL,215,0.8,0 0 0 1 1 0 172 15 3 1 6 3 1 2 2 0 0 3 1 2 2 0 0,,,
+dino-s,cyto.hsv-3,LH_lyAct,173,0.7341040462427746,3 0 0 0 2 0 7 127 3 1 5 1 0 3 1 7 1 9 2 1 0 0 0,,,
+dino-s,cyto.hsv-3,LLC,285,0.5929824561403508,9 0 0 1 0 7 5 4 169 2 50 17 8 6 0 2 0 1 0 0 1 3 0,,,
+dino-s,cyto.hsv-3,LM,86,0.6627906976744186,1 0 0 0 1 3 1 2 2 57 4 4 3 3 0 3 0 1 1 0 0 0 0,,,
+dino-s,cyto.hsv-3,LY,210,0.5333333333333333,4 0 0 1 0 4 11 13 24 7 112 12 11 0 1 5 1 0 1 0 0 3 0,,,
+dino-s,cyto.hsv-3,LZMG,83,0.5060240963855421,0 0 0 0 0 0 4 7 7 4 13 42 0 0 0 0 0 1 1 0 0 4 0,,,
+dino-s,cyto.hsv-3,LyB,296,0.5709459459459459,37 0 0 0 7 5 2 6 8 18 1 3 169 2 1 30 0 1 4 0 0 2 0,,,
+dino-s,cyto.hsv-3,Lysee,318,0.9465408805031447,0 0 2 0 2 1 2 0 1 1 2 0 1 301 0 1 0 2 0 0 2 0 0,,,
+dino-s,cyto.hsv-3,M,185,0.6594594594594595,0 2 0 0 6 0 0 3 0 0 0 0 0 0 122 0 15 0 0 37 0 0 0,,,
+dino-s,cyto.hsv-3,MBL,243,0.6008230452674898,31 1 0 0 10 0 0 6 0 5 1 1 12 3 1 146 5 4 15 1 0 1 0,,,
+dino-s,cyto.hsv-3,MM,161,0.7267080745341615,0 0 0 0 1 0 3 2 0 0 0 0 0 0 13 1 117 4 0 8 12 0 0,,,
+dino-s,cyto.hsv-3,MO,254,0.8622047244094488,1 0 1 0 1 1 0 7 2 0 0 1 0 2 4 3 1 219 10 0 1 0 0,,,
+dino-s,cyto.hsv-3,MoB,151,0.5827814569536424,7 0 0 1 5 1 1 4 1 3 1 1 3 1 1 17 0 16 88 0 0 0 0,,,
+dino-s,cyto.hsv-3,PM,125,0.672,0 0 0 0 13 1 1 0 0 0 0 0 0 0 16 6 2 0 1 84 0 0 1,,,
+dino-s,cyto.hsv-3,PNN,659,0.9863429438543247,0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 1 2 4 0 0 650 0 0,,,
+dino-s,cyto.hsv-3,SS,67,0.6865671641791045,3 0 0 0 0 6 2 1 2 1 1 1 4 0 0 0 0 0 0 0 0 46 0,,,
+dino-s,cyto.hsv-3,Thromb,225,0.9777777777777777,0 0 0 1 0 0 0 0 0 0 1 0 0 1 0 1 0 0 0 0 1 0 220,,,
+dino-s,cyto.hsv+3,B,209,0.4354066985645933,91 0 2 1 10 7 1 4 13 1 5 0 35 0 1 32 0 0 5 0 0 1 0,,,
+dino-s,cyto.hsv+3,BA,93,0.956989247311828,0 89 3 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0,,,
+dino-s,cyto.hsv+3,EO,243,0.9711934156378601,0 1 236 1 0 0 0 0 0 0 2 0 0 1 0 0 0 1 0 0 1 0 0,,,
+dino-s,cyto.hsv+3,Er,231,0.9653679653679653,0 0 1 223 0 1 1 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+dino-s,cyto.hsv+3,LAM3,295,0.7830508474576271,9 0 0 0 231 0 1 1 1 0 4 0 8 2 2 11 0 3 10 6 0 6 0,,,
+dino-s,cyto.hsv+3,LF,193,0.7823834196891192,0 0 0 0 2 151 0 0 15 1 5 0 14 1 0 0 0 1 0 0 0 3 0,,,
+dino-s,cyto.hsv+3,LGL,215,0.7441860465116279,0 3 3 1 1 0 160 11 14 1 11 3 2 1 1 0 0 0 0 2 1 0 0,,,
+dino-s,cyto.hsv+3,LH_lyAct,173,0.7109826589595376,4 0 2 0 1 0 8 123 6 1 7 2 3 3 2 5 1 2 3 0 0 0 0,,,
+dino-s,cyto.hsv+3,LLC,285,0.7052631578947368,3 0 1 2 0 15 1 2 201 0 37 10 7 5 0 1 0 0 0 0 0 0 0,,,
+dino-s,cyto.hsv+3,LM,86,0.36046511627906974,2 0 0 0 2 8 2 1 6 31 7 6 15 2 1 3 0 0 0 0 0 0 0,,,
+dino-s,cyto.hsv+3,LY,210,0.5428571428571428,2 0 0 1 2 8 6 7 43 3 114 4 9 0 1 2 1 1 0 0 0 6 0,,,
+dino-s,cyto.hsv+3,LZMG,83,0.37349397590361444,0 0 0 1 1 1 3 6 15 1 19 31 1 0 0 1 1 1 0 0 0 1 0,,,
+dino-s,cyto.hsv+3,LyB,296,0.6385135135135135,19 0 1 0 6 17 2 4 19 7 7 3 189 2 0 14 2 0 3 0 0 1 0,,,
+dino-s,cyto.hsv+3,Lysee,318,0.9465408805031447,0 0 7 0 2 3 2 0 0 0 1 0 0 301 0 0 0 0 0 0 2 0 0,,,
+dino-s,cyto.hsv+3,M,185,0.7837837837837838,0 1 1 0 6 0 0 3 1 0 0 0 0 1 145 0 9 1 1 16 0 0 0,,,
+dino-s,cyto.hsv+3,MBL,243,0.46502057613168724,34 1 4 0 22 5 1 6 2 1 3 1 27 2 2 113 2 1 15 1 0 0 0,,,
+dino-s,cyto.hsv+3,MM,161,0.6583850931677019,0 2 12 2 0 0 2 0 0 0 0 0 1 0 25 1 106 2 0 0 8 0 0,,,
+dino-s,cyto.hsv+3,MO,254,0.7598425196850394,2 0 8 0 1 0 2 7 2 1 2 1 1 1 3 4 3 193 22 0 1 0 0,,,
+dino-s,cyto.hsv+3,MoB,151,0.6158940397350994,5 0 1 2 13 1 1 3 0 2 0 1 6 0 1 14 1 7 93 0 0 0 0,,,
+dino-s,cyto.hsv+3,PM,125,0.528,0 1 0 0 15 1 2 0 0 0 0 0 0 0 32 3 1 1 2 66 0 0 1,,,
+dino-s,cyto.hsv+3,PNN,659,0.881638846737481,0 2 64 2 0 0 1 0 1 0 0 0 0 0 2 0 4 2 0 0 581 0 0,,,
+dino-s,cyto.hsv+3,SS,67,0.5522388059701493,1 0 0 3 3 6 1 2 4 0 4 1 5 0 0 0 0 0 0 0 0 37 0,,,
+dino-s,cyto.hsv+3,Thromb,225,0.9777777777777777,0 0 0 0 0 0 0 0 0 0 1 0 0 2 0 0 0 0 1 0 1 0 220,,,
+dino-s,cyto.gray,B,209,0.35406698564593303,74 2 1 0 67 7 4 1 4 4 1 0 17 2 3 18 1 1 0 0 0 1 1,,,
+dino-s,cyto.gray,BA,93,0.9247311827956989,0 86 1 0 1 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 3 0 0,,,
+dino-s,cyto.gray,EO,243,0.897119341563786,0 1 218 4 3 0 1 0 0 0 0 0 0 3 0 0 2 4 0 0 7 0 0,,,
+dino-s,cyto.gray,Er,231,0.8961038961038961,0 1 2 207 4 1 6 0 1 0 3 0 0 1 0 0 0 0 0 0 0 4 1,,,
+dino-s,cyto.gray,LAM3,295,0.9491525423728814,4 0 0 0 280 0 1 0 0 0 0 1 0 0 1 3 0 1 0 0 0 3 1,,,
+dino-s,cyto.gray,LF,193,0.5647668393782384,11 1 0 0 16 109 2 0 9 7 6 0 18 9 1 0 0 0 0 0 0 1 3,,,
+dino-s,cyto.gray,LGL,215,0.8465116279069768,0 1 0 0 8 0 182 2 3 4 6 0 0 4 3 0 0 1 0 0 1 0 0,,,
+dino-s,cyto.gray,LH_lyAct,173,0.21965317919075145,8 1 2 2 22 5 30 38 4 14 10 0 6 8 12 4 1 6 0 0 0 0 0,,,
+dino-s,cyto.gray,LLC,285,0.519298245614035,11 1 0 4 16 7 18 1 148 7 32 7 9 8 2 0 0 0 0 0 0 13 1,,,
+dino-s,cyto.gray,LM,86,0.5232558139534884,6 0 1 0 6 4 5 0 6 45 2 2 6 3 0 0 0 0 0 0 0 0 0,,,
+dino-s,cyto.gray,LY,210,0.3380952380952381,8 1 1 4 22 3 35 0 27 13 71 3 6 1 4 3 1 0 0 0 0 6 1,,,
+dino-s,cyto.gray,LZMG,83,0.1927710843373494,1 1 0 0 6 1 13 0 10 11 18 16 0 2 1 1 0 0 0 0 0 2 0,,,
+dino-s,cyto.gray,LyB,296,0.34459459459459457,58 2 1 2 54 26 5 0 13 10 5 0 102 5 4 5 0 0 0 0 0 2 2,,,
+dino-s,cyto.gray,Lysee,318,0.9276729559748428,0 1 5 0 5 2 1 0 2 1 0 0 1 295 0 1 0 1 0 0 2 0 1,,,
+dino-s,cyto.gray,M,185,0.8162162162162162,1 2 1 1 16 0 5 0 0 0 0 0 0 0 151 0 5 0 0 3 0 0 0,,,
+dino-s,cyto.gray,MBL,243,0.2345679012345679,49 1 2 0 84 2 4 1 2 8 3 2 11 4 9 57 0 4 0 0 0 0 0,,,
+dino-s,cyto.gray,MM,161,0.40993788819875776,1 11 12 3 3 0 13 0 1 0 3 0 0 0 32 0 66 6 0 0 10 0 0,,,
+dino-s,cyto.gray,MO,254,0.6732283464566929,2 0 12 1 30 0 5 1 3 1 2 2 2 8 7 1 2 171 0 0 4 0 0,,,
+dino-s,cyto.gray,MoB,151,0.033112582781456956,10 0 0 1 69 1 4 0 1 3 1 0 2 4 4 10 0 35 5 0 0 1 0,,,
+dino-s,cyto.gray,PM,125,0.112,0 1 2 0 52 1 3 0 0 0 0 0 0 2 47 1 0 0 0 14 0 1 1,,,
+dino-s,cyto.gray,PNN,659,0.9150227617602428,0 3 39 4 1 0 4 0 0 0 0 0 0 0 2 0 1 2 0 0 603 0 0,,,
+dino-s,cyto.gray,SS,67,0.5522388059701493,3 0 0 0 14 3 1 0 4 2 1 0 2 0 0 0 0 0 0 0 0 37 0,,,
+dino-s,cyto.gray,Thromb,225,0.9288888888888889,0 4 1 1 3 0 0 0 0 0 0 0 0 6 1 0 0 0 0 0 0 0 209,,,
+bloom-s,att.rgb,Basophil,346,0.9971098265895953,345 0 0 0 1,,,
+bloom-s,att.rgb,Eosinophil,924,0.9967532467532467,0 921 1 0 2,,,
+bloom-s,att.rgb,Lymphocyte,367,0.989100817438692,0 0 363 2 2,,,
+bloom-s,att.rgb,Monocyte,444,0.990990990990991,0 0 1 440 3,,,
+bloom-s,att.rgb,Neutrophil,1011,0.9990108803165183,0 0 0 1 1010,,,
+bloom-s,att.hsv-1,Basophil,346,0.9971098265895953,345 0 0 0 1,,,
+bloom-s,att.hsv-1,Eosinophil,924,0.9956709956709957,0 920 1 0 3,,,
+bloom-s,att.hsv-1,Lymphocyte,367,0.989100817438692,0 0 363 2 2,,,
+bloom-s,att.hsv-1,Monocyte,444,0.990990990990991,0 0 1 440 3,,,
+bloom-s,att.hsv-1,Neutrophil,1011,0.9990108803165183,0 0 0 1 1010,,,
+bloom-s,att.hsv+1,Basophil,346,0.9971098265895953,345 0 0 0 1,,,
+bloom-s,att.hsv+1,Eosinophil,924,0.9978354978354979,0 922 1 0 1,,,
+bloom-s,att.hsv+1,Lymphocyte,367,0.989100817438692,0 0 363 2 2,,,
+bloom-s,att.hsv+1,Monocyte,444,0.990990990990991,0 0 1 440 3,,,
+bloom-s,att.hsv+1,Neutrophil,1011,0.9990108803165183,0 0 0 1 1010,,,
+bloom-s,att.hsv-2,Basophil,346,0.9971098265895953,345 0 0 0 1,,,
+bloom-s,att.hsv-2,Eosinophil,924,0.9956709956709957,0 920 1 0 3,,,
+bloom-s,att.hsv-2,Lymphocyte,367,0.989100817438692,0 0 363 2 2,,,
+bloom-s,att.hsv-2,Monocyte,444,0.990990990990991,0 0 1 440 3,,,
+bloom-s,att.hsv-2,Neutrophil,1011,0.9990108803165183,0 0 0 1 1010,,,
+bloom-s,att.hsv+2,Basophil,346,0.9971098265895953,345 0 0 0 1,,,
+bloom-s,att.hsv+2,Eosinophil,924,1.0,0 924 0 0 0,,,
+bloom-s,att.hsv+2,Lymphocyte,367,0.989100817438692,0 0 363 2 2,,,
+bloom-s,att.hsv+2,Monocyte,444,0.990990990990991,0 0 1 440 3,,,
+bloom-s,att.hsv+2,Neutrophil,1011,0.9970326409495549,0 2 0 1 1008,,,
+bloom-s,att.hsv-3,Basophil,346,0.9971098265895953,345 0 0 1 0,,,
+bloom-s,att.hsv-3,Eosinophil,924,0.9945887445887446,0 919 1 0 4,,,
+bloom-s,att.hsv-3,Lymphocyte,367,0.9863760217983651,0 0 362 3 2,,,
+bloom-s,att.hsv-3,Monocyte,444,0.990990990990991,0 0 1 440 3,,,
+bloom-s,att.hsv-3,Neutrophil,1011,0.9990108803165183,0 0 0 1 1010,,,
+bloom-s,att.hsv+3,Basophil,346,0.9971098265895953,345 0 0 1 0,,,
+bloom-s,att.hsv+3,Eosinophil,924,1.0,0 924 0 0 0,,,
+bloom-s,att.hsv+3,Lymphocyte,367,0.9863760217983651,0 1 362 3 1,,,
+bloom-s,att.hsv+3,Monocyte,444,0.9932432432432432,0 0 0 441 3,,,
+bloom-s,att.hsv+3,Neutrophil,1011,0.9910979228486647,0 8 0 1 1002,,,
+bloom-s,att.gray,Basophil,346,0.976878612716763,338 0 3 5 0,,,
+bloom-s,att.gray,Eosinophil,924,0.9707792207792207,1 897 4 14 8,,,
+bloom-s,att.gray,Lymphocyte,367,0.989100817438692,1 0 363 2 1,,,
+bloom-s,att.gray,Monocyte,444,0.9887387387387387,1 1 2 439 1,,,
+bloom-s,att.gray,Neutrophil,1011,0.9960435212660732,0 1 0 3 1007,,,
+bloom-s,support.Basophil.cell_size,,737,,,"{""small"": 547, ""big"": 190}",0.8234112608584232,True
+bloom-s,support.Basophil.cell_shape,,737,,,"{""round"": 655, ""irregular"": 82}",0.5037104528712771,False
+bloom-s,support.Basophil.nucleus_shape,,737,,,"{""irregular"": 303, ""segmented-bilobed"": 214, ""segmented-multilobed"": 136, ""unsegmented-indented"": 10, ""unsegmented-band"": 54, ""unsegmented-round"": 20}",1.9967930391416857,True
+bloom-s,support.Basophil.nuclear_cytoplasmic_ratio,,737,,,"{""high"": 4, ""low"": 733}",0.04865288304068145,False
+bloom-s,support.Basophil.chromatin_density,,737,,,"{""densely"": 737}",-0.0,False
+bloom-s,support.Basophil.cytoplasm_vacuole,,737,,,"{""no"": 735, ""yes"": 2}",0.027045472328530787,False
+bloom-s,support.Basophil.cytoplasm_texture,,737,,,"{""clear"": 737}",-0.0,False
+bloom-s,support.Basophil.cytoplasm_colour,,737,,,"{""light blue"": 733, ""purple blue"": 4}",0.04865288304068145,False
+bloom-s,support.Basophil.granule_type,,737,,,"{""coarse"": 734, ""small"": 3}",0.0381830925562886,False
+bloom-s,support.Basophil.granule_colour,,737,,,"{""purple"": 737}",-0.0,False
+bloom-s,support.Basophil.granularity,,737,,,"{""yes"": 737}",-0.0,False
+bloom-s,support.Eosinophil.cell_size,,1871,,,"{""big"": 1188, ""small"": 683}",0.946791735676144,True
+bloom-s,support.Eosinophil.cell_shape,,1871,,,"{""round"": 1723, ""irregular"": 148}",0.39900739995982715,False
+bloom-s,support.Eosinophil.nucleus_shape,,1871,,,"{""unsegmented-band"": 196, ""segmented-multilobed"": 339, ""segmented-bilobed"": 1302, ""irregular"": 15, ""unsegmented-indented"": 12, ""unsegmented-round"": 7}",1.284205623343059,True
+bloom-s,support.Eosinophil.nuclear_cytoplasmic_ratio,,1871,,,"{""low"": 1870, ""high"": 1}",0.006580386570956112,False
+bloom-s,support.Eosinophil.chromatin_density,,1871,,,"{""densely"": 1857, ""loosely"": 14}",0.06359878151503164,False
+bloom-s,support.Eosinophil.cytoplasm_vacuole,,1871,,,"{""no"": 1866, ""yes"": 5}",0.02669276152842782,False
+bloom-s,support.Eosinophil.cytoplasm_texture,,1871,,,"{""clear"": 1871}",-0.0,False
+bloom-s,support.Eosinophil.cytoplasm_colour,,1871,,,"{""light blue"": 1869, ""blue"": 2}",0.012091413711280988,False
+bloom-s,support.Eosinophil.granule_type,,1871,,,"{""round"": 1870, ""nil"": 1}",0.006580386570956112,False
+bloom-s,support.Eosinophil.granule_colour,,1871,,,"{""red"": 1871}",-0.0,False
+bloom-s,support.Eosinophil.granularity,,1871,,,"{""yes"": 1871}",-0.0,False
+bloom-s,support.Lymphocyte.cell_size,,736,,,"{""small"": 730, ""big"": 6}",0.06827770027642313,False
+bloom-s,support.Lymphocyte.cell_shape,,736,,,"{""round"": 497, ""irregular"": 239}",0.9094493449648184,False
+bloom-s,support.Lymphocyte.nucleus_shape,,736,,,"{""unsegmented-indented"": 139, ""unsegmented-round"": 575, ""irregular"": 22}",0.8837443764757124,True
+bloom-s,support.Lymphocyte.nuclear_cytoplasmic_ratio,,736,,,"{""high"": 677, ""low"": 59}",0.4027534236213859,True
+bloom-s,support.Lymphocyte.chromatin_density,,736,,,"{""densely"": 721, ""loosely"": 15}",0.14357127964837044,False
+bloom-s,support.Lymphocyte.cytoplasm_vacuole,,736,,,"{""no"": 736}",-0.0,False
+bloom-s,support.Lymphocyte.cytoplasm_texture,,736,,,"{""frosted"": 469, ""clear"": 267}",0.9449599145756427,False
+bloom-s,support.Lymphocyte.cytoplasm_colour,,736,,,"{""blue"": 451, ""purple blue"": 261, ""light blue"": 24}",1.1244013864779037,True
+bloom-s,support.Lymphocyte.granule_type,,736,,,"{""nil"": 735, ""small"": 1}",0.014898473452476023,False
+bloom-s,support.Lymphocyte.granule_colour,,736,,,"{""nil"": 735, ""purple"": 1}",0.014898473452476023,False
+bloom-s,support.Lymphocyte.granularity,,736,,,"{""no"": 735, ""yes"": 1}",0.014898473452476023,False
+bloom-s,support.Monocyte.cell_size,,828,,,"{""big"": 718, ""small"": 110}",0.5652034879671232,True
+bloom-s,support.Monocyte.cell_shape,,828,,,"{""irregular"": 468, ""round"": 360}",0.9876925088958034,False
+bloom-s,support.Monocyte.nucleus_shape,,828,,,"{""unsegmented-indented"": 604, ""irregular"": 167, ""unsegmented-round"": 54, ""segmented-bilobed"": 3}",1.0840740444383288,True
+bloom-s,support.Monocyte.nuclear_cytoplasmic_ratio,,828,,,"{""low"": 766, ""high"": 62}",0.3838736519455772,True
+bloom-s,support.Monocyte.chromatin_density,,828,,,"{""loosely"": 487, ""densely"": 341}",0.9774543592730651,False
+bloom-s,support.Monocyte.cytoplasm_vacuole,,828,,,"{""yes"": 388, ""no"": 440}",0.9971530725724462,True
+bloom-s,support.Monocyte.cytoplasm_texture,,828,,,"{""frosted"": 729, ""clear"": 99}",0.5281098034628294,False
+bloom-s,support.Monocyte.cytoplasm_colour,,828,,,"{""light blue"": 70, ""blue"": 379, ""purple blue"": 379}",1.3334401312676403,True
+bloom-s,support.Monocyte.granule_type,,828,,,"{""nil"": 826, ""small"": 2}",0.024479319344178064,False
+bloom-s,support.Monocyte.granule_colour,,828,,,"{""nil"": 826, ""pink"": 2}",0.024479319344178064,False
+bloom-s,support.Monocyte.granularity,,828,,,"{""no"": 826, ""yes"": 2}",0.024479319344178064,False
+bloom-s,support.Neutrophil.cell_size,,1984,,,"{""big"": 1182, ""small"": 802}",0.9733734351516486,True
+bloom-s,support.Neutrophil.cell_shape,,1984,,,"{""round"": 1529, ""irregular"": 455}",0.7768496926677084,False
+bloom-s,support.Neutrophil.nucleus_shape,,1984,,,"{""unsegmented-band"": 1335, ""unsegmented-round"": 6, ""unsegmented-indented"": 2, ""irregular"": 16, ""segmented-bilobed"": 376, ""segmented-multilobed"": 249}",1.3065759778276091,True
+bloom-s,support.Neutrophil.nuclear_cytoplasmic_ratio,,1984,,,"{""low"": 1983, ""high"": 1}",0.006248249852699125,False
+bloom-s,support.Neutrophil.chromatin_density,,1984,,,"{""densely"": 1962, ""loosely"": 22}",0.08792716036058143,False
+bloom-s,support.Neutrophil.cytoplasm_vacuole,,1984,,,"{""no"": 1916, ""yes"": 68}",0.21539334182057257,False
+bloom-s,support.Neutrophil.cytoplasm_texture,,1984,,,"{""clear"": 1984}",-0.0,False
+bloom-s,support.Neutrophil.cytoplasm_colour,,1984,,,"{""light blue"": 1984}",-0.0,False
+bloom-s,support.Neutrophil.granule_type,,1984,,,"{""small"": 1981, ""coarse"": 2, ""nil"": 1}",0.01773558475881435,False
+bloom-s,support.Neutrophil.granule_colour,,1984,,,"{""pink"": 1934, ""purple"": 48, ""nil"": 2}",0.17583149096004733,False
+bloom-s,support.Neutrophil.granularity,,1984,,,"{""yes"": 1983, ""no"": 1}",0.006248249852699125,False
+bloom-s,cyto.rgb,B,209,0.5789473684210527,121 0 0 0 4 1 0 2 4 4 1 1 25 0 1 36 0 0 6 0 0 3 0,,,
+bloom-s,cyto.rgb,BA,93,0.978494623655914,0 91 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.rgb,EO,243,0.9670781893004116,0 0 235 1 1 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 4 0 0,,,
+bloom-s,cyto.rgb,Er,231,0.987012987012987,0 0 0 228 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+bloom-s,cyto.rgb,LAM3,295,0.8983050847457628,5 0 0 0 265 0 0 0 0 0 1 0 4 0 0 9 0 0 6 4 0 0 1,,,
+bloom-s,cyto.rgb,LF,193,0.8186528497409327,3 0 0 0 1 158 1 1 10 1 2 0 12 1 0 1 0 0 0 0 0 2 0,,,
+bloom-s,cyto.rgb,LGL,215,0.8744186046511628,0 0 0 0 1 0 188 6 4 0 5 0 0 1 4 1 0 2 0 1 2 0 0,,,
+bloom-s,cyto.rgb,LH_lyAct,173,0.8670520231213873,0 0 1 0 2 0 5 150 0 0 2 1 0 1 1 4 0 2 2 2 0 0 0,,,
+bloom-s,cyto.rgb,LLC,285,0.775438596491228,1 0 1 1 0 8 2 1 221 0 31 6 5 7 1 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.rgb,LM,86,0.6976744186046512,0 0 0 0 1 3 0 2 5 60 1 4 4 2 0 2 0 0 2 0 0 0 0,,,
+bloom-s,cyto.rgb,LY,210,0.5571428571428572,2 0 0 0 1 4 9 6 34 4 117 13 6 0 1 3 1 1 0 0 0 8 0,,,
+bloom-s,cyto.rgb,LZMG,83,0.6385542168674698,0 0 0 0 0 0 0 6 6 5 11 53 1 0 0 1 0 0 0 0 0 0 0,,,
+bloom-s,cyto.rgb,LyB,296,0.7094594594594594,26 0 0 0 2 9 1 0 5 8 5 1 210 2 0 22 0 0 3 0 0 2 0,,,
+bloom-s,cyto.rgb,Lysee,318,0.9528301886792453,1 0 3 0 4 1 2 0 1 0 0 0 0 303 1 0 0 0 0 0 2 0 0,,,
+bloom-s,cyto.rgb,M,185,0.8108108108108109,0 1 0 0 1 0 0 0 0 0 0 0 0 0 150 0 11 1 1 19 1 0 0,,,
+bloom-s,cyto.rgb,MBL,243,0.6831275720164609,34 0 0 0 11 0 0 1 0 1 0 0 11 1 3 166 0 2 11 2 0 0 0,,,
+bloom-s,cyto.rgb,MM,161,0.8509316770186336,0 0 1 0 0 0 0 0 0 0 0 0 0 1 15 0 137 1 0 0 6 0 0,,,
+bloom-s,cyto.rgb,MO,254,0.8858267716535433,0 0 1 0 1 0 0 1 1 1 0 1 2 0 1 4 2 225 10 1 3 0 0,,,
+bloom-s,cyto.rgb,MoB,151,0.6357615894039735,5 0 1 0 6 0 1 3 1 2 0 0 5 3 0 17 0 11 96 0 0 0 0,,,
+bloom-s,cyto.rgb,PM,125,0.776,0 0 0 0 3 1 1 0 0 0 0 0 0 0 20 2 0 1 0 97 0 0 0,,,
+bloom-s,cyto.rgb,PNN,659,0.9878603945371776,0 0 1 0 0 0 1 0 0 0 0 0 0 0 1 1 3 1 0 0 651 0 0,,,
+bloom-s,cyto.rgb,SS,67,0.7313432835820896,2 0 0 1 1 2 0 0 3 0 5 1 2 0 0 1 0 0 0 0 0 49 0,,,
+bloom-s,cyto.rgb,Thromb,225,0.9866666666666667,0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 222,,,
+bloom-s,cyto.hsv-1,B,209,0.5980861244019139,125 0 0 0 4 1 0 1 3 5 1 1 22 0 1 36 0 0 6 0 0 3 0,,,
+bloom-s,cyto.hsv-1,BA,93,0.978494623655914,0 91 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv-1,EO,243,0.9670781893004116,0 0 235 1 1 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 4 0 0,,,
+bloom-s,cyto.hsv-1,Er,231,0.9913419913419913,0 0 0 229 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1,,,
+bloom-s,cyto.hsv-1,LAM3,295,0.8915254237288136,5 0 0 0 263 0 0 0 0 0 1 0 4 0 0 12 0 0 5 4 0 0 1,,,
+bloom-s,cyto.hsv-1,LF,193,0.8134715025906736,3 0 0 0 1 157 1 1 10 1 2 0 12 2 0 1 0 0 0 0 0 2 0,,,
+bloom-s,cyto.hsv-1,LGL,215,0.8651162790697674,0 0 0 0 0 0 186 9 3 0 6 0 0 1 3 1 0 2 1 1 2 0 0,,,
+bloom-s,cyto.hsv-1,LH_lyAct,173,0.8670520231213873,0 0 1 0 2 0 5 150 0 0 2 1 0 1 1 4 0 2 2 2 0 0 0,,,
+bloom-s,cyto.hsv-1,LLC,285,0.7824561403508772,1 0 1 1 0 8 2 1 223 0 31 4 6 7 0 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv-1,LM,86,0.7325581395348837,1 0 0 0 1 1 0 0 5 63 1 4 5 2 0 1 0 0 2 0 0 0 0,,,
+bloom-s,cyto.hsv-1,LY,210,0.5428571428571428,2 0 0 0 1 2 9 6 34 4 114 14 10 0 1 3 1 1 0 0 0 8 0,,,
+bloom-s,cyto.hsv-1,LZMG,83,0.6265060240963856,0 0 0 0 0 0 0 7 6 6 10 52 1 0 0 1 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv-1,LyB,296,0.6891891891891891,36 0 0 0 1 6 1 0 4 8 5 3 204 1 0 22 0 0 3 0 0 2 0,,,
+bloom-s,cyto.hsv-1,Lysee,318,0.9465408805031447,1 0 2 0 4 1 2 0 2 0 0 0 0 301 1 0 0 0 0 0 3 1 0,,,
+bloom-s,cyto.hsv-1,M,185,0.8,0 1 0 0 1 0 0 0 0 0 0 0 0 0 148 0 11 1 1 21 1 0 0,,,
+bloom-s,cyto.hsv-1,MBL,243,0.6666666666666666,40 0 0 0 9 0 0 1 0 2 0 0 9 1 3 162 0 2 11 2 0 1 0,,,
+bloom-s,cyto.hsv-1,MM,161,0.8509316770186336,0 0 1 0 0 0 0 0 0 0 0 0 0 1 15 0 137 1 0 0 6 0 0,,,
+bloom-s,cyto.hsv-1,MO,254,0.8818897637795275,0 0 0 0 1 0 0 1 1 1 0 1 2 0 1 4 2 224 11 1 4 0 0,,,
+bloom-s,cyto.hsv-1,MoB,151,0.6423841059602649,5 0 1 0 6 0 1 3 1 2 0 0 4 3 0 17 0 11 97 0 0 0 0,,,
+bloom-s,cyto.hsv-1,PM,125,0.792,0 0 0 0 3 1 1 0 0 0 0 0 0 0 18 2 0 1 0 99 0 0 0,,,
+bloom-s,cyto.hsv-1,PNN,659,0.9878603945371776,0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 1 3 2 0 0 651 0 0,,,
+bloom-s,cyto.hsv-1,SS,67,0.7761194029850746,2 0 0 1 0 1 0 0 1 1 5 1 2 0 0 1 0 0 0 0 0 52 0,,,
+bloom-s,cyto.hsv-1,Thromb,225,0.9866666666666667,0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 222,,,
+bloom-s,cyto.hsv+1,B,209,0.5550239234449761,116 0 0 0 4 2 0 2 5 4 1 0 27 0 1 37 0 0 6 1 0 3 0,,,
+bloom-s,cyto.hsv+1,BA,93,0.978494623655914,0 91 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv+1,EO,243,0.9753086419753086,0 0 237 1 1 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 2 0 0,,,
+bloom-s,cyto.hsv+1,Er,231,0.987012987012987,0 0 0 228 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+bloom-s,cyto.hsv+1,LAM3,295,0.9186440677966101,3 0 0 0 271 0 0 0 0 0 1 0 3 0 0 9 0 0 3 4 0 0 1,,,
+bloom-s,cyto.hsv+1,LF,193,0.8186528497409327,3 0 0 0 1 158 1 1 11 1 1 0 12 1 0 1 0 0 0 0 0 2 0,,,
+bloom-s,cyto.hsv+1,LGL,215,0.8883720930232558,0 0 0 0 1 0 191 4 4 0 4 0 0 1 4 1 0 2 0 1 2 0 0,,,
+bloom-s,cyto.hsv+1,LH_lyAct,173,0.861271676300578,0 0 1 0 2 0 5 149 0 0 3 1 0 1 1 4 0 2 2 2 0 0 0,,,
+bloom-s,cyto.hsv+1,LLC,285,0.7789473684210526,0 0 1 1 0 8 2 1 222 0 30 6 6 7 1 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv+1,LM,86,0.6976744186046512,0 0 0 0 1 3 0 2 5 60 1 4 4 2 0 2 0 0 2 0 0 0 0,,,
+bloom-s,cyto.hsv+1,LY,210,0.5571428571428572,2 0 0 0 1 6 9 5 35 4 117 12 5 0 1 3 1 1 0 0 0 8 0,,,
+bloom-s,cyto.hsv+1,LZMG,83,0.6265060240963856,0 0 0 0 0 0 0 6 7 4 12 52 1 0 0 1 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv+1,LyB,296,0.7128378378378378,22 0 0 0 3 10 1 0 4 8 5 2 211 2 0 23 0 0 3 0 0 2 0,,,
+bloom-s,cyto.hsv+1,Lysee,318,0.9528301886792453,1 0 3 0 3 1 2 0 2 0 0 0 0 303 1 0 0 0 0 0 2 0 0,,,
+bloom-s,cyto.hsv+1,M,185,0.8,0 1 0 0 1 0 0 0 0 0 0 0 0 0 148 0 12 1 1 20 1 0 0,,,
+bloom-s,cyto.hsv+1,MBL,243,0.6666666666666666,32 0 0 0 12 0 1 1 0 1 0 0 15 1 3 162 0 2 11 2 0 0 0,,,
+bloom-s,cyto.hsv+1,MM,161,0.8509316770186336,0 0 1 0 0 0 0 0 0 0 0 0 0 1 15 0 137 1 0 0 6 0 0,,,
+bloom-s,cyto.hsv+1,MO,254,0.8818897637795275,0 0 1 0 1 0 0 1 1 1 0 1 2 0 1 4 2 224 11 1 3 0 0,,,
+bloom-s,cyto.hsv+1,MoB,151,0.6291390728476821,5 0 1 0 8 0 1 3 1 2 0 0 5 3 0 17 0 10 95 0 0 0 0,,,
+bloom-s,cyto.hsv+1,PM,125,0.776,0 0 0 0 3 1 1 0 0 0 0 0 0 0 21 1 0 1 0 97 0 0 0,,,
+bloom-s,cyto.hsv+1,PNN,659,0.9878603945371776,0 0 1 0 0 0 1 0 0 0 0 0 0 0 1 1 3 1 0 0 651 0 0,,,
+bloom-s,cyto.hsv+1,SS,67,0.7910447761194029,1 0 0 1 0 2 0 0 1 1 5 1 1 0 0 1 0 0 0 0 0 53 0,,,
+bloom-s,cyto.hsv+1,Thromb,225,0.9866666666666667,0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 222,,,
+bloom-s,cyto.hsv-2,B,209,0.6650717703349283,139 0 0 0 3 0 0 1 4 5 1 0 15 0 1 32 0 0 6 0 0 2 0,,,
+bloom-s,cyto.hsv-2,BA,93,0.967741935483871,0 90 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0,,,
+bloom-s,cyto.hsv-2,EO,243,0.9588477366255144,0 0 233 1 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 6 0 0,,,
+bloom-s,cyto.hsv-2,Er,231,0.9913419913419913,0 0 0 229 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1,,,
+bloom-s,cyto.hsv-2,LAM3,295,0.8779661016949153,5 0 0 0 259 0 0 0 0 1 1 0 5 0 0 12 0 0 8 3 0 0 1,,,
+bloom-s,cyto.hsv-2,LF,193,0.772020725388601,3 0 0 0 1 149 0 1 7 3 6 0 18 2 0 1 0 0 0 0 0 2 0,,,
+bloom-s,cyto.hsv-2,LGL,215,0.8604651162790697,1 0 0 0 0 0 185 9 4 0 6 0 0 1 2 1 0 2 1 2 1 0 0,,,
+bloom-s,cyto.hsv-2,LH_lyAct,173,0.8554913294797688,3 0 1 0 1 0 5 148 0 1 2 1 0 1 2 3 0 2 2 1 0 0 0,,,
+bloom-s,cyto.hsv-2,LLC,285,0.7649122807017544,3 0 0 1 0 7 2 1 218 0 33 6 6 7 0 0 0 0 0 0 0 1 0,,,
+bloom-s,cyto.hsv-2,LM,86,0.7790697674418605,2 0 0 0 1 0 0 0 4 67 1 4 2 2 0 1 0 0 2 0 0 0 0,,,
+bloom-s,cyto.hsv-2,LY,210,0.5714285714285714,2 0 0 0 1 2 7 6 30 7 120 12 8 0 1 3 1 1 0 0 0 9 0,,,
+bloom-s,cyto.hsv-2,LZMG,83,0.6265060240963856,0 0 0 0 0 0 0 8 6 5 10 52 1 0 0 1 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv-2,LyB,296,0.6452702702702703,51 0 0 0 1 4 1 0 5 10 5 3 191 1 0 19 0 0 3 0 0 2 0,,,
+bloom-s,cyto.hsv-2,Lysee,318,0.949685534591195,1 1 1 0 3 1 2 0 3 0 0 0 0 302 0 0 0 0 0 0 3 1 0,,,
+bloom-s,cyto.hsv-2,M,185,0.8054054054054054,0 1 1 0 1 0 0 0 0 0 0 0 0 0 149 0 9 1 0 22 1 0 0,,,
+bloom-s,cyto.hsv-2,MBL,243,0.654320987654321,46 0 0 0 6 0 0 2 0 2 0 0 7 1 2 159 0 2 13 2 0 1 0,,,
+bloom-s,cyto.hsv-2,MM,161,0.8322981366459627,0 0 1 0 0 0 0 0 0 0 0 0 0 1 14 0 134 2 0 1 8 0 0,,,
+bloom-s,cyto.hsv-2,MO,254,0.889763779527559,0 0 0 0 1 0 0 1 1 1 0 1 2 0 1 5 1 226 9 1 4 0 0,,,
+bloom-s,cyto.hsv-2,MoB,151,0.6688741721854304,8 0 0 0 6 0 1 2 0 2 0 0 2 3 0 14 0 12 101 0 0 0 0,,,
+bloom-s,cyto.hsv-2,PM,125,0.8,0 0 0 0 4 1 1 0 0 0 0 0 0 0 15 3 0 1 0 100 0 0 0,,,
+bloom-s,cyto.hsv-2,PNN,659,0.9893778452200304,0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 3 2 0 0 652 0 0,,,
+bloom-s,cyto.hsv-2,SS,67,0.7611940298507462,3 0 0 1 0 1 0 0 0 1 6 1 2 0 0 1 0 0 0 0 0 51 0,,,
+bloom-s,cyto.hsv-2,Thromb,225,0.9866666666666667,0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 222,,,
+bloom-s,cyto.hsv+2,B,209,0.47368421052631576,99 0 0 0 7 4 0 2 5 3 2 0 32 0 1 44 0 0 6 1 0 3 0,,,
+bloom-s,cyto.hsv+2,BA,93,0.967741935483871,0 90 0 0 1 0 0 0 0 0 0 0 1 0 1 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv+2,EO,243,0.9794238683127572,0 0 238 1 1 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 2 0 0,,,
+bloom-s,cyto.hsv+2,Er,231,0.987012987012987,0 0 0 228 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 1,,,
+bloom-s,cyto.hsv+2,LAM3,295,0.9220338983050848,3 0 0 0 272 0 0 0 0 0 0 0 3 0 1 8 0 0 3 4 0 0 1,,,
+bloom-s,cyto.hsv+2,LF,193,0.844559585492228,0 0 0 0 1 163 0 0 12 1 1 0 11 1 0 1 0 0 0 0 0 2 0,,,
+bloom-s,cyto.hsv+2,LGL,215,0.8837209302325582,0 0 0 0 1 0 190 4 4 0 5 0 0 1 4 1 0 2 0 1 2 0 0,,,
+bloom-s,cyto.hsv+2,LH_lyAct,173,0.8439306358381503,0 0 1 0 2 0 6 146 1 0 2 1 0 1 1 4 0 2 2 2 0 2 0,,,
+bloom-s,cyto.hsv+2,LLC,285,0.7649122807017544,0 0 2 1 0 10 2 1 218 0 32 7 3 7 1 0 0 0 0 0 0 1 0,,,
+bloom-s,cyto.hsv+2,LM,86,0.6511627906976745,0 0 0 0 1 3 0 2 7 56 0 5 5 2 0 2 0 0 2 0 0 1 0,,,
+bloom-s,cyto.hsv+2,LY,210,0.5619047619047619,1 0 0 0 1 6 7 5 40 4 118 10 5 0 1 3 1 1 0 0 0 7 0,,,
+bloom-s,cyto.hsv+2,LZMG,83,0.6144578313253012,0 0 0 0 0 0 0 6 8 4 12 51 1 0 0 0 0 0 0 0 0 1 0,,,
+bloom-s,cyto.hsv+2,LyB,296,0.7331081081081081,13 0 0 0 3 16 1 0 5 7 3 1 217 2 0 24 0 0 2 0 0 2 0,,,
+bloom-s,cyto.hsv+2,Lysee,318,0.9433962264150944,1 0 4 0 4 1 2 0 2 0 1 0 0 300 1 0 0 0 0 0 2 0 0,,,
+bloom-s,cyto.hsv+2,M,185,0.8162162162162162,0 1 0 1 1 0 0 0 0 0 0 0 0 0 151 0 11 1 0 18 1 0 0,,,
+bloom-s,cyto.hsv+2,MBL,243,0.691358024691358,23 0 0 0 15 0 1 0 0 1 0 0 15 1 3 168 0 3 10 2 0 1 0,,,
+bloom-s,cyto.hsv+2,MM,161,0.8509316770186336,0 0 1 0 0 0 0 0 0 0 0 0 0 1 15 0 137 1 0 0 6 0 0,,,
+bloom-s,cyto.hsv+2,MO,254,0.8858267716535433,0 0 1 0 2 0 0 0 0 1 0 1 2 1 1 4 3 225 8 2 3 0 0,,,
+bloom-s,cyto.hsv+2,MoB,151,0.6225165562913907,3 0 2 0 8 0 1 4 2 0 0 0 5 3 0 19 1 9 94 0 0 0 0,,,
+bloom-s,cyto.hsv+2,PM,125,0.76,0 1 0 0 4 1 1 0 0 0 0 0 0 0 21 1 0 1 0 95 0 0 0,,,
+bloom-s,cyto.hsv+2,PNN,659,0.9833080424886191,0 0 2 0 0 0 1 0 0 0 0 0 0 1 1 0 5 1 0 0 648 0 0,,,
+bloom-s,cyto.hsv+2,SS,67,0.8059701492537313,0 0 0 1 0 4 1 0 2 0 3 1 1 0 0 0 0 0 0 0 0 54 0,,,
+bloom-s,cyto.hsv+2,Thromb,225,0.9822222222222222,0 0 1 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 221,,,
+bloom-s,cyto.hsv-3,B,209,0.7129186602870813,149 0 0 0 3 0 0 1 3 4 0 0 11 0 1 30 0 0 5 0 0 2 0,,,
+bloom-s,cyto.hsv-3,BA,93,0.967741935483871,0 90 0 0 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0,,,
+bloom-s,cyto.hsv-3,EO,243,0.9506172839506173,0 1 231 1 0 0 0 0 1 0 1 0 0 1 0 0 0 1 0 0 6 0 0,,,
+bloom-s,cyto.hsv-3,Er,231,0.9913419913419913,0 0 0 229 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1,,,
+bloom-s,cyto.hsv-3,LAM3,295,0.8745762711864407,8 0 0 0 258 0 0 0 0 1 1 0 4 0 0 11 0 0 8 2 0 1 1,,,
+bloom-s,cyto.hsv-3,LF,193,0.7616580310880829,3 1 0 0 0 147 0 1 8 3 5 0 19 2 0 1 0 0 0 0 0 3 0,,,
+bloom-s,cyto.hsv-3,LGL,215,0.8511627906976744,1 0 0 0 0 0 183 10 3 0 7 0 0 1 2 2 0 2 1 2 1 0 0,,,
+bloom-s,cyto.hsv-3,LH_lyAct,173,0.861271676300578,3 0 0 0 1 0 5 149 1 1 2 1 0 1 1 4 0 3 0 1 0 0 0,,,
+bloom-s,cyto.hsv-3,LLC,285,0.7368421052631579,6 0 0 1 0 6 2 2 210 1 38 6 4 7 1 0 0 0 0 0 0 1 0,,,
+bloom-s,cyto.hsv-3,LM,86,0.7906976744186046,3 0 0 0 1 0 1 0 2 68 1 4 2 2 0 0 0 0 2 0 0 0 0,,,
+bloom-s,cyto.hsv-3,LY,210,0.5952380952380952,3 0 0 1 1 2 6 6 22 9 125 12 9 0 1 2 1 1 0 0 0 9 0,,,
+bloom-s,cyto.hsv-3,LZMG,83,0.5903614457831325,0 0 0 0 0 0 1 8 6 6 10 49 1 0 0 2 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv-3,LyB,296,0.6047297297297297,63 0 0 0 1 2 1 0 5 11 5 3 179 1 0 20 0 0 3 0 0 2 0,,,
+bloom-s,cyto.hsv-3,Lysee,318,0.9433962264150944,1 1 1 0 4 1 2 0 3 0 0 0 1 300 0 0 0 0 0 0 4 0 0,,,
+bloom-s,cyto.hsv-3,M,185,0.7891891891891892,0 1 2 0 3 0 0 0 0 0 0 0 0 0 146 3 6 1 0 22 1 0 0,,,
+bloom-s,cyto.hsv-3,MBL,243,0.6296296296296297,56 0 0 0 5 0 0 1 0 3 0 0 7 1 2 153 0 3 11 1 0 0 0,,,
+bloom-s,cyto.hsv-3,MM,161,0.8074534161490683,0 0 3 0 0 0 0 0 0 0 0 0 0 1 14 0 130 4 0 1 8 0 0,,,
+bloom-s,cyto.hsv-3,MO,254,0.8858267716535433,0 0 0 0 3 0 0 2 0 3 0 1 1 0 0 5 1 225 8 1 4 0 0,,,
+bloom-s,cyto.hsv-3,MoB,151,0.6490066225165563,7 0 0 0 6 0 1 2 1 2 0 0 2 3 0 15 0 14 98 0 0 0 0,,,
+bloom-s,cyto.hsv-3,PM,125,0.792,0 0 0 0 4 1 1 0 0 0 0 0 0 0 13 3 0 1 2 99 1 0 0,,,
+bloom-s,cyto.hsv-3,PNN,659,0.9893778452200304,0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 3 2 0 0 652 0 0,,,
+bloom-s,cyto.hsv-3,SS,67,0.7164179104477612,3 0 0 1 0 1 0 0 0 1 8 1 3 0 0 1 0 0 0 0 0 48 0,,,
+bloom-s,cyto.hsv-3,Thromb,225,0.9866666666666667,0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 222,,,
+bloom-s,cyto.hsv+3,B,209,0.4019138755980861,84 0 0 0 9 4 0 2 7 2 2 1 49 0 0 40 0 0 6 1 0 2 0,,,
+bloom-s,cyto.hsv+3,BA,93,0.967741935483871,0 90 0 0 1 0 0 0 0 0 0 0 1 0 1 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.hsv+3,EO,243,0.9835390946502057,0 0 239 0 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0,,,
+bloom-s,cyto.hsv+3,Er,231,0.9783549783549783,0 0 0 226 0 0 1 0 1 0 1 0 0 0 0 0 0 1 0 0 0 0 1,,,
+bloom-s,cyto.hsv+3,LAM3,295,0.9220338983050848,1 0 0 0 272 0 0 0 0 0 0 0 6 0 1 9 0 0 1 4 0 0 1,,,
+bloom-s,cyto.hsv+3,LF,193,0.8652849740932642,0 0 0 0 1 167 0 0 8 0 3 0 10 1 1 1 0 0 0 0 0 1 0,,,
+bloom-s,cyto.hsv+3,LGL,215,0.8883720930232558,0 0 0 0 1 0 191 2 4 0 4 0 1 1 4 1 0 2 0 1 2 1 0,,,
+bloom-s,cyto.hsv+3,LH_lyAct,173,0.8092485549132948,0 0 1 0 2 0 8 140 3 0 3 3 0 1 1 3 1 2 1 2 0 2 0,,,
+bloom-s,cyto.hsv+3,LLC,285,0.7578947368421053,0 0 4 1 0 14 2 1 216 0 30 7 3 5 1 0 0 0 0 0 0 1 0,,,
+bloom-s,cyto.hsv+3,LM,86,0.5930232558139535,0 0 0 0 1 6 0 1 5 51 2 7 6 2 0 2 0 0 2 0 0 1 0,,,
+bloom-s,cyto.hsv+3,LY,210,0.5666666666666667,0 0 0 0 1 7 5 3 38 2 119 12 8 0 1 4 1 1 0 0 0 8 0,,,
+bloom-s,cyto.hsv+3,LZMG,83,0.5903614457831325,0 0 0 0 0 0 0 6 9 2 14 49 1 0 0 1 0 0 0 0 0 1 0,,,
+bloom-s,cyto.hsv+3,LyB,296,0.7533783783783784,10 0 0 0 6 14 1 0 7 5 4 1 223 2 0 19 1 0 1 0 0 2 0,,,
+bloom-s,cyto.hsv+3,Lysee,318,0.9371069182389937,0 0 6 0 3 2 2 0 2 0 1 0 1 298 1 0 0 0 0 0 2 0 0,,,
+bloom-s,cyto.hsv+3,M,185,0.8324324324324325,0 1 0 1 1 0 0 0 0 0 0 0 0 0 154 0 11 1 0 15 1 0 0,,,
+bloom-s,cyto.hsv+3,MBL,243,0.691358024691358,19 0 1 0 18 0 0 0 0 0 0 0 21 0 3 168 0 3 7 2 0 1 0,,,
+bloom-s,cyto.hsv+3,MM,161,0.8757763975155279,0 0 1 0 0 0 0 0 0 0 0 0 0 1 12 0 141 1 0 1 4 0 0,,,
+bloom-s,cyto.hsv+3,MO,254,0.8858267716535433,0 0 0 0 3 0 0 0 1 0 0 2 2 0 2 4 3 225 7 2 3 0 0,,,
+bloom-s,cyto.hsv+3,MoB,151,0.5629139072847682,3 0 2 0 12 0 2 5 2 0 0 0 5 3 0 20 1 11 85 0 0 0 0,,,
+bloom-s,cyto.hsv+3,PM,125,0.736,0 1 0 0 7 1 1 0 0 0 0 0 0 0 21 1 1 0 0 92 0 0 0,,,
+bloom-s,cyto.hsv+3,PNN,659,0.9726858877086495,0 0 6 0 0 0 1 0 0 0 0 0 0 1 1 0 8 1 0 0 641 0 0,,,
+bloom-s,cyto.hsv+3,SS,67,0.8208955223880597,0 0 0 1 0 5 1 0 1 0 3 0 1 0 0 0 0 0 0 0 0 55 0,,,
+bloom-s,cyto.hsv+3,Thromb,225,0.9822222222222222,0 0 1 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 221,,,
+bloom-s,cyto.gray,B,209,0.5311004784688995,111 0 0 0 3 3 0 3 15 0 8 0 14 0 2 41 0 0 5 0 0 4 0,,,
+bloom-s,cyto.gray,BA,93,0.967741935483871,0 90 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0,,,
+bloom-s,cyto.gray,EO,243,0.9465020576131687,0 0 230 1 0 0 0 0 2 0 0 0 0 0 1 0 1 0 1 0 6 1 0,,,
+bloom-s,cyto.gray,Er,231,0.9653679653679653,0 0 1 223 0 0 1 1 0 0 3 0 0 0 0 0 0 0 0 0 1 0 1,,,
+bloom-s,cyto.gray,LAM3,295,0.7016949152542373,7 0 0 0 207 0 4 3 3 0 7 0 5 0 2 30 2 6 5 7 0 6 1,,,
+bloom-s,cyto.gray,LF,193,0.7046632124352331,2 1 0 0 0 136 1 1 32 2 6 0 7 1 0 0 0 0 0 0 0 4 0,,,
+bloom-s,cyto.gray,LGL,215,0.7906976744186046,0 0 0 0 0 0 170 6 6 0 20 0 0 0 6 2 0 2 0 0 2 1 0,,,
+bloom-s,cyto.gray,LH_lyAct,173,0.7976878612716763,0 0 0 0 2 0 7 138 3 0 8 0 2 1 2 4 2 2 0 1 0 1 0,,,
+bloom-s,cyto.gray,LLC,285,0.8175438596491228,0 0 0 1 0 2 1 0 233 0 37 2 1 4 2 0 0 0 1 0 0 1 0,,,
+bloom-s,cyto.gray,LM,86,0.32558139534883723,3 0 0 0 2 4 0 1 11 28 19 5 4 2 0 3 0 1 0 0 0 3 0,,,
+bloom-s,cyto.gray,LY,210,0.6333333333333333,1 0 0 1 1 3 3 2 45 1 133 7 2 0 1 2 1 0 0 0 2 5 0,,,
+bloom-s,cyto.gray,LZMG,83,0.4819277108433735,0 0 0 0 0 1 1 7 8 2 24 40 0 0 0 0 0 0 0 0 0 0 0,,,
+bloom-s,cyto.gray,LyB,296,0.5135135135135135,35 0 0 0 2 9 0 1 33 4 16 3 152 0 0 32 0 0 0 0 0 8 1,,,
+bloom-s,cyto.gray,Lysee,318,0.9150943396226415,1 1 2 0 2 1 1 1 11 1 0 0 0 291 0 0 0 0 0 0 4 1 1,,,
+bloom-s,cyto.gray,M,185,0.8324324324324325,1 0 0 0 0 0 6 0 0 0 0 0 0 0 154 1 14 0 1 6 2 0 0,,,
+bloom-s,cyto.gray,MBL,243,0.6584362139917695,45 0 0 0 4 0 4 2 4 1 4 0 5 2 4 160 0 2 3 1 0 2 0,,,
+bloom-s,cyto.gray,MM,161,0.8198757763975155,0 0 1 0 0 0 1 0 1 0 0 0 0 0 14 0 132 0 1 0 11 0 0,,,
+bloom-s,cyto.gray,MO,254,0.8464566929133859,0 0 0 0 2 0 1 3 2 0 1 2 1 0 3 4 7 215 7 1 5 0 0,,,
+bloom-s,cyto.gray,MoB,151,0.4768211920529801,8 0 0 0 5 0 2 3 6 1 2 0 5 2 0 28 1 15 72 1 0 0 0,,,
+bloom-s,cyto.gray,PM,125,0.416,0 0 0 0 3 1 8 0 0 0 0 0 0 1 52 3 3 2 0 52 0 0 0,,,
+bloom-s,cyto.gray,PNN,659,0.9711684370257967,4 0 2 0 1 0 1 5 1 0 0 0 0 0 1 0 2 1 0 0 640 1 0,,,
+bloom-s,cyto.gray,SS,67,0.7014925373134329,0 0 0 1 0 2 0 0 4 0 11 0 1 0 0 1 0 0 0 0 0 47 0,,,
+bloom-s,cyto.gray,Thromb,225,0.9866666666666667,0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 0 0 0 222,,,

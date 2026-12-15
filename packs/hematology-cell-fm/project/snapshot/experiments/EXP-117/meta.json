@@ -1,0 +1,174 @@
+{
+  "id": "EXP-117",
+  "title": "E4 在同一起点恢复局部匹配或关闭近邻正则",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python -u scripts/t038/run.py e4",
+  "params": {
+    "task": "T038",
+    "approved_version": "6cb5ab49ff74",
+    "seed": 42,
+    "bloom": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "facebookresearch-dinov2-7764ea0",
+    "train_reference": "marrlab/DinoBloom@6c5e86d",
+    "shift": [
+      "source",
+      "tgtstd",
+      "CBR"
+    ],
+    "C": 1.0,
+    "bootstrap": 1000,
+    "bins": 15,
+    "hue": [
+      0.01,
+      0.03,
+      0.05
+    ],
+    "saturation": [
+      0.05,
+      0.15,
+      0.25
+    ],
+    "mil.haemorasis": 256,
+    "mil.haemorasis_518": 64,
+    "mil.marrow": "all qualifying",
+    "mil.hidden": 128,
+    "mil.epochs": 35,
+    "mil.patience": 6,
+    "mil.batch": 16,
+    "mil.lr": 0.001,
+    "mil.selection": "validation balanced accuracy",
+    "mil.val_fraction": 0.15,
+    "dense.epochs": 6,
+    "dense.lr": 0.003,
+    "dense.width": 32,
+    "dense.layers": [
+      6,
+      9,
+      12
+    ],
+    "dense.heads": [
+      "linear",
+      "mlp",
+      "conv"
+    ],
+    "dense.batch": 64,
+    "dense.mask_side": 224,
+    "dense.val_fraction": 0.15,
+    "dense.thresholds": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "mechanism.calibration": 500,
+    "mechanism.holdout": 2000,
+    "mechanism.max_over_median": 3,
+    "mechanism.norm": 150,
+    "mechanism.topk": 100,
+    "mechanism.cyto": "all held-out boxes",
+    "ssl.base_lr": 0.0002,
+    "ssl.batch": 128,
+    "ssl.micro": 16,
+    "ssl.updates": 800,
+    "ssl.warmup": 100,
+    "ssl.peak_lr": 7.071067811865475e-05,
+    "ssl.ema_start": 0.994,
+    "ssl.ema_end": 1.0,
+    "ssl.layerwise_decay": 1.0,
+    "ssl.wd": [
+      0.04,
+      0.2
+    ],
+    "ssl.teacher_temp": [
+      0.04,
+      0.07
+    ],
+    "ssl.prototypes": 65536,
+    "ssl.clip": 3,
+    "ssl.patch_multiplier": 0.2,
+    "ssl.local_side": 98,
+    "ssl.global_scale": 0.5,
+    "ssl.local_divisor": 18,
+    "ssl.default_koleo": 0.1,
+    "ssl.ibot": 1,
+    "ssl.aux_weight": 0.2,
+    "ssl.value_min": 200,
+    "ssl.saturation_max": 50,
+    "ssl.dtype": "bf16",
+    "ssl.arms.e4": [
+      "A",
+      "B",
+      "C"
+    ],
+    "ssl.arms.e5": [
+      "F0",
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "job": "e4",
+    "evidence": "337fac096524"
+  },
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": {
+    "text": "预计早期分类和密集定位的方向未必一致。若恢复局部匹配、关闭近邻正则均无稳定差异，不把零差别当作训练失败。",
+    "at": "2026-12-15T23:47:12+08:00"
+  },
+  "lens": "lens.gradient-conflict",
+  "tags": [
+    "branch:recipe"
+  ],
+  "created": "2026-12-15T23:47:12+08:00",
+  "started": "2026-12-15T23:47:59+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T23:47:59+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "BM-Cells49",
+    "version": "T038"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "DinoBloom 删局部匹配留 KoLeo，RedDino 还删了 KoLeo。公开代码改裁图数会联动改变全局损失权重。要在同一基座和同一批图上，才能分开看这两项选择。",
+    "how_brief": "在论文列出的两种单细胞来源中合取两万张，排除与评测区重复的底图，三组用同样本、同顺序和相同更新次数。用相同办法检查起点、中途和结束时的分类、形态属性、核质分割、骨髓定位、有效秩和高分图块落点。",
+    "guardrails": [
+      "学习率按签批后研究员原话取 7.07e-5。只比较同起点、同进度。微批为 16，三组全局损失权重不变。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "DinoBloom 删局部匹配留 KoLeo，RedDino 还删了 KoLeo。公开代码改裁图数会联动改变全局损失权重。要在同一基座和同一批图上，才能分开看这两项选择。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/run.json",
+      "source": "configs/t038/run.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-117/A-updates.csv"
+    ],
+    "badcases": []
+  }
+}

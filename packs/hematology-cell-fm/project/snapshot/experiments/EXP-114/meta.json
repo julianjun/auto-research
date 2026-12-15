@@ -1,0 +1,172 @@
+{
+  "id": "EXP-114",
+  "title": "E6甲 双向跨库分类、概率校准与无标签校正",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "planned",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python -u scripts/t038/run.py e6a",
+  "params": {
+    "task": "T038",
+    "approved_version": "6cb5ab49ff74",
+    "seed": 42,
+    "bloom": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "facebookresearch-dinov2-7764ea0",
+    "train_reference": "marrlab/DinoBloom@6c5e86d",
+    "shift": [
+      "source",
+      "tgtstd",
+      "CBR"
+    ],
+    "C": 1.0,
+    "bootstrap": 1000,
+    "bins": 15,
+    "hue": [
+      0.01,
+      0.03,
+      0.05
+    ],
+    "saturation": [
+      0.05,
+      0.15,
+      0.25
+    ],
+    "mil.haemorasis": 256,
+    "mil.haemorasis_518": 64,
+    "mil.marrow": "all qualifying",
+    "mil.hidden": 128,
+    "mil.epochs": 35,
+    "mil.patience": 6,
+    "mil.batch": 16,
+    "mil.lr": 0.001,
+    "mil.selection": "validation balanced accuracy",
+    "mil.val_fraction": 0.15,
+    "dense.epochs": 6,
+    "dense.lr": 0.003,
+    "dense.width": 32,
+    "dense.layers": [
+      6,
+      9,
+      12
+    ],
+    "dense.heads": [
+      "linear",
+      "mlp",
+      "conv"
+    ],
+    "dense.batch": 64,
+    "dense.mask_side": 224,
+    "dense.val_fraction": 0.15,
+    "dense.thresholds": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "mechanism.calibration": 500,
+    "mechanism.holdout": 2000,
+    "mechanism.max_over_median": 3,
+    "mechanism.norm": 150,
+    "mechanism.topk": 100,
+    "mechanism.cyto": "all held-out boxes",
+    "ssl.base_lr": 0.0002,
+    "ssl.batch": 128,
+    "ssl.micro": 16,
+    "ssl.updates": 800,
+    "ssl.warmup": 100,
+    "ssl.peak_lr": 7.071067811865475e-05,
+    "ssl.ema_start": 0.994,
+    "ssl.ema_end": 1.0,
+    "ssl.layerwise_decay": 1.0,
+    "ssl.wd": [
+      0.04,
+      0.2
+    ],
+    "ssl.teacher_temp": [
+      0.04,
+      0.07
+    ],
+    "ssl.prototypes": 65536,
+    "ssl.clip": 3,
+    "ssl.patch_multiplier": 0.2,
+    "ssl.local_side": 98,
+    "ssl.global_scale": 0.5,
+    "ssl.local_divisor": 18,
+    "ssl.default_koleo": 0.1,
+    "ssl.ibot": 1,
+    "ssl.aux_weight": 0.2,
+    "ssl.value_min": 200,
+    "ssl.saturation_max": 50,
+    "ssl.dtype": "bf16",
+    "ssl.arms.e4": [
+      "A",
+      "B",
+      "C"
+    ],
+    "ssl.arms.e5": [
+      "F0",
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "job": "e6a",
+    "evidence": "337fac096524"
+  },
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": {
+    "text": "预计源端直接迁移的分类和校准会因方向而异。若双向都稳健或简单校正能追平，记录相应反例。",
+    "at": "2026-12-15T23:47:11+08:00"
+  },
+  "lens": "lens.swap-sources",
+  "tags": [
+    "branch:robustness"
+  ],
+  "created": "2026-12-15T23:47:11+08:00",
+  "started": null,
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T23:47:11+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "CytologIA",
+    "version": "T038"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "文献报告的跨库失准是多编码器汇总。要单独核实 DinoBloom 在不同来源的五类白细胞上是否有类似错误，以及简单校正是否足够。",
+    "how_brief": "统一五类白细胞，在一个库训练，直接测另一个库的留出图，再交换方向。两个库各保留自己的域内参照。分开报告只用源库、利用目标库无标签统计量、按预测类别平衡统计量的结果。自然分布和中性粒细胞占多数的情形分开看。",
+    "guardrails": [
+      "同底图不跨区。源端和使用目标统计量分开报告。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "文献报告的跨库失准是多编码器汇总。要单独核实 DinoBloom 在不同来源的五类白细胞上是否有类似错误，以及简单校正是否足够。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/run.json",
+      "source": "configs/t038/run.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}

@@ -82,7 +82,7 @@ def features(m,x,idx=None,transform=None,mean=False):
     with torch.autocast('cuda',dtype=torch.bfloat16):
         for v in batches(x,idx,transform=transform):
             out=m.forward_features(v)
-            a.append(out['x_norm_clstoken'].float())
+            a.append(out['x_norm_clstoken'].float().clone())
             if mean:b.append(out['x_norm_patchtokens'].float().mean(1))
     return (torch.cat(a),torch.cat(b)) if mean else torch.cat(a)
 

@@ -40,6 +40,17 @@
 - [EXP-102　让模型自己挑图块，能多认出哪些细节？](experiments/EXP-102/meta.json)　相同参数量下，四查询未超过整图两层头。单查询在十一项属性上平均高1.04个百分点，但五类跨库和二十三类均未提高。
   - [scores](experiments/EXP-102/scores.csv) · [contrasts](experiments/EXP-102/contrasts.csv) · [classes](experiments/EXP-102/classes.csv) · [errors](experiments/EXP-102/errors.csv) · [confusion](experiments/EXP-102/confusion.csv) · [fits](experiments/EXP-102/fits.csv) · [diagnostics](experiments/EXP-102/diagnostics.csv)
   - [paired-differences](experiments/EXP-102/paired-differences.png)
+- [EXP-112　E1 分割和视野定位的分层与三档读出](experiments/EXP-112/meta.json)　
+  - [scores](experiments/EXP-112/scores.csv) · [slices](experiments/EXP-112/slices.csv)
+- [EXP-113　E2 人工色偏、换机与类内显色属性](experiments/EXP-113/meta.json)　
+  - [scores](experiments/EXP-113/scores.csv) · [slices](experiments/EXP-113/slices.csv)
+- [EXP-114　E6甲 双向跨库分类、概率校准与无标签校正](experiments/EXP-114/meta.json)　
+- [EXP-115　E6乙 独立的病例级多实例分类](experiments/EXP-115/meta.json)　
+- [EXP-116　E3 高范数图块、背景相似度与推理期干预](experiments/EXP-116/meta.json)　
+- [EXP-117　E4 在同一起点恢复局部匹配或关闭近邻正则](experiments/EXP-117/meta.json)　
+  - [A-updates](experiments/EXP-117/A-updates.csv)
+- [EXP-118　E5 同源单细胞、视野切片与模拟漏标监督](experiments/EXP-118/meta.json)　
+  - [F0-updates](experiments/EXP-118/F0-updates.csv)
 
 ## 本地登记过的准备和核查
 

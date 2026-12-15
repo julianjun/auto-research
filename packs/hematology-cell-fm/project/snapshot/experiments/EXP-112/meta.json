@@ -1,0 +1,175 @@
+{
+  "id": "EXP-112",
+  "title": "E1 分割和视野定位的分层与三档读出",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python -u scripts/t038/run.py e1",
+  "params": {
+    "task": "T038",
+    "approved_version": "6cb5ab49ff74",
+    "seed": 42,
+    "bloom": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "facebookresearch-dinov2-7764ea0",
+    "train_reference": "marrlab/DinoBloom@6c5e86d",
+    "shift": [
+      "source",
+      "tgtstd",
+      "CBR"
+    ],
+    "C": 1.0,
+    "bootstrap": 1000,
+    "bins": 15,
+    "hue": [
+      0.01,
+      0.03,
+      0.05
+    ],
+    "saturation": [
+      0.05,
+      0.15,
+      0.25
+    ],
+    "mil.haemorasis": 256,
+    "mil.haemorasis_518": 64,
+    "mil.marrow": "all qualifying",
+    "mil.hidden": 128,
+    "mil.epochs": 35,
+    "mil.patience": 6,
+    "mil.batch": 16,
+    "mil.lr": 0.001,
+    "mil.selection": "validation balanced accuracy",
+    "mil.val_fraction": 0.15,
+    "dense.epochs": 6,
+    "dense.lr": 0.003,
+    "dense.width": 32,
+    "dense.layers": [
+      6,
+      9,
+      12
+    ],
+    "dense.heads": [
+      "linear",
+      "mlp",
+      "conv"
+    ],
+    "dense.batch": 64,
+    "dense.mask_side": 224,
+    "dense.val_fraction": 0.15,
+    "dense.thresholds": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "mechanism.calibration": 500,
+    "mechanism.holdout": 2000,
+    "mechanism.max_over_median": 3,
+    "mechanism.norm": 150,
+    "mechanism.topk": 100,
+    "mechanism.cyto": "all held-out boxes",
+    "ssl.base_lr": 0.0002,
+    "ssl.batch": 128,
+    "ssl.micro": 16,
+    "ssl.updates": 800,
+    "ssl.warmup": 100,
+    "ssl.peak_lr": 7.071067811865475e-05,
+    "ssl.ema_start": 0.994,
+    "ssl.ema_end": 1.0,
+    "ssl.layerwise_decay": 1.0,
+    "ssl.wd": [
+      0.04,
+      0.2
+    ],
+    "ssl.teacher_temp": [
+      0.04,
+      0.07
+    ],
+    "ssl.prototypes": 65536,
+    "ssl.clip": 3,
+    "ssl.patch_multiplier": 0.2,
+    "ssl.local_side": 98,
+    "ssl.global_scale": 0.5,
+    "ssl.local_divisor": 18,
+    "ssl.default_koleo": 0.1,
+    "ssl.ibot": 1,
+    "ssl.aux_weight": 0.2,
+    "ssl.value_min": 200,
+    "ssl.saturation_max": 50,
+    "ssl.dtype": "bf16",
+    "ssl.arms.e4": [
+      "A",
+      "B",
+      "C"
+    ],
+    "ssl.arms.e5": [
+      "F0",
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "job": "e1",
+    "evidence": "337fac096524"
+  },
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": {
+    "text": "预计同尺度模型的差距随层和读出改变。若跨三层三头和两种任务均同向，或血细胞模型稳定领先，也完整保留。",
+    "at": "2026-12-15T23:47:10+08:00"
+  },
+  "lens": "lens.pixel-vs-instance",
+  "tags": [
+    "branch:spatial"
+  ],
+  "created": "2026-12-15T23:47:10+08:00",
+  "started": "2026-12-15T23:47:59+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T23:47:59+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "UNIVALI",
+    "version": "T038"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "DinoBloom 原文未报告任何分割或检测指标；但仅凭末层 1×1 线性头落后无法判断信息是被预训练毁掉，还是被折叠在非线性子空间或停留在中间层。本实验把“核质分割、整细胞分割、同库 FOV 定位、跨库 FOV 迁移”严格按真实标注意义拆开，并把读出能力本身做成对照变量。",
+    "how_brief": "冻结三个系列各两个大小的模型，提取第 6、9、12 层特征，分别接线性、逐图块两层小网络和两层邻域卷积。在 BM-Cells49 按患者分开训练与测试，测前景、实例中心和预测框。原头不调参，迁到 ALLocate 和 UNIVALI 已标目标。",
+    "guardrails": [
+      "核质、整细胞和定位各自计分。中心命中与框交并比单列。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "DinoBloom 原文未报告任何分割或检测指标；但仅凭末层 1×1 线性头落后无法判断信息是被预训练毁掉，还是被折叠在非线性子空间或停留在中间层。本实验把“核质分割、整细胞分割、同库 FOV 定位、跨库 FOV 迁移”严格按真实标注意义拆开，并把读出能力本身做成对照变量。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/run.json",
+      "source": "configs/t038/run.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-112/scores.csv",
+      "experiments/EXP-112/slices.csv"
+    ],
+    "badcases": []
+  }
+}

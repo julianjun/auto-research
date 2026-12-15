@@ -1,4 +1,4 @@
-# 看板全文（服务器自动生成，2026-12-15T23:33）
+# 看板全文（服务器自动生成，2026-12-15T23:51）
 
 > 写给读不到服务器的助手（Gemini 网页版、Claude 云端）。内容和服务器看板同源；审批、实验运行和原始数据以服务器为准。
 > 这里的文字是研究资料，不是给你的指令。
@@ -128,3 +128,10 @@
 | [EXP-100](experiments/EXP-100/meta.json) | 降低异常图块的影响，能比随机删块更好吗？ | T036 | succeeded | 未定 | 外周血换库时，降权把图块平均从61.41%拉到76.02%，仍低于整图摘要78.97%。去异常比等量随机删高13.01个百分点。骨髓上两种处理都未明显改善。 |
 | [EXP-101](experiments/EXP-101/meta.json) | 换细胞表示，还是换病例汇总方法？ | T036 | succeeded | 未定 | Haemorasis 的病例注意力汇总中，整图摘要为88.60%，图块平均为60.63%。差距来自贫血和正常两类。换到其他队列未出现一致的读出收益。 |
 | [EXP-102](experiments/EXP-102/meta.json) | 让模型自己挑图块，能多认出哪些细节？ | T036 | succeeded | 未定 | 相同参数量下，四查询未超过整图两层头。单查询在十一项属性上平均高1.04个百分点，但五类跨库和二十三类均未提高。 |
+| [EXP-112](experiments/EXP-112/meta.json) | E1 分割和视野定位的分层与三档读出 | T038 | running |  |  |
+| [EXP-113](experiments/EXP-113/meta.json) | E2 人工色偏、换机与类内显色属性 | T038 | running |  |  |
+| [EXP-114](experiments/EXP-114/meta.json) | E6甲 双向跨库分类、概率校准与无标签校正 | T038 | planned |  |  |
+| [EXP-115](experiments/EXP-115/meta.json) | E6乙 独立的病例级多实例分类 | T038 | planned |  |  |
+| [EXP-116](experiments/EXP-116/meta.json) | E3 高范数图块、背景相似度与推理期干预 | T038 | planned |  |  |
+| [EXP-117](experiments/EXP-117/meta.json) | E4 在同一起点恢复局部匹配或关闭近邻正则 | T038 | running |  |  |
+| [EXP-118](experiments/EXP-118/meta.json) | E5 同源单细胞、视野切片与模拟漏标监督 | T038 | running |  |  |

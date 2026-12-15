@@ -1,0 +1,174 @@
+{
+  "id": "EXP-118",
+  "title": "E5 同源单细胞、视野切片与模拟漏标监督",
+  "kind": "explore",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "running",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python -u scripts/t038/run.py e5",
+  "params": {
+    "task": "T038",
+    "approved_version": "6cb5ab49ff74",
+    "seed": 42,
+    "bloom": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "facebookresearch-dinov2-7764ea0",
+    "train_reference": "marrlab/DinoBloom@6c5e86d",
+    "shift": [
+      "source",
+      "tgtstd",
+      "CBR"
+    ],
+    "C": 1.0,
+    "bootstrap": 1000,
+    "bins": 15,
+    "hue": [
+      0.01,
+      0.03,
+      0.05
+    ],
+    "saturation": [
+      0.05,
+      0.15,
+      0.25
+    ],
+    "mil.haemorasis": 256,
+    "mil.haemorasis_518": 64,
+    "mil.marrow": "all qualifying",
+    "mil.hidden": 128,
+    "mil.epochs": 35,
+    "mil.patience": 6,
+    "mil.batch": 16,
+    "mil.lr": 0.001,
+    "mil.selection": "validation balanced accuracy",
+    "mil.val_fraction": 0.15,
+    "dense.epochs": 6,
+    "dense.lr": 0.003,
+    "dense.width": 32,
+    "dense.layers": [
+      6,
+      9,
+      12
+    ],
+    "dense.heads": [
+      "linear",
+      "mlp",
+      "conv"
+    ],
+    "dense.batch": 64,
+    "dense.mask_side": 224,
+    "dense.val_fraction": 0.15,
+    "dense.thresholds": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "mechanism.calibration": 500,
+    "mechanism.holdout": 2000,
+    "mechanism.max_over_median": 3,
+    "mechanism.norm": 150,
+    "mechanism.topk": 100,
+    "mechanism.cyto": "all held-out boxes",
+    "ssl.base_lr": 0.0002,
+    "ssl.batch": 128,
+    "ssl.micro": 16,
+    "ssl.updates": 800,
+    "ssl.warmup": 100,
+    "ssl.peak_lr": 7.071067811865475e-05,
+    "ssl.ema_start": 0.994,
+    "ssl.ema_end": 1.0,
+    "ssl.layerwise_decay": 1.0,
+    "ssl.wd": [
+      0.04,
+      0.2
+    ],
+    "ssl.teacher_temp": [
+      0.04,
+      0.07
+    ],
+    "ssl.prototypes": 65536,
+    "ssl.clip": 3,
+    "ssl.patch_multiplier": 0.2,
+    "ssl.local_side": 98,
+    "ssl.global_scale": 0.5,
+    "ssl.local_divisor": 18,
+    "ssl.default_koleo": 0.1,
+    "ssl.ibot": 1,
+    "ssl.aux_weight": 0.2,
+    "ssl.value_min": 200,
+    "ssl.saturation_max": 50,
+    "ssl.dtype": "bf16",
+    "ssl.arms.e4": [
+      "A",
+      "B",
+      "C"
+    ],
+    "ssl.arms.e5": [
+      "F0",
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "job": "e5",
+    "evidence": "337fac096524"
+  },
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": {
+    "text": "预计视野与裁图的效果可能随任务变化。附加不完整监督后可能变好、变差或无明显变化，屏蔽以净差计。",
+    "at": "2026-12-15T23:47:13+08:00"
+  },
+  "lens": "lens.single-cell-crop-context",
+  "tags": [
+    "branch:annotations"
+  ],
+  "created": "2026-12-15T23:47:13+08:00",
+  "started": "2026-12-15T23:47:59+08:00",
+  "ended": null,
+  "exit_code": null,
+  "updated": "2026-12-15T23:47:59+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {
+    "name": "KRD-WBC",
+    "version": "T038"
+  },
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "research",
+    "why_human": "研究员想知道不完整标注能否帮到纯自监督。同一批患者能隔离来源差异，固定隐藏名单能单独检查屏蔽未标区的效果。",
+    "how_brief": "从同一批训练视野按实例框裁单细胞，或随机取视野块，各做一组相同的自监督续训。四组及原始起点在没参加续训的患者上测定位，在外部库测分类和分割，同看有效秩与高分图块落点。",
+    "guardrails": [
+      "同一批训练患者，切片和删标固定。仅测试随机漏标与屏蔽净效应，不能归因真实选择性漏标。"
+    ],
+    "takeaway": "",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "研究员想知道不完整标注能否帮到纯自监督。同一批患者能隔离来源差异，固定隐藏名单能单独检查屏蔽未标区的效果。",
+  "config_snapshot": [
+    {
+      "snapshot": "config/run.json",
+      "source": "configs/t038/run.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-118/F0-updates.csv"
+    ],
+    "badcases": []
+  }
+}
