@@ -18,15 +18,15 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
-from . import gradients, records
+from . import gradients, handoff, records
 from .util import RHError, atomic_write, file_lock, find_project, next_id, now_iso, read_doc, read_json, rel, slugify, write_json
 
 CHANNELS = {"gemini": "Gemini 网页版", "claude": "Claude 云端", "agy": "Agy（本机 Antigravity）"}
 DEFAULT_ADVISOR = CHANNELS["gemini"]
 MAX_REPLY = 2 * 1024 * 1024
-MIN_SEARCHES = 6
+MIN_SEARCHES = handoff.MIN_SEARCHES
 MAX_OBJECTIONS = 3
 MAX_RUNS = 5
 STANCES = {"adopt": "采用", "adapt": "小改后采用", "defer": "暂缓", "disagree": "有分歧"}
@@ -42,9 +42,16 @@ STORY_BUDGET = 6000
 FIELDS = {"一句话": "plain", "为什么做": "why", "为什么可能是痛点": "why", "为什么": "why",
           "大概怎么做": "how", "怎么做": "how", "看到什么算意外": "surprise", "什么算意外": "surprise",
           "胆量": "boldness", "参考": "refs", "代价": "cost", "来自哪一路": "lane", "哪一路": "lane",
-          "如果成立，论文可以怎么讲": "story", "论文可以怎么讲": "story"}
-SECTIONS = ("检索记录", "第一印象", "痛点与方向", "实验建议", "术语小抄", "回应审稿", "我不确定的地方", "给本地助手的提醒")
-ITEM = re.compile(r"^([DE])\s?(\d{1,2})(?=$|[\s.:：、)）\-—])[\s.:：、)）\-—]*(.*)$")
+          "如果成立，论文可以怎么讲": "story", "论文可以怎么讲": "story",
+          "参照做法": "precedent", "参照": "precedent", "先例": "precedent"}
+SECTIONS = ("检索记录", "第一印象", "痛点与方向", "实验建议", "术语小抄", "回应审稿", "我不确定的地方", "给本地助手的提醒",
+            "原文与反证", "参考清单", "参考文献", "作者实现")
+# Gemini sometimes writes "实验 E1：…" or "**E1.** …"; a table row ("| E1 | …") is never a new proposal.
+ITEM = re.compile(r"^(?:实验|方向|建议)?\s*([DE])\s?(\d{1,2})(?=$|[\s.:：、)）\-—])[\s.:：、)）\-—]*(.*)$")
+# Web answers end with a list of sources; it belongs to no section.
+TRAILER = re.compile(r"^(?:参考来源|来源|引用的著作|引用来源|参考资料|资料来源|Works cited|Sources|References)\s*[:：]?$", re.I)
+REF_ROW = re.compile(r"^\|\s*\**([PK]\d{1,3})\**\s*\|")
+DATA_BUDGET = 3500
 FIELD = re.compile(r"^\s*[-*]?\s*\**\s*(%s)\s*\**\s*[:：]\s*\**\s*(.*)$" % "|".join(sorted(FIELDS, key=len, reverse=True)))
 SECTION = re.compile(r"^(?:[一二三四五六七八九十\d]+[.、．]\s*)?(%s)(?=$|[\s（(:：])" % "|".join(SECTIONS))
 URL = re.compile(r"https?://[^\s)\]>，。、；\"'<]+")
@@ -173,6 +180,29 @@ def _project_facts(project: Path) -> List[str]:
     return facts
 
 
+def _local_data(project: Path, curated: str = "") -> List[str]:
+    """Datasets checked on the server, which no web search can see. Curated facts from the local
+    assistant (including what the researcher said about the data) come first and in full; the
+    checked inventory follows within a budget, and the rest by name."""
+    from . import datachecks
+    lines = ["- " + x.strip(" -") for x in (curated or "").splitlines() if x.strip(" -")]
+    try:
+        checks = [c for c in datachecks.find(project, "")["checks"] if not c["changed"] and not c["version_mismatch"]]
+    except RHError:
+        checks = []
+    total = sum(len(x) for x in lines)
+    for k, c in enumerate(checks):
+        row = "- %s（%s）：%s；分组 %s。%s" % (c["name"], c["version"], c["scope"], c["group"], _cap(c["limit"], 160))
+        total += len(row)
+        if total > DATA_BUDGET:
+            names = "、".join(x["name"] for x in checks[k:])
+            lines.append("- 另有 %d 个已核查的数据集（详情在课题记录 research/data-checks.json）：%s" %
+                         (len(checks) - k, _cap(names, 600)))
+            break
+        lines.append(row)
+    return lines
+
+
 def _for_web(project: Path, text: str) -> str:
     """Filter the finished text, including repeated quotes in the story and old packets."""
     from . import constraints, hub
@@ -211,21 +241,36 @@ def _links_block(project: Path, line: str, cid: str) -> List[str]:
     return out
 
 
-def _prompt(meta: Dict[str, Any], words: List[Dict[str, str]], facts: List[str], frame: Dict[str, Any],
-            story_text: str, ask: str, first_round: bool, links: Optional[List[str]] = None, round_no: int = 1) -> str:
-    advisor = meta["advisor"]
+def _quote(words: List[Dict[str, str]]) -> List[str]:
     quoted = []
     for w in words:
         quoted.append("**%s**（%s）" % (w["where"], w["at"] or "日期不详"))
         quoted += ["> " + line if line.strip() else ">" for line in w["text"].splitlines()]
         quoted.append("")
-    angles = "\n".join("- %s" % b["question"] for b in frame.get("branches") or [])
-    task = ("这是这条主线的第一轮。请写出第一轮实验方案：几个从不同角度切入、互不依赖、可以同时开跑的实验。"
-            if first_round else
-            "请写出第 %d 轮实验方案。兼顾三路：研究员点名的想法（如有）；顺着往轮结果里最值得深挖的线索；"
-            "往轮没有证据支撑、但一旦成立会很有意思的大胆尝试。不要只盯着上一轮。" % round_no)
+    return quoted
+
+
+def _task_block(brief: Dict[str, Any]) -> List[str]:
+    frame = brief.get("frame") or {}
+    angles = ["- %s" % b["question"] for b in frame.get("branches") or [] if b.get("question")]
+    return [brief.get("task") or "", "",
+            "研究主线：%s" % (frame.get("goal") or "见原话"),
+            "要帮助判断：%s" % (frame.get("decision") or "见原话"),
+            "研究员关心的角度（不是全部，欢迎补充）：", *(angles or ["- （还没有列出）"])]
+
+
+def _data_block(brief: Dict[str, Any], extra: Sequence[str] = ()) -> List[str]:
+    rows = list(extra) + list(brief.get("data") or [])
+    return [handoff.FACTS_NOTE, "", *(rows or ["- （服务器上还没有登记数据核查。需要哪些数据，请直接提出并给链接。）"])]
+
+
+def _prompt(meta: Dict[str, Any], brief: Dict[str, Any], facts: List[str], story_text: str, ask: str,
+            links: Optional[List[str]] = None) -> str:
+    advisor = meta["advisor"]
     return "\n".join([
         "# 请你执笔：为这条研究主线写一轮实验方案（%s · %s）" % (meta["id"], advisor),
+        "",
+        handoff.FRESH,
         "",
         "## 你的角色",
         "",
@@ -238,45 +283,46 @@ def _prompt(meta: Dict[str, Any], words: List[Dict[str, str]], facts: List[str],
         "",
         "## 一、研究员的原话（逐字摘录，以这里为准）",
         "",
-        *quoted,
+        *_quote(brief.get("words") or []),
         "## 二、这次请你做什么",
         "",
-        task,
+        *_task_block(brief),
         "",
-        "研究主线：%s" % (frame.get("goal") or "见原话"),
-        "要帮助判断：%s" % (frame.get("decision") or "见原话"),
-        "研究员关心的角度（不是全部，欢迎补充）：",
-        angles or "- （还没有列出）",
+        "## 三、本地数据与资源（你在网上查不到）",
         "",
-        "## 三、可以直接读的材料",
+        *_data_block(brief),
+        "",
+        "## 四、先检索，再设计（必须做，本地助手会逐条核对）",
+        "",
+        *handoff.search_duty(MIN_SEARCHES),
+        "",
+        "## 五、工作要求",
+        "",
+        "1. **先独立想，再看材料。** 只根据第一、二部分先写“第一印象”，再检索、读第六部分的仓库材料和最后的附录，补充或修正。"
+        "不要把注意力全放在最近一轮的结果上，原问题里还没碰过的角度同样重要。",
+        "2. **胆子要大，也要有稳妥的。** 至少 1 个“大胆”实验：现在没有证据撑腰，但一旦成立会很有意思，或能揭示别人没注意到的规律。",
+        "3. **写成研究员能看懂的话。** 每个实验说清：一句话做什么、为什么做、分 2–5 步大概怎么做、看到什么算意外、"
+        "参照了谁的做法、大约花多少时间和算力。少用英文缩写；用到的英文术语在“术语小抄”里各用一句大白话解释。",
+        "4. **本轮实验互相独立、宁少勿滥。** 每个实验都能单独跑、单独看结论，不依赖本轮其他实验的结果。3–%d 个为宜，"
+        "研究员一眼能看完。确实需要先等结果的想法，写进“痛点与方向”，留到下一轮。" % MAX_RUNS,
+        "5. " + RIGOR[0],
+        "   " + RIGOR[1],
+        "   " + RIGOR[2],
+        "6. **不确定就直说。** 单列在“我不确定的地方”。夸大或编造会被本地助手逐条核对出来。",
+        "",
+        "检索不足 %d 次、五路缺了哪一路、实验没写参照做法、没有可点开的链接或没有大胆实验，研究员都会把补做要求再发给你。"
+        % MIN_SEARCHES,
+        "",
+        "## 六、可以直接读的材料",
         "",
         *(links or ["本课题还没有配置公开仓库，背景都在本提示词的附录里。"]),
         "",
-        "## 四、工作要求（本地助手会逐条核对）",
+        "## 七、回复格式（请严格使用这些标题和编号，本地助手会按编号逐条处理）",
         "",
-        "1. **先检索再下笔。** 至少做 %d 次不同的检索：本领域、相邻领域，以及完全不同的领域里分析同类问题的办法"
-        "（例如统计学、神经科学、信号处理、可解释性研究）。在“检索记录”逐条写查询词和找到了什么。不要只凭记忆。" % MIN_SEARCHES,
-        "2. **每条参考都给链接并标注读到了哪一步：** [读过原文] / [只看了摘要] / [凭记忆，未核实]。找不到链接就写“未找到链接”。"
-        "标题、年份、会议拿不准就照实标注，不要编。",
-        "3. **先独立想，再看材料。** 只根据第一、二部分先写“第一印象”，再读第三部分的仓库材料和最后的附录，补充或修正。"
-        "不要把注意力全放在最近一轮的结果上，原问题里还没碰过的角度同样重要。",
-        "4. **胆子要大，也要有稳妥的。** 至少 1 个“大胆”实验：现在没有证据撑腰，但一旦成立会很有意思，或能揭示别人没注意到的规律。",
-        "5. **写成研究员能看懂的话。** 每个实验说清：一句话做什么、为什么做、分 2–5 步大概怎么做、看到什么算意外、"
-        "大约花多少时间和算力。少用英文缩写；用到的英文术语在“术语小抄”里各用一句大白话解释。",
-        "6. **本轮实验互相独立、宁少勿滥。** 每个实验都能单独跑、单独看结论，不依赖本轮其他实验的结果。3–%d 个为宜，"
-        "研究员一眼能看完。确实需要先等结果的想法，写进“痛点与方向”，留到下一轮。" % MAX_RUNS,
-        "7. " + RIGOR[0],
-        "   " + RIGOR[1],
-        "   " + RIGOR[2],
-        "8. **不确定就直说。** 单列在“我不确定的地方”。夸大或编造会被本地助手逐条核对出来。",
-        "",
-        "如果回复里检索不足 %d 次、没有可点开的链接、没有大胆实验，或缺少下面的编号格式，研究员会把补做要求再发给你。" % MIN_SEARCHES,
-        "",
-        "## 五、回复格式（请严格使用这些标题和编号，本地助手会按编号逐条处理）",
+        handoff.PLAN_ONLY,
         "",
         "### 检索记录",
-        "| # | 查询词 | 在哪查 | 找到了什么（链接） |",
-        "| --- | --- | --- | --- |",
+        *handoff.search_table(),
         "",
         "### 第一印象（读材料之前）",
         "",
@@ -293,6 +339,7 @@ def _prompt(meta: Dict[str, Any], words: List[Dict[str, str]], facts: List[str],
         "- 为什么做：",
         "- 大概怎么做：1）… 2）… 3）…",
         "- 看到什么算意外：",
+        "- 参照做法：谁做过类似的实验、怎么做的（链接）；我们沿用什么、改了什么、为什么",
         "- 来自哪一路：研究员点名 / 顺着往轮结果（写出依据的实验编号）/ 大胆尝试",
         "- 胆量：稳妥 / 大胆",
         "- 代价：大约几小时、几张卡；照常规妥协带来的局限",
@@ -354,7 +401,7 @@ def reroute(project: Path, cid: str, channel: str) -> Dict[str, Any]:
 
 
 def build(project: Path, task_id: str, ask: str = "", advisor: str = "", extra: str = "",
-          via: str = "cli", *, results: bool = False, to: str = "", push: bool = True) -> Dict[str, Any]:
+          via: str = "cli", *, results: bool = False, to: str = "", push: bool = True, facts: str = "") -> Dict[str, Any]:
     from . import hub, outline
     project = Path(project)
     task = records.load(project, task_id)[0]
@@ -366,8 +413,8 @@ def build(project: Path, task_id: str, ask: str = "", advisor: str = "", extra: 
         raise RHError("接力包只对研究主线或其中一轮生成")
     if task.get("status") == "cancelled" or (task.get("status") == "done" and not results):
         raise RHError("%s 已结束，请在主线下新开一轮再请执笔方" % task_id)
-    if not isinstance(ask, str) or len(ask) > 3000 or not isinstance(extra, str) or len(extra) > 3000:
-        raise RHError("补充说明最多 3000 字")
+    if not all(isinstance(x, str) and len(x) <= 3000 for x in (ask, extra, facts)):
+        raise RHError("补充说明和本地事实各最多 3000 字")
     channel = (to or "").strip().lower() or default_channel(project)
     if channel not in CHANNELS:
         raise RHError("--to 选 gemini（网页版）、claude（云端）或 agy（本机）")
@@ -377,13 +424,20 @@ def build(project: Path, task_id: str, ask: str = "", advisor: str = "", extra: 
     if not frame:
         trees = outline.trees(project, tid=line)
         frame = {"goal": trees[0]["goal"] if trees else task.get("title")}
+    brief: Dict[str, Any] = {}
     if not results:
-        words = human_words(project, task_id, extra)
         story_text = _story(project, line)
         first_round = not _story_runs(project, line)
         trees = outline.trees(project, tid=line)
         ids = [r["id"] for r in trees[0]["rounds"]] if trees else []
         round_no = ids.index(task_id) + 1 if task_id in ids else len(ids) + 1
+        # Everything a later message needs to stand alone in a new conversation.
+        brief = {"words": human_words(project, task_id, extra), "frame": frame,
+                 "task": ("这是这条主线的第一轮。请写出第一轮实验方案：几个从不同角度切入、互不依赖、可以同时开跑的实验。"
+                          if first_round else
+                          "请写出第 %d 轮实验方案。兼顾三路：研究员点名的想法（如有）；顺着往轮结果里最值得深挖的线索；"
+                          "往轮没有证据支撑、但一旦成立会很有意思的大胆尝试。不要只盯着上一轮。" % round_no),
+                 "data": _local_data(project, facts)}
     with file_lock(project / ".research" / "locks" / "consult.lock"):
         d = root(project)
         d.mkdir(parents=True, exist_ok=True)
@@ -391,17 +445,19 @@ def build(project: Path, task_id: str, ask: str = "", advisor: str = "", extra: 
         pd = d / ("%s-%s" % (cid, slugify(task.get("title") or task_id, 30)))
         meta = {"id": cid, "task": task_id, "line": line, "channel": channel,
                 "advisor": (advisor or "").strip()[:40] or CHANNELS[channel],
-                "ask": ask.strip(), "extra": extra.strip(), "status": "built", "created": now_iso(),
+                "ask": ask.strip(), "extra": extra.strip(), "facts": facts.strip(), "status": "built", "created": now_iso(),
                 "by": "human" if via == "dashboard" else (os.environ.get("RH_AGENT") or "ai"), "via": via,
                 "replies": [], "decisions": {}, "returns": 0}
         links = _links_block(project, line, cid)
         if results:
             prompt = gradients.prompt(project, meta, task, line_task, "\n".join(filter(None, [ask, extra])), links)
         else:
-            prompt = _prompt(meta, words, _project_facts(project), frame, story_text, ask, first_round, links, round_no)
+            prompt = _prompt(meta, brief, _project_facts(project), story_text, ask, links)
         prompt = _for_web(project, prompt)
         pd.mkdir()
         atomic_write(pd / "PROMPT.md", prompt)
+        if brief:
+            write_json(pd / "brief.json", json.loads(_for_web(project, json.dumps(brief, ensure_ascii=False))))
         write_json(pd / "consult.json", meta)
     if not results:  # a harvest never touches the round's record
         records.update(project, task_id, log="生成接力包 %s（出方案，执笔：%s），等研究员转交" % (cid, meta["advisor"]))
@@ -419,13 +475,22 @@ def _story_runs(project: Path, line: str) -> List[str]:
 # ─── what comes back ──────────────────────────────────────────────────────
 
 def parse(text: str) -> Dict[str, Any]:
+    """Numbered proposals, the search table and reference rows from a reply of any length.
+
+    Web replies are pasted whole, often with tens of thousands of characters of search log around
+    the plan. Only the named sections and numbered items are kept; everything else is ignored."""
     items: Dict[str, Dict[str, Any]] = {}
     sections: Dict[str, List[str]] = {}
+    refs: Dict[str, str] = {}
     current_item: Optional[Dict[str, Any]] = None
     current_field: Optional[str] = None
     section = ""
     for raw in text.splitlines():
         line = raw.rstrip()
+        ref = REF_ROW.match(line.strip())
+        if ref:
+            cells = [c.strip(" *") for c in line.strip().strip("|").split("|")[1:]]
+            refs.setdefault(ref.group(1), _cut(" · ".join(c for c in cells if c), 300))
         # Browser clipboard text often loses Markdown headings and table pipes.
         heading = re.sub(r"^(?:#{1,6}\s*|[-*•]\s+|\d+[.)、]\s+)", "", line.strip()).replace("**", "").strip()
         m_sec = SECTION.match(heading)
@@ -443,6 +508,10 @@ def parse(text: str) -> Dict[str, Any]:
                                          "title": title or iid, "fields": {}, "text": []}
             current_field = None
             continue
+        if re.match(r"^#{1,3}\s", line.lstrip()) or TRAILER.match(heading):
+            # Any other top heading ends the item, so a later table or log is not read as its text.
+            section, current_item, current_field = "", None, None
+            continue
         if current_item is not None:
             current_item["text"].append(line)
             mf = FIELD.match(line.lstrip(" \t•"))
@@ -453,18 +522,7 @@ def parse(text: str) -> Dict[str, Any]:
                 current_item["fields"][current_field] = (current_item["fields"][current_field] + " " + line.strip()).strip()
         elif section:
             sections[section].append(line)
-    queries = set()
-    for line in sections.get("检索记录", []):
-        s = line.strip()
-        cells = [c.strip() for c in re.split(r"[|\t]", s.strip("|"))]
-        if len(cells) > 1 and cells[0].rstrip(".、").isdigit():
-            q = cells[1]
-        elif re.match(r"^(?:[-*•]|\d+[.、])\s+\S", s):
-            q = re.sub(r"^\S+\s+", "", s)
-        else:
-            continue
-        if q:
-            queries.add(" ".join(q.casefold().split()))
+    queries, lanes = _search_rows(sections.get("检索记录", []))
     for item in items.values():
         item["text"] = "\n".join(item["text"]).strip()
         item["fields"] = {k: re.sub(r"\*\*", "", v).strip() for k, v in item["fields"].items()}
@@ -472,9 +530,35 @@ def parse(text: str) -> Dict[str, Any]:
         if item["fields"].get("how"):
             item["steps"] = steps_of(item["fields"]["how"])
     return {"items": items, "sections": {k: "\n".join(v).strip() for k, v in sections.items()},
-            "searches": len(queries), "queries": sorted(queries), "urls": sorted(set(URL.findall(text))),
+            "searches": len(queries), "queries": sorted(queries), "lanes": lanes, "refs": refs,
+            "urls": sorted(set(URL.findall(text))),
             "read": text.count("[读过原文]"), "abstract": text.count("[只看了摘要]"), "memory": text.count("[凭记忆"),
             "glossary": _pairs(sections.get("术语小抄", [])), "responses": _responses(sections.get("回应审稿", []))}
+
+
+def _search_rows(lines: List[str]):
+    """Distinct queries and the lanes they cover. The query column is found from the header
+    ("查询词"), so a table that puts the lane first is still counted by its queries."""
+    queries, rows, qcol = set(), [], 1
+    for line in lines:
+        s = line.strip()
+        cells = [c.strip() for c in re.split(r"[|\t]", s.strip("|"))]
+        if len(cells) > 1 and any("查询" in c for c in cells) and not cells[0].rstrip(".、").isdigit():
+            qcol = next(k for k, c in enumerate(cells) if "查询" in c)
+            # A plain-text copy can drop the "#" header cell while the rows keep their numbers.
+            if cells[0].casefold() not in ("#", "", "序号", "编号", "no", "no.", "次"):
+                qcol += 1
+            continue
+        if len(cells) > qcol and cells[0].rstrip(".、").isdigit():
+            q = cells[qcol]
+        elif re.match(r"^(?:[-*•]|\d+[.、])\s+\S", s):
+            q = re.sub(r"^\S+\s+", "", s)
+        else:
+            continue
+        if q and not re.fullmatch(r"[-:\s]*", q):
+            queries.add(" ".join(q.casefold().split()))
+            rows.append(s)
+    return queries, handoff.lanes_in("\n".join(rows)) if rows else []
 
 
 STEP_MARK = re.compile(r"(?:^|\s|[；;。])(?:第?\d{1,2}\s*[)）.、:：步]|[①②③④⑤⑥⑦⑧⑨])\s*")
@@ -517,13 +601,14 @@ def merged(pd: Path) -> Dict[str, Any]:
     """Every reply counts. A follow-up may only add or refine numbered items."""
     meta = _meta(pd)
     result: Dict[str, Any] = {"items": {}, "sections": {}, "searches": 0, "urls": [], "read": 0, "abstract": 0, "memory": 0,
-                              "glossary": {}, "responses": {}}
-    urls, queries = set(), set()
+                              "glossary": {}, "responses": {}, "refs": {}, "lanes": []}
+    urls, queries, latest = set(), set(), set()
     for name in meta.get("replies") or []:
         f = pd / "replies" / name
         if not f.is_file():
             continue
         part = parse(f.read_text(encoding="utf-8"))
+        latest = set(part["items"]) or latest
         for iid, item in part["items"].items():
             old = result["items"].get(iid)
             if not old:
@@ -539,20 +624,39 @@ def merged(pd: Path) -> Dict[str, Any]:
         result["sections"].update({k: v for k, v in part["sections"].items() if v})
         result["glossary"].update(part["glossary"])
         result["responses"].update(part["responses"])
+        result["refs"].update(part["refs"])
+        result["lanes"] += [x for x in part["lanes"] if x not in result["lanes"]]
         queries.update(part["queries"])
         for key in ("read", "abstract", "memory"):
             result[key] += part[key]
         urls.update(part["urls"])
     result["searches"] = len(queries)
     result["urls"] = sorted(urls)
+    if len(meta.get("replies") or []) > 1:
+        for iid, item in result["items"].items():
+            item["absent"] = iid not in latest  # the newest version no longer lists it
     return result
+
+
+def slim(parsed: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """What a reader needs: the plan, not the search log. The full reply stays on disk."""
+    if not parsed:
+        return parsed
+    keep = ("items", "glossary", "responses", "searches", "lanes", "read", "abstract", "memory")
+    out = {k: parsed.get(k) for k in keep}
+    out.update(urls=len(parsed.get("urls") or []), refs=len(parsed.get("refs") or {}))
+    return out
 
 
 def quality(parsed: Dict[str, Any]) -> List[str]:
     issues = []
     exps = [i for i in parsed["items"].values() if i["kind"] == "experiment"]
     if parsed["searches"] < MIN_SEARCHES:
-        issues.append("检索记录只有 %d 条，要求至少 %d 次不同的检索，并包括完全不同领域的办法" % (parsed["searches"], MIN_SEARCHES))
+        issues.append("检索记录只有 %d 条，要求至少 %d 次不同的检索，五路（文献、做法、数据、代码、跨领域）各至少 2 次" %
+                      (parsed["searches"], MIN_SEARCHES))
+    lacking = [name for name, _ in handoff.LANES if name not in (parsed.get("lanes") or [])]
+    if parsed["searches"] and lacking:
+        issues.append("检索没有覆盖：%s。不看别人怎么做、不查数据和代码，就不知道怎么设计" % "、".join(lacking))
     if not parsed["urls"]:
         issues.append("没有任何可点开的参考链接")
     if not exps:
@@ -566,6 +670,10 @@ def quality(parsed: Dict[str, Any]) -> List[str]:
                    if not i["fields"].get(key)]
         if missing:
             issues.append("%s 缺少：%s" % (i["id"], "、".join(missing)))
+    no_precedent = [i["id"] for i in exps if not i["fields"].get("precedent") and not i.get("absent")]
+    if no_precedent:
+        issues.append("%s 没写“参照做法”：谁做过类似的实验、怎么做的（链接），沿用什么、改了什么；没找到先例就写查过哪些词" %
+                      "、".join(no_precedent))
     if not parsed["sections"].get("我不确定的地方"):
         issues.append("缺少“我不确定的地方”，请说明证据边界")
     if not parsed["sections"].get("第一印象"):
@@ -597,19 +705,76 @@ def save_reply(project: Path, cid: str, text: str, via: str = "cli") -> Dict[str
     return dict(meta, n_items=len(parsed["items"]), issues=quality(parsed))
 
 
-def followup(project: Path, cid: str, write: bool = True) -> str:
+def _brief(project: Path, pd: Path, meta: Dict[str, Any]) -> Dict[str, Any]:
+    """The context saved when the prompt was built; rebuilt for packets made before it existed."""
+    saved = read_json(pd / "brief.json", None)
+    if isinstance(saved, dict) and saved.get("words") is not None:
+        return saved
+    from . import outline
+    try:
+        words = human_words(project, meta["task"], meta.get("extra") or "")
+        frame = (records.load(project, meta["line"])[0].get("dispatch") or {}).get("frame") or {}
+        if not frame:
+            trees = outline.trees(project, tid=meta["line"])
+            frame = {"goal": trees[0]["goal"]} if trees else {}
+    except RHError:
+        words, frame = [], {}
+    return {"words": words, "frame": frame, "task": "为这条研究主线写一轮实验方案。",
+            "data": _local_data(project, meta.get("facts") or "")}
+
+
+def _original(project: Path, pd: Path) -> str:
+    """The first prompt, verbatim, as the last appendix of a later message."""
+    text = _for_web(project, (pd / "PROMPT.md").read_text(encoding="utf-8")) if (pd / "PROMPT.md").is_file() else ""
+    # Fenced, so its own reply format reads as background and not as the current instructions.
+    fence = "`" * max(4, max((len(m) for m in re.findall(r"`{3,}", text)), default=0) + 1)
+    return "%smarkdown\n%s\n%s" % (fence, text.strip(), fence)
+
+
+def _digest_of(parsed: Dict[str, Any]) -> str:
+    return handoff.plan_digest(parsed["items"], parsed.get("refs") or {}, parsed.get("sections") or {})
+
+
+def _complete_version(meta: Dict[str, Any]) -> List[str]:
+    return ["- **交一份完整的新版本**，标题和字段与附录里的格式相同：保留的方向和实验按原编号完整重写（没改的也照抄），"
+            "撤回的在回应里说明，新增的接着往后编号。研究员和本地助手只读你最新这一版。",
+            "- 新做的检索写进“检索记录”（每次一行，第二列写五路之一），之前做过的不必重复列出。",
+            "- " + handoff.PLAN_ONLY]
+
+
+def followup_texts(project: Path, cid: str) -> Dict[str, str]:
+    """A follow-up that works in a new conversation (full) and one for the same chat (short)."""
     pd = find(project, cid)
     meta = _meta(pd)
     if not meta.get("replies"):
         raise RHError("%s 还没有回复" % cid)
-    issues = quality(merged(pd))
+    parsed = merged(pd)
+    issues = quality(parsed)
     if not issues:
-        raise RHError("%s 的回复已满足检索、链接、编号和胆量要求，不需要补做" % cid)
-    text = "\n".join(["你上一次的回复还差这些。请只补这些部分，原有编号保持不变，新增的接着往后编号，格式与之前相同：", ""] +
-                     ["%d. %s" % (k, x) for k, x in enumerate(issues, 1)] +
-                     ["", "仍然要求：先检索再下笔，每条参考给链接并标注 [读过原文] / [只看了摘要] / [凭记忆，未核实]，"
-                      "不确定就直说，不要编造。"])
+        raise RHError("%s 的回复已满足检索、链接、编号、参照做法和胆量要求，不需要补做" % cid)
+    gaps = ["%d. %s" % (k, x) for k, x in enumerate(issues, 1)]
+    short = "\n".join(["你上一次的回复还差这些。请补齐后交一份完整的新版本（所有编号完整写出，没改的也照抄），格式不变：", ""] + gaps +
+                      ["", "仍然要求：五路检索（文献、做法、数据、代码、跨领域）都要做，每个实验写参照做法；每条参考给链接并标注"
+                       " [读过原文] / [只看了摘要] / [凭记忆，未核实]；不确定就直说，不要编造。" + handoff.PLAN_ONLY])
+    brief = _brief(project, pd, meta)
+    full = "\n".join([
+        "# 请补做，交一份完整的新版本（%s · %s）" % (cid, meta["advisor"]), "", handoff.FRESH, "",
+        "来历：研究员请你为一条研究主线写实验方案（任务说明全文在附录）。你交了一版，但还差下面几处。"
+        "请在这一版的基础上补齐，交完整的新版本。", "",
+        "## 一、还差什么", "", *gaps, "",
+        "## 二、研究员的原话（以这里为准）", "", *_quote(brief.get("words") or []),
+        "## 三、你上一版的方案（只摘方案本身，检索记录从略）", "", _digest_of(parsed), "",
+        "## 四、本地数据与资源（你在网上查不到）", "", *_data_block(brief), "",
+        "## 五、先检索，再设计", "", *handoff.search_duty(MIN_SEARCHES), "",
+        "## 六、请这样回复", "", *_complete_version(meta), "",
+        "---", "", "## 附录：第一次交给你的任务说明全文（背景和格式备查；和上文冲突时以上文为准）", "", _original(project, pd), ""])
+    return {"full": _for_web(project, full), "short": _for_web(project, short)}
+
+
+def followup(project: Path, cid: str, write: bool = True) -> str:
+    text = followup_texts(project, cid)["full"]
     if write:
+        pd = find(project, cid)
         n = len(list(pd.glob("FOLLOWUP-*.md"))) + 1
         atomic_write(pd / ("FOLLOWUP-%d.md" % n), text + "\n")
     return text
@@ -638,8 +803,15 @@ def review(project: Path, cid: str, filename: str, final: bool = False) -> Dict[
         if meta.get("status") == "returned":
             raise RHError("%s 已退回%s修改，等研究员带回修改稿并保存后再终审" % (cid, meta["advisor"]))
         parsed = merged(pd)
-        if data.get("consult") != cid or set(data) - {"consult", "items", "checks", "summary", "strengths", "researcher"}:
-            raise RHError("回应文件写 consult、strengths、summary、items，可选 checks、researcher（研究员原话）")
+        if data.get("consult") != cid or set(data) - {"consult", "items", "checks", "summary", "strengths", "researcher",
+                                                      "local_facts"}:
+            raise RHError("回应文件写 consult、strengths、summary、items，可选 checks、researcher（研究员原话）、"
+                          "local_facts（执笔方看不到的本地事实）")
+        local_facts = data.get("local_facts") or []
+        if not isinstance(local_facts, list) or len(local_facts) > 12 or not all(
+                isinstance(x, str) and 4 <= len(x.strip()) <= 400 for x in local_facts):
+            raise RHError("local_facts 写成列表，最多 12 条，每条 4–400 字：执笔方在网上查不到、但会影响方案的事实，"
+                          "例如数据规模、分组单位、重复与泄漏、许可、算力。研究员口头说的照录并注明“研究员说”")
         said = data.get("researcher") or ""
         if not isinstance(said, str) or len(said) > 3000:
             raise RHError("researcher 只放研究员这次的原话（不超过 3000 字），不要改写")
@@ -705,15 +877,20 @@ def review(project: Path, cid: str, filename: str, final: bool = False) -> Dict[
                   "items": clean, "checks": checks, "at": now_iso(), "by": os.environ.get("RH_AGENT") or "ai"}
         if said.strip():
             result["researcher"] = said.strip()
+        if local_facts:
+            result["local_facts"] = [" ".join(x.split()) for x in local_facts]
         fresh = [i for i in disputes if not meta["decisions"].get(i["id"])]
         # The assistants get one exchange. The researcher's own words always reach the author.
         returned = not final and ((bool(fresh) and not meta.get("returns")) or bool(said.strip()))
+        if not returned:
+            for item in fresh:
+                _plain_question(item)
         created = []
         if returned:
             # One round trip: the author sees the reasons before anyone asks the researcher.
             meta["returns"] = int(meta.get("returns") or 0) + 1
             n = len(list(pd.glob("RETURN-*.md"))) + 1
-            atomic_write(pd / ("RETURN-%d.md" % n), _return_text(meta, result, parsed))
+            atomic_write(pd / ("RETURN-%d.md" % n), _for_web(project, _return_text(project, pd, meta, result, parsed)))
             write_json(pd / ("review-%d.json" % n), result)
             meta.update(status="returned", returned=result["at"])
         else:
@@ -738,42 +915,68 @@ def review(project: Path, cid: str, filename: str, final: bool = False) -> Dict[
     return dict(result, decisions_created=created, returned=returned, hub=pushed)
 
 
-def _return_text(meta: Dict[str, Any], result: Dict[str, Any], parsed: Dict[str, Any]) -> str:
-    """What the researcher forwards to the author: the reviewer's reasons, once."""
+JARGON = re.compile(r"[A-Za-z][A-Za-z0-9\-]{2,}")
+
+
+def _plain_question(item: Dict[str, Any]) -> None:
+    """What reaches the researcher is a choice they can make without a glossary."""
+    words = JARGON.findall(item["question"])
+    if len(words) > 6:
+        raise RHError("%s 的 question 要交研究员拍板，请用大白话问（现在有 %d 个英文词：%s）。说清两种做法各会得到什么、"
+                      "选错的代价，术语放到 local_view 里" % (item["id"], len(words), "、".join(words[:6])))
+
+
+def _return_text(project: Path, pd: Path, meta: Dict[str, Any], result: Dict[str, Any], parsed: Dict[str, Any]) -> str:
+    """The letter the researcher forwards: complete enough for a brand-new conversation, and
+    worded so the author weighs each point instead of giving in or digging in."""
     disputes = [i for i in result["items"] if i["stance"] == "disagree"]
     adapts = [i for i in result["items"] if i["stance"] == "adapt"]
     defers = [i for i in result["items"] if i["stance"] == "defer"]
-    L = ["# 本地助手的审稿意见（%s%s）" % (meta["id"], "，唯一一次回传" if meta.get("returns", 1) <= 1 else ""), ""]
+    adopts = [i for i in result["items"] if i["stance"] == "adopt"]
+    once = meta.get("returns", 1) <= 1
+    brief = _brief(project, pd, meta)
+    L = ["# 请回应审稿意见，交第二版方案（%s · %s）" % (meta["id"], meta["advisor"]), "", handoff.FRESH, "",
+         "来历：研究员请你为一条研究主线写实验方案，你交了第一版（摘要见第三节，任务说明全文见附录）。"
+         "服务器上的本地助手（Codex，另一个 AI，负责核实和执行）审了稿。" +
+         ("这是你们之间唯一一次往返：你回应之后，仍有分歧的地方会把你和它的说法并排交给研究员拍板。" if once else
+          "这次是研究员亲自插话，请优先回应研究员的原话。"), ""]
     if result.get("researcher"):
-        L += ["## 研究员的原话（优先于下面所有意见）", "", *["> " + x for x in result["researcher"].splitlines()], ""]
-    L += ["你好，我是服务器上的本地助手（Codex），负责核实和执行你写的方案。先说值得做的地方：", "",
-          result["strengths"], "", "整体看法：" + result["summary"], "",
-          "## 需要你重新考虑的 %d 点" % len(disputes), ""]
-    for i in disputes:
-        L += ["### %s %s（%s）" % (i["id"], i["title"], KINDS[i["kind"]].split("（")[0]),
-              "- 我理解你的原意：" + i["advisor_view"],
-              "- 我的看法和依据：" + i["local_view"],
-              "- 想请你判断：" + i["question"], ""]
+        L += ["## 研究员这次的原话（优先于下面所有意见）", "", *["> " + x for x in result["researcher"].splitlines()], ""]
+    L += ["## 一、研究员的原话（以这里为准）", "", *_quote(brief.get("words") or []),
+          "## 二、这次的任务", "", *_task_block(brief), "",
+          "## 三、你的第一版方案（只摘方案本身，检索记录从略）", "", _digest_of(parsed), "",
+          "## 四、本地数据与资源（你在网上查不到，研究员和本地助手提供）", "",
+          *_data_block(brief, ["- " + x for x in result.get("local_facts") or []]), "",
+          "## 五、本地助手的审稿意见（它不一定对）", "",
+          "**它认为值得做的地方**：" + result["strengths"], "", "**整体看法**：" + result["summary"], ""]
+    if disputes:
+        L += ["### 有分歧、请你重新考虑的 %d 点" % len(disputes), ""]
+        for i in disputes:
+            L += ["#### %s %s（%s）" % (i["id"], i["title"], KINDS[i["kind"]].split("（")[0]),
+                  "- 它理解的你的原意：" + i["advisor_view"],
+                  "- 它的看法和依据：" + i["local_view"],
+                  "- 想请你判断：" + i["question"], ""]
     if adapts:
-        L += ["## 我准备直接小改的（不影响实验要回答的问题；有异议可以说）", ""]
+        L += ["### 它准备小改后采用的（不影响实验要回答的问题；你不同意可以说）", ""]
         L += ["- %s %s：%s" % (i["id"], i["title"], i["change"]) for i in adapts] + [""]
     if defers:
-        L += ["## 我建议本轮先不做的（理由）", ""]
+        L += ["### 它建议本轮先不做的（理由）", ""]
         L += ["- %s %s：%s" % (i["id"], i["title"], i["note"]) for i in defers] + [""]
+    if adopts:
+        L += ["### 它直接采用的", "", "、".join("%s %s" % (i["id"], i["title"]) for i in adopts), ""]
     bad = [c for c in result.get("checks") or [] if c["result"] in ("not_found", "wrong")]
     if bad:
-        L += ["## 我没能核实的引用或说法", ""]
+        L += ["### 它没能核实的引用或说法（请你重新检索核实）", ""]
         L += ["- %s：%s%s" % (c["claim"], "查不到" if c["result"] == "not_found" else "与原文不符",
                               "（%s）" % c["note"] if c.get("note") else "") for c in bad] + [""]
-    L += ["## 请你这样回复", "",
-          "1. **不要盲从，也不要硬撑。** 逐条判断：是你当初考虑不周（接受并修改），还是我的意见本身不合理、过于保守"
-          "或者把理想条件当成了硬线（不接受，讲清理由，最好给出处）。部分接受也可以。",
-          "2. 在“### 回应审稿”标题下逐条写，例如：`- E3：不接受。理由……` 或 `- E3：接受，已改为……`。",
-          "3. 改了的实验在“### 实验建议”标题下按**原编号**完整重写（字段和之前一样）；没改的不用重写。"
-          "确需新增的接着往后编号。",
-          "4. 需要的话补检索，同样给链接并标注读到哪一步。",
-          ("5. 这是唯一一次往返。" if meta.get("returns", 1) <= 1 else "5. 这次是研究员亲自插话，请优先回应研究员的原话。")
-          + "之后仍有分歧的地方，研究员会看到你和我的说法并排，由研究员拍板。", ""]
+    L += ["## 六、怎样对待这些意见", "", *handoff.NEGOTIATE, "",
+          "## 七、请这样回复", "",
+          "- 先写“### 回应审稿”，逐条回应上面提到的每个编号，例如 `- E3：不接受。理由……（链接）`、"
+          "`- E2：部分接受，改为……` 或 `- E1：接受，已改为……`。",
+          *_complete_version(meta),
+          "- 需要时补检索，同样走五路（文献、做法、数据、代码、跨领域），每个实验保留“参照做法”。", "",
+          "---", "", "## 附录：第一次交给你的任务说明全文（背景和格式备查；回复要求以第七节为准）", "",
+          _original(project, pd), ""]
     return "\n".join(L)
 
 
@@ -988,7 +1191,7 @@ def check(project: Path, cid: str, filename: str) -> Dict[str, Any]:
         if returned:
             meta["returns"] = 1
             n = len(list(pd.glob("RETURN-*.md"))) + 1
-            atomic_write(pd / ("RETURN-%d.md" % n), _harvest_return(meta, entry))
+            atomic_write(pd / ("RETURN-%d.md" % n), _for_web(project, _harvest_return(project, pd, meta, entry)))
             meta["status"] = "returned"
         else:
             if fixes:
@@ -1001,23 +1204,32 @@ def check(project: Path, cid: str, filename: str) -> Dict[str, Any]:
     return dict(entry, consult=cid, hub=pushed, fixed=0 if returned else len(fixes))
 
 
-def _harvest_return(meta: Dict[str, Any], entry: Dict[str, Any]) -> str:
+def _harvest_return(project: Path, pd: Path, meta: Dict[str, Any], entry: Dict[str, Any]) -> str:
+    """Self-contained: a new conversation gets the results, its own first reading and the check."""
     facts = [r for r in entry["items"] if r["kind"] == "fact"]
     fixes = [r for r in entry["items"] if r["kind"] == "fix"]
     notes_ = [r for r in entry["items"] if r["kind"] == "note"]
-    L = ["# 本地助手对你的收获与小结的事实核对（%s，唯一一次回传）" % meta["id"], "",
-         "整体：" + entry["summary"], "", "## 和记录对不上、需要你重写的地方", ""]
+    first = meta["analysis"]
+    sent = {"consult": meta["id"], "task": meta["task"], "summary": first["summary"],
+            **({"story": first["story"]} if first.get("story") else {}),
+            "items": [dict(exp=eid, **row) for eid, row in first["items"].items()]}
+    L = ["# 请更正你的收获与小结，整份重发（%s · %s）" % (meta["id"], meta["advisor"]), "", handoff.FRESH, "",
+         "来历：研究员请你为一轮实验做收获与小结（结果和格式见附录），你交了下面这份 JSON。服务器上的本地助手（Codex）"
+         "把它和实验记录逐项核对，发现有读错的地方。这是唯一一次回传。", "",
+         "## 一、本地助手的核对", "", "整体：" + entry["summary"], "", "### 和记录对不上、需要你重写的地方", ""]
     L += ["- %s：%s" % (r["exp"], r["text"]) for r in facts]
     if fixes:
-        L += ["", "## 小处笔误（我打算按你的口吻这样改，你同意就照改，不同意请保留原文并说明）", ""]
+        L += ["", "### 小处笔误（它打算按你的口吻这样改，你同意就照改，不同意请保留原文并说明）", ""]
         L += ["- %s 的 %s：「%s」→「%s」。%s" % (r["exp"], r["field"], r["find"], r["replace"], r["text"]) for r in fixes]
     if notes_:
-        L += ["", "## 解读上的不同看法（不要求你改，会和你的解读并排给研究员看）", ""]
+        L += ["", "### 解读上的不同看法（不要求你改，会和你的解读并排给研究员看）", ""]
         L += ["- %s：%s" % (r["exp"], r["text"]) for r in notes_]
-    L += ["", "## 请你这样回复", "",
-          "按原来的 JSON 格式完整重发一份（同样的 consult、task、编号和字段），只更正确实读错的地方，"
-          "其余文字保持你原来的写法。如果你核对后认为记录本身支持你原来的说法，保留原文，并在对应项的 limit 里写一句理由。"
-          "不要为了迎合而改。", ""]
+    L += ["", "## 二、你第一次交的 JSON", "", "```json", json.dumps(sent, ensure_ascii=False, indent=2), "```", "",
+          "## 三、请这样回复", "",
+          "按附录里的 JSON 格式完整重发一份（同样的 consult、task、编号和字段），只更正确实读错的地方，其余文字保持你原来的写法。"
+          "先对照附录里的结果自己核实：它说得对就改；核对后你认为记录支持你原来的说法，保留原文，并在对应项的 limit 里写一句理由。"
+          "不要为了迎合任何一方而改，夸张的语气不算错，但数字、方向和对照不能错。", "",
+          "---", "", "## 附录：第一次交给你的任务说明和本轮结果（全文）", "", _original(project, pd), ""]
     return "\n".join(L)
 
 
@@ -1142,13 +1354,19 @@ def render(c: Dict[str, Any]) -> str:
             for r in chk["items"]:
                 if r["kind"] == "note" or (r["kind"] == "fact" and not chk["returned"]):
                     L.append("  本地助手%s %s：%s" % ("的不同看法" if r["kind"] == "note" else "认为与记录不符", r["exp"], r["text"]))
+    p = c.get("parsed")
+    if p:
+        L.append("  检索 %d 次（覆盖：%s）　读原文 %d · 只看摘要 %d · 凭记忆 %d　参考清单 %d 篇" % (
+            p["searches"], "、".join(p.get("lanes") or []) or "无", p["read"], p["abstract"], p["memory"],
+            len(p.get("refs") or {})))
     for issue in c.get("issues") or []:
         L.append("  ⚠ " + issue)
     review_items = {i["id"]: i for i in ((c.get("review") or {}).get("items") or [])}
     for iid, item in sorted(((c.get("parsed") or {}).get("items") or {}).items(), key=lambda kv: (kv[0][0], int(kv[0][1:]))):
         r = review_items.get(iid)
-        L.append("  %s %s%s　%s" % (iid, item["title"], "（大胆）" if item.get("bold") else "",
-                                    "→ %s %s" % (STANCES[r["stance"]], r.get("decision") or "") if r else "未回应"))
+        L.append("  %s %s%s%s　%s" % (iid, item["title"], "（大胆）" if item.get("bold") else "",
+                                      "（新版未再列出）" if item.get("absent") else "",
+                                      "→ %s %s" % (STANCES[r["stance"]], r.get("decision") or "") if r else "未回应"))
     return "\n".join(L)
 
 
@@ -1161,6 +1379,8 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--to", default="", choices=["", *CHANNELS], help="执笔方：gemini、claude 或 agy，默认用 rh relay author 设定的")
     b.add_argument("--results", action="store_true", help="收获与小结：只解读本轮结果，主线编号默认取最近有结果的一轮")
     b.add_argument("--ask", default="", help="本地助手对这次需求的理解，会放在附录并标明可能有误、以原话为准")
+    b.add_argument("--facts", default="", help="执笔方查不到的本地事实，每行一条：数据规模、分组单位、重复与泄漏、许可、算力，"
+                   "研究员口头说的照录并注明“研究员说”。放在提示词正文")
     b.add_argument("--advisor", default="", help="显示名，默认按 --to")
     b.add_argument("--no-push", action="store_true", help="这次不自动推送到公开仓库")
     b.add_argument("--json", action="store_true")
@@ -1196,7 +1416,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     project = find_project()
     from . import relay
     if args.action == "build":
-        meta = build(project, args.task, args.ask, args.advisor, results=args.results, to=args.to, push=not args.no_push)
+        meta = build(project, args.task, args.ask, args.advisor, results=args.results, to=args.to, push=not args.no_push,
+                     facts=args.facts)
         if args.json:
             print(json.dumps(meta, ensure_ascii=False, indent=2))
         else:

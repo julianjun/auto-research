@@ -194,9 +194,12 @@ function relayBox(c,b,onChange){
     relaySteps(b),
     h("div",{class:"relay-now"},marker(b.holder?"轮到"+who:"已完成",b.holder==="研究员"?"":"teal"),h("span",{},b.todo)),
     b.issues?.length?h("ul",{class:"small consult-issues"},b.issues.map(x=>h("li",{},x))):null,
+    b.lint?.length?h("div",{class:"small consult-issues"},"这份消息可能缺：",b.lint.join("；"),"。可以让本地助手对照 rh relay rules 补齐"):null,
+    b.how&&b.send_to?h("div",{class:"small relay-how"},h("strong",{},"怎么发　"),b.how):null,
     b.send_to?h("div",{class:"row relay-copy"},
-      button(b.send_to===LOCAL_NAME?"复制给本地助手的话":"复制给 "+b.send_to,()=>copyRelay(c.id),"btn small primary"),
-      b.short?button("只复制链接版",()=>copyRelay(c.id,"short"),"btn small",{title:"对方已导入公开仓库时用这句，更短"}):null,
+      button(b.send_to===LOCAL_NAME?"复制给本地助手的话":"复制给 "+b.send_to+"（新对话用）",()=>copyRelay(c.id),"btn small primary"),
+      b.short?button(b.issues?.length?"只复制补做清单":"只复制链接版",()=>copyRelay(c.id,"short"),"btn small",
+        {title:b.issues?.length?"原对话还开着、仓库也没更新时，只发缺的几条":"新对话里已导入最新仓库时用这句，更短"}):null,
       toAuthor&&WRITABLE?h("label",{class:"small muted relay-pick"},"换人执笔 ",pick):null):null,
     toAuthor&&b.then?h("div",{class:"small relay-then"},
       pasteable?"拿到回复后贴在下面保存。也可以直接交给本地助手：":"对方写好后，对本地助手说：",
@@ -226,6 +229,11 @@ function consultBlock(c){
   const stance=r=>!r?"未表态":pending&&r.stance==="disagree"?"有分歧 · 已请执笔方回应":(pending?"初审：":"")+STANCE_LABEL[r.stance];
   const answers=c.parsed?.responses||{};
   const glossary=Object.entries(c.parsed?.glossary||{});
+  const p=c.parsed;
+  const lanes=p?["文献","做法","数据","代码","跨领域"].map(x=>(p.lanes||[]).includes(x)?x:"缺"+x).join(" · "):"";
+  const searched=p?h("div",{class:"small muted consult-stats"},
+    "检索 "+p.searches+" 次（"+lanes+"）　读原文 "+p.read+" · 只看摘要 "+p.abstract+(p.memory?" · 凭记忆 "+p.memory:"")+
+    "　链接 "+p.urls+(p.refs?" · 参考清单 "+p.refs+" 篇":"")+"　完整回复在 "+c.dir+"/replies/"):null;
   return h("section",{class:"consult"},
     h("div",{class:"row"},marker(c.id,"teal"),h("strong",{},"执笔："+c.advisor)),
     relayBox(c,DISPATCHES?.batons?.[c.id]),
@@ -233,12 +241,14 @@ function consultBlock(c){
     firstReview(c),
     c.review?.strengths?h("p",{class:"consult-summary"},h("strong",{},"本地助手认为值得做　"),c.review.strengths):null,
     c.review?.summary?h("p",{class:"consult-summary"},h("strong",{},"本地助手的整体看法　"),c.review.summary):null,
+    searched,
     items.length?h("div",{class:"consult-items"},items.map(i=>{
       const r=review[i.id];
       return h("div",{class:"consult-item"},
         h("div",{class:"row"},h("span",{class:"id"},i.id),h("strong",{},i.title),i.bold?marker("大胆","lane lane-bold"):null,
-          marker(stance(r),"stance stance-"+(r?.stance||"none"))),
+          marker(stance(r),"stance stance-"+(r?.stance||"none")),i.absent?marker("新版未再列出","muted"):null),
         i.fields?.plain?h("div",{},i.fields.plain):null,
+        i.fields?.precedent?h("div",{class:"small"},h("strong",{},"参照　"),i.fields.precedent):null,
         i.fields?.cost?h("div",{class:"small muted"},"代价　",i.fields.cost):null,
         answers[i.id]?h("div",{class:"small"},h("strong",{},c.advisor+"的回应　"),answers[i.id]):null,
         r?.change?h("div",{class:"small"},h("strong",{},"改了什么　"),r.change):null,

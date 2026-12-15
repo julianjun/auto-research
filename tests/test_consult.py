@@ -19,14 +19,18 @@ from tests.test_planning import evidence_fixture
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 GOOD_REPLY = """## 检索记录
-| # | 查询词 | 在哪查 | 找到了什么（链接） |
-|---|---|---|---|
-| 1 | readout position frozen encoder | 论文库 | https://papers.example.org/a |
-| 2 | layer probing | 论文库 | https://papers.example.org/b |
-| 3 | pooling choice | 代码库 | https://code.example.org/c |
-| 4 | shortcut cue | 论文库 | https://papers.example.org/d |
-| 5 | neuroscience population readout | 论文库 | https://papers.example.org/e |
-| 6 | signal decomposition | 论文库 | https://papers.example.org/f |
+| # | 哪一路 | 实际查询词 | 在哪查 | 找到了什么（链接） |
+|---|---|---|---|---|
+| 1 | 文献 | readout position frozen encoder | 论文库 | https://papers.example.org/a |
+| 2 | 文献 | layer probing | 论文库 | https://papers.example.org/b |
+| 3 | 做法 | linear probe protocol per layer | 论文库 | https://papers.example.org/g |
+| 4 | 做法 | pooling ablation same weights | 论文库 | https://papers.example.org/h |
+| 5 | 数据 | public dataset grouping unit | 数据目录 | https://data.example.org/i |
+| 6 | 数据 | dataset duplicates leakage | 数据目录 | https://data.example.org/j |
+| 7 | 代码 | official eval script readout | 代码库 | https://code.example.org/c |
+| 8 | 代码 | feature extractor return value | 代码库 | https://code.example.org/k |
+| 9 | 跨领域 | neuroscience population readout | 论文库 | https://papers.example.org/e |
+| 10 | 跨领域 | signal decomposition | 论文库 | https://papers.example.org/f |
 
 ## 第一印象（读附录之前）
 汇总位置可能偏向全局风格。
@@ -43,6 +47,7 @@ GOOD_REPLY = """## 检索记录
 - 为什么做：看信息是不是在中间层更完整。
 - 大概怎么做：冻结模型，每层抽特征，训最简单的分类器。
 - 看到什么算意外：中间层明显好于最后一层。
+- 参照做法：沿用 https://papers.example.org/g 的逐层线性探针，只换读出位置。
 - 胆量：稳妥
 - 参考：https://papers.example.org/b [只看了摘要]
 
@@ -51,6 +56,7 @@ GOOD_REPLY = """## 检索记录
 - 为什么做：检验汇总位置是否在记颜色。
 - 大概怎么做：随机改颜色，比较读出变化。
 - 看到什么算意外：平均读出反而更不稳。
+- 参照做法：没找到先例，查过 color jitter readout stability。
 - 胆量：大胆
 - 参考：https://papers.example.org/f [读过原文]
 
@@ -197,7 +203,7 @@ class ConsultTest(LineCase):
         meta = self.build(ask="研究员想要大胆的方向", extra="请多看看别的领域")
         prompt = (p / meta["dir"] / "PROMPT.md").read_text(encoding="utf-8")
         for needle in ("我想知道冻结模型里有没有比汇总位置更好的读出方式", "先设计第一轮，胆子大一点", "我觉得中间层可能更有用",
-                       "请多看看别的领域", "只用公开数据，单卡", "可能有误", "至少做 %d 次" % consult.MIN_SEARCHES,
+                       "请多看看别的领域", "只用公开数据，单卡", "可能有误", "合计至少 %d 次" % consult.MIN_SEARCHES,
                        "[凭记忆，未核实]", "#### E1", "严谨分轻重", "病人级隔离", "术语小抄", "来自哪一路"):
             self.assertIn(needle, prompt)
         self.assertNotIn("私有样本清单", prompt)

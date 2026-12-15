@@ -28,7 +28,7 @@
 | 命令、课题初始化、技能安装 | `bin/rh` → `rh/cli.py`，`rh/workspace.py`、`rh/templates/`、`tools/install.sh`、`rh/skillcopy.py`，测试见 `test_core.py`、`test_doctor_install.py` |
 | 聊天和看板派活、证据与审批 | [派活约定](skills/research-copilot/references/dispatch.md)，`rh/records.py`、`planning.py`、`outline.py`、`datachecks.py`，测试见 `test_outline.py`、`test_planning.py` |
 | 实验、发现、可见性与阶段 | `rh/ledger.py`、`collection.py`、`findings.py`、`status.py`、`gates.py`，测试见 `test_collection.py`、`test_funnel.py`、`test_soul.py` |
-| 方案卡、接力（执笔方出方案和小结，本地助手审稿、执行、核对）、研究脉络与看图 | `rh/readable.py`、`consult.py`、`relay.py`、`story.py`、`looks.py`，约定见 `skills/research-copilot/references/relay.md` 与 `dispatch.md`，人用说明 `docs/RELAY.md`，测试见 `test_consult.py`、`test_relay.py` |
+| 方案卡、接力（执笔方出方案和小结，本地助手审稿、执行、核对）、研究脉络与看图 | `rh/readable.py`、`consult.py`、`relay.py`、`handoff.py`（给执笔方的每条消息必带的规矩）、`story.py`、`looks.py`，约定见 `skills/research-copilot/references/relay.md` 与 `dispatch.md`，人用说明 `docs/RELAY.md`，测试见 `test_consult.py`、`test_relay.py`、`test_handoff.py` |
 | 公开仓库和 Gemini 导入容量 | `rh/hub.py`、`rh/boardmd.py`、`rh/capacity.py`，课题包导出见 `packs/*/project/portable/`，测试见 `test_relay.py`、`test_pack_export.py` |
 | 桌面看板 | `rh/dashboard/server.py` 与 `rh/dashboard/static/`，测试见 `test_dashboard.py`。前端改动另用浏览器检查相关交互 |
 | 文献、资料和经验 | `rh/lit/`、`rh/webresearch.py`、`rh/atlas/`、`rh/playbook.py`，通用种子在 `playbook/`，领域专有内容放在 `packs/` |

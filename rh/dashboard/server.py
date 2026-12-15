@@ -582,7 +582,10 @@ class Views:
         result["relay_default"] = consult.default_channel(self.project)
         result["channels"] = consult.CHANNELS
         result.update(self._reflections(exps, all_tasks, result["consults"]))
-        result["consults"] = [c for c in result["consults"] if c.get("mode") != "results"]
+        # A pasted web reply can run to tens of thousands of characters of search log; the board
+        # shows the plan. The full reply stays in the packet folder.
+        result["consults"] = [dict(c, parsed=consult.slim(c.get("parsed"))) for c in result["consults"]
+                              if c.get("mode") != "results"]
         by_id = {item["id"]: item for item in dispatched}
         try:
             for tree in outline.trees(self.project, all_tasks, exps):

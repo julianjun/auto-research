@@ -482,3 +482,5 @@ abbr.term {text-decoration:underline dotted var(--accent);text-underline-offset:
 .check-notes ins {text-decoration:none;font-weight:600}
 .glossary dt {font-weight:600;margin-top:4px}
 .glossary dd {margin:0 0 4px 1em}
+.relay-how {margin:6px 0}
+.consult-stats {margin:6px 0}

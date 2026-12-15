@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import consult, hub, records
+from . import consult, handoff, hub, records
 from .util import RHError, find_project, rel
 
 PLAN_STEPS = ["执笔方出方案", "Codex 审稿", "执笔方回应（仅有分歧时）", "Codex 终审", "你拍板分歧", "你批准方案", "Codex 执行"]
@@ -24,34 +24,51 @@ def _packet_path(project: Path, c: Dict[str, Any], name: str) -> str:
     return rel(consult.find(project, c["id"]) / name, project)
 
 
-def _to_author(project: Path, c: Dict[str, Any], name: str, text: str) -> Dict[str, str]:
-    """The message for the author, by channel. name is PROMPT.md or RETURN-n.md."""
+def _fresh(text: str) -> str:
+    """Every author message opens as if to a stranger; hand-written ones may have forgotten to."""
+    return text if any(w in text[:600] for w in ("全新的对话", "新对话", "所需背景")) else handoff.FRESH + "\n\n" + text
+
+
+def _to_author(project: Path, c: Dict[str, Any], name: str, text: str, same_chat: str = "") -> Dict[str, str]:
+    """The message for the author, by channel. name is PROMPT.md or RETURN-n.md (already pushed),
+    or "" for a follow-up that exists only as text. same_chat is a shorter text for a chat that is
+    still open and whose repository copy has not changed."""
     cfg = hub.load(project)
     cid, ch = c["id"], c.get("channel") or "gemini"
-    repo_file = "%s/research/consult/%s/%s" % (cfg["mirror"], cid, name) if cfg else ""
+    repo_file = "%s/research/consult/%s/%s" % (cfg["mirror"], cid, name) if cfg and name else ""
+    text = _fresh(text)
     if ch == "agy":
         reply = "%s/inbox/agy-%d.md" % (_packet_path(project, c, "").rstrip("/"), len(c.get("replies") or []) + 1)
-        message = ("你在服务器上，工作目录就是本课题。请读 `%s` 并照做：你可以读课题里的任何文件（例如运行 `rh status`、"
-                   "`rh task story %s`、打开 experiments/ 下的记录），也可以联网检索。只写一个文件：把完整回复原样写到 `%s`。"
-                   "不要改其他文件，不要运行会写记录的 rh 命令。写完告诉我。" % (_packet_path(project, c, name), c["line"], reply))
-        return {"message": message, "short": "", "then": "agy 写好了 %s 的回复，请导入并处理：rh consult save %s --inbox" % (cid, cid)}
+        rules_ = ("你在服务器上，工作目录就是本课题。你可以读课题里的任何文件（例如运行 `rh status`、`rh task story %s`、"
+                  "打开 experiments/ 下的记录），也必须联网检索。只写一个文件：把完整回复原样写到 `%s`。"
+                  "不要改其他文件，不要运行会写记录的 rh 命令。写完告诉我。" % (c["line"], reply))
+        message = ("请读 `%s` 并照做。" % _packet_path(project, c, name) + rules_) if name else rules_ + "\n\n" + text
+        return {"message": message, "short": "", "how": "在服务器上开一个新的 Agy 会话，把下面整段发过去",
+                "then": "agy 写好了 %s 的回复，请导入并处理：rh consult save %s --inbox" % (cid, cid)}
     if ch == "claude":
         if cfg:
-            message = ("请在仓库 %s 的 %s 分支读 `%s` 并照做（可以浏览整个仓库作为背景，只读）。把你的完整回复原样写成 `%s/%s-%d.md`，"
-                       "提交并推送到你自己的工作分支，不要改仓库里的其他文件，也不要开 PR。最后告诉我分支名。" %
-                       (cfg["repo"], cfg["branch"], repo_file, cfg["inbox"], cid, len(c.get("replies") or []) + 1))
+            target = "`%s/%s-%d.md`" % (cfg["inbox"], cid, len(c.get("replies") or []) + 1)
+            tail = ("把你的完整回复原样写成 %s，提交并推送到你自己的工作分支，不要改仓库里的其他文件，也不要开 PR。最后告诉我分支名。"
+                    % target)
+            message = ("请在仓库 %s 的 %s 分支读 `%s` 并照做（可以浏览整个仓库作为背景，只读）。" % (cfg["repo"], cfg["branch"], repo_file)
+                       + tail) if name else ("请按下面的要求完成（可以浏览仓库 %s 作为背景，只读）。" % cfg["repo"] + tail + "\n\n" + text)
             then = "Claude 把 %s 的回复推到了分支 <分支名>。请导入并处理：rh consult save %s --from-branch <分支名>" % (cid, cid)
         else:
             message = "请按下面的要求完成，直接把完整回复发给我。\n\n" + text
             then = "这是 Claude 对 %s 的回复，请保存并处理：\n<把 Claude 的完整回复粘贴在这里>" % cid
-        return {"message": message, "short": "", "then": then}
-    short = ""
-    if cfg:
+        return {"message": message, "short": "", "how": "开一个新的 Claude 云端会话，把下面整段发过去", "then": then}
+    how = "新开一个 Gemini 对话，打开深度研究或联网检索%s，再粘贴下面整段。" % (
+        "；能导入 GitHub 仓库就先导入 %s（每次新对话都重新导入）" % cfg["repo"] if cfg else "")
+    if same_chat:
+        how += "原对话还开着、仓库也没更新时，也可以在原对话里只发补做清单。"
+    elif cfg:
+        how += "不要在旧对话里接着问：仓库已经更新，旧对话看到的是过期副本。"
+    short = same_chat
+    if cfg and repo_file and not same_chat:
         short = ("请先导入 GitHub 仓库 %s（%s 分支），然后打开 `%s`，严格按其中的要求和回复格式完成。"
                  "需要背景时随时读仓库里的其他文件。" % (cfg["repo"], cfg["branch"], repo_file))
-    message = ("（建议新开对话，打开联网检索；能导入 GitHub 仓库时先导入 %s）\n\n" % cfg["repo"] if cfg else "") + text
-    return {"message": message, "short": short,
-            "then": "这是 Gemini 对 %s 的回复，请保存并处理：\n<把 Gemini 的完整回复粘贴在这里>" % cid}
+    return {"message": text, "short": short, "how": how,
+            "then": "这是 Gemini 对 %s 的回复，请保存并处理（整段原样保存，不要替我摘要）：\n<把 Gemini 的完整回复粘贴在这里>" % cid}
 
 
 def _open_decisions(project: Path, c: Dict[str, Any]) -> List[str]:
@@ -91,9 +108,10 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
     author = c["advisor"]
     out: Dict[str, Any] = {"id": cid, "task": c["task"], "line": c["line"], "mode": c.get("mode") or "plan",
                            "channel": c.get("channel") or "gemini", "author": author, "send_to": "", "message": "",
-                           "short": "", "then": "", "decisions": []}
+                           "short": "", "how": "", "then": "", "decisions": []}
     if out["mode"] == "results":
         out["steps"] = HARVEST_STEPS
+        _lint(project, c, out)
         if c["status"] == "built":
             out.update(step=0, holder="研究员", send_to=author, **_to_author(project, c, "PROMPT.md", d.prompt),
                        todo="把收获提示词转给 %s，拿回它的 JSON 回复" % author)
@@ -113,6 +131,7 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
             out.update(step=3, holder="", todo="收获与小结已完成。可在看板「实验与结果」读本轮小结和线索")
         return out
     out["steps"] = PLAN_STEPS
+    _lint(project, c, out)
     task = records.load(project, c["task"])[0]
     disp = task.get("dispatch") or {}
     if c["status"] == "built":
@@ -121,20 +140,24 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
     elif c["status"] == "replied" and not c.get("returns"):
         issues = c.get("issues") or []
         if issues:
+            texts = consult.followup_texts(project, cid)
             out.update(step=0, holder="研究员", send_to=author, todo="回复有缺项，把补做要求转给 %s（或直接让 Codex 先审）" % author,
-                       message=consult.followup(project, cid, write=False),
-                       then="补做回复带回后同样保存到 %s" % cid, issues=issues)
+                       **_to_author(project, c, "", texts["full"], same_chat=texts["short"]), issues=issues)
+            out["then"] = "补做回复带回后同样保存到 %s（整段原样保存）" % cid
         else:
             out.update(step=1, holder=LOCAL, send_to=LOCAL, todo="对 Codex 说一句，让它审稿",
                        message="请审阅接力包 %s（%s 写的方案）：按 research-copilot/references/relay.md，先核实引用和事实，"
                                "先写值得做的地方，再逐条表态。分歧最多 3 条且要写类型，理想条件做不到不算分歧。"
+                               "执笔方看不到本地数据：把我跟你说过的数据情况（照录，注明研究员说）和你核查到的事实写进 local_facts。"
                                "有分歧就生成退回意见给我转发；没有就直接起草方案送审。" % (cid, author))
     elif c["status"] == "returned":
         out.update(step=2, holder="研究员", send_to=author, **_to_author(project, c, _last(project, c, "RETURN"), d.return_text),
                    todo="把 Codex 的审稿意见转给 %s，请它回应一次（接受或反驳都行）" % author)
     elif c["status"] == "replied":
         out.update(step=3, holder=LOCAL, send_to=LOCAL, todo="修改稿已保存，让 Codex 终审",
-                   message="%s 对 %s 的修改稿已保存。请终审：逐条表态，仍有分歧的交我拍板，不再退回。" % (author, cid))
+                   message="%s 对 %s 的修改稿已保存。请终审，不再退回：默认按它的第二版做；它讲出道理的地方不要再坚持。"
+                           "只有碰硬线、事实错误、结果无法解释，或会改变做什么、能得出什么结论的分歧才交我拍板，最多 3 条，"
+                           "用大白话问我。没有分歧就起草方案送审，让我在看板上读懂后批准。" % (author, cid))
     else:
         opened = _open_decisions(project, c)
         stage = disp.get("stage")
@@ -154,6 +177,18 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
         else:
             out.update(step=6, holder="", todo="本轮已结束。需要复盘时说“收获 %s”" % c["task"])
     return out
+
+
+def _lint(project: Path, c: Dict[str, Any], out: Dict[str, Any]) -> None:
+    """Hand-written prompts and letters are checked against the same rules as generated ones."""
+    if c["status"] not in ("built", "returned"):
+        return
+    name = "PROMPT.md" if c["status"] == "built" else _last(project, c, "RETURN")
+    path = consult.find(project, c["id"]) / name
+    if path.is_file():
+        missing = handoff.lint(path.read_text(encoding="utf-8"), handoff.kind_of(name, c.get("mode") or "plan"))
+        if missing:
+            out["lint"] = missing
 
 
 def _last(project: Path, c: Dict[str, Any], prefix: str) -> str:
@@ -181,11 +216,17 @@ def render(b: Dict[str, Any], full: bool = True) -> str:
     steps = " → ".join(("【%s】" % s) if i == b.get("step") else s for i, s in enumerate(b["steps"]))
     L = ["%s　%s　执笔：%s" % (b["id"], "收获与小结" if b["mode"] == "results" else "出方案", b["author"]), "  " + steps,
          "  现在：" + b["todo"]]
+    if b.get("lint"):
+        L.append("  ⚠ 这份消息可能缺：%s（Codex 可对照 rh relay rules 补齐）" % "；".join(b["lint"]))
+    if b.get("how") and b.get("message"):
+        L.append("  怎么发：" + b["how"])
     if b.get("send_to") and b.get("message"):
         if full:
             L += ["", "──── 复制下面这段，发给 %s ────" % b["send_to"], b["message"], "──── 到此为止 ────"]
             if b.get("short"):
-                L += ["", "（%s 已导入过仓库时，也可以只发这句）" % b["send_to"], b["short"]]
+                label = ("原对话还开着、仓库也没更新时，可以只发这段" if b.get("issues") else
+                         "新对话里已经导入了最新仓库时，也可以只发这句")
+                L += ["", "（%s）" % label, b["short"]]
         else:
             L.append("  要转发的完整内容：rh relay %s" % b["id"])
     if b.get("then"):
@@ -201,6 +242,8 @@ class _Parser(argparse.ArgumentParser):
 
     def parse_args(self, args=None, namespace=None):  # type: ignore[override]
         args = list(args or [])
+        if args[:1] == ["rules"]:
+            return argparse.Namespace(action="rules", rest=args[1:])
         if args[:1] == ["author"]:
             a = argparse.ArgumentParser(prog="rh relay author",
                                         description="默认执笔方：gemini（网页版，默认）、claude（云端）或 agy（本机，额度有限）")
@@ -215,7 +258,7 @@ class _Parser(argparse.ArgumentParser):
 
 def build_parser() -> argparse.ArgumentParser:
     p = _Parser(prog="rh relay", description="接力进度：现在轮到谁、研究员要转发的原话。"
-                "设定默认执笔方：rh relay author gemini|claude|agy")
+                "设定默认执笔方：rh relay author gemini|claude|agy；给执笔方手写消息前看 rh relay rules")
     p.add_argument("id", nargs="?", default="", help="接力包编号，如 C003；不写则列出所有进行中的")
     p.add_argument("--to", choices=sorted(consult.CHANNELS), help="把这个包改交给另一位执笔方（只在等执笔方时可用）")
     p.add_argument("--json", action="store_true")
@@ -224,6 +267,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = build_parser().parse_args(list(argv or []))
+    if args.action == "rules":
+        return handoff.main(args.rest)
     project = find_project()
     if args.action == "author":
         consult.set_default_channel(project, args.channel)

@@ -117,7 +117,7 @@ class AdvisorEdgeTest(LineCase):
             parsed = consult.parse(reply)
             self.assertEqual(set(parsed["items"]), {"D1", "E1", "E2"})
             self.assertEqual(consult.quality(parsed), [])
-        repeated = re.sub(r"\| \d \| [^\n]+", "| 1 | same query | here | result |", GOOD_REPLY)
+        repeated = re.sub(r"\| \d+ \| [^\n]+", "| 1 | 文献 | same query | here | result |", GOOD_REPLY)
         c = consult.build(self.project, self.round)
         for _ in range(2):
             consult.save_reply(self.project, c["id"], repeated)

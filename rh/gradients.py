@@ -8,7 +8,7 @@ import math
 import re
 from pathlib import Path
 
-from . import ledger, outline, records
+from . import handoff, ledger, outline, records
 from .util import RHError, file_lock, find_project, next_id, now_iso, read_json, write_json
 
 
@@ -78,6 +78,7 @@ def prompt(project, meta, task, parent, extra, links=None):
     brief = ((task.get("human_plan") or {}).get("review") or {}).get("selection") or {}
     return "\n".join([
         "# 请%s为这一轮实验做收获与小结" % meta["advisor"],
+        handoff.FRESH,
         "读者是刚开始做研究的研究生，目标是顶会论文。请用大白话讲清这一轮到底发现了什么、哪里出乎意料、"
         "对论文的 motivation 意味着什么。只复盘这一轮，不设计下一轮，不列待办或追加实验（下一轮会另外请你执笔）。"
         "服务器上的本地助手会把你的解读和账本逐项核对：数字、方向或对照读错会退回你一次，不同的解读会并排给研究员看。"
