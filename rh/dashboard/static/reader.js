@@ -7,6 +7,14 @@ const dateLabel = e => (e.ended || e.created || e.at || "").slice(0,10).replaceA
 const button = (label, onclick, classes="btn", attrs={}) => h("button",{type:"button",class:classes,onclick,...attrs},label);
 const marker = (label, extra="") => h("span",{class:"eyebrow "+extra},label);
 
+// Browser privacy settings can block storage. Keep the controls usable in this tab.
+function readPreference(key){
+  try {return localStorage.getItem(key)} catch {return null}
+}
+function savePreference(key,value){
+  try {localStorage.setItem(key,value)} catch {}
+}
+
 function briefText(text,classes="abstract",limit=150){
   if(!text)return null;
   const chars=Array.from(text);
@@ -915,11 +923,9 @@ async function loadBin(){
 function setupOverviewSplitter(){
   const handle=$("#overview-splitter"), grid=handle.parentElement;
   const key="rh-overview-left-percent";
-  let preferred=50, value=50, min=0, max=100, width=0, drag=null;
-  try {
-    const stored=Number(localStorage.getItem(key));
-    if(stored>0 && stored<100)preferred=stored;
-  } catch {} // Browsers can disable local storage.
+  const stored=Number(readPreference(key));
+  let preferred=stored>0 && stored<100 ? stored : 50;
+  let value=50, min=0, max=100, width=0, drag=null;
 
   function show(percent){
     value=Math.max(min,Math.min(max,percent));
@@ -931,7 +937,7 @@ function setupOverviewSplitter(){
   function save(percent){
     show(percent);
     preferred=value;
-    try {localStorage.setItem(key,String(value))} catch {}
+    savePreference(key,String(value));
   }
   function resize(){
     // Ignore height changes while opening a long review. Keep the preferred ratio on wider screens.

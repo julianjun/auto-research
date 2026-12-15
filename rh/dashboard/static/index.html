@@ -1253,9 +1253,10 @@ function selectTab(t) {
 $("#theme").addEventListener("click", () => {
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.dataset.theme = cur === "dark" ? "light" : "dark";
-  localStorage.setItem("rh-theme", document.documentElement.dataset.theme);
+  savePreference("rh-theme", document.documentElement.dataset.theme);
 });
-if (localStorage.getItem("rh-theme")) document.documentElement.dataset.theme = localStorage.getItem("rh-theme");
+const savedTheme = readPreference("rh-theme");
+if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 
 /* ── Idea Organizer (T008 preserved 100%) ─────────────────────────────── */
 const organizer = $("#thoughts"), confirmRemoval = $("#thought-confirm");
