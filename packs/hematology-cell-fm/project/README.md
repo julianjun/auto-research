@@ -1,6 +1,8 @@
 # 在云端接手 hema-project
 
-**[打开真实主线、实验和待决定事项](snapshot/README.md)** · [首轮结果解读](snapshot/materials/dense-fm-plan/results.md) · [研究员笔记](snapshot/context/notes.json) · [协作要求](AGENTS.md)
+**[看板全文](snapshot/BOARD.md)** · [主线、方案和实验附件](snapshot/README.md) · [首轮结果解读](snapshot/materials/dense-fm-plan/results.md) · [研究员笔记](snapshot/context/notes.json) · [协作要求](AGENTS.md)
+
+主线保留研究员最初的提问和各个子问题。标为“只保留问题”的轮次仍可用来理解研究范围，相应的旧方案、结果和批准均已退出活动记录。
 
 在 GitHub 直接打开 Markdown、JSON、CSV 和分差图即可查证。克隆后可使用同一套课题看板和文献检索。下面的命令在仓库根运行，只需 Linux、Python 3.9+ 和 Bash。进入本目录后也可把 `./bin/cloud` 换成 `python3 cloud.py`。
 

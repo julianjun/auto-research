@@ -45,6 +45,27 @@ class PackExportPolicyTest(unittest.TestCase):
         body = "见 scratch/plan/notes.md 和 `scratch/plan/huge.json`，以及 scratch/../secret.md、scratch/missing.md"
         self.assertEqual(self.snapshot.mentioned(self.tmp, body), ["plan/notes.md"])
 
+    def test_retained_questions_survive_without_plans_or_result_links(self):
+        s = self.snapshot
+        task = {"id": "T001", "title": "研究问题", "status": "review", "_withdrawn": True,
+                "dispatch": {"is_dispatch": True, "prompt": "最初的委托", "selected": ["旧操作"]}}
+        branch = {"key": "size", "question": "大小有影响吗？", "scope": "now",
+                  "contrast": "旧对照", "runs": [{"title": "旧操作"}]}
+        s.write_json(self.tmp / "research/requests.json", {
+            "T001": {"outline": {"goal": "识别变化", "branches": [branch]}, "links": {"EXP-001": ["size"]}}
+        })
+        out = self.tmp / "snapshot"
+        s.write_records(self.tmp, out, [task])
+        requests = s.read_json(out / "research/requests.json")
+        self.assertEqual(set(requests["T001"]), {"outline"})
+        spec = s.outline._check(requests["T001"]["outline"])
+        self.assertEqual(spec["goal"], "识别变化")
+        self.assertEqual(spec["branches"][0]["question"], branch["question"])
+        self.assertEqual(spec["branches"][0]["scope"], "open")
+        self.assertNotIn("runs", spec["branches"][0])
+        self.assertNotIn("旧对照", str(requests))
+        self.assertNotIn("旧操作", (out / "research/tasks/T001.md").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

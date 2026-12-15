@@ -114,6 +114,14 @@ def write_records(p, out, tasks):
                 withdrawn.append(rid)
                 data = only(row, "id title status created updated")
                 data["dispatch"] = only(row.get("dispatch", {}), "is_dispatch mode root prompt note_id")
+                # Older lines keep their questions in the outline rather than a mainline
+                # frame. Preserve what the overview shows, without restoring any runs.
+                if data["dispatch"].get("is_dispatch"):
+                    source = outline._source(row, index)
+                    if source.get("branches"):
+                        questions = [dict(only(b, "key question"), scope="open", contrast="只保留原问题")
+                                     for b in source["branches"]]
+                        requests[rid] = {"outline": dict(only(source, "root goal"), branches=questions)}
                 body = "只保留原问题。原方案和交付已退出活动记录。\n"
             elif row.get("dispatch"):
                 # The current plan log has source URLs, excerpts and review feedback.
