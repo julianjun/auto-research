@@ -1819,5 +1819,111 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "t041-raabin-train-gt-overlap",
+    "name": "Raabin-WBC",
+    "version": "Cropped_double_labeled 与 GroundTruths_bmpformat",
+    "scope": "分类训练区与 Test A、全部分割裁图的名称和推定母图重叠",
+    "group": "文件名去扩展名后删末尾细胞序号，用前两段作推定母图键。",
+    "facts": "训练10175张，Test A 4339张，分割1145对。训练与分割同名911张。按母图键，训练中1253张碰到分割、380张碰到 Test A，排除二者并集后剩8681张。",
+    "limit": "本次仅核对文件名与可比键，不推断患者隔离。Test B 名为单段，无法按此键排查。8681 为未核 Test B、重拍和跨库重复前的上界。",
+    "manifests": {},
+    "sources": {
+      "scratch/t041-review/counts.py": "b56b77ef2e4e716d4eefe7696f647e4bcb1e3eae3c3436a04bb3884d6fba5a16",
+      "scratch/t041-review/counts.txt": "9a846b9d61914f71a3b7bda7d04507c2699f5ca613912a587b756682444890c7"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T02:38:45+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-ku-13-splits",
+    "name": "KU-Optofil PBC",
+    "version": "Zenodo 17333317 患者版",
+    "scope": "13 类原始划分的已知身份、类别覆盖",
+    "group": "按患者表的 split、patient_id 复核，排除 unknown。",
+    "facts": "训练192人19853图13类，验证27人2662图12类，测试56人5765图13类。另有3204条训练身份未知。验证缺 blast，训练与测试中该类分别403、86图。",
+    "limit": "仅元数据。重新切为220/55人需另记录验证和各类覆盖。",
+    "manifests": {
+      "ku_optofil_pbc/raw/metadata_with_patient_level_splits.csv": "71c1bdbe14ff09e99030bff216999bdef2bd311d16ed426dd7d2fb8422c0b44c"
+    },
+    "sources": {
+      "scratch/t041-review/counts.py": "b56b77ef2e4e716d4eefe7696f647e4bcb1e3eae3c3436a04bb3884d6fba5a16",
+      "scratch/t041-review/counts.txt": "9a846b9d61914f71a3b7bda7d04507c2699f5ca613912a587b756682444890c7"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T02:38:45+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-wbc-five-coverage",
+    "name": "WBCBench 2026",
+    "version": "pristine，phase2_test",
+    "scope": "五类交集与13类全表的分母",
+    "group": "原始发布的标签和分区，分组按送检病例或涂片。",
+    "facts": "全表16467条，按 SNE、LY、MO、EO、BA 为8178、4299、1533、492、303，共14805。全表包括只有2条的 PLY。",
+    "limit": "单个五类源头不能覆盖十三类，SNE 与其他库中性粒的范围需核对。",
+    "manifests": {
+      "wbcbench2026/metadata/labels.csv": "7050e6c3e7f8c24837f2e6e24a09a5d7d289a8a12a00ffe991daef688144e80b"
+    },
+    "sources": {
+      "scratch/t041-review/counts.py": "b56b77ef2e4e716d4eefe7696f647e4bcb1e3eae3c3436a04bb3884d6fba5a16",
+      "scratch/t041-review/counts.txt": "9a846b9d61914f71a3b7bda7d04507c2699f5ca613912a587b756682444890c7"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T02:38:45+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-leukemiaattri-nine-train",
+    "name": "LeukemiaAttri",
+    "version": "本地11种采集组合，22份 JSON",
+    "scope": "H_100X 两机位留出时，其余九组可用于筛选的标注",
+    "group": "按 JSON 文件名及 cell_id 交叉，排除类别14和宽高非正。",
+    "facts": "九组训练和测试合计84569条原框。仅训练区有48514条合格候选，类别与七属性原始取值组合215种。九组训练与 H_100X 两机位测试未见同名视野。九组内训练视野名与各测试表并集有55个重名。L_100X 两机位测试分别与百倍高倍测试组重合691及648个视野名。",
+    "limit": "不同倍率的同名未必相同，异名也可能重拍，不能按设备分组直接宣称独立。以上均未排重、核几何或越界，不是可训细胞总数。",
+    "manifests": {},
+    "sources": {
+      "scratch/t041-review/counts.py": "b56b77ef2e4e716d4eefe7696f647e4bcb1e3eae3c3436a04bb3884d6fba5a16",
+      "scratch/t041-review/counts.txt": "9a846b9d61914f71a3b7bda7d04507c2699f5ca613912a587b756682444890c7"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T02:38:45+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-bm49-fold1-units",
+    "name": "BM-Cells49",
+    "version": "Figshare 33238200 v2",
+    "scope": "官方 fold1 的原始视野和患者数",
+    "group": "按原始表患者键和视野行，未按标注过滤。",
+    "facts": "fold1train 389人1956个视野，fold1test 98人510个视野。",
+    "limit": "若去掉无标注记录视野，应同时重报两侧分母。单独留出开发患者后需从预训练池扣除。",
+    "manifests": {
+      "bm_cells49/metadata/five_fold_split.xlsx": "bb276dfac9a1cdb51d9af52e5ef298710a0445fdd56d5e579f81ad92e6439ab9"
+    },
+    "sources": {
+      "scratch/t041-review/counts.py": "b56b77ef2e4e716d4eefe7696f647e4bcb1e3eae3c3436a04bb3884d6fba5a16",
+      "scratch/t041-review/counts.txt": "9a846b9d61914f71a3b7bda7d04507c2699f5ca613912a587b756682444890c7"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T02:38:45+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
   }
 ]

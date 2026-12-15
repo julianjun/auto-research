@@ -1,0 +1,359 @@
+{
+  "consult": "C008",
+  "strengths": "四条支线都能承载研究员提出的问题。原始权重和同样本重训分列、按固定步数留档、保留简单增强、把目标零标注和少标注分开，以及为 E8、E9 提出明确训练改动，都使不符合直觉的结果有机会被看见。请保留完整领域预训练的规模与可并行性。",
+  "summary": "请交完整第二版。优先执行研究员最新选择，第四支线选 E8 和 E9，E10–E12 留档不排，LeukemiaAttri 可以入训。本轮取消总时长上限，仍核实四卡排队和实际开销。不指定哪种方法应赢，尤其不要预设混合监督会伤跨域，也不能预设它一定有益。逐项回答：即使均值接近零，我们能排除什么、还分不清什么？把每项主比较、区分竞争解释的观察、最小有意义差异与理由、信号是否实际生效、反例、分组区间和无法判定的条件写在运行前。分数未动、任务一升一降、排序相反都可以有收获。区间太宽、处理没有落到样本上、对照不等价不能硬写成科学发现。如果这些情况会让整项白跑，请在第二版先解决或收窄结论。血细胞内查实同题同干预同判断的重复请去掉或改为必要对照，说明保留的新增判断。领域外可以借鉴。不要把局部重叠扩大为否决。我的核查有可能出错，欢迎用原文、代码或数据逐条反驳。",
+  "items": [
+    {
+      "id": "D1",
+      "stance": "adapt",
+      "title": "[支线一·混合监督] 异构标签的负迁移与缺失区域陷阱",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "把标注可能补充形态信息、也可能引入来源偏差列为对等解释。LP-FT 的条件是监督微调与线性探测，不是本轮联合自蒸馏。EXP-118 测的是特定比例模拟缺标，不能先淘汰直接监督参照。"
+    },
+    {
+      "id": "D2",
+      "stance": "adapt",
+      "title": "[支线一·混合监督] 用血液学层级文本与双令牌统一多源异构标注",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "Uni-Hema 已在血液领域联合使用分类、分割、检测并训练文本模块。核对 WBC-CLIP 等最近工作。请说明同一 DINO 领域预训练中仍未知的净效应，勿宣称首次利用标注。TIPS 的两令牌也不保证梯度隔离。"
+    },
+    {
+      "id": "D3",
+      "stance": "adapt",
+      "title": "[支线二·颜色] 自然图像 ColorJitter 对血液显微图像的双重破坏",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "把“不重要色偏可由某个物理模型提取”和“颜色增强破坏诊断信息”都作为猜想。摄像机、照明、对焦和配准差异不能全归于染色。去色测试衡量依赖程度，不能反推预训练增强因果。"
+    },
+    {
+      "id": "D4",
+      "stance": "adapt",
+      "title": "[支线二·颜色] 干净教师不对称蒸馏 + 留一法双子空间解耦（去色偏、留色差）",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "保留双目标。没有直接约束时双头不保证正交，干净图一致性也可能忽略颜色。用可观测的成功或失败条件取代“强迫保色”的断言。"
+    },
+    {
+      "id": "D5",
+      "stance": "adapt",
+      "title": "[支线三·跨域分割] “零标注落后、少标注反超”是骨干退化还是源域线性头偏移？",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "把域内领先、跨域零标注落后、给少量标注反超分开检验。EXP-112 在已测方向有直接反例，EXP-114 是分类。可见的恢复幅度不足以唯一定位头或骨干。"
+    },
+    {
+      "id": "D6",
+      "stance": "adapt",
+      "title": "[支线三·跨域分割] 单细胞居中裁图续训诱发的位置编码伪影与空间退化",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "RedDino 已经做过单细胞和视野切块的比较。本地 EXP-118 也有这一比较。请去掉重复主张，核对已有方法是否真的测过位置捷径与跨域分割。DinoBloom 来源并非只含居中单细胞。"
+    },
+    {
+      "id": "D7",
+      "stance": "adapt",
+      "title": "[支线四·训练机制] 领域续训中的密集几何漂移与长尾均匀先验冲突",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "本轮保留 E8 的空间关系问题。Gram 损失的实现不能证明本次小模型或短于原文的训练必然更快退化。Sinkhorn 的原型均衡与 KoLeo 的样本距离是两件事。去 KoLeo 的来源和相反中心化方向留作历史信息。"
+    },
+    {
+      "id": "D8",
+      "stance": "adapt",
+      "title": "[支线四·训练机制] 突破单码本 iBOT：多粒度嵌套聚类、随机投影拓扑正则与连续潜空间预测",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "本轮保留 E9。iBOT 用教师软分布，并不要求给每个图块一个硬类别。嵌套前缀能否与血液形态层级对应须验证。其他两条候选不纳入本轮。"
+    },
+    {
+      "id": "E1",
+      "stance": "disagree",
+      "title": "[支线一·混合监督] 双令牌解耦半监督聚类（多源分类标注 + 无标数据共存）",
+      "kind": "uninterpretable",
+      "advisor_view": "用双令牌承接标签，主令牌承担自监督。拿它与 Base 比，单令牌监督只提及约两千步快检。",
+      "local_view": "有无标签、令牌数量、下游读出与训练长度都能改变结果。首稿“为什么做”提过单令牌参照，步骤和排期却没落地。两个令牌仍共享主干。多类瓦片也没有天然的单个类别。只凭当前差值，加分和不加分都无法分别回答标注是否有用、隔离是否必要。",
+      "question": "怎样用同图、同步数和同一读出把标注本身的增量与双令牌的增量分开？若只检验整套方案，请明确哪些判断仍然不能下。"
+    },
+    {
+      "id": "E2",
+      "stance": "adapt",
+      "title": "[支线一·混合监督] 血液学层级文本与形态属性对齐（BioCLIP + dino.txt 风格）",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "明确单选时自带的对照，不依赖 E1 产物。层级、属性、文本塔、第二令牌、读出和损失同时改变只能评价组合。解释同文多图的正负关系、来源冲突、缺属性和混合瓦片怎样处理。锁定文本模型、语言、许可、可用性及实际短语数。WBCBench 13 类图文匹配和五类冻结源头分列。不把嵌入相似当成失败原因的唯一证据。"
+    },
+    {
+      "id": "E3",
+      "stance": "adapt",
+      "title": "[支线一·混合监督] 忽略未标区域的对象级框/轮廓辅助监督",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "明确裁剪后框和轮廓是否可见、混合标签和有效辅助样本数。正框内含背景，均值池化不等于 RoIAlign。若没有发布方证据证明 BM 轮廓外全是背景，不得把漏标细胞或红系一概当作确定负例。分类或对比请落实选用哪种。无变化时须分清覆盖不足和可排除的效应。"
+    },
+    {
+      "id": "E4",
+      "stance": "adapt",
+      "title": "[支线二·颜色] 血液学光学密度染色增强对照（检验“简单换增强是否已够用”）",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "作为 E5 必要参照保留，列清与 RedDino 像素增强、SADA 的异同。OD 与 LAB 不是同一变换，选定并说明仅从训练区取得的范围、相对色差如何检查。去灰度并换扰动只能归因于整套增强。E4 可独立与共用对照比较，无需等 E5。"
+    },
+    {
+      "id": "E5",
+      "stance": "adapt",
+      "title": "[支线二·颜色] 干净教师不对称蒸馏 + LooC 双子空间颜色解耦预训练",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "请确保单选时包含其必要简单增强参照，合跑复用完全相同配置。无扰动视图、教师输入、额外学生视图和新头改变时，明确能确认的是哪个增量。双机一致、二者都错、距离、保留有用颜色可能给出相反判断。分类和分割仍为下游任务，颜色属性限诊断性切片或说明是否越界。差值小于 0.5 个百分点而区间宽不能判两者等效。"
+    },
+    {
+      "id": "E6",
+      "stance": "disagree",
+      "title": "[支线三·跨域分割] 既有模型双向多语义 0-shot 与少标注反超诊断（高回报小实验）",
+      "kind": "hard_line",
+      "advisor_view": "同一组目标库做源端直接迁移、无标签批归一化重估及少标注线性头或层间适配。目标完整库存仍列作最终测试。",
+      "local_view": "目前没有说从哪里抽目标支持样本、从哪里拟合统计量、如何与固定测试隔离。同一张图或其同源裁图不能同时拿来适配与计分。四个方向、四模型、四档非零标注、三次抽样共192个条件，双方法共384次拟合。Rein 会改变后续层，无法只凭末层缓存执行。45分钟缺依据。",
+      "question": "请明确每档支持、校准、开发、固定测试各留多少独立单位，如何使零标注和少标注可配对。若不反超或方向反转，哪些判断可以排除？请按实际适配位置重新估时。"
+    },
+    {
+      "id": "E7",
+      "stance": "adapt",
+      "title": "[支线三·跨域分割] 视野-单细胞抗居中偏置采样 + 正交位置去偏（RASA 预训练改造）",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "单细胞与视野块的直接比较已有先例。把剩余问题和对应对照写明。非居中变换、四图拼贴、真实视野占比及位置正则同时变化，不能以第3000和4000步的差单独解释位置效应。若保留组合就限制结论，明确来源配比和原图曝光。RASA 原版为后处理。不要依赖 E6 的结果或权重。"
+    },
+    {
+      "id": "E8",
+      "stance": "adapt",
+      "title": "[支线四·训练机制 · 首推 1] DINOv3 格拉姆锚定（Gram Anchoring）防密集特征漂移",
+      "note": "保留问题，校正证据和可解释范围。",
+      "change": "按研究员选择保留。输入和目标要在同一几何坐标系，写清教师看到的裁图、学生的掩码位置、参与比较的图块、更新策略和各自损失。权重0.5、冻结初始 DINOv2、全程启用是本轮改法。区分约束确实改变图块关系、能否带来独立任务收益。预先解释漂移减小但任务无变化、分类与分割相反等情况。BM 域内与真正跨域零标注分开。"
+    },
+    {
+      "id": "E9",
+      "stance": "disagree",
+      "title": "[支线四·训练机制 · 首推 2] Franca 嵌套套娃多头聚类（Matryoshka Clustering）+ 循环掩码",
+      "kind": "uninterpretable",
+      "advisor_view": "更换多级嵌套目标并同步换成循环掩码，用短前缀粗分类和长前缀细分类的表现检验形态层级。",
+      "local_view": "两项改动可能方向相反，平均没变时看不出是相互抵消还是未生效。不同数据来源、任务难度和维数也会影响前缀表现。原共享评估里没有对应的 BM 49 类分类和覆盖 WBCBench 13 类的同口径源头。此项已选，分歧在于怎样使结果足以回答问题。",
+      "question": "请说明如何区分嵌套目标和掩码各自的作用，同任务同维度怎样比较。若只检验组合，怎样让零差异也能排除一种解释，同时避免声称已验证谱系层级？"
+    },
+    {
+      "id": "E10",
+      "stance": "defer",
+      "title": "[支线四·训练机制 · 备选 3] 去均匀先验长尾改造（关闭 KoLeo + 软化 Sinkhorn）",
+      "note": "研究员已选 E8、E9，此项保留备选，本轮不排、不计入时长。RedDino 已有去 KoLeo。该文从移动平均换到 Sinkhorn，与这里第二项改动相反，不应叫作完全相同。"
+    },
+    {
+      "id": "E11",
+      "stance": "defer",
+      "title": "[支线四·训练机制 · 备选 4] NeurIPS 2025 随机投影头拓扑正则（RMLP）",
+      "note": "研究员已选 E8、E9，此项保留备选，本轮不排、不计入时长。原文式1含截断或补零，幅度是扫描项。PCA 重合度不是注意力。"
+    },
+    {
+      "id": "E12",
+      "stance": "defer",
+      "title": "[支线四·训练机制 · 备选 5] I-JEPA 连续潜空间块预测替代离散 iBOT",
+      "note": "研究员已选 E8、E9，此项保留备选，本轮不排、不计入时长。预测器、目标块采样和优化损失一起改变，不能只归为离散与连续目标。"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "首稿的五路检索均至少2次",
+      "result": "wrong",
+      "note": "30条里数据只有第28行。第27行为论文摘要元数据，不能充第二次代码实查。引子外有22条自报原文，不能由次数推断阅读质量。新版本请独立查证。",
+      "url": ""
+    },
+    {
+      "claim": "RedDino 做过单细胞与切块、增强、去 KoLeo，并用 Sinkhorn 替代移动平均",
+      "result": "verified",
+      "note": "MICCAI 2025 §2.1、§3.1、图2及作者仓库。后者与 E10 的中心化方向相反。",
+      "url": "https://papers.miccai.org/miccai-2025/paper/4083_paper.pdf"
+    },
+    {
+      "claim": "RedDino 已执行与 E8 或 E9 完全相同的干预",
+      "result": "not_found",
+      "note": "核过正文和公开训练分支，未见这两项同题比较。若查到请给精确出处，不作首创保证。",
+      "url": "https://github.com/Snarci/RedDino/blob/65d138039af323c23b4966caa322e0f00317861b/train/dinov2/train/ssl_meta_arch.py#L322-L332"
+    },
+    {
+      "claim": "血液领域无人联合用过分类、检测、分割标注",
+      "result": "wrong",
+      "note": "Uni-Hema §4.2 第3步已联合训练，采用 ResNet-50 和 DINO-DETR，区别于 DINO 自蒸馏。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Rehman_Uni-Hema_Unified_Model_for_Digital_Hematopathology_CVPR_2026_paper.pdf"
+    },
+    {
+      "claim": "WBC-CLIP 与 E2 完全等价",
+      "result": "unverified",
+      "note": "已核实题录，未取得可核对的全文。请另查 CLIP-CMDF 的 Raabin 文本监督与本轮异同。",
+      "url": "https://doi.org/10.2139/ssrn.5807625"
+    },
+    {
+      "claim": "Fini 使用共享原型并取 K=C",
+      "result": "verified",
+      "note": "§3.2 式3。E1 的有标源头和无标主头是改造。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Fini_Semi-Supervised_Learning_Made_Simple_With_Self-Supervised_Clustering_CVPR_2023_paper.pdf"
+    },
+    {
+      "claim": "BioCLIP 命名形式和层级",
+      "result": "verified",
+      "note": "§3.2、表5，训练代码 random 分支按批抽取文本形式。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Stevens_BioCLIP_A_Vision_Foundation_Model_for_the_Tree_of_Life_CVPR_2024_paper.pdf"
+    },
+    {
+      "claim": "SADA 预印本用来源域染色、局部对齐及有监督对比",
+      "result": "verified",
+      "note": "§III、IV-B。不是独立的 DINO 预训练增强消融。",
+      "url": "https://arxiv.org/pdf/2412.02976"
+    },
+    {
+      "claim": "Kumar 的微调结果可直接判定本轮联合监督必有害",
+      "result": "wrong",
+      "note": "原文比较监督微调与线性探测，不能排除本轮直接监督表现更好。",
+      "url": "https://arxiv.org/pdf/2202.10054"
+    },
+    {
+      "claim": "TIPS 的双令牌分别专职文本和自监督",
+      "result": "wrong",
+      "note": "图2中二者各对齐一类文本。分工改变是本次设想。",
+      "url": "https://arxiv.org/pdf/2410.16512"
+    },
+    {
+      "claim": "dino.txt 放开原视觉骨干的两层",
+      "result": "wrong",
+      "note": "式1在冻结骨干上额外添加两层可训练模块。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2025/papers/Jose_DINOv2_Meets_Text_A_Unified_Framework_for_Image-_and_Pixel-Level_CVPR_2025_paper.pdf"
+    },
+    {
+      "claim": "VL-JEPA 默认冻结目标文本编码器",
+      "result": "wrong",
+      "note": "原文联合训练预测器与 Y-Encoder。冻结文本塔可作为本轮改动。",
+      "url": "https://arxiv.org/pdf/2512.10942"
+    },
+    {
+      "claim": "LooC 多头保留一种变化",
+      "result": "verified",
+      "note": "方法章节，不能保证 E5 两头自动正交或本任务保色。",
+      "url": "https://arxiv.org/pdf/2008.05659"
+    },
+    {
+      "claim": "DomainBed 可作简单参照的依据",
+      "result": "verified",
+      "note": "通用视觉模型选择基准，不能代替血细胞内 E4 与 E5 的比较。",
+      "url": "https://arxiv.org/pdf/2007.01434"
+    },
+    {
+      "claim": "LSA 的 18 种扫描设备和 20037 张切片",
+      "result": "verified",
+      "note": "原文宫颈细胞学场景，不能直接等同单细胞成像。",
+      "url": "https://arxiv.org/pdf/2503.06563"
+    },
+    {
+      "claim": "Cracks in the Foundation 所称69251个样本",
+      "result": "unverified",
+      "note": "可核对的预印本摘要为37683张组织芯片点图、10412人。请给另一版本或分母出处，原 PDF 访问受限。",
+      "url": "https://doi.org/10.64898/2026.01.06.25342815"
+    },
+    {
+      "claim": "Sharma 与 Tapadiya 的15编码器排名",
+      "result": "verified",
+      "note": "表1比较分类宏F1，固定224，不能称分割实证。",
+      "url": "https://arxiv.org/pdf/2608.25148"
+    },
+    {
+      "claim": "Rein 可直接在冻结末层缓存上训练",
+      "result": "wrong",
+      "note": "原文图2改变后续各层的输入。只用缓存须明确为不同实现并改归因。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Wei_Stronger_Fewer__Superior_Harnessing_Vision_Foundation_Models_for_Domain_CVPR_2024_paper.pdf"
+    },
+    {
+      "claim": "DVT 与 SINDER 提供位置伪影与奇异方向的研究先例",
+      "result": "verified",
+      "note": "两种干预不等价，均不能证明本库已有中心捷径。",
+      "url": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/11504.pdf"
+    },
+    {
+      "claim": "Franca 嵌套头、循环掩码与 RASA",
+      "result": "verified",
+      "note": "§2.1–2.3。RASA 是后处理。E7 在线使用是变体。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Venkataramanan_Franca_Nested_Matryoshka_Clustering_for_Scalable_Visual_Representation_Learning_CVPR_2026_paper.pdf"
+    },
+    {
+      "claim": "RMLP 固定随机头",
+      "result": "verified",
+      "note": "式1–2包含截断和补零。论文扫描多个幅度。",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/01498f17142547dadb60999c39bd0a09-Paper-Conference.pdf"
+    },
+    {
+      "claim": "FastDINOv2 线性分类差异属于单一低频变量",
+      "result": "wrong",
+      "note": "表1、3、4 含训练轮数和加噪差异，不单独证明血细胞会失去纹理。",
+      "url": "https://papers.neurips.cc/paper_files/paper/2025/file/30ef7106aa507365d26fa42c5b7143c3-Paper-Conference.pdf"
+    },
+    {
+      "claim": "I-JEPA 使用多块连续目标",
+      "result": "verified",
+      "note": "原文描述平均 L2 距离。本地若用平滑 L1 需区分论文表述与实现。",
+      "url": "https://openaccess.thecvf.com/content/CVPR2023/papers/Assran_Self-Supervised_Learning_From_Images_With_a_Joint-Embedding_Predictive_Architecture_CVPR_2023_paper.pdf"
+    },
+    {
+      "claim": "Registers 对大范数词元的观察",
+      "result": "verified",
+      "note": "不能由校准门限推断所有样本都不存在异常。",
+      "url": "https://arxiv.org/pdf/2309.16588"
+    },
+    {
+      "claim": "BRIDGE 讨论长尾与隐含均匀先验",
+      "result": "verified",
+      "note": "其主要做法是数据生成与补充，不是本轮去 KoLeo 的直接证据。",
+      "url": "https://arxiv.org/pdf/2611.02952"
+    },
+    {
+      "claim": "Phikon-v2 是病理 DINOv2 训练先例",
+      "result": "verified",
+      "note": "训练长度和权重选择条件与本轮不同。",
+      "url": "https://arxiv.org/pdf/2409.09173"
+    },
+    {
+      "claim": "DINO-Detect 使用冻结清晰教师和模糊学生",
+      "result": "verified",
+      "note": "原文为生成图像检测，区别于本轮使用 EMA 教师的设想。",
+      "url": "https://arxiv.org/pdf/2511.12511"
+    },
+    {
+      "claim": "Cookbook §3.3 讨论不均衡",
+      "result": "verified",
+      "note": "作用对象和假设须与具体损失分开。",
+      "url": "https://arxiv.org/pdf/2304.12210"
+    },
+    {
+      "claim": "GramLoss 有图块相似度矩阵 MSE 及负值截断选项",
+      "result": "verified",
+      "note": "检查 forward 与调用文件。选项不能证明本轮有漂移，需说明参与的掩码和几何位置。",
+      "url": "https://github.com/facebookresearch/dinov3/blob/main/dinov3/loss/gram_loss.py"
+    },
+    {
+      "claim": "DINOv3 的 Gram 教师做法与 E8 全程冻结初始教师完全一致",
+      "result": "wrong",
+      "note": "§4、图9和附录的教师选择、更新、分辨率与本轮不同。",
+      "url": "https://arxiv.org/pdf/2508.10104"
+    },
+    {
+      "claim": "TEDI 是遥感特征蒸馏先例",
+      "result": "verified",
+      "note": "核对原文，涉及 TerraMind、DINOv3 两位教师，不构成血细胞 Gram 直接验证。",
+      "url": "https://arxiv.org/pdf/2610.32566"
+    },
+    {
+      "claim": "高斯模糊是已证实应直接修复的历史错误",
+      "result": "unverified",
+      "note": "作者实现与本地显式对应，意图与生效概率应分开。旧实验与外部基线不要改。",
+      "url": "https://github.com/marrlab/DinoBloom/blob/6c5e86de45a1c40649b61ed0b8b6d50afa363bfc/dinov2/data/transforms.py#L12-L22"
+    }
+  ],
+  "at": "2026-12-16T02:42:48+08:00",
+  "by": "codex_coder",
+  "researcher": "来Review吧，我说一下，人家都做过的就不要重复一样的了——说的是血细胞领域内，领域外没关系（没记错那个Reddino好像就做了一个Gemini想到的一模一样的）\n支线四选择gemini推荐的2项即可，LeukemiaAttri可以入。\n评估时，需要重点给Gemini二轮优化方案这个提示：今晚跑的这些实验，我们从来都没有假设它一定会怎样，也不会带有明显的偏向（就比如其实我是觉得就应该把标注用起来，而Gemini说用了会导致更差劲，实际上用上才是领域内人家没有做过的，当然我们现在不假设到底会怎样），只有一个评判规则：所有的实验都必须给我产出gradient才行，也就是说做了就一定会有发现，而不是做完了又因为各种原因导致没啥收获。",
+  "local_facts": [
+    "研究员说「支线四选择gemini推荐的2项即可，LeukemiaAttri可以入。」指 E8 和 E9，其他三个本轮未选。选择和许可意见不代替最终方案批准。C23 覆盖旧时限，本轮取消上限，四卡并行按需排。详表 https://github.com/julianjun/auto-research/blob/main/packs/hematology-cell-fm/project/misc/t041-review.md",
+    "Raabin 分类训练区实际 10175 张，Test A 4339、Test B 2119。训练与全部分割同名911张。去掉文件名末段细胞号后，训练与分割、Test A 各有1253、380张碰到同一推定母图键。扣除并集最多剩8681，离一万至少差1319。Test B 无同格式键，另有重复需查。请改表补足或调整约十万总量，不能从留出集补。",
+    "KU 已知患者官方训练192人19853图，验证27人2662图且缺 blast，测试56人5765图，3204条 unknown 另列。220/55 是新划分提案。AML-Matek 是外周血，若各区互斥，16000+5000+500+2000 大于18365。说清训练头与预训练是否共用训练区。BMC 仅有 HF 镜像记录，未核清原件对应前需给22k缺口的本地备选。",
+    "LeukemiaAttri 允许入训。扣除 H_100X 两机位后九组原框84569条含测试，仅训练正宽高且非 none 为48514条，类别与七属性组合有215种。九组训练和 H_100X 测试没有同名视野，九组训练与全部测试表有55个重名，异名也可能重拍。双机1841是候选，EXP-113 中1791对、670组通过几何核查。默认缓存仅见 BiomedBERT 等，未确认目标 CLIP 文本塔已缓存，不能据此认定无法获取。",
+    "BM-Cells49 官方 fold1train 389人1956视野，fold1test 98人510视野。去零记录后1952和509，不能混用。抽开发患者后须重新计数。若一块多细胞，不能默认每块有唯一标签。区分视野、瓦片、对象、训练曝光，回算各类监督覆盖。",
+    "WBCBench 16467 是13类全表。五类 SNE、LY、MO、EO、BA 共14805。五类头无法直接评十三类。CytologIA 按本轮草稿已用于预训练，名单22689留出框在旧轮清理后为22621，五类6510。Acevedo、WBCAtt、WBCAtt+ 联动。KRD 的599和 PCMMD 的3516为候选分母，最终查询需扣除适配、校准、同源等。公开模型未列出来源不等于从没见过。",
+    "T038 同规格、224、种子42。EXP-112 末层线性 WBCAtt+ 到 Raabin 核质分割，DinoBloom 减 DINOv2 的 mIoU 差 S 为 +2.15 个百分点 [1.42,2.88]，B 为 +2.27 [1.69,2.84]。KRD 是域内五折，S 为 −1.23，B 为 +4.07。BM 框 AP50 的 −0.87 是 B，S 为 −0.95，区间均跨零。这不支持预设零标注跨库落后。",
+    "EXP-113 同一批1791对，B 规格 DinoBloom 与 DINOv2 余弦距离0.440与0.103，预测一致率反为61.42%与51.42%。一致也可能同错。单核胞质色差−2.17个百分点，区间[−10.45,5.45]。CytologIA 5000框上前者灰度降6.31个百分点，后者降22.08个百分点。EXP-114 为跨库分类，目标统计校正看过目标数据。",
+    "EXP-116 未触发的是500张校准集上的比值规则，不等于没有超阈图块。EXP-117 的 +3.98 个百分点是 AML-Matek/BMC 镜像各一万、800步、种子42、C 对 A 去 KoLeo，均未恢复局部匹配。本轮 Base 用八局部视图更接近 B。EXP-118 为389名训练患者、800步、模拟漏标，−3.28、−3.30 个百分点仅限骨髓框 AP50。",
+    "首稿排期 25+310+15=350 分钟，算术成立但不含所有描述的对照。八局部视图纯训练约69分钟可追溯，E1 附加训练、E6 适配、各权重的独立特征和全套测试未实测。按选择重算，不压时长。src/t038/ssl.py 第180行明确对齐上游概率。旧实现只读，写出本轮实际概率与对照差异，不能直接称为已证实的程序缺陷。"
+  ]
+}
