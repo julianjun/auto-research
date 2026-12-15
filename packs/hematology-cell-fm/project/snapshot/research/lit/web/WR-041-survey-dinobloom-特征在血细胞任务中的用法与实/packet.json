@@ -1,0 +1,20 @@
+{
+  "id": "WR-041",
+  "mode": "survey",
+  "title": "DinoBloom 特征在血细胞任务中的用法与实际比较依据",
+  "created": "2026-12-15T11:42:03+08:00",
+  "status": "ready",
+  "idea": null,
+  "papers": [],
+  "venues": [
+    "MICCAI",
+    "CVPR",
+    "ICCV",
+    "ECCV",
+    "NeurIPS",
+    "ICLR",
+    "ICML"
+  ],
+  "years": "截至检索当天",
+  "by": "codex_coder"
+}

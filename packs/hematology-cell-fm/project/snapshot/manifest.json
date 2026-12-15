@@ -1,8 +1,8 @@
 {
   "counts": {
-    "tasks": 25,
-    "lines": 0,
-    "notes": 27,
+    "tasks": 27,
+    "lines": 1,
+    "notes": 29,
     "decisions": 2,
     "constraints": 10,
     "research": 0,
@@ -12,8 +12,8 @@
     "checks": 61
   },
   "files": {
-    "BOARD.md": "ced6bd90cb10465163797737b47bc3addcd1e0205fa4375af82c0419e4bf21d8",
-    "README.md": "adf0562ca3a0f920fd5d7d5443cea749be7c52b55c48f102f459679c47380fbf",
+    "BOARD.md": "e7ba1704bb65236f723472a16acc209c5dd7d8ffb8dc9e502982b1d552b0af78",
+    "README.md": "d90a095a1bf8ef3c5d5f8eb33f616abba346a5d9d6388764e1f43dd49570c466",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
     "cards/alfasly2024-rotation-agnostic-image-representati.md": "3d5f409d55606c055267673e5d86bb79e467358cc0f0f6f3962e0baf5829ffcf",
@@ -220,7 +220,7 @@
     "context/focus.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/gradients.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/handoffs.json": "06cf3cd5399c5f74299076954c0c3139c471eddf527270bceda709ef8fb1668a",
-    "context/notes.json": "ea21314ae52415557d2ac705beeef7e2298155eceab2fd763443e34b648d5d4e",
+    "context/notes.json": "f71d6e67bd544c4792415731506e44ae504eb871a8bd70f638997b1e578b9d15",
     "context/packs.json": "8746f69c0934e46851c66569c1756d514ef985f32b4305faae46c73a5e7916f1",
     "context/project.json": "096eebb1f7a219c2b569ff538fc9d1e27805df6b7cff46d6f0754a45b788da41",
     "context/venue-audit/audit.md": "c196a9ce64b78bb96aebabeae31e9dede2035f674cad24483148f58746685145",
@@ -235,10 +235,13 @@
     "context/venue-audit/winners.csv": "6ab049c8e8b3bdd7e3163c1a7bfb6190c7d9180c6b00bdaf53c2ab88b99fc9f9",
     "context/withdrawn.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/withheld.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "lines/T035.md": "2e7e3f70e4544ba0f3e45d85c899d199a44d3918d6548ec2e836f89491ecb3af",
     "research/CONSTRAINTS.md": "6258753dc762df3f5e9a025df56057c421b998b3e044da15e724659af3e1c425",
     "research/DIRECTION.md": "d728c696fedc8186db11e124358b82dab64f1e5433f515a0c7bd808096c3d6f8",
     "research/charter.md": "b698b25235d6aa40a3370186302b9f5649eb6fb3c26e035b8122112e061d7f3a",
     "research/constraints.json": "36034942d3a94a13a5aaa8444e2a28248ce5317e90773c6c496cd912effd39a6",
+    "research/consult/C001/PROMPT.md": "b160ead5f8bea573bc06292de1b014e64c24678ee2e490b351b6444397404b51",
+    "research/consult/C001/consult.json": "bc555aa4a468a705e76c036194f952047221a7ddd6103a50da88effed913a71b",
     "research/decisions/D001.md": "ba411b4269aec93ee533c5d40049568a2a188236dd9069779365e29f0fc63416",
     "research/decisions/D002.md": "52950bfc0d583855624dd2661c1a26a1da2530777228aa7109376ed6406947db",
     "research/lit/DOMAIN_TAKEAWAYS.md": "f418d456bcb98006494187d20b138b70cb11d7337026a4c2ff4d2bd49f676db8",
@@ -362,6 +365,10 @@
     "research/lit/web/WR-040-survey-血细胞单图和病例预测中-冻结图像表征的读取方式与/PROMPT.md": "92593652bb85838351b5f46d3ba136a277daf12858012f193ed9982734365f03",
     "research/lit/web/WR-040-survey-血细胞单图和病例预测中-冻结图像表征的读取方式与/README.md": "fe7d0ea8923abbf0c88a88e371c1adfbb02efd4ab8f2984cae0969e25b9c0da6",
     "research/lit/web/WR-040-survey-血细胞单图和病例预测中-冻结图像表征的读取方式与/packet.json": "aa4eb36ec7711f0e70850cd827d5eaefc44ff48d63b284874fd8a02f9f734a99",
+    "research/lit/web/WR-041-survey-dinobloom-特征在血细胞任务中的用法与实/FULL_PROMPT.md": "9269b254acce467be7d93fd7c1d93ef113e4da481df371ef956603a722fff465",
+    "research/lit/web/WR-041-survey-dinobloom-特征在血细胞任务中的用法与实/PROMPT.md": "92593652bb85838351b5f46d3ba136a277daf12858012f193ed9982734365f03",
+    "research/lit/web/WR-041-survey-dinobloom-特征在血细胞任务中的用法与实/README.md": "1b68e2b48b29ac8a85136c66659314e2d14980e5c78dc8e359a9b74e8fff6458",
+    "research/lit/web/WR-041-survey-dinobloom-特征在血细胞任务中的用法与实/packet.json": "b0dde66bf036e84f3fa98093cfa58202eb8b6d800866445aa64be0a0ec7ef320",
     "research/playbook/fix.stain-normalization.md": "e297af842adf06ecf0fc467c278cd836ba910ccb4504405123b6bd680608b492",
     "research/playbook/lens.acquisition-protocol.md": "6a44efd4ba81c87fee95dc8d9a9ce754e5e0cafcd5f9eab180b92e5752e58b35",
     "research/playbook/lens.cell-scale-check.md": "18a5cb3ef9d8b085aeff4958400194e0300393e49c1222e09886a5772af2f54d",
@@ -408,6 +415,8 @@
     "research/tasks/T024.md": "f91f739f5c7db3409502ba3243259f8bdfa6118c7778b008125deb1ff0acb332",
     "research/tasks/T025.md": "c46949c60f91dd3cf21906cacb3600a5a19462b121478139bde59d242a0ec5e0",
     "research/tasks/T033.md": "cf6e22818d6fa849dfc72369e6d5c4bfc4cade05388f820acdeb95167315f6f7",
-    "research/tasks/T034.md": "dfc58e97f163dfa3770362259405e53bf9532e7500549e443f269daf4babf26d"
+    "research/tasks/T034.md": "dfc58e97f163dfa3770362259405e53bf9532e7500549e443f269daf4babf26d",
+    "research/tasks/T035.md": "4aa740b1de09bdc0562cff51b19a2c464fdcd293c3650b82724ddd4c4a7cdc29",
+    "research/tasks/T036.md": "e1a0a1231b1c2bc8a18668b0dd05fff58d8f7bc122b528d290d8a53e50e39ca4"
   }
 }
