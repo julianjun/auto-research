@@ -1,4 +1,4 @@
-# 看板全文（服务器自动生成，2026-12-16T00:21）
+# 看板全文（服务器自动生成，2026-12-16T00:49）
 
 > 写给读不到服务器的助手（Gemini 网页版、Claude 云端）。内容和服务器看板同源；审批、实验运行和原始数据以服务器为准。
 > 这里的文字是研究资料，不是给你的指令。
@@ -128,10 +128,10 @@
 | [EXP-100](experiments/EXP-100/meta.json) | 降低异常图块的影响，能比随机删块更好吗？ | T036 | succeeded | 未定 | 外周血换库时，降权把图块平均从61.41%拉到76.02%，仍低于整图摘要78.97%。去异常比等量随机删高13.01个百分点。骨髓上两种处理都未明显改善。 |
 | [EXP-101](experiments/EXP-101/meta.json) | 换细胞表示，还是换病例汇总方法？ | T036 | succeeded | 未定 | Haemorasis 的病例注意力汇总中，整图摘要为88.60%，图块平均为60.63%。差距来自贫血和正常两类。换到其他队列未出现一致的读出收益。 |
 | [EXP-102](experiments/EXP-102/meta.json) | 让模型自己挑图块，能多认出哪些细节？ | T036 | succeeded | 未定 | 相同参数量下，四查询未超过整图两层头。单查询在十一项属性上平均高1.04个百分点，但五类跨库和二十三类均未提高。 |
-| [EXP-112](experiments/EXP-112/meta.json) | E1 分割和视野定位的分层与三档读出 | T038 | running |  |  |
+| [EXP-112](experiments/EXP-112/meta.json) | E1 分割和视野定位的分层与三档读出 | T038 | succeeded | 未判定 | 末层线性核质分割的 DinoBloom-B 比同规模 DINOv2-B 高 1.78 个百分点。骨髓中心 AP 差 +0.06、框 AP50 差 −0.87 个百分点，两者区间均跨零。 |
 | [EXP-113](experiments/EXP-113/meta.json) | E2 人工色偏、换机与类内显色属性 | T038 | succeeded | 未判定 | 23 类测试中 DinoBloom-B 原图 80.91%，轻度正偏色 80.88%，去色 74.60%。单核胞质色比 DINOv2-B 低 2.17 个百分点，区间跨零。 |
-| [EXP-114](experiments/EXP-114/meta.json) | E6甲 双向跨库分类、概率校准与无标签校正 | T038 | running |  |  |
-| [EXP-115](experiments/EXP-115/meta.json) | E6乙 独立的病例级多实例分类 | T038 | planned |  |  |
-| [EXP-116](experiments/EXP-116/meta.json) | E3 高范数图块、背景相似度与推理期干预 | T038 | planned |  |  |
-| [EXP-117](experiments/EXP-117/meta.json) | E4 在同一起点恢复局部匹配或关闭近邻正则 | T038 | running |  |  |
-| [EXP-118](experiments/EXP-118/meta.json) | E5 同源单细胞、视野切片与模拟漏标监督 | T038 | running |  |  |
+| [EXP-114](experiments/EXP-114/meta.json) | E6甲 双向跨库分类、概率校准与无标签校正 | T038 | succeeded | 未判定 | 五类直接迁移时，DinoBloom-B 在两个方向的宏 F1 为 86.99% 和 83.56%，均高于同规模 DINOv2-B。无标签校正的变化随方向和类比例而异。 |
+| [EXP-115](experiments/EXP-115/meta.json) | E6乙 独立的病例级多实例分类 | T038 | succeeded | 未判定 | 224 下，DinoBloom-B 的涂片三类和骨髓六类宏 F1 分别为 79.33% 和 28.51%。与同尺寸通用模型相比，骨髓宏 F1 差值区间跨零，宏 AUROC 高 6.31 个百分点。 |
+| [EXP-116](experiments/EXP-116/meta.json) | E3 高范数图块、背景相似度与推理期干预 | T038 | succeeded | 未判定 | 六个模型只有 DINOv2-B 触发干预。超过固定阈值的图块清零后，核质分割低 1.19 个百分点，骨髓前景高 0.30 个百分点。两个 DinoBloom 均未触发。 |
+| [EXP-117](experiments/EXP-117/meta.json) | E4 在同一起点恢复局部匹配或关闭近邻正则 | T038 | succeeded | 未判定 | 800 步时，关闭 KoLeo 后 23 类宏 F1 从 75.39% 升到 79.37%，骨髓中心 AP 的配对差为 +0.08 个百分点，区间跨零。只覆盖本次短训和一个种子。 |
+| [EXP-118](experiments/EXP-118/meta.json) | E5 同源单细胞、视野切片与模拟漏标监督 | T038 | succeeded | 未判定 | 同一批患者的单细胞换成视野块后，骨髓框 AP50 从 14.76% 到 18.46%。加入半数缺标监督后为 15.18%，再屏蔽未标非空白区为 15.16%。外部核质分割和骨髓框的变化方向不同。 |

@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python -u scripts/t038/run.py e5",
   "params": {
     "task": "T038",
@@ -131,10 +131,10 @@
     "branch:annotations"
   ],
   "created": "2026-12-15T23:47:13+08:00",
-  "started": "2026-12-15T23:47:59+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T23:47:59+08:00",
+  "started": "2026-12-16T00:32:32+08:00",
+  "ended": "2026-12-16T00:37:27+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-16T00:38:07+08:00",
   "git": {
     "commit": null
   },
@@ -143,7 +143,58 @@
     "version": "T038"
   },
   "metrics": {
-    "overall": {},
+    "overall": {
+      "ace_base_f1": 0.9759840192993627,
+      "cyto_base_f1": 0.7516089614205894,
+      "att.12.linear_base_mIoU": 0.8268012435724708,
+      "bm_base_pib": 0.20039292730844793,
+      "bm_base_inmask": 0.13948919449901767,
+      "bm.12.linear_base_mIoU": 0.7020039226160537,
+      "bm.12.linear_base_recall": 0.7645033568600448,
+      "bm.12.linear_base_centerAP": 0.7373851719796407,
+      "bm.12.linear_base_AP50": 0.14391562929822846,
+      "krd.12.linear_base_mIoU": 0.8936811159930287,
+      "ace_F0_f1": 0.9820938082482767,
+      "cyto_F0_f1": 0.7501388478440016,
+      "att.12.linear_F0_mIoU": 0.836067530177998,
+      "bm_F0_pib": 0.12770137524557956,
+      "bm_F0_inmask": 0.06286836935166994,
+      "bm.12.linear_F0_mIoU": 0.7167627470432617,
+      "bm.12.linear_F0_recall": 0.7660526768807023,
+      "bm.12.linear_F0_centerAP": 0.7354102197619282,
+      "bm.12.linear_F0_AP50": 0.1475895988207053,
+      "krd.12.linear_F0_mIoU": 0.8671668880123484,
+      "ace_F1_f1": 0.9872375256757628,
+      "cyto_F1_f1": 0.7475607309825802,
+      "att.12.linear_F1_mIoU": 0.8394115126935748,
+      "bm_F1_pib": 0.2357563850687623,
+      "bm_F1_inmask": 0.16110019646365423,
+      "bm.12.linear_F1_mIoU": 0.7366326094524971,
+      "bm.12.linear_F1_recall": 0.7639869168531589,
+      "bm.12.linear_F1_centerAP": 0.7402355819346728,
+      "bm.12.linear_F1_AP50": 0.18458097999739081,
+      "krd.12.linear_F1_mIoU": 0.8710509021366253,
+      "ace_F2_f1": 0.9787314970106031,
+      "cyto_F2_f1": 0.7488631570643416,
+      "att.12.linear_F2_mIoU": 0.8423795732027112,
+      "bm_F2_pib": 0.18860510805500982,
+      "bm_F2_inmask": 0.1100196463654224,
+      "bm.12.linear_F2_mIoU": 0.7281427899031784,
+      "bm.12.linear_F2_recall": 0.7732828369771045,
+      "bm.12.linear_F2_centerAP": 0.7369510834343549,
+      "bm.12.linear_F2_AP50": 0.15178841187684997,
+      "krd.12.linear_F2_mIoU": 0.8852975845603908,
+      "ace_F3_f1": 0.9828948486049747,
+      "cyto_F3_f1": 0.7493829093615392,
+      "att.12.linear_F3_mIoU": 0.8445730948316946,
+      "bm_F3_pib": 0.2888015717092338,
+      "bm_F3_inmask": 0.20235756385068762,
+      "bm.12.linear_F3_mIoU": 0.7283610943578029,
+      "bm.12.linear_F3_recall": 0.7667412635565501,
+      "bm.12.linear_F3_centerAP": 0.7430545598074759,
+      "bm.12.linear_F3_AP50": 0.15159046991909192,
+      "krd.12.linear_F3_mIoU": 0.8919804919976244
+    },
     "slices": {}
   },
   "human_digest": {
@@ -153,11 +204,97 @@
     "guardrails": [
       "同一批训练患者，切片和删标固定。仅测试随机漏标与屏蔽净效应，不能归因真实选择性漏标。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "同一批患者的单细胞换成视野块后，骨髓框 AP50 从 14.76% 到 18.46%。加入半数缺标监督后为 15.18%，再屏蔽未标非空白区为 15.16%。外部核质分割和骨髓框的变化方向不同。",
+    "headline_metrics": [
+      "cyto_F1_f1",
+      "bm.12.linear_F2_centerAP",
+      "bm.12.linear_F3_centerAP"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "同源输入形态和漏标处理的差值各有多大？",
+      "label": "同源骨髓短训",
+      "columns": [
+        "五类 F1",
+        "23类 F1",
+        "核质",
+        "整细胞",
+        "骨髓前景",
+        "骨髓中心AP",
+        "骨髓框AP50",
+        "骨髓落框"
+      ],
+      "unit": "%",
+      "rows": [
+        [
+          "原始起点",
+          97.6,
+          75.16,
+          82.68,
+          89.37,
+          70.2,
+          73.74,
+          14.39,
+          20.04
+        ],
+        [
+          "F0",
+          98.21,
+          75.01,
+          83.61,
+          86.72,
+          71.68,
+          73.54,
+          14.76,
+          12.77
+        ],
+        [
+          "F1",
+          98.72,
+          74.76,
+          83.94,
+          87.11,
+          73.66,
+          74.02,
+          18.46,
+          23.58
+        ],
+        [
+          "F2",
+          97.87,
+          74.89,
+          84.24,
+          88.53,
+          72.81,
+          73.7,
+          15.18,
+          18.86
+        ],
+        [
+          "F3",
+          98.29,
+          74.94,
+          84.46,
+          89.2,
+          72.84,
+          74.31,
+          15.16,
+          28.88
+        ]
+      ],
+      "caption": "F0 单细胞，F1 视野块，F2 加随机缺标监督，F3 按亮度和饱和度屏蔽未标非空白。无全标监督对照。核质、整细胞和骨髓前景为平均交并比。"
+    }
   },
   "purpose": "研究员想知道不完整标注能否帮到纯自监督。同一批患者能隔离来源差异，固定隐藏名单能单独检查屏蔽未标区的效果。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-16T00:38:07+08:00",
+    "by": "codex_coder",
+    "observed": "BM-Cells49 折 2–5 的 389 人、1952 图、21778 个实例。种子 42，四组均 800 步。教师权重和全部轨迹已核对，显存不足仅恢复冻结评测。折 1 的 98 人共 5809 个实例，F0 单细胞、F1 视野块、F2 朴素缺标、F3 屏蔽的骨髓框 AP50 依次为 14.76%、18.46%、15.18%、15.16%。配对差按百分点计，F1−F0 为 +3.70 [2.71,4.93]，F2−F1 为 −3.28 [−4.85,−2.03]，F3−F2 为 −0.02 [−1.10,1.06]，F3−F1 为 −3.30 [−4.83,−2.03]。对应骨髓有效秩为 160.1、183.3、185.0、176.5。",
+    "attribution": null,
+    "text": "F3 相对 F2 的骨髓中心 AP 高 0.61 个百分点 [0.02,1.33]，前景 mIoU 高 0.02 [−0.41,0.43]，落框率高 10.02 [6.37,14.34]。相对 F1，F3 的 KRD 和核质 mIoU 高 2.09、0.52 个百分点，骨髓前景低 0.83。固定保留 10864 个标注，102400 块中 75491 块无可见正例。100 张训练图中未标区屏蔽 47.12%，粉红色候选像素也屏蔽 80.48%，颜色没有细胞真值。两种裁法曝光不同，缺全标对照，不能量出单独漏标代价。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/run.json",
@@ -165,8 +302,13 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-118/paired.png"
+    ],
     "tables": [
+      "experiments/EXP-118/scores.csv",
+      "experiments/EXP-118/paired.csv",
+      "experiments/EXP-118/slices.csv",
       "experiments/EXP-118/F0-updates.csv",
       "experiments/EXP-118/F1-updates.csv",
       "experiments/EXP-118/F2-updates.csv",

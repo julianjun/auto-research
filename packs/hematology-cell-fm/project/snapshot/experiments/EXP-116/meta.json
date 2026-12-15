@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "planned",
+  "status": "succeeded",
   "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python -u scripts/t038/run.py e3",
   "params": {
     "task": "T038",
@@ -131,10 +131,10 @@
     "branch:mechanism"
   ],
   "created": "2026-12-15T23:47:12+08:00",
-  "started": null,
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T23:47:12+08:00",
+  "started": "2026-12-16T00:37:32+08:00",
+  "ended": "2026-12-16T00:40:29+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-16T00:43:18+08:00",
   "git": {
     "commit": null
   },
@@ -143,7 +143,44 @@
     "version": "T038"
   },
   "metrics": {
-    "overall": {},
+    "overall": {
+      "att_dino-s_pib": 0.0705,
+      "att_dino-s_inmask": 0.003,
+      "bm_dino-s_pib": 0.19646365422396855,
+      "bm_dino-s_inmask": 0.13359528487229863,
+      "att_bloom-s_pib": 0.865,
+      "att_bloom-s_inmask": 0.821,
+      "bm_bloom-s_pib": 0.32023575638506874,
+      "bm_bloom-s_inmask": 0.22396856581532418,
+      "att_red-s_pib": 0.0655,
+      "att_red-s_inmask": 0.004,
+      "bm_red-s_pib": 0.3025540275049116,
+      "bm_red-s_inmask": 0.16895874263261296,
+      "att_dino-b_pib": 0.0125,
+      "att_dino-b_inmask": 0.0,
+      "att_dino-b_shift_pib": 0.016,
+      "att_dino-b_shift_inmask": 0.0,
+      "att.12.linear_dino-b_mIoU": 0.836580569491168,
+      "att.12.linear_dino-b_shift_mIoU": 0.8247207449276756,
+      "bm_dino-b_pib": 0.16306483300589392,
+      "bm_dino-b_inmask": 0.1237721021611002,
+      "bm_dino-b_shift_pib": 0.18860510805500982,
+      "bm_dino-b_shift_inmask": 0.13948919449901767,
+      "bm.12.linear_dino-b_mIoU": 0.7196746541208872,
+      "bm.12.linear_dino-b_recall": 0.7760371836804958,
+      "bm.12.linear_dino-b_centerAP": 0.7468187411266698,
+      "bm.12.linear_dino-b_shift_mIoU": 0.7226612977502602,
+      "bm.12.linear_dino-b_shift_recall": 0.7784472370459632,
+      "bm.12.linear_dino-b_shift_centerAP": 0.7417020178892768,
+      "att_bloom-b_pib": 0.693,
+      "att_bloom-b_inmask": 0.582,
+      "bm_bloom-b_pib": 0.15717092337917485,
+      "bm_bloom-b_inmask": 0.10609037328094302,
+      "att_red-b_pib": 0.036,
+      "att_red-b_inmask": 0.0,
+      "bm_red-b_pib": 0.060903732809430254,
+      "bm_red-b_inmask": 0.0412573673870334
+    },
     "slices": {}
   },
   "human_digest": {
@@ -153,11 +190,93 @@
     "guardrails": [
       "校准仅用 500 张开发区裁图。骨髓未标区域不视作确定红细胞。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "六个模型只有 DINOv2-B 触发干预。超过固定阈值的图块清零后，核质分割低 1.19 个百分点，骨髓前景高 0.30 个百分点。两个 DinoBloom 均未触发。",
+    "headline_metrics": [
+      "att_bloom-b_pib",
+      "bm_bloom-b_pib"
+    ],
+    "display": {
+      "priority": "normal",
+      "title": "异常图块与全图特征的最高分落点是否同步？",
+      "label": "落框、落掩膜与异常图块比例",
+      "columns": [
+        "裁图落框",
+        "裁图落掩膜",
+        "裁图异常",
+        "骨髓落框",
+        "骨髓落掩膜",
+        "骨髓异常"
+      ],
+      "unit": "%",
+      "rows": [
+        [
+          "DINOv2-S",
+          7.05,
+          0.3,
+          0.0,
+          19.646,
+          13.36,
+          0.077
+        ],
+        [
+          "DinoBloom-S",
+          86.5,
+          82.1,
+          0.34,
+          32.024,
+          22.397,
+          0.134
+        ],
+        [
+          "RedDino-S",
+          6.55,
+          0.4,
+          0.007,
+          30.255,
+          16.896,
+          0.002
+        ],
+        [
+          "DINOv2-B",
+          1.25,
+          0.0,
+          0.534,
+          16.306,
+          12.377,
+          0.492
+        ],
+        [
+          "DinoBloom-B",
+          69.3,
+          58.2,
+          0.992,
+          15.717,
+          10.609,
+          0.179
+        ],
+        [
+          "RedDino-B",
+          3.6,
+          0.0,
+          0.557,
+          6.09,
+          4.126,
+          0.6
+        ]
+      ],
+      "caption": "异常按归一化前范数高于均值加三倍标准差计算。骨髓命中任一已标框。异常比例、相似度落点和任务分数分别报告。"
+    }
   },
   "purpose": "视觉论文把高范数图块和全图特征与背景相似分开看。要判断它们在血细胞上是否同时出现，推理期修补是否改变实际错误。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-16T00:41:19+08:00",
+    "by": "codex_coder",
+    "observed": "种子 42。500 张 WBCAtt+ 开发图上，DinoBloom-S/B 的最大范数比中位数为 1.42 和 2.16，均未达到 3 倍。六个主干中仅 DINOv2-B 达到 4.14 倍，按规则重定向 100 个神经元。测试 2000 张白细胞图，DinoBloom-B 与 DINOv2-B 的最高相似度落框率为 69.30% 与 1.25%，落掩膜率为 58.20% 与 0%。骨髓首折 509 张图的落框率为 15.72% 与 16.31%，落掩膜率为 10.61% 与 12.38%。两个库前景面积为 11.82% 与 12.12%。70 项复算最大绝对差 6.4×10⁻⁹。",
+    "attribution": null,
+    "text": "DINOv2-B 干预前后，归一化前范数超过 150 的裁图图块数从 895 到 0，骨髓从 293 到 0。固定头下核质 mIoU 从 83.66% 到 82.47%，骨髓前景 mIoU 从 71.97% 到 72.27%，中心 AP 从 74.68% 到 74.17%。骨髓落框率差 +2.55 个百分点 [−0.18,5.39]。校准只用单细胞，未重新拟合头。未触发的主干没有干预分数，相似度落点不能单独证明使用了背景。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/run.json",
@@ -165,8 +284,15 @@
     }
   ],
   "artifacts": {
-    "figures": [],
-    "tables": [],
+    "figures": [
+      "experiments/EXP-116/paired.png",
+      "experiments/EXP-116/intervention.png"
+    ],
+    "tables": [
+      "experiments/EXP-116/scores.csv",
+      "experiments/EXP-116/paired.csv",
+      "experiments/EXP-116/slices.csv"
+    ],
     "badcases": []
   }
 }

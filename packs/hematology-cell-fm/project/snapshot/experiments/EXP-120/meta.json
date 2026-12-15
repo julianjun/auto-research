@@ -1,0 +1,67 @@
+{
+  "id": "EXP-120",
+  "title": "核对分割与定位分层汇总表",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python scripts/t038/spatial-audit.py 'experiments/EXP-112-e1-分割和视野定位的分层与三档读出/'",
+  "params": {},
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-16T00:36:48+08:00",
+  "started": "2026-12-16T00:38:43+08:00",
+  "ended": "2026-12-16T00:38:44+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-16T00:38:52+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "checks": 567,
+      "cells": 6048,
+      "strata": 864
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "核对不同规模模型用的是同一分母，让细胞大小、拥挤程度和类别等分组都能查到。",
+    "how_brief": "按原有数据来源、层、读出和分组整理为每个模型一列，复算主任务分数。",
+    "guardrails": [
+      "只读 E1 完成后的汇总表，不接触原始图片和病例信息。"
+    ],
+    "takeaway": "E1 全部分组汇总可按同一行直接对照七种配置。",
+    "headline_metrics": [
+      "checks",
+      "cells",
+      "strata"
+    ],
+    "display": {}
+  },
+  "purpose": "核对不同规模模型用的是同一分母，让细胞大小、拥挤程度和类别等分组都能查到。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-16T00:38:52+08:00",
+    "by": "codex_coder",
+    "observed": "将 E1 的 6048 行分组数据无损转为七个模型并列的 864 行。567 个平均交并比或召回率与分组重算结果均一致。",
+    "attribution": null,
+    "text": "完成汇总核验，保留原始数值精度和全部分组信息。",
+    "next": null
+  },
+  "config_snapshot": [],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-112/spatial-strata.csv"
+    ],
+    "badcases": []
+  }
+}

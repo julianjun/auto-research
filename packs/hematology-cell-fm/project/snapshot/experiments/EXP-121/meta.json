@@ -1,0 +1,63 @@
+{
+  "id": "EXP-121",
+  "title": "核验并显示干预前后的配对结果",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python scripts/t038/intervention-chart.py 'experiments/EXP-116-e3-高范数图块-背景相似度与推理期干预/'",
+  "params": {},
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-16T00:42:41+08:00",
+  "started": "2026-12-16T00:42:52+08:00",
+  "ended": "2026-12-16T00:42:55+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-16T00:43:18+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "verified_intervention_pairs": 8
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "让异常计数和真实任务分数在一张图里分别可查。",
+    "how_brief": "只读 E3 已登记表，核对干预条件、原始分、干预分和配对区间。",
+    "guardrails": [
+      "只展示符合预设触发条件的主干，不重复拟合或生成新预测。"
+    ],
+    "takeaway": "同一批白细胞裁图和骨髓视野的原头表现可在图中查阅。",
+    "headline_metrics": [
+      "verified_intervention_pairs"
+    ],
+    "display": {}
+  },
+  "purpose": "让异常计数和真实任务分数在一张图里分别可查。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-16T00:43:18+08:00",
+    "by": "codex_coder",
+    "observed": "同一原头干预前后 8 个差值均与配对表一致，图中原始数值、差值和区间已检查。",
+    "attribution": null,
+    "text": "只绘制达到校准条件的 DINOv2-B 数据，未新增样本或干预条件。",
+    "next": null
+  },
+  "config_snapshot": [],
+  "artifacts": {
+    "figures": [
+      "experiments/EXP-116/intervention.png"
+    ],
+    "tables": [],
+    "badcases": []
+  }
+}

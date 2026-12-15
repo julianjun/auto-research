@@ -40,19 +40,27 @@
 - [EXP-102　让模型自己挑图块，能多认出哪些细节？](experiments/EXP-102/meta.json)　相同参数量下，四查询未超过整图两层头。单查询在十一项属性上平均高1.04个百分点，但五类跨库和二十三类均未提高。
   - [scores](experiments/EXP-102/scores.csv) · [contrasts](experiments/EXP-102/contrasts.csv) · [classes](experiments/EXP-102/classes.csv) · [errors](experiments/EXP-102/errors.csv) · [confusion](experiments/EXP-102/confusion.csv) · [fits](experiments/EXP-102/fits.csv) · [diagnostics](experiments/EXP-102/diagnostics.csv)
   - [paired-differences](experiments/EXP-102/paired-differences.png)
-- [EXP-112　E1 分割和视野定位的分层与三档读出](experiments/EXP-112/meta.json)　
-  - [scores](experiments/EXP-112/scores.csv)
+- [EXP-112　E1 分割和视野定位的分层与三档读出](experiments/EXP-112/meta.json)　末层线性核质分割的 DinoBloom-B 比同规模 DINOv2-B 高 1.78 个百分点。骨髓中心 AP 差 +0.06、框 AP50 差 −0.87 个百分点，两者区间均跨零。
+  - [spatial-strata](experiments/EXP-112/spatial-strata.csv) · [scores](experiments/EXP-112/scores.csv) · [paired](experiments/EXP-112/paired.csv)
+  - [paired](experiments/EXP-112/paired.png)
 - [EXP-113　E2 人工色偏、换机与类内显色属性](experiments/EXP-113/meta.json)　23 类测试中 DinoBloom-B 原图 80.91%，轻度正偏色 80.88%，去色 74.60%。单核胞质色比 DINOv2-B 低 2.17 个百分点，区间跨零。
   - [scores](experiments/EXP-113/scores.csv) · [paired](experiments/EXP-113/paired.csv) · [slices](experiments/EXP-113/slices.csv)
   - [paired](experiments/EXP-113/paired.png)
-- [EXP-114　E6甲 双向跨库分类、概率校准与无标签校正](experiments/EXP-114/meta.json)　
-  - [scores](experiments/EXP-114/scores.csv) · [slices](experiments/EXP-114/slices.csv)
-- [EXP-115　E6乙 独立的病例级多实例分类](experiments/EXP-115/meta.json)　
-- [EXP-116　E3 高范数图块、背景相似度与推理期干预](experiments/EXP-116/meta.json)　
-- [EXP-117　E4 在同一起点恢复局部匹配或关闭近邻正则](experiments/EXP-117/meta.json)　
-  - [A-updates](experiments/EXP-117/A-updates.csv) · [B-updates](experiments/EXP-117/B-updates.csv) · [C-updates](experiments/EXP-117/C-updates.csv)
-- [EXP-118　E5 同源单细胞、视野切片与模拟漏标监督](experiments/EXP-118/meta.json)　
-  - [F0-updates](experiments/EXP-118/F0-updates.csv) · [F1-updates](experiments/EXP-118/F1-updates.csv) · [F2-updates](experiments/EXP-118/F2-updates.csv) · [F3-updates](experiments/EXP-118/F3-updates.csv)
+- [EXP-114　E6甲 双向跨库分类、概率校准与无标签校正](experiments/EXP-114/meta.json)　五类直接迁移时，DinoBloom-B 在两个方向的宏 F1 为 86.99% 和 83.56%，均高于同规模 DINOv2-B。无标签校正的变化随方向和类比例而异。
+  - [scores](experiments/EXP-114/scores.csv) · [paired](experiments/EXP-114/paired.csv) · [slices](experiments/EXP-114/slices.csv)
+  - [paired](experiments/EXP-114/paired.png)
+- [EXP-115　E6乙 独立的病例级多实例分类](experiments/EXP-115/meta.json)　224 下，DinoBloom-B 的涂片三类和骨髓六类宏 F1 分别为 79.33% 和 28.51%。与同尺寸通用模型相比，骨髓宏 F1 差值区间跨零，宏 AUROC 高 6.31 个百分点。
+  - [scores](experiments/EXP-115/scores.csv) · [paired](experiments/EXP-115/paired.csv) · [slices](experiments/EXP-115/slices.csv)
+  - [paired](experiments/EXP-115/paired.png)
+- [EXP-116　E3 高范数图块、背景相似度与推理期干预](experiments/EXP-116/meta.json)　六个模型只有 DINOv2-B 触发干预。超过固定阈值的图块清零后，核质分割低 1.19 个百分点，骨髓前景高 0.30 个百分点。两个 DinoBloom 均未触发。
+  - [scores](experiments/EXP-116/scores.csv) · [paired](experiments/EXP-116/paired.csv) · [slices](experiments/EXP-116/slices.csv)
+  - [paired](experiments/EXP-116/paired.png) · [intervention](experiments/EXP-116/intervention.png)
+- [EXP-117　E4 在同一起点恢复局部匹配或关闭近邻正则](experiments/EXP-117/meta.json)　800 步时，关闭 KoLeo 后 23 类宏 F1 从 75.39% 升到 79.37%，骨髓中心 AP 的配对差为 +0.08 个百分点，区间跨零。只覆盖本次短训和一个种子。
+  - [scores](experiments/EXP-117/scores.csv) · [paired](experiments/EXP-117/paired.csv) · [slices](experiments/EXP-117/slices.csv) · [A-updates](experiments/EXP-117/A-updates.csv) · [B-updates](experiments/EXP-117/B-updates.csv) · [C-updates](experiments/EXP-117/C-updates.csv)
+  - [paired](experiments/EXP-117/paired.png)
+- [EXP-118　E5 同源单细胞、视野切片与模拟漏标监督](experiments/EXP-118/meta.json)　同一批患者的单细胞换成视野块后，骨髓框 AP50 从 14.76% 到 18.46%。加入半数缺标监督后为 15.18%，再屏蔽未标非空白区为 15.16%。外部核质分割和骨髓框的变化方向不同。
+  - [scores](experiments/EXP-118/scores.csv) · [paired](experiments/EXP-118/paired.csv) · [slices](experiments/EXP-118/slices.csv) · [F0-updates](experiments/EXP-118/F0-updates.csv) · [F1-updates](experiments/EXP-118/F1-updates.csv) · [F2-updates](experiments/EXP-118/F2-updates.csv) · [F3-updates](experiments/EXP-118/F3-updates.csv)
+  - [paired](experiments/EXP-118/paired.png)
 
 ## 本地登记过的准备和核查
 
@@ -67,6 +75,8 @@
 - [EXP-110　T038 续训输入封装与可见区域检查](experiments/EXP-110/meta.json)
 - [EXP-111　T038 读出与配对实现自检](experiments/EXP-111/meta.json)
 - [EXP-119　T038 颜色对照表与区间图核验](experiments/EXP-119/meta.json)
+- [EXP-120　核对分割与定位分层汇总表](experiments/EXP-120/meta.json)
+- [EXP-121　核验并显示干预前后的配对结果](experiments/EXP-121/meta.json)
 
 ## 复核材料
 

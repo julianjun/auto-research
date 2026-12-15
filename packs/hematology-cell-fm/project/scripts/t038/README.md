@@ -16,6 +16,25 @@
 
 每项的 scores.csv 是汇总分数。paired.csv 的差值方向为 model 减 ref，区间来自同一次配对重采样。slices.csv 按任务记录类别、样本量、细胞大小、目标密度或校准分箱。训练项还记录各组的更新表。原表中的比例以 0 到 1 表示，显示表和图换算为百分数或百分点。有效秩、检测数、距离、权重变化有各自单位。
 
+| 结果入口 | 配对区间图 | 核对细节 |
+|---|---|---|
+| [E1 分割与定位](../../snapshot/experiments/EXP-112/scores.csv) | [读出差值](../../snapshot/experiments/EXP-112/paired.png) | [按来源、层、读出和目标分组的并列表](../../snapshot/experiments/EXP-112/spatial-strata.csv) |
+| [E2 人工色偏和属性](../../snapshot/experiments/EXP-113/scores.csv) | [色偏与属性对照](../../snapshot/experiments/EXP-113/paired.png) | [类内属性分布及支持数](../../snapshot/experiments/EXP-113/slices.csv) |
+| [E3 表征检查](../../snapshot/experiments/EXP-116/scores.csv) | [各主干落点](../../snapshot/experiments/EXP-116/paired.png) | [达到阈值的主干干预前后](../../snapshot/experiments/EXP-116/intervention.png) |
+| [E4 续训开关](../../snapshot/experiments/EXP-117/scores.csv) | [同起点短训](../../snapshot/experiments/EXP-117/paired.png) | [第 400 和 800 步各项分差](../../snapshot/experiments/EXP-117/paired.csv) |
+| [E5 同源骨髓](../../snapshot/experiments/EXP-118/scores.csv) | [四个配对对照](../../snapshot/experiments/EXP-118/paired.png) | [各类别、目标大小与密度](../../snapshot/experiments/EXP-118/slices.csv) |
+| [E6甲 双向跨库](../../snapshot/experiments/EXP-114/scores.csv) | [五类宏 F1 差值](../../snapshot/experiments/EXP-114/paired.png) | [逐类召回、混淆计数和校准分箱](../../snapshot/experiments/EXP-114/slices.csv) |
+| [E6乙 病例分类](../../snapshot/experiments/EXP-115/scores.csv) | [两个病例库分别比较](../../snapshot/experiments/EXP-115/paired.png) | [逐折与逐类计数](../../snapshot/experiments/EXP-115/slices.csv) |
+
+## 实测分母与复核
+
+- WBCAtt+ 和 Acevedo 同一组底图，训练、开发和留出各 6,156、1,028 和 3,092 张。Raabin 927 张核质裁图按 900 个推定母图键聚合。KRD 的 600 对数据有 1 对重复底图，二值掩膜相差 93 个像素，按原编号保留首份，599 张做五折。SSL Seg 两组 300 和 100 张，第二组 5 张仅忽略非标准标注灰度像素。
+- CytologIA 按母图和框排重、去冲突后共 75,233 个框，23 类训练 52,612、留出 22,621，五类训练 15,094、留出 6,510。E2 的 5,000 个留出框来自 4,859 张母图。换机核验通过 1,791 对，原始候选共 1,841 对。
+- 骨髓折 2 至 5 的 389 人、1,952 张非空视野包含 21,778 个实例，折 1 的 98 人、509 张非空视野包含 5,809 个实例。ALLocate 保留 20 张图的 1,372 框，UNIVALI 抽取 500 张图的 496 个可比目标。跨库召回需与同一行任务的预测数一起读。
+- 病例聚合另按诊断筛选。骨髓六类共 441 人、24,238 个细胞，含非血液病 156 人、白血病 134 人、淋巴瘤 65 人、多发性骨髓瘤 39 人、再生障碍性贫血 27 人、骨髓增生异常综合征 20 人。Haemorasis 的 344 袋按 241、34、69 划分，224 输入合计 86,458 个细胞，518 输入合计 21,963 个细胞。
+- 训练过程见 [逐步核对脚本](trace-audit.py)。逐步验证学习率、动量及损失开关，逐份比对 10 个教师快照的摘要。E4 和 E5 两次单独抽取的起点在 15 个共有量上完全一致。对照组的有效秩以相同的评测样本和特征维度比较，训练轨迹中的固定训练样本秩只用于稳定性检查。
+- [空间分组表核对](spatial-audit.py) 将 6,048 行按模型并列，567 个类别均值或加权召回与主表一致。[相似度落点核对](points-audit.py) 从保存的分数和掩膜复算 70 个量。[分类和病例概率核对](audit.py) 按实际缓存顺序还原原始分组。核对脚本在本地读取私有中间量，公开快照只带汇总。
+
 ## 读数条件
 
 1. 图像只来自本地获准的公开发布或记录过的版本。按发布文件名、母图、字节摘要和相同尺寸像素核查已知重复。患者身份未知的库按可追溯单位分组，无法排除同人重拍或未披露的模型预训练接触。WBCAtt+ 和 Acevedo 共用底图。Raabin 只用可区分核质的 927 张裁图。未使用 SegPC。
@@ -35,5 +54,5 @@
 
 [原数据与许可核对](../../misc/t038-data.md) · [外部工作和代码](../../misc/t038-reading.md) · [配置](../../configs/t038/run.json) · [实现](../../src/t038/)
 
-SSL Seg 的第一组来源为 Jiangxi Tecom Science Corporation，第二组来源为 CellaVision blog。按发布要求引用 [Zheng 等，Micron 2018](https://doi.org/10.1016/j.micron.2018.01.010)。双相机材料来自 [Rehman 等，MICCAI 2024](https://papers.miccai.org/miccai-2024/020-Paper4180.html)，仅作本地科研核对。
+Raabin-WBC 核质裁图来自 [Kouzehkanan 等，Scientific Reports 2022](https://doi.org/10.1038/s41598-021-04426-x)。SSL Seg 的第一组来源为 Jiangxi Tecom Science Corporation，第二组来源为 CellaVision blog。按发布要求引用 [Zheng 等，Micron 2018](https://doi.org/10.1016/j.micron.2018.01.010)。双相机材料来自 [Rehman 等，MICCAI 2024](https://papers.miccai.org/miccai-2024/020-Paper4180.html)，仅作本地科研核对。
 

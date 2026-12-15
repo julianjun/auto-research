@@ -182,7 +182,7 @@ def ap(r,m,key,metric,results,ngt,gr):
     rng=np.random.default_rng(SEED)
     boots=np.concatenate([batch(rng.multinomial(len(ids),np.full(len(ids),1/len(ids)),size=20)) for _ in range(50)])
     r.dist(m,key,metric,val,boots,len(ids),n=sum(ngt))
-def detect(r,m,key,rows,heat,mask,thr,dobox=True):
+def detect(r,m,key,rows,heat,mask,thr,dobox=True,center_only_ap=False):
     rec=[];allgt=[];center=[];boxes=[];raw=[];gr=[]
     for i,(a,h) in enumerate(zip(rows,heat)):
         pred=peaks(h);g=np.array(a['box']).reshape(-1,5)
@@ -198,8 +198,9 @@ def detect(r,m,key,rows,heat,mask,thr,dobox=True):
     rec=np.asarray(rec)
     r.ci(m,key,'recall',rec[:,:2],groups=gr,n=sum(allgt),threshold=thr)
     r.add(m,key,'detections',rec[:,2].sum(),threshold=thr)
-    if dobox:
+    if dobox or center_only_ap:
         ap(r,m,key,'centerAP',center,allgt,gr)
+    if dobox:
         ap(r,m,key,'AP50',boxes,allgt,gr)
     code,area,density,correct=np.asarray(raw).T
     slices=[(f'class{int(c)}',code==c) for c in sorted(set(code))]
@@ -263,7 +264,7 @@ def runprobe(r,name,net,k,allheads=False,full=False,shift=None):
                     z2=other[12];after=name+'_shift'
                     p2,h2=predict(head,z2,np.arange(len(te)),n)
                     describe_seg(r,after,task,counts(mask,p2,n),[a['g'] for a in ids],ylabels)
-                    if k=='bm':detect(r,after,task,ids,h2,None,thr,False)
+                    if k=='bm':detect(r,after,task,ids,h2,None,thr,False,center_only_ap=True)
                     del z2,other
         for h,cs in oof.items():
             describe_seg(r,name,k+f'.{l}.{h}',np.concatenate(cs),None,ylabels)
@@ -351,8 +352,8 @@ def inspect_tokens(r,m,net,key,ii,neurons):
             post.append(h[:,1:].half());cls.append(h[:,0].float().clone())
     p=torch.cat(post).float();cls=torch.cat(cls)
     sc=pib(r,m,key,cls,p,rows,mask)
-    r.add(m,key,'rank',rank(cls),n=len(rows))
-    r.add(m,key,'patchrank',rank(p.mean(1)),n=len(rows))
+    r.add(m,key,'rank',rank(cls),n=len(rows),rank_limit=min(cls.shape))
+    r.add(m,key,'patchrank',rank(p.mean(1)),n=len(rows),rank_limit=min(cls.shape))
     if key=='att':
         mm=torch.as_tensor(array('att-mask')[ii],device='cuda')
         regions={'fg':(mm==1)|(mm==2),'RBC':mm==4,'background':mm==0}
@@ -395,5 +396,5 @@ def mechanism(r,m,net):
             runprobe(r,m,net,k,shift={'neurons':neurons,'att-test':test})
     te=indices(meta('cyto'),'test')
     z,p=features(net,array('cyto'),te,mean=True)
-    for metric,f in [('rank',z),('patchrank',p)]:r.add(m,'cyto',metric,rank(f),n=len(z))
+    for metric,f in [('rank',z),('patchrank',p)]:r.add(m,'cyto',metric,rank(f),n=len(z),rank_limit=min(f.shape))
 
