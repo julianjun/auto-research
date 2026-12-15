@@ -15,18 +15,6 @@ from .corpus import checked
 
 ROOT = Path(__file__).resolve().parents[1]
 REVIEWED = ROOT / "reviewed.json"
-# Only project-authored notes tied to these tasks. Third-party source files, per-image
-# indexes, scratch trees and cached papers are never selected by extension.
-MATERIALS = {
-    "T027": ("dense-fm-plan/protocol.md", "dense-fm-plan/round-1.md",
-             "dense-fm-plan/codex-handoff-T027.md", "dense-fm-plan/agy-plan.json"),
-    "T028": ("mil-readout/plan.md", "mil-readout/data-review.md",
-             "mil-readout/v2/comparisons.md", "mil-readout/v2/analysis.md"),
-    "T030": tuple("t030/" + n + ".md" for n in ("protocol", "literature", "review", "brief", "coverage")),
-    "T032": ("explore/round-cls-readout.md", "cls-readout/releases.md"),
-}
-
-
 # Everything a reader needs leaves the server except data: per-case images, per-sample tables,
 # weights and raw files. Aggregate charts and tables go out without a manual allow-list;
 # reviewed.json can still force one in. What stays behind is listed with the reason.
@@ -126,7 +114,7 @@ def write_records(p, out, tasks):
             elif row.get("dispatch"):
                 # The current plan log has source URLs, excerpts and review feedback.
                 body = read_doc(regular(p, row["_path"]))[1]
-                for filename in dict.fromkeys(MATERIALS.get(rid, ()) + tuple(mentioned(p, body))):
+                for filename in mentioned(p, body):
                     copy(regular(p, "scratch/" + filename), out / "materials" / filename)
                 if not outline._formal(row) and not row["dispatch"].get("frame"):
                     source = outline._source(row, index)
@@ -193,7 +181,7 @@ def experiment(p, out, e, reviewed, live, withheld, shared):
     if (p / original / "fingerprints.json").is_file():
         stamps = read_json(regular(p, original / "fingerprints.json"))
         write_json(target / "fingerprints.json", {k: v for k, v in stamps.items()
-                   if k.startswith(("src/", "scripts/", "configs/", "scratch/dense-fm-plan/"))
+                   if k.startswith(("src/", "scripts/", "configs/"))
                    and re.fullmatch("[a-f0-9]{64}", str(v))})
     assets = {"figures": [], "tables": [], "badcases": []}
     for category in ("figures", "tables"):
@@ -217,38 +205,6 @@ def experiment(p, out, e, reviewed, live, withheld, shared):
     row["artifacts"] = assets
     write_json(target / "meta.json", row)
     return row
-
-
-def report(p, out, reviewed, runs):
-    ids = ("EXP-088", "EXP-090", "EXP-092")
-    if not all(k in runs and len(runs[k]["artifacts"]["figures"]) >= 2 and
-               "experiments/" + k + "/scores.csv" in runs[k]["artifacts"]["tables"]
-               and not (out / "experiments" / k / "reader.json").exists() for k in ids):
-        return
-    folder = out / "materials/dense-fm-plan"
-    for name, sha in reviewed["T027"].items():
-        f = regular(p, name)
-        if digest(f) != sha:
-            raise ValueError("本地报告有变化，需要复核 " + name)
-        text = f.read_text(encoding="utf-8")
-        for src, dst in zip(("089", "091", "093"), ids):
-            text = re.sub(r"experiments/EXP-" + src + r"-[^/]+/", "experiments/" + dst + "/", text)
-        if f.suffix == ".html":
-            text = re.sub(r" const gallery=.*?\n \}\n", " $('galleries').textContent='逐图错例仅在本地查看。';\n",
-                          text, count=1, flags=re.S)
-            text = text.replace("['index.html','完整报告'],", "")
-            text = text.replace("仅供本地研究", "课题复核版").replace("原始表和错例", "汇总表和分差图")
-            text = text.replace("图像与报告请留在本地。", "医学图像仅在服务器查看。")
-            text = re.sub(r"<p>各项报告提供.*?</p>", "<p>可查看每个模型的分数、成对差值与区间。"
-                          "同目录还保留了计数、分组和逐种子结果。</p>", text)
-            if "cases/" in text or "index.html" in text:
-                raise ValueError("请核对本轮交互页")
-        else:
-            text = re.sub(r"\[[^\]]+\]\((\.\./\.\./experiments/EXP-\d+/)index.html\)",
-                          r"[全部汇总表](\1)", text)
-            text = re.sub(r"\[([^\]]+)\]\((?:refs/|[^)]*cases/)[^)]*\)", r"\1（本地）", text)
-            text = text.replace("../../scripts/", "../../../scripts/")
-        (folder / f.name).write_text(text, encoding="utf-8")
 
 
 def knowledge(p, out):
@@ -289,7 +245,7 @@ def knowledge(p, out):
         copy(regular(archive.resolve(), name), out / "context/venue-audit" / name)
 
 
-def resources(p, out, data, models, live_tasks):
+def resources(p, out, data):
     checks = datachecks.find(p, "", base=data)["checks"]
     write_json(out / "context/data-checks.json", checks)
     guide = regular(data, "README.md").read_text(encoding="utf-8")
@@ -309,13 +265,6 @@ def resources(p, out, data, models, live_tasks):
     fields = ("name role tissue form native derived group trust scale res lead clinical labels crop risk "
               "release license linkLabel link id url extra bloom red names counts")
     write_json(out / "context/datasets.json", [only(r, fields) for r in entries])
-    if "T027" in live_tasks:
-        weights = read_json(regular(p, "scratch/dense-fm-plan/weights.json"))
-        info = read_json(regular(models, "dinobloom/ASSET_INDEX.json"))
-        bundle = only(weights, "date task")
-        bundle["models"] = [only(w, "model size sha256 patch width verified") for w in weights["models"]]
-        bundle["DinoBloom"] = only(info, "hf_revision author_commit license")
-        write_json(out / "materials/dense-fm-plan/weights.json", bundle)
 
 
 def feedback(p, out, tasks, exps):
@@ -351,7 +300,7 @@ def feedback(p, out, tasks, exps):
             write_json(looks.root(out) / (row["id"] + ".json"), dict(row, figure=""))
 
 
-def build(project, out, data, models):
+def build(project, out, data):
     p = project.resolve()
     if not (p / ".research/project.json").is_file() or (p / "snapshot").exists():
         raise ValueError("需要本机原始课题")
@@ -372,13 +321,12 @@ def build(project, out, data, models):
     withheld = []
     shared = {}
     ordered = sorted(exps, key=lambda e: ledger.infer_category(e) == "infra")
-    runs = {e["id"]: experiment(p, out, e, reviewed, active_dirs, withheld, shared) for e in ordered}
+    for e in ordered:
+        experiment(p, out, e, reviewed, active_dirs, withheld, shared)
     write_json(out / "context/withheld.json", withheld)
-    if "T027" in live and all(r["task"] == "T027" for r in runs.values() if r["id"] in reviewed):
-        report(p, out, reviewed, runs)
     feedback(p, out, live, exps)
     knowledge(p, out)
-    resources(p, out, data.resolve(), models.resolve(), live)
+    resources(p, out, data.resolve())
     for f in sorted(out.rglob("*")):
         if not f.is_file() or f.suffix == ".png":
             continue

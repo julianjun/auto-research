@@ -1,9 +1,0 @@
-{
- "task":"T023","decision":"D004-A","models":["bloom","dino"],"layers":[6,12],
- "input":224,"aspect":1.02,"pad":"edge","linear_rgb":"sRGB","mix":[0.2126,0.7152,0.0722],
- "dose":[0.25,0.5],"seed":[17,29,43],"design_seed":20261214,"draws":8,"bag":32,"pairs":32,
- "hidden":128,"attention":64,"lr":0.001,"decay":0.0001,"epochs":60,"patience":8,"batch":8,
- "bootstrap":10000,"perm":2000,"C":[0.01,0.1,1,10],"fp":"float32","threshold":0.5,
- "dense":896,"shift":[0,7,-7,14,-14,21,-21],"near":"dHash64<=3 and RGB32 RMSE<=4",
- "source":"DeepAPL 82 train only","test":["DeepAPL 24","Hehr 129"],"negative":"other AML"
-}

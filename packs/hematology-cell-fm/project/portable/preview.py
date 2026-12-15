@@ -114,6 +114,8 @@ def index(src, previous=None):
                  "[协作共识](research/shared.md)和[研究员笔记](context/notes.json)。"
                  "实验和批准状态以服务器为准。", "", "## 主线和轮次", ""]
         trees = outline.trees(proj)
+        if not trees:
+            lines.append("当前没有活动主线。")
         for tree in trees:
             tid = tree["root"]
             item = story.line(proj, tid)
@@ -134,8 +136,10 @@ def index(src, previous=None):
             lines.append("- [{id}　{title}](research/decisions/{id}.md)".format(**d))
         if not pending:
             lines.append("没有未决记录。")
-        lines += ["", "## 已有实验", "", "点击编号看运行参数、预期和实测。汇总表和图与该文件同目录。", ""]
+        lines += ["", "## 研究实验", ""]
         experiments = ledger.list_exps(proj)
+        if not any(ledger.infer_category(e) == "research" for e in experiments):
+            lines.append("当前没有活动研究实验。")
         for e in experiments:
             view = ledger.human_view(proj, e)
             if view["category"] == "infra":
@@ -146,15 +150,16 @@ def index(src, previous=None):
                 lines.append("  - " + " · ".join("[%s](%s)" % (Path(t).stem, t) for t in view["tables"]))
             if view["figures"]:
                 lines.append("  - " + " · ".join("[%s](%s)" % (Path(t).stem, t) for t in view["figures"]))
-        lines += ["", "## 本地登记过的准备和核查", ""]
-        for e in experiments:
-            if ledger.infer_category(e) == "infra":
+        preparation = [e for e in experiments if ledger.infer_category(e) == "infra"]
+        if preparation:
+            lines += ["", "## 本地登记过的准备和核查", ""]
+            for e in preparation:
                 lines.append("- [{id}　{title}]({_dir}/meta.json)".format(**e))
-        lines += ["", "## 复核材料", ""]
-        if (src / "materials/dense-fm-plan/results.html").is_file():
-            lines += ["[T027 交互结果页](materials/dense-fm-plan/results.html)（克隆后用桌面浏览器打开）", ""]
-        for f in sorted((src / "materials").glob("*/*.md")):
-            lines.append("- [{0}]({0})".format(f.relative_to(src)))
+        materials = sorted((src / "materials").rglob("*.md"))
+        if materials:
+            lines += ["", "## 复核材料", ""]
+            for f in materials:
+                lines.append("- [{0}]({0})".format(f.relative_to(src)))
         withheld = read_json(src / "context/withheld.json", [])
         if withheld:
             lines += ["", "## 只留在服务器的附件", "",

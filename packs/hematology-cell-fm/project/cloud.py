@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[2]
 sys.path.insert(0, str(REPO))
 
-from portable import audit, corpus, preview, snapshot
+from portable import corpus, preview, snapshot
 from rh import capacity, datachecks
 from rh.util import RHError, read_json
 
@@ -30,11 +30,12 @@ READS = {
 HELP = """在课题目录运行 python3 cloud.py，或在仓库根目录运行 ./bin/cloud。
 
   status                       本地同步时的进度
-  task tree T031 --overview     原始问题和覆盖情况
-  task story T026               按轮回顾
-  task show T027                方案、文献依据和反馈
-  exp show EXP-088              查看实验摘要
-  exp compare EXP-088 EXP-092   核对生效参数
+  task tree --overview          主线和原始问题
+  task story <主线编号>         按轮回顾
+  task show <轮次编号>          方案、文献依据和反馈
+  exp list                      活动实验
+  exp show <实验编号>           查看实验摘要
+  exp compare <编号1> <编号2>  核对生效参数
   data Raabin                   查分组和泄漏风险
   papers "CLS token"            在课题文献台账查找
   atlas search "pooling"        在全库检索，可加 --top 5
@@ -42,7 +43,7 @@ HELP = """在课题目录运行 python3 cloud.py，或在仓库根目录运行 .
   atlas borrow --brief FILE     在精选论文中按结构和反例检索
   dash --port 8765              只读桌面看板
   size                          查看整个分支的 Gemini 导入容量与大文件
-  check                         容量、完整性、计分与离线检索测试
+  check                         容量、快照完整性与离线检索测试
   refresh --project PATH        服务器从活动记录重新导出，可加 --atlas
 """
 
@@ -64,13 +65,6 @@ def query(command, terms):
         print("命中", len(matches), "条，最多显示 15 条。完整资料在 snapshot/research/lit/library.json。")
 
 
-def audit_runs(tree):
-    for eid in ("EXP-088", "EXP-090", "EXP-092"):
-        folder = tree / "experiments" / eid
-        if (folder / "scores.csv").exists():
-            print(eid, "已从汇总计数核对 mIoU 和 Dice", audit.audit(folder))
-
-
 def size(verbose=False):
     stats = capacity.inspect(REPO)
     print(capacity.describe(stats))
@@ -87,7 +81,6 @@ def size(verbose=False):
 def check():
     size()
     preview.validate(SNAP)
-    audit_runs(SNAP)
     with tempfile.TemporaryDirectory() as d:
         db = Path(d) / "atlas.db"
         print(corpus.restore(ATLAS, db))
@@ -100,7 +93,6 @@ def refresh(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--data", type=Path, default=Path.home() / "dataset")
-    parser.add_argument("--models", type=Path, default=Path.home() / "models")
     parser.add_argument("--atlas", action="store_true")
     opts = parser.parse_args(argv)
     # Only replace generated trees. Never overwrite local edits to the snapshot or live code.
@@ -109,10 +101,9 @@ def refresh(argv):
     with tempfile.TemporaryDirectory(prefix=".refresh-", dir=ROOT) as d:
         base = Path(d)
         tree = base / "snapshot"
-        snapshot.build(opts.project, tree, opts.data, opts.models)
+        snapshot.build(opts.project, tree, opts.data)
         preview.index(tree, previous=SNAP)
         preview.validate(tree)
-        audit_runs(tree)
         if opts.atlas:
             corpus.export(base / "atlas", Path.home() / ".research-atlas/atlas.db")
             corpus.restore(base / "atlas", base / "test.db")
