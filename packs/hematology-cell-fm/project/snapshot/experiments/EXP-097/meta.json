@@ -73,7 +73,7 @@
   "started": "2026-12-15T16:03:51+08:00",
   "ended": "2026-12-15T16:09:56+08:00",
   "exit_code": 0,
-  "updated": "2026-12-15T16:11:11+08:00",
+  "updated": "2026-12-15T16:29:13+08:00",
   "git": {
     "commit": null
   },
@@ -98,7 +98,9 @@
       "bone / L6 - cls": -9.5099,
       "bone / L9 - cls": -5.9001,
       "bone / L11 - cls": -8.0089,
-      "bone / learned - cls": -0.9592
+      "bone / learned - cls": -0.9592,
+      "骨髓末四层减末层（百分点）": 3.061,
+      "外周血末四层减末层（百分点）": 0.1781
     }
   },
   "human_digest": {
@@ -111,7 +113,8 @@
     ],
     "takeaway": "平均末四层在骨髓外测多认对一部分晚幼粒细胞，五类平均高3.06个百分点。外周血跨库仅高0.18个点。学习层权重没有重现骨髓收益。",
     "headline_metrics": [
-      "bone / last4 - cls"
+      "骨髓末四层减末层（百分点）",
+      "外周血末四层减末层（百分点）"
     ],
     "display": {
       "priority": "main",
@@ -181,14 +184,17 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-097/paired-differences.png"
+    ],
     "tables": [
       "experiments/EXP-097/scores.csv",
       "experiments/EXP-097/contrasts.csv",
       "experiments/EXP-097/classes.csv",
       "experiments/EXP-097/errors.csv",
       "experiments/EXP-097/confusion.csv",
-      "experiments/EXP-097/fits.csv"
+      "experiments/EXP-097/fits.csv",
+      "experiments/EXP-097/diagnostics.csv"
     ],
     "badcases": []
   }

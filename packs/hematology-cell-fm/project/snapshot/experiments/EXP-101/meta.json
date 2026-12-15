@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env CUDA_VISIBLE_DEVICES=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 6",
   "params": {
     "round": "T036",
@@ -71,9 +71,9 @@
   ],
   "created": "2026-12-15T16:09:31+08:00",
   "started": "2026-12-15T16:09:32+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T16:09:32+08:00",
+  "ended": "2026-12-15T16:25:39+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:29:13+08:00",
   "git": {
     "commit": null
   },
@@ -82,8 +82,77 @@
     "version": "T036"
   },
   "metrics": {
-    "overall": {},
-    "slices": {}
+    "overall": {
+      "sidhom / patch_avg - cls_avg": -1.4706,
+      "sidhom / patch_ab - cls_ab": -3.7173,
+      "sidhom / patch_ab - cls_ab - (patch_avg - cls_avg)": -2.2467,
+      "sidhom / patch_avg - cls_ab": -5.1879,
+      "sidhom / last4_avg - cls_avg": -1.4706,
+      "sidhom / last4_ab - cls_ab": -3.7173,
+      "sidhom / last4_ab - cls_ab - (last4_avg - cls_avg)": -2.2467,
+      "sidhom / last4_avg - cls_ab": -5.1879,
+      "sidhom / cls_ab - cls_avg": 3.7173,
+      "sidhom / patch_ab - patch_avg": 1.4706,
+      "sidhom / last4_ab - last4_avg": 1.4706,
+      "caito / patch_avg - cls_avg": 4.7093,
+      "caito / patch_ab - cls_ab": 0.3276,
+      "caito / patch_ab - cls_ab - (patch_avg - cls_avg)": -4.3817,
+      "caito / patch_avg - cls_ab": 1.5152,
+      "caito / last4_avg - cls_avg": 4.873,
+      "caito / last4_ab - cls_ab": -1.5288,
+      "caito / last4_ab - cls_ab - (last4_avg - cls_avg)": -6.4018,
+      "caito / last4_avg - cls_ab": 1.6789,
+      "caito / cls_ab - cls_avg": 3.1941,
+      "caito / patch_ab - patch_avg": -1.1876,
+      "caito / last4_ab - last4_avg": -3.2077,
+      "haemo / patch_avg - cls_avg": -13.5613,
+      "haemo / patch_ab - cls_ab": -27.972,
+      "haemo / patch_ab - cls_ab - (patch_avg - cls_avg)": -14.4108,
+      "haemo / patch_avg - cls_ab": -17.3996,
+      "haemo / last4_avg - cls_avg": -5.3354,
+      "haemo / last4_ab - cls_ab": -11.655,
+      "haemo / last4_ab - cls_ab - (last4_avg - cls_avg)": -6.3196,
+      "haemo / last4_avg - cls_ab": -9.1738,
+      "haemo / cls_ab - cls_avg": 3.8384,
+      "haemo / patch_ab - patch_avg": -10.5724,
+      "haemo / last4_ab - last4_avg": -2.4812,
+      "bm49 / patch_avg - cls_avg": -1.5985,
+      "bm49 / patch_ab - cls_ab": -0.327,
+      "bm49 / patch_ab - cls_ab - (patch_avg - cls_avg)": 1.2715,
+      "bm49 / patch_avg - cls_ab": -1.7348,
+      "bm49 / last4_avg - cls_avg": -3.8098,
+      "bm49 / last4_ab - cls_ab": -9.199,
+      "bm49 / last4_ab - cls_ab - (last4_avg - cls_avg)": -5.3891,
+      "bm49 / last4_avg - cls_ab": -3.9462,
+      "bm49 / cls_ab - cls_avg": 0.1363,
+      "bm49 / patch_ab - patch_avg": 1.4078,
+      "bm49 / last4_ab - last4_avg": -5.2528,
+      "sidhom_internal / patch_avg - cls_avg": -12.5,
+      "sidhom_internal / patch_ab - cls_ab": 0.0,
+      "sidhom_internal / patch_ab - cls_ab - (patch_avg - cls_avg)": 12.5,
+      "sidhom_internal / patch_avg - cls_ab": 0.0,
+      "sidhom_internal / last4_avg - cls_avg": -8.3333,
+      "sidhom_internal / last4_ab - cls_ab": 8.3333,
+      "sidhom_internal / last4_ab - cls_ab - (last4_avg - cls_avg)": 16.6667,
+      "sidhom_internal / last4_avg - cls_ab": 4.1667,
+      "sidhom_internal / cls_ab - cls_avg": -12.5,
+      "sidhom_internal / patch_ab - patch_avg": 0.0,
+      "sidhom_internal / last4_ab - last4_avg": 4.1667,
+      "caito_internal / patch_avg - cls_avg": -5.3278,
+      "caito_internal / patch_ab - cls_ab": -6.7533,
+      "caito_internal / patch_ab - cls_ab - (patch_avg - cls_avg)": -1.4256,
+      "caito_internal / patch_avg - cls_ab": -4.0577,
+      "caito_internal / last4_avg - cls_avg": -3.7352,
+      "caito_internal / last4_ab - cls_ab": -6.5708,
+      "caito_internal / last4_ab - cls_ab - (last4_avg - cls_avg)": -2.8356,
+      "caito_internal / last4_avg - cls_ab": -2.4652,
+      "caito_internal / cls_ab - cls_avg": -1.27,
+      "caito_internal / patch_ab - patch_avg": -2.6956,
+      "caito_internal / last4_ab - last4_avg": -4.1056,
+      "涂片注意力下图块减整图（百分点）": -27.972,
+      "白血病跨库注意力下图块减整图（百分点）": 0.3276,
+      "骨髓注意力下图块减整图（百分点）": -0.327
+    }
   },
   "human_digest": {
     "category": "research",
@@ -93,11 +162,94 @@
       "覆盖五库。跨库和库内分报，同机构跨年未排除患者重合。",
       "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "Haemorasis 的病例注意力汇总中，整图摘要为88.60%，图块平均为60.63%。差距来自贫血和正常两类。换到其他队列未出现一致的读出收益。",
+    "headline_metrics": [
+      "涂片注意力下图块减整图（百分点）",
+      "白血病跨库注意力下图块减整图（百分点）",
+      "骨髓注意力下图块减整图（百分点）"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "换细胞表示，还是换病例汇总方法？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "亚型跨库",
+        "白血病跨库",
+        "涂片三类",
+        "骨髓七类",
+        "亚型库内",
+        "八类库内"
+      ],
+      "rows": [
+        [
+          "整图 + 平均",
+          51.47,
+          91.07,
+          84.77,
+          27.96,
+          58.33,
+          45.39
+        ],
+        [
+          "图块 + 平均",
+          50.0,
+          95.78,
+          71.2,
+          26.36,
+          45.83,
+          40.06
+        ],
+        [
+          "四层 + 平均",
+          50.0,
+          95.95,
+          79.43,
+          24.15,
+          50.0,
+          41.65
+        ],
+        [
+          "整图 + 注意力",
+          55.19,
+          94.27,
+          88.6,
+          28.09,
+          45.83,
+          44.12
+        ],
+        [
+          "图块 + 注意力",
+          51.47,
+          94.59,
+          60.63,
+          27.77,
+          45.83,
+          37.37
+        ],
+        [
+          "四层 + 注意力",
+          51.47,
+          92.74,
+          76.95,
+          18.9,
+          54.17,
+          37.55
+        ]
+      ],
+      "caption": "两条跨库均用 Hehr 训练，分别在 Sidhom 的106人和 cAItomorph 的136人评估。第三列为69份涂片或病例，第四列为369人折外预测。末两列只作补充，题目或测试人群不同。"
+    }
   },
   "purpose": "一项诊断可能主要靠细胞比例，另一项可能靠少数异常细胞。只换汇总方法，分不出单颗细胞的表示有没有限制病例判断。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:26:20+08:00",
+    "by": "codex_coder",
+    "observed": "固定注意力汇总时，换图块平均在 Haemorasis 低27.97个百分点，95%区间为−42.47到−15.30。在 cAItomorph 跨库只高0.33个点，区间−5.75到5.73。Sidhom 上整图加简单平均的排序曲线下面积0.944，却只识别34人中的1位目标亚型。",
+    "attribution": "同机构队列不能保证患者互斥。跨库时排序与固定判定规则可给出不同印象，没有用目标标签调整阈值。涂片三分类按原诊断，正常和贫血分别只有11和13份。",
+    "text": "Haemorasis 的病例注意力汇总中，整图摘要为88.60%，图块平均为60.63%。差距来自贫血和正常两类。换到其他队列未出现一致的读出收益。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/round.json",
@@ -105,14 +257,17 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-101/paired-differences.png"
+    ],
     "tables": [
-      "experiments/EXP-101/classes.csv",
-      "experiments/EXP-101/confusion.csv",
+      "experiments/EXP-101/scores.csv",
       "experiments/EXP-101/contrasts.csv",
+      "experiments/EXP-101/classes.csv",
       "experiments/EXP-101/errors.csv",
+      "experiments/EXP-101/confusion.csv",
       "experiments/EXP-101/fits.csv",
-      "experiments/EXP-101/scores.csv"
+      "experiments/EXP-101/diagnostics.csv"
     ],
     "badcases": []
   }

@@ -73,7 +73,7 @@
   "started": "2026-12-15T16:03:50+08:00",
   "ended": "2026-12-15T16:08:26+08:00",
   "exit_code": 0,
-  "updated": "2026-12-15T16:09:19+08:00",
+  "updated": "2026-12-15T16:29:12+08:00",
   "git": {
     "commit": null
   },
@@ -106,7 +106,10 @@
       "six_shift_aux / knn_patch - knn_cls": -15.3526,
       "matek_aux / knn_patch - knn_cls": -20.6346,
       "matek_aux / concat - cls": 3.9022,
-      "matek_aux / pca - cls": 3.3185
+      "matek_aux / pca - cls": 3.3185,
+      "跨库五类差（百分点）": -17.5604,
+      "同库五类差（百分点）": 0.3365,
+      "共同留出差（百分点）": -4.1102
     }
   },
   "human_digest": {
@@ -119,7 +122,9 @@
     ],
     "takeaway": "五类换库时整图摘要为78.97%，图块平均为61.41%。后者纠正122张却新增3203张错例。另一条迁移中拼接反而比整图高3.90个百分点。",
     "headline_metrics": [
-      "five_wbc / patch - cls"
+      "跨库五类差（百分点）",
+      "同库五类差（百分点）",
+      "共同留出差（百分点）"
     ],
     "display": {
       "priority": "main",
@@ -187,14 +192,17 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-095/paired-differences.png"
+    ],
     "tables": [
       "experiments/EXP-095/scores.csv",
       "experiments/EXP-095/contrasts.csv",
       "experiments/EXP-095/classes.csv",
       "experiments/EXP-095/errors.csv",
       "experiments/EXP-095/confusion.csv",
-      "experiments/EXP-095/fits.csv"
+      "experiments/EXP-095/fits.csv",
+      "experiments/EXP-095/diagnostics.csv"
     ],
     "badcases": []
   }

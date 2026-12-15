@@ -38,3 +38,632 @@ caito,last4_ab,AML,AML,32
 caito,last4_ab,AML,donor,5
 caito,last4_ab,donor,AML,1
 caito,last4_ab,donor,donor,98
+haemo,cls_avg,anemia,anemia,10
+haemo,cls_avg,anemia,mds,3
+haemo,cls_avg,mds,anemia,2
+haemo,cls_avg,mds,mds,43
+haemo,cls_avg,normal,mds,2
+haemo,cls_avg,normal,normal,9
+haemo,cls_ab,anemia,anemia,10
+haemo,cls_ab,anemia,mds,3
+haemo,cls_ab,mds,anemia,2
+haemo,cls_ab,mds,mds,40
+haemo,cls_ab,mds,normal,3
+haemo,cls_ab,normal,normal,11
+haemo,patch_avg,anemia,anemia,5
+haemo,patch_avg,anemia,mds,8
+haemo,patch_avg,mds,anemia,3
+haemo,patch_avg,mds,mds,42
+haemo,patch_avg,normal,mds,2
+haemo,patch_avg,normal,normal,9
+haemo,patch_ab,anemia,anemia,5
+haemo,patch_ab,anemia,mds,8
+haemo,patch_ab,mds,anemia,5
+haemo,patch_ab,mds,mds,40
+haemo,patch_ab,normal,anemia,3
+haemo,patch_ab,normal,mds,2
+haemo,patch_ab,normal,normal,6
+haemo,last4_avg,anemia,anemia,7
+haemo,last4_avg,anemia,mds,6
+haemo,last4_avg,mds,anemia,4
+haemo,last4_avg,mds,mds,38
+haemo,last4_avg,mds,normal,3
+haemo,last4_avg,normal,normal,11
+haemo,last4_ab,anemia,anemia,9
+haemo,last4_ab,anemia,mds,4
+haemo,last4_ab,mds,anemia,5
+haemo,last4_ab,mds,mds,40
+haemo,last4_ab,normal,anemia,1
+haemo,last4_ab,normal,mds,2
+haemo,last4_ab,normal,normal,8
+bm49,cls_avg,AA,AA,4
+bm49,cls_avg,AA,AML,1
+bm49,cls_avg,AA,BCL,1
+bm49,cls_avg,AA,MM,1
+bm49,cls_avg,AA,NonHem,20
+bm49,cls_avg,ALL,ALL,6
+bm49,cls_avg,ALL,AML,1
+bm49,cls_avg,ALL,BCL,1
+bm49,cls_avg,ALL,MDS,1
+bm49,cls_avg,ALL,MM,1
+bm49,cls_avg,ALL,NonHem,11
+bm49,cls_avg,AML,AA,3
+bm49,cls_avg,AML,ALL,2
+bm49,cls_avg,AML,AML,12
+bm49,cls_avg,AML,BCL,3
+bm49,cls_avg,AML,MDS,1
+bm49,cls_avg,AML,MM,2
+bm49,cls_avg,AML,NonHem,28
+bm49,cls_avg,BCL,AA,2
+bm49,cls_avg,BCL,AML,3
+bm49,cls_avg,BCL,BCL,3
+bm49,cls_avg,BCL,MDS,1
+bm49,cls_avg,BCL,MM,4
+bm49,cls_avg,BCL,NonHem,42
+bm49,cls_avg,MDS,AA,1
+bm49,cls_avg,MDS,ALL,2
+bm49,cls_avg,MDS,AML,8
+bm49,cls_avg,MDS,MDS,3
+bm49,cls_avg,MDS,NonHem,6
+bm49,cls_avg,MM,AA,1
+bm49,cls_avg,MM,AML,2
+bm49,cls_avg,MM,BCL,5
+bm49,cls_avg,MM,MM,8
+bm49,cls_avg,MM,NonHem,23
+bm49,cls_avg,NonHem,AA,4
+bm49,cls_avg,NonHem,AML,8
+bm49,cls_avg,NonHem,BCL,5
+bm49,cls_avg,NonHem,MDS,1
+bm49,cls_avg,NonHem,MM,1
+bm49,cls_avg,NonHem,NonHem,137
+bm49,cls_ab,AA,AA,4
+bm49,cls_ab,AA,AML,4
+bm49,cls_ab,AA,MDS,1
+bm49,cls_ab,AA,MM,1
+bm49,cls_ab,AA,NonHem,17
+bm49,cls_ab,ALL,ALL,3
+bm49,cls_ab,ALL,AML,7
+bm49,cls_ab,ALL,BCL,2
+bm49,cls_ab,ALL,MDS,1
+bm49,cls_ab,ALL,MM,1
+bm49,cls_ab,ALL,NonHem,7
+bm49,cls_ab,AML,AA,4
+bm49,cls_ab,AML,AML,23
+bm49,cls_ab,AML,BCL,2
+bm49,cls_ab,AML,MDS,2
+bm49,cls_ab,AML,MM,1
+bm49,cls_ab,AML,NonHem,19
+bm49,cls_ab,BCL,AA,1
+bm49,cls_ab,BCL,ALL,1
+bm49,cls_ab,BCL,AML,10
+bm49,cls_ab,BCL,BCL,1
+bm49,cls_ab,BCL,MM,9
+bm49,cls_ab,BCL,NonHem,33
+bm49,cls_ab,MDS,AML,5
+bm49,cls_ab,MDS,BCL,3
+bm49,cls_ab,MDS,MDS,4
+bm49,cls_ab,MDS,MM,1
+bm49,cls_ab,MDS,NonHem,7
+bm49,cls_ab,MM,AA,2
+bm49,cls_ab,MM,AML,4
+bm49,cls_ab,MM,BCL,4
+bm49,cls_ab,MM,MDS,2
+bm49,cls_ab,MM,MM,12
+bm49,cls_ab,MM,NonHem,15
+bm49,cls_ab,NonHem,AA,7
+bm49,cls_ab,NonHem,ALL,2
+bm49,cls_ab,NonHem,AML,16
+bm49,cls_ab,NonHem,BCL,10
+bm49,cls_ab,NonHem,MDS,3
+bm49,cls_ab,NonHem,MM,9
+bm49,cls_ab,NonHem,NonHem,109
+bm49,patch_avg,AA,AA,2
+bm49,patch_avg,AA,AML,2
+bm49,patch_avg,AA,BCL,2
+bm49,patch_avg,AA,MDS,2
+bm49,patch_avg,AA,NonHem,19
+bm49,patch_avg,ALL,ALL,3
+bm49,patch_avg,ALL,AML,3
+bm49,patch_avg,ALL,BCL,2
+bm49,patch_avg,ALL,MDS,2
+bm49,patch_avg,ALL,NonHem,11
+bm49,patch_avg,AML,AA,2
+bm49,patch_avg,AML,ALL,1
+bm49,patch_avg,AML,AML,13
+bm49,patch_avg,AML,BCL,2
+bm49,patch_avg,AML,MDS,4
+bm49,patch_avg,AML,MM,2
+bm49,patch_avg,AML,NonHem,27
+bm49,patch_avg,BCL,AA,3
+bm49,patch_avg,BCL,AML,6
+bm49,patch_avg,BCL,BCL,1
+bm49,patch_avg,BCL,MDS,1
+bm49,patch_avg,BCL,NonHem,44
+bm49,patch_avg,MDS,AML,4
+bm49,patch_avg,MDS,MDS,8
+bm49,patch_avg,MDS,NonHem,8
+bm49,patch_avg,MM,AML,1
+bm49,patch_avg,MM,BCL,2
+bm49,patch_avg,MM,MDS,3
+bm49,patch_avg,MM,MM,4
+bm49,patch_avg,MM,NonHem,29
+bm49,patch_avg,NonHem,AA,6
+bm49,patch_avg,NonHem,ALL,1
+bm49,patch_avg,NonHem,AML,6
+bm49,patch_avg,NonHem,BCL,8
+bm49,patch_avg,NonHem,MDS,1
+bm49,patch_avg,NonHem,MM,1
+bm49,patch_avg,NonHem,NonHem,133
+bm49,patch_ab,AA,AA,6
+bm49,patch_ab,AA,AML,3
+bm49,patch_ab,AA,MDS,3
+bm49,patch_ab,AA,NonHem,15
+bm49,patch_ab,ALL,ALL,6
+bm49,patch_ab,ALL,AML,5
+bm49,patch_ab,ALL,BCL,1
+bm49,patch_ab,ALL,NonHem,9
+bm49,patch_ab,AML,AA,4
+bm49,patch_ab,AML,ALL,2
+bm49,patch_ab,AML,AML,16
+bm49,patch_ab,AML,BCL,1
+bm49,patch_ab,AML,MDS,2
+bm49,patch_ab,AML,MM,3
+bm49,patch_ab,AML,NonHem,23
+bm49,patch_ab,BCL,AA,3
+bm49,patch_ab,BCL,ALL,2
+bm49,patch_ab,BCL,AML,8
+bm49,patch_ab,BCL,BCL,1
+bm49,patch_ab,BCL,MDS,1
+bm49,patch_ab,BCL,MM,7
+bm49,patch_ab,BCL,NonHem,33
+bm49,patch_ab,MDS,AA,2
+bm49,patch_ab,MDS,AML,8
+bm49,patch_ab,MDS,MDS,4
+bm49,patch_ab,MDS,MM,2
+bm49,patch_ab,MDS,NonHem,4
+bm49,patch_ab,MM,AA,2
+bm49,patch_ab,MM,AML,7
+bm49,patch_ab,MM,BCL,2
+bm49,patch_ab,MM,MDS,1
+bm49,patch_ab,MM,MM,6
+bm49,patch_ab,MM,NonHem,21
+bm49,patch_ab,NonHem,AA,11
+bm49,patch_ab,NonHem,ALL,1
+bm49,patch_ab,NonHem,AML,15
+bm49,patch_ab,NonHem,BCL,5
+bm49,patch_ab,NonHem,MDS,3
+bm49,patch_ab,NonHem,MM,4
+bm49,patch_ab,NonHem,NonHem,117
+bm49,last4_avg,AA,AA,4
+bm49,last4_avg,AA,AML,2
+bm49,last4_avg,AA,BCL,1
+bm49,last4_avg,AA,MDS,1
+bm49,last4_avg,AA,MM,2
+bm49,last4_avg,AA,NonHem,17
+bm49,last4_avg,ALL,ALL,3
+bm49,last4_avg,ALL,AML,4
+bm49,last4_avg,ALL,BCL,2
+bm49,last4_avg,ALL,MDS,1
+bm49,last4_avg,ALL,NonHem,11
+bm49,last4_avg,AML,AA,2
+bm49,last4_avg,AML,ALL,1
+bm49,last4_avg,AML,AML,10
+bm49,last4_avg,AML,BCL,1
+bm49,last4_avg,AML,MDS,3
+bm49,last4_avg,AML,MM,3
+bm49,last4_avg,AML,NonHem,31
+bm49,last4_avg,BCL,AA,2
+bm49,last4_avg,BCL,ALL,1
+bm49,last4_avg,BCL,AML,2
+bm49,last4_avg,BCL,BCL,3
+bm49,last4_avg,BCL,MDS,1
+bm49,last4_avg,BCL,MM,4
+bm49,last4_avg,BCL,NonHem,42
+bm49,last4_avg,MDS,AML,6
+bm49,last4_avg,MDS,MDS,4
+bm49,last4_avg,MDS,MM,2
+bm49,last4_avg,MDS,NonHem,8
+bm49,last4_avg,MM,AA,2
+bm49,last4_avg,MM,AML,3
+bm49,last4_avg,MM,BCL,1
+bm49,last4_avg,MM,MDS,3
+bm49,last4_avg,MM,MM,4
+bm49,last4_avg,MM,NonHem,26
+bm49,last4_avg,NonHem,AA,6
+bm49,last4_avg,NonHem,AML,6
+bm49,last4_avg,NonHem,BCL,7
+bm49,last4_avg,NonHem,MDS,1
+bm49,last4_avg,NonHem,MM,4
+bm49,last4_avg,NonHem,NonHem,132
+bm49,last4_ab,AA,AA,2
+bm49,last4_ab,AA,AML,4
+bm49,last4_ab,AA,MDS,1
+bm49,last4_ab,AA,NonHem,20
+bm49,last4_ab,ALL,ALL,2
+bm49,last4_ab,ALL,AML,2
+bm49,last4_ab,ALL,BCL,2
+bm49,last4_ab,ALL,MDS,1
+bm49,last4_ab,ALL,NonHem,14
+bm49,last4_ab,AML,AA,2
+bm49,last4_ab,AML,ALL,1
+bm49,last4_ab,AML,AML,7
+bm49,last4_ab,AML,BCL,5
+bm49,last4_ab,AML,MDS,2
+bm49,last4_ab,AML,MM,4
+bm49,last4_ab,AML,NonHem,30
+bm49,last4_ab,BCL,AA,1
+bm49,last4_ab,BCL,AML,8
+bm49,last4_ab,BCL,BCL,3
+bm49,last4_ab,BCL,MDS,3
+bm49,last4_ab,BCL,MM,1
+bm49,last4_ab,BCL,NonHem,39
+bm49,last4_ab,MDS,AA,2
+bm49,last4_ab,MDS,AML,6
+bm49,last4_ab,MDS,BCL,1
+bm49,last4_ab,MDS,MM,5
+bm49,last4_ab,MDS,NonHem,6
+bm49,last4_ab,MM,AA,1
+bm49,last4_ab,MM,ALL,1
+bm49,last4_ab,MM,AML,3
+bm49,last4_ab,MM,BCL,3
+bm49,last4_ab,MM,MDS,2
+bm49,last4_ab,MM,MM,8
+bm49,last4_ab,MM,NonHem,21
+bm49,last4_ab,NonHem,AA,10
+bm49,last4_ab,NonHem,ALL,1
+bm49,last4_ab,NonHem,AML,11
+bm49,last4_ab,NonHem,BCL,6
+bm49,last4_ab,NonHem,MDS,2
+bm49,last4_ab,NonHem,MM,8
+bm49,last4_ab,NonHem,NonHem,118
+sidhom_internal,cls_avg,AML,AML,12
+sidhom_internal,cls_avg,APL,AML,10
+sidhom_internal,cls_avg,APL,APL,2
+sidhom_internal,cls_ab,AML,AML,10
+sidhom_internal,cls_ab,AML,APL,2
+sidhom_internal,cls_ab,APL,AML,11
+sidhom_internal,cls_ab,APL,APL,1
+sidhom_internal,patch_avg,AML,AML,11
+sidhom_internal,patch_avg,AML,APL,1
+sidhom_internal,patch_avg,APL,AML,12
+sidhom_internal,patch_ab,AML,AML,11
+sidhom_internal,patch_ab,AML,APL,1
+sidhom_internal,patch_ab,APL,AML,12
+sidhom_internal,last4_avg,AML,AML,12
+sidhom_internal,last4_avg,APL,AML,12
+sidhom_internal,last4_ab,AML,AML,11
+sidhom_internal,last4_ab,AML,APL,1
+sidhom_internal,last4_ab,APL,AML,10
+sidhom_internal,last4_ab,APL,APL,2
+caito_internal,cls_avg,Acute leukemia,Acute leukemia,33
+caito_internal,cls_avg,Acute leukemia,Lymphoma,4
+caito_internal,cls_avg,Acute leukemia,MDS,7
+caito_internal,cls_avg,Acute leukemia,Plasma cell neoplasm,1
+caito_internal,cls_avg,Acute leukemia,Reactive changes,1
+caito_internal,cls_avg,Healthy,Healthy,92
+caito_internal,cls_avg,Healthy,Lymphoma,1
+caito_internal,cls_avg,Healthy,MDS,2
+caito_internal,cls_avg,Healthy,MPN,1
+caito_internal,cls_avg,Healthy,Reactive changes,3
+caito_internal,cls_avg,Lymphoma,Acute leukemia,5
+caito_internal,cls_avg,Lymphoma,Healthy,9
+caito_internal,cls_avg,Lymphoma,Lymphoma,16
+caito_internal,cls_avg,Lymphoma,MDS,5
+caito_internal,cls_avg,Lymphoma,Plasma cell neoplasm,11
+caito_internal,cls_avg,Lymphoma,Reactive changes,11
+caito_internal,cls_avg,MDS,Acute leukemia,12
+caito_internal,cls_avg,MDS,Healthy,1
+caito_internal,cls_avg,MDS,Lymphoma,5
+caito_internal,cls_avg,MDS,MDS,8
+caito_internal,cls_avg,MDS,MDS-MPN,2
+caito_internal,cls_avg,MDS,Plasma cell neoplasm,7
+caito_internal,cls_avg,MDS,Reactive changes,3
+caito_internal,cls_avg,MDS-MPN,Acute leukemia,4
+caito_internal,cls_avg,MDS-MPN,Healthy,1
+caito_internal,cls_avg,MDS-MPN,Lymphoma,1
+caito_internal,cls_avg,MDS-MPN,MDS,2
+caito_internal,cls_avg,MDS-MPN,MDS-MPN,2
+caito_internal,cls_avg,MDS-MPN,MPN,6
+caito_internal,cls_avg,MDS-MPN,Plasma cell neoplasm,3
+caito_internal,cls_avg,MDS-MPN,Reactive changes,3
+caito_internal,cls_avg,MPN,Healthy,5
+caito_internal,cls_avg,MPN,Lymphoma,1
+caito_internal,cls_avg,MPN,MDS-MPN,3
+caito_internal,cls_avg,MPN,MPN,32
+caito_internal,cls_avg,MPN,Plasma cell neoplasm,3
+caito_internal,cls_avg,MPN,Reactive changes,4
+caito_internal,cls_avg,Plasma cell neoplasm,Acute leukemia,3
+caito_internal,cls_avg,Plasma cell neoplasm,Healthy,6
+caito_internal,cls_avg,Plasma cell neoplasm,Lymphoma,6
+caito_internal,cls_avg,Plasma cell neoplasm,MDS,6
+caito_internal,cls_avg,Plasma cell neoplasm,MPN,3
+caito_internal,cls_avg,Plasma cell neoplasm,Plasma cell neoplasm,27
+caito_internal,cls_avg,Plasma cell neoplasm,Reactive changes,6
+caito_internal,cls_avg,Reactive changes,Acute leukemia,1
+caito_internal,cls_avg,Reactive changes,Healthy,17
+caito_internal,cls_avg,Reactive changes,Lymphoma,4
+caito_internal,cls_avg,Reactive changes,MDS-MPN,1
+caito_internal,cls_avg,Reactive changes,MPN,3
+caito_internal,cls_avg,Reactive changes,Plasma cell neoplasm,5
+caito_internal,cls_avg,Reactive changes,Reactive changes,11
+caito_internal,cls_ab,Acute leukemia,Acute leukemia,26
+caito_internal,cls_ab,Acute leukemia,Lymphoma,10
+caito_internal,cls_ab,Acute leukemia,MDS,5
+caito_internal,cls_ab,Acute leukemia,MDS-MPN,4
+caito_internal,cls_ab,Acute leukemia,Plasma cell neoplasm,1
+caito_internal,cls_ab,Healthy,Acute leukemia,1
+caito_internal,cls_ab,Healthy,Healthy,81
+caito_internal,cls_ab,Healthy,Lymphoma,2
+caito_internal,cls_ab,Healthy,MDS,1
+caito_internal,cls_ab,Healthy,MDS-MPN,1
+caito_internal,cls_ab,Healthy,MPN,3
+caito_internal,cls_ab,Healthy,Plasma cell neoplasm,1
+caito_internal,cls_ab,Healthy,Reactive changes,9
+caito_internal,cls_ab,Lymphoma,Acute leukemia,7
+caito_internal,cls_ab,Lymphoma,Healthy,5
+caito_internal,cls_ab,Lymphoma,Lymphoma,16
+caito_internal,cls_ab,Lymphoma,MDS,7
+caito_internal,cls_ab,Lymphoma,MDS-MPN,3
+caito_internal,cls_ab,Lymphoma,MPN,4
+caito_internal,cls_ab,Lymphoma,Plasma cell neoplasm,6
+caito_internal,cls_ab,Lymphoma,Reactive changes,9
+caito_internal,cls_ab,MDS,Acute leukemia,5
+caito_internal,cls_ab,MDS,Lymphoma,4
+caito_internal,cls_ab,MDS,MDS,19
+caito_internal,cls_ab,MDS,MDS-MPN,3
+caito_internal,cls_ab,MDS,Plasma cell neoplasm,3
+caito_internal,cls_ab,MDS,Reactive changes,4
+caito_internal,cls_ab,MDS-MPN,Acute leukemia,2
+caito_internal,cls_ab,MDS-MPN,Healthy,1
+caito_internal,cls_ab,MDS-MPN,Lymphoma,5
+caito_internal,cls_ab,MDS-MPN,MDS,1
+caito_internal,cls_ab,MDS-MPN,MDS-MPN,3
+caito_internal,cls_ab,MDS-MPN,MPN,5
+caito_internal,cls_ab,MDS-MPN,Plasma cell neoplasm,3
+caito_internal,cls_ab,MDS-MPN,Reactive changes,2
+caito_internal,cls_ab,MPN,Acute leukemia,1
+caito_internal,cls_ab,MPN,Healthy,6
+caito_internal,cls_ab,MPN,Lymphoma,6
+caito_internal,cls_ab,MPN,MDS,2
+caito_internal,cls_ab,MPN,MDS-MPN,2
+caito_internal,cls_ab,MPN,MPN,22
+caito_internal,cls_ab,MPN,Plasma cell neoplasm,3
+caito_internal,cls_ab,MPN,Reactive changes,6
+caito_internal,cls_ab,Plasma cell neoplasm,Acute leukemia,2
+caito_internal,cls_ab,Plasma cell neoplasm,Healthy,7
+caito_internal,cls_ab,Plasma cell neoplasm,Lymphoma,5
+caito_internal,cls_ab,Plasma cell neoplasm,MDS,6
+caito_internal,cls_ab,Plasma cell neoplasm,MDS-MPN,1
+caito_internal,cls_ab,Plasma cell neoplasm,MPN,3
+caito_internal,cls_ab,Plasma cell neoplasm,Plasma cell neoplasm,29
+caito_internal,cls_ab,Plasma cell neoplasm,Reactive changes,4
+caito_internal,cls_ab,Reactive changes,Acute leukemia,2
+caito_internal,cls_ab,Reactive changes,Healthy,16
+caito_internal,cls_ab,Reactive changes,Lymphoma,5
+caito_internal,cls_ab,Reactive changes,MDS-MPN,1
+caito_internal,cls_ab,Reactive changes,MPN,2
+caito_internal,cls_ab,Reactive changes,Plasma cell neoplasm,5
+caito_internal,cls_ab,Reactive changes,Reactive changes,11
+caito_internal,patch_avg,Acute leukemia,Acute leukemia,32
+caito_internal,patch_avg,Acute leukemia,Lymphoma,7
+caito_internal,patch_avg,Acute leukemia,MDS,6
+caito_internal,patch_avg,Acute leukemia,Plasma cell neoplasm,1
+caito_internal,patch_avg,Healthy,Healthy,82
+caito_internal,patch_avg,Healthy,Lymphoma,3
+caito_internal,patch_avg,Healthy,MDS,1
+caito_internal,patch_avg,Healthy,MPN,4
+caito_internal,patch_avg,Healthy,Plasma cell neoplasm,3
+caito_internal,patch_avg,Healthy,Reactive changes,6
+caito_internal,patch_avg,Lymphoma,Acute leukemia,6
+caito_internal,patch_avg,Lymphoma,Healthy,7
+caito_internal,patch_avg,Lymphoma,Lymphoma,18
+caito_internal,patch_avg,Lymphoma,MDS,4
+caito_internal,patch_avg,Lymphoma,MPN,5
+caito_internal,patch_avg,Lymphoma,Plasma cell neoplasm,10
+caito_internal,patch_avg,Lymphoma,Reactive changes,7
+caito_internal,patch_avg,MDS,Acute leukemia,12
+caito_internal,patch_avg,MDS,Lymphoma,6
+caito_internal,patch_avg,MDS,MDS,8
+caito_internal,patch_avg,MDS,MPN,2
+caito_internal,patch_avg,MDS,Plasma cell neoplasm,7
+caito_internal,patch_avg,MDS,Reactive changes,3
+caito_internal,patch_avg,MDS-MPN,Acute leukemia,3
+caito_internal,patch_avg,MDS-MPN,Healthy,1
+caito_internal,patch_avg,MDS-MPN,Lymphoma,2
+caito_internal,patch_avg,MDS-MPN,MDS,3
+caito_internal,patch_avg,MDS-MPN,MPN,6
+caito_internal,patch_avg,MDS-MPN,Plasma cell neoplasm,4
+caito_internal,patch_avg,MDS-MPN,Reactive changes,3
+caito_internal,patch_avg,MPN,Healthy,9
+caito_internal,patch_avg,MPN,Lymphoma,1
+caito_internal,patch_avg,MPN,MDS,2
+caito_internal,patch_avg,MPN,MDS-MPN,2
+caito_internal,patch_avg,MPN,MPN,23
+caito_internal,patch_avg,MPN,Plasma cell neoplasm,6
+caito_internal,patch_avg,MPN,Reactive changes,5
+caito_internal,patch_avg,Plasma cell neoplasm,Acute leukemia,2
+caito_internal,patch_avg,Plasma cell neoplasm,Healthy,7
+caito_internal,patch_avg,Plasma cell neoplasm,Lymphoma,10
+caito_internal,patch_avg,Plasma cell neoplasm,MDS,5
+caito_internal,patch_avg,Plasma cell neoplasm,MPN,1
+caito_internal,patch_avg,Plasma cell neoplasm,Plasma cell neoplasm,29
+caito_internal,patch_avg,Plasma cell neoplasm,Reactive changes,3
+caito_internal,patch_avg,Reactive changes,Acute leukemia,1
+caito_internal,patch_avg,Reactive changes,Healthy,16
+caito_internal,patch_avg,Reactive changes,Lymphoma,5
+caito_internal,patch_avg,Reactive changes,MDS,2
+caito_internal,patch_avg,Reactive changes,MPN,7
+caito_internal,patch_avg,Reactive changes,Plasma cell neoplasm,4
+caito_internal,patch_avg,Reactive changes,Reactive changes,7
+caito_internal,patch_ab,Acute leukemia,Acute leukemia,31
+caito_internal,patch_ab,Acute leukemia,Lymphoma,6
+caito_internal,patch_ab,Acute leukemia,MDS,6
+caito_internal,patch_ab,Acute leukemia,MDS-MPN,1
+caito_internal,patch_ab,Acute leukemia,Reactive changes,2
+caito_internal,patch_ab,Healthy,Healthy,76
+caito_internal,patch_ab,Healthy,Lymphoma,5
+caito_internal,patch_ab,Healthy,MPN,10
+caito_internal,patch_ab,Healthy,Plasma cell neoplasm,1
+caito_internal,patch_ab,Healthy,Reactive changes,7
+caito_internal,patch_ab,Lymphoma,Acute leukemia,7
+caito_internal,patch_ab,Lymphoma,Healthy,3
+caito_internal,patch_ab,Lymphoma,Lymphoma,13
+caito_internal,patch_ab,Lymphoma,MDS,7
+caito_internal,patch_ab,Lymphoma,MDS-MPN,2
+caito_internal,patch_ab,Lymphoma,MPN,12
+caito_internal,patch_ab,Lymphoma,Plasma cell neoplasm,7
+caito_internal,patch_ab,Lymphoma,Reactive changes,6
+caito_internal,patch_ab,MDS,Acute leukemia,14
+caito_internal,patch_ab,MDS,Healthy,1
+caito_internal,patch_ab,MDS,Lymphoma,5
+caito_internal,patch_ab,MDS,MDS,5
+caito_internal,patch_ab,MDS,MDS-MPN,3
+caito_internal,patch_ab,MDS,MPN,2
+caito_internal,patch_ab,MDS,Plasma cell neoplasm,6
+caito_internal,patch_ab,MDS,Reactive changes,2
+caito_internal,patch_ab,MDS-MPN,Acute leukemia,1
+caito_internal,patch_ab,MDS-MPN,Healthy,1
+caito_internal,patch_ab,MDS-MPN,Lymphoma,3
+caito_internal,patch_ab,MDS-MPN,MDS,3
+caito_internal,patch_ab,MDS-MPN,MPN,7
+caito_internal,patch_ab,MDS-MPN,Plasma cell neoplasm,3
+caito_internal,patch_ab,MDS-MPN,Reactive changes,4
+caito_internal,patch_ab,MPN,Acute leukemia,1
+caito_internal,patch_ab,MPN,Healthy,8
+caito_internal,patch_ab,MPN,Lymphoma,3
+caito_internal,patch_ab,MPN,MDS,1
+caito_internal,patch_ab,MPN,MDS-MPN,3
+caito_internal,patch_ab,MPN,MPN,24
+caito_internal,patch_ab,MPN,Plasma cell neoplasm,5
+caito_internal,patch_ab,MPN,Reactive changes,3
+caito_internal,patch_ab,Plasma cell neoplasm,Acute leukemia,2
+caito_internal,patch_ab,Plasma cell neoplasm,Healthy,6
+caito_internal,patch_ab,Plasma cell neoplasm,Lymphoma,5
+caito_internal,patch_ab,Plasma cell neoplasm,MDS,4
+caito_internal,patch_ab,Plasma cell neoplasm,MDS-MPN,1
+caito_internal,patch_ab,Plasma cell neoplasm,MPN,4
+caito_internal,patch_ab,Plasma cell neoplasm,Plasma cell neoplasm,27
+caito_internal,patch_ab,Plasma cell neoplasm,Reactive changes,8
+caito_internal,patch_ab,Reactive changes,Acute leukemia,1
+caito_internal,patch_ab,Reactive changes,Healthy,10
+caito_internal,patch_ab,Reactive changes,Lymphoma,2
+caito_internal,patch_ab,Reactive changes,MDS,2
+caito_internal,patch_ab,Reactive changes,MPN,14
+caito_internal,patch_ab,Reactive changes,Plasma cell neoplasm,4
+caito_internal,patch_ab,Reactive changes,Reactive changes,9
+caito_internal,last4_avg,Acute leukemia,Acute leukemia,30
+caito_internal,last4_avg,Acute leukemia,Lymphoma,4
+caito_internal,last4_avg,Acute leukemia,MDS,7
+caito_internal,last4_avg,Acute leukemia,MDS-MPN,1
+caito_internal,last4_avg,Acute leukemia,MPN,1
+caito_internal,last4_avg,Acute leukemia,Plasma cell neoplasm,3
+caito_internal,last4_avg,Healthy,Healthy,91
+caito_internal,last4_avg,Healthy,Lymphoma,1
+caito_internal,last4_avg,Healthy,MDS,2
+caito_internal,last4_avg,Healthy,MPN,2
+caito_internal,last4_avg,Healthy,Plasma cell neoplasm,2
+caito_internal,last4_avg,Healthy,Reactive changes,1
+caito_internal,last4_avg,Lymphoma,Acute leukemia,9
+caito_internal,last4_avg,Lymphoma,Healthy,10
+caito_internal,last4_avg,Lymphoma,Lymphoma,12
+caito_internal,last4_avg,Lymphoma,MDS,6
+caito_internal,last4_avg,Lymphoma,MPN,5
+caito_internal,last4_avg,Lymphoma,Plasma cell neoplasm,9
+caito_internal,last4_avg,Lymphoma,Reactive changes,6
+caito_internal,last4_avg,MDS,Acute leukemia,9
+caito_internal,last4_avg,MDS,Healthy,1
+caito_internal,last4_avg,MDS,Lymphoma,3
+caito_internal,last4_avg,MDS,MDS,13
+caito_internal,last4_avg,MDS,MDS-MPN,1
+caito_internal,last4_avg,MDS,MPN,2
+caito_internal,last4_avg,MDS,Plasma cell neoplasm,5
+caito_internal,last4_avg,MDS,Reactive changes,4
+caito_internal,last4_avg,MDS-MPN,Acute leukemia,4
+caito_internal,last4_avg,MDS-MPN,Healthy,1
+caito_internal,last4_avg,MDS-MPN,Lymphoma,1
+caito_internal,last4_avg,MDS-MPN,MDS,1
+caito_internal,last4_avg,MDS-MPN,MDS-MPN,3
+caito_internal,last4_avg,MDS-MPN,MPN,6
+caito_internal,last4_avg,MDS-MPN,Plasma cell neoplasm,5
+caito_internal,last4_avg,MDS-MPN,Reactive changes,1
+caito_internal,last4_avg,MPN,Healthy,13
+caito_internal,last4_avg,MPN,MDS,1
+caito_internal,last4_avg,MPN,MDS-MPN,3
+caito_internal,last4_avg,MPN,MPN,23
+caito_internal,last4_avg,MPN,Plasma cell neoplasm,5
+caito_internal,last4_avg,MPN,Reactive changes,3
+caito_internal,last4_avg,Plasma cell neoplasm,Acute leukemia,3
+caito_internal,last4_avg,Plasma cell neoplasm,Healthy,11
+caito_internal,last4_avg,Plasma cell neoplasm,Lymphoma,4
+caito_internal,last4_avg,Plasma cell neoplasm,MDS,5
+caito_internal,last4_avg,Plasma cell neoplasm,MDS-MPN,1
+caito_internal,last4_avg,Plasma cell neoplasm,MPN,4
+caito_internal,last4_avg,Plasma cell neoplasm,Plasma cell neoplasm,27
+caito_internal,last4_avg,Plasma cell neoplasm,Reactive changes,2
+caito_internal,last4_avg,Reactive changes,Acute leukemia,1
+caito_internal,last4_avg,Reactive changes,Healthy,18
+caito_internal,last4_avg,Reactive changes,Lymphoma,2
+caito_internal,last4_avg,Reactive changes,MDS,2
+caito_internal,last4_avg,Reactive changes,MDS-MPN,1
+caito_internal,last4_avg,Reactive changes,MPN,6
+caito_internal,last4_avg,Reactive changes,Plasma cell neoplasm,7
+caito_internal,last4_avg,Reactive changes,Reactive changes,5
+caito_internal,last4_ab,Acute leukemia,Acute leukemia,29
+caito_internal,last4_ab,Acute leukemia,Lymphoma,9
+caito_internal,last4_ab,Acute leukemia,MDS,4
+caito_internal,last4_ab,Acute leukemia,MDS-MPN,2
+caito_internal,last4_ab,Acute leukemia,MPN,1
+caito_internal,last4_ab,Acute leukemia,Reactive changes,1
+caito_internal,last4_ab,Healthy,Healthy,81
+caito_internal,last4_ab,Healthy,Lymphoma,5
+caito_internal,last4_ab,Healthy,MDS,1
+caito_internal,last4_ab,Healthy,MPN,4
+caito_internal,last4_ab,Healthy,Reactive changes,8
+caito_internal,last4_ab,Lymphoma,Acute leukemia,4
+caito_internal,last4_ab,Lymphoma,Healthy,7
+caito_internal,last4_ab,Lymphoma,Lymphoma,20
+caito_internal,last4_ab,Lymphoma,MDS,5
+caito_internal,last4_ab,Lymphoma,MDS-MPN,1
+caito_internal,last4_ab,Lymphoma,MPN,7
+caito_internal,last4_ab,Lymphoma,Plasma cell neoplasm,7
+caito_internal,last4_ab,Lymphoma,Reactive changes,6
+caito_internal,last4_ab,MDS,Acute leukemia,11
+caito_internal,last4_ab,MDS,Healthy,1
+caito_internal,last4_ab,MDS,Lymphoma,6
+caito_internal,last4_ab,MDS,MDS,5
+caito_internal,last4_ab,MDS,MDS-MPN,1
+caito_internal,last4_ab,MDS,MPN,5
+caito_internal,last4_ab,MDS,Plasma cell neoplasm,7
+caito_internal,last4_ab,MDS,Reactive changes,2
+caito_internal,last4_ab,MDS-MPN,Acute leukemia,2
+caito_internal,last4_ab,MDS-MPN,Healthy,1
+caito_internal,last4_ab,MDS-MPN,Lymphoma,5
+caito_internal,last4_ab,MDS-MPN,MDS,3
+caito_internal,last4_ab,MDS-MPN,MDS-MPN,2
+caito_internal,last4_ab,MDS-MPN,MPN,5
+caito_internal,last4_ab,MDS-MPN,Plasma cell neoplasm,1
+caito_internal,last4_ab,MDS-MPN,Reactive changes,3
+caito_internal,last4_ab,MPN,Acute leukemia,2
+caito_internal,last4_ab,MPN,Healthy,10
+caito_internal,last4_ab,MPN,Lymphoma,2
+caito_internal,last4_ab,MPN,MDS,2
+caito_internal,last4_ab,MPN,MDS-MPN,4
+caito_internal,last4_ab,MPN,MPN,20
+caito_internal,last4_ab,MPN,Plasma cell neoplasm,3
+caito_internal,last4_ab,MPN,Reactive changes,5
+caito_internal,last4_ab,Plasma cell neoplasm,Acute leukemia,4
+caito_internal,last4_ab,Plasma cell neoplasm,Healthy,6
+caito_internal,last4_ab,Plasma cell neoplasm,Lymphoma,12
+caito_internal,last4_ab,Plasma cell neoplasm,MDS,8
+caito_internal,last4_ab,Plasma cell neoplasm,MDS-MPN,1
+caito_internal,last4_ab,Plasma cell neoplasm,MPN,1
+caito_internal,last4_ab,Plasma cell neoplasm,Plasma cell neoplasm,20
+caito_internal,last4_ab,Plasma cell neoplasm,Reactive changes,5
+caito_internal,last4_ab,Reactive changes,Acute leukemia,1
+caito_internal,last4_ab,Reactive changes,Healthy,16
+caito_internal,last4_ab,Reactive changes,Lymphoma,5
+caito_internal,last4_ab,Reactive changes,MDS,3
+caito_internal,last4_ab,Reactive changes,MDS-MPN,1
+caito_internal,last4_ab,Reactive changes,MPN,4
+caito_internal,last4_ab,Reactive changes,Plasma cell neoplasm,3
+caito_internal,last4_ab,Reactive changes,Reactive changes,9

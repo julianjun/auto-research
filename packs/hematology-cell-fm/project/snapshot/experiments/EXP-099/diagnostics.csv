@@ -1,0 +1,7 @@
+task,registered_views,common_candidates,usable_pairs,eligible_views,groups,resamples,draws
+camera,676,1841,1791,670,,,
+camera_C2,,,,,670,1000,1046
+camera_C1,,,,,670,1000,1046
+view,676,1841,1841,676,,,
+view_C2,,,,,676,1000,1045
+view_C1,,,,,676,1000,1045

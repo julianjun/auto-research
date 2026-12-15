@@ -40,5 +40,11 @@
     "file": "checks.csv",
     "category": "tables",
     "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-102",
+    "file": "checks.csv",
+    "category": "tables",
+    "reason": "含逐样本列：file"
   }
 ]

@@ -73,7 +73,7 @@
   "started": "2026-12-15T16:03:50+08:00",
   "ended": "2026-12-15T16:07:59+08:00",
   "exit_code": 0,
-  "updated": "2026-12-15T16:09:20+08:00",
+  "updated": "2026-12-15T16:29:12+08:00",
   "git": {
     "commit": null
   },
@@ -136,7 +136,9 @@
       "att_macro_aux / pca - cls": -1.3298,
       "cyto_aux / knn_patch - knn_cls": -2.0383,
       "cyto_aux / concat - cls": 1.3257,
-      "cyto_aux / pca - cls": -0.0298
+      "cyto_aux / pca - cls": -0.0298,
+      "二十三类差（百分点）": 1.2839,
+      "十一项属性平均差（百分点）": -0.6311
     }
   },
   "human_digest": {
@@ -149,7 +151,8 @@
     ],
     "takeaway": "图块平均在23类由82.93%提高到84.22%，但在11项形态属性上平均低0.63个百分点。只看单核细胞，空泡和染色质均未分出高下。",
     "headline_metrics": [
-      "att_macro / patch - cls"
+      "二十三类差（百分点）",
+      "十一项属性平均差（百分点）"
     ],
     "display": {
       "priority": "main",
@@ -198,14 +201,17 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-096/paired-differences.png"
+    ],
     "tables": [
       "experiments/EXP-096/scores.csv",
       "experiments/EXP-096/contrasts.csv",
       "experiments/EXP-096/classes.csv",
       "experiments/EXP-096/errors.csv",
       "experiments/EXP-096/confusion.csv",
-      "experiments/EXP-096/fits.csv"
+      "experiments/EXP-096/fits.csv",
+      "experiments/EXP-096/diagnostics.csv"
     ],
     "badcases": []
   }

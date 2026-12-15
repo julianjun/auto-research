@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env CUDA_VISIBLE_DEVICES=3 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 8",
   "params": {
     "round": "T036",
@@ -71,9 +71,9 @@
   ],
   "created": "2026-12-15T16:05:19+08:00",
   "started": "2026-12-15T16:05:19+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T16:05:19+08:00",
+  "ended": "2026-12-15T16:26:09+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:29:13+08:00",
   "git": {
     "commit": null
   },
@@ -82,8 +82,30 @@
     "version": "T036"
   },
   "metrics": {
-    "overall": {},
-    "slices": {}
+    "overall": {
+      "sidhom / sphere - cls": -5.1879,
+      "sidhom / sphere - even": -2.9412,
+      "sidhom / sphere - shuffle": 0.0,
+      "caito / sphere - cls": -1.0238,
+      "caito / sphere - even": -2.7027,
+      "caito / sphere - shuffle": -4.9004,
+      "haemo / sphere - cls": -12.4527,
+      "haemo / sphere - even": 9.583,
+      "haemo / sphere - shuffle": 8.2518,
+      "bm49 / sphere - cls": -2.5579,
+      "bm49 / sphere - even": -2.7954,
+      "bm49 / sphere - shuffle": 2.2735,
+      "sidhom_internal / sphere - cls": 25.0,
+      "sidhom_internal / sphere - even": 20.8333,
+      "sidhom_internal / sphere - shuffle": 20.8333,
+      "caito_internal / sphere - cls": -1.1323,
+      "caito_internal / sphere - even": 2.1835,
+      "caito_internal / sphere - shuffle": 4.5908,
+      "亚型跨库分组减整图（百分点）": -5.1879,
+      "白血病跨库分组减整图（百分点）": -1.0238,
+      "涂片分组减整图（百分点）": -12.4527,
+      "骨髓分组减整图（百分点）": -2.5579
+    }
   },
   "human_digest": {
     "category": "research",
@@ -93,11 +115,77 @@
       "五库核心优先。相同细胞与汇总器，同时对照等长和同组大小随机分配。",
       "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "拆成三组在四个主任务上都没超过整图摘要。Sidhom 的24人库内参照反向提高25个百分点，不能外推到106人的跨库测试。",
+    "headline_metrics": [
+      "亚型跨库分组减整图（百分点）",
+      "白血病跨库分组减整图（百分点）",
+      "涂片分组减整图（百分点）",
+      "骨髓分组减整图（百分点）"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "每颗细胞拆成三组，患者判断会更准吗？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "亚型跨库",
+        "白血病跨库",
+        "涂片三类",
+        "骨髓七类",
+        "亚型库内",
+        "八类库内"
+      ],
+      "rows": [
+        [
+          "整图单向量",
+          55.19,
+          94.27,
+          88.6,
+          28.09,
+          45.83,
+          44.12
+        ],
+        [
+          "相似图块分三组",
+          50.0,
+          93.24,
+          76.15,
+          25.54,
+          70.83,
+          42.99
+        ],
+        [
+          "随机等分三组",
+          52.94,
+          95.95,
+          66.57,
+          28.33,
+          50.0,
+          40.8
+        ],
+        [
+          "保持组大小再打乱",
+          50.0,
+          98.14,
+          67.9,
+          23.26,
+          50.0,
+          38.4
+        ]
+      ],
+      "caption": "各方法用相同病例和汇总器。前四列为主比较。最后两列另行训练。区域对应只用属性库核实，不能从分组位置判断患者病因。"
+    }
   },
   "purpose": "如果只把袋子变长也能涨分，就不能把收益归给找到了有意义的局部结构。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:26:32+08:00",
+    "by": "codex_coder",
+    "observed": "四项主任务中，聚类减整图依次为−5.19、−1.02、−12.45和−2.56个百分点。Sidhom 跨库时聚类漏掉34位目标患者。属性库聚类与掩膜的调整兰德指数为0.491，同组大小打乱后约零。",
+    "attribution": "Sidhom 库内只留24人。聚类比整图高25.00个百分点，比随机组高20.83个点，后者区间触零且多重校正后未分出高下。不能据此宣称患者跨库获益。",
+    "text": "拆成三组在四个主任务上都没超过整图摘要。Sidhom 的24人库内参照反向提高25个百分点，不能外推到106人的跨库测试。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/round.json",
@@ -105,14 +193,17 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-098/paired-differences.png"
+    ],
     "tables": [
-      "experiments/EXP-098/classes.csv",
-      "experiments/EXP-098/confusion.csv",
+      "experiments/EXP-098/scores.csv",
       "experiments/EXP-098/contrasts.csv",
+      "experiments/EXP-098/classes.csv",
       "experiments/EXP-098/errors.csv",
+      "experiments/EXP-098/confusion.csv",
       "experiments/EXP-098/fits.csv",
-      "experiments/EXP-098/scores.csv"
+      "experiments/EXP-098/diagnostics.csv"
     ],
     "badcases": []
   }

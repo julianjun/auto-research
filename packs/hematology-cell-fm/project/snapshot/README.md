@@ -5,7 +5,7 @@
 ## 主线和轮次
 
 - [T035　DinoBloom 特征怎么用？血细胞任务中被忽略的惯例与例外](lines/T035.md)
-  - [T036](research/tasks/T036.md)　方案已批
+  - [T036](research/tasks/T036.md)　待验收
 - [T037　DinoBloom 怎么训？用同一批图像，能否学到更稳健、更利于分割和检测的血细胞特征？](lines/T037.md)
 
 ## 待研究员决定
@@ -15,24 +15,34 @@
 ## 研究实验
 
 - [EXP-095　换一个数据集，哪些细胞最容易认错？](experiments/EXP-095/meta.json)　五类换库时整图摘要为78.97%，图块平均为61.41%。后者纠正122张却新增3203张错例。另一条迁移中拼接反而比整图高3.90个百分点。
-  - [scores](experiments/EXP-095/scores.csv) · [contrasts](experiments/EXP-095/contrasts.csv) · [classes](experiments/EXP-095/classes.csv) · [errors](experiments/EXP-095/errors.csv) · [confusion](experiments/EXP-095/confusion.csv) · [fits](experiments/EXP-095/fits.csv)
+  - [scores](experiments/EXP-095/scores.csv) · [contrasts](experiments/EXP-095/contrasts.csv) · [classes](experiments/EXP-095/classes.csv) · [errors](experiments/EXP-095/errors.csv) · [confusion](experiments/EXP-095/confusion.csv) · [fits](experiments/EXP-095/fits.csv) · [diagnostics](experiments/EXP-095/diagnostics.csv)
+  - [paired-differences](experiments/EXP-095/paired-differences.png)
 - [EXP-096　认得细胞大类，也看得清细微形态吗？](experiments/EXP-096/meta.json)　图块平均在23类由82.93%提高到84.22%，但在11项形态属性上平均低0.63个百分点。只看单核细胞，空泡和染色质均未分出高下。
-  - [scores](experiments/EXP-096/scores.csv) · [contrasts](experiments/EXP-096/contrasts.csv) · [classes](experiments/EXP-096/classes.csv) · [errors](experiments/EXP-096/errors.csv) · [confusion](experiments/EXP-096/confusion.csv) · [fits](experiments/EXP-096/fits.csv)
+  - [scores](experiments/EXP-096/scores.csv) · [contrasts](experiments/EXP-096/contrasts.csv) · [classes](experiments/EXP-096/classes.csv) · [errors](experiments/EXP-096/errors.csv) · [confusion](experiments/EXP-096/confusion.csv) · [fits](experiments/EXP-096/fits.csv) · [diagnostics](experiments/EXP-096/diagnostics.csv)
+  - [paired-differences](experiments/EXP-096/paired-differences.png)
 - [EXP-097　读中间层，还是读最后一层？](experiments/EXP-097/meta.json)　平均末四层在骨髓外测多认对一部分晚幼粒细胞，五类平均高3.06个百分点。外周血跨库仅高0.18个点。学习层权重没有重现骨髓收益。
-  - [scores](experiments/EXP-097/scores.csv) · [contrasts](experiments/EXP-097/contrasts.csv) · [classes](experiments/EXP-097/classes.csv) · [errors](experiments/EXP-097/errors.csv) · [confusion](experiments/EXP-097/confusion.csv) · [fits](experiments/EXP-097/fits.csv)
-- [EXP-098　每颗细胞拆成三组，患者判断会更准吗？](experiments/EXP-098/meta.json)　
-  - [classes](experiments/EXP-098/classes.csv) · [confusion](experiments/EXP-098/confusion.csv) · [contrasts](experiments/EXP-098/contrasts.csv) · [errors](experiments/EXP-098/errors.csv) · [fits](experiments/EXP-098/fits.csv) · [scores](experiments/EXP-098/scores.csv)
+  - [scores](experiments/EXP-097/scores.csv) · [contrasts](experiments/EXP-097/contrasts.csv) · [classes](experiments/EXP-097/classes.csv) · [errors](experiments/EXP-097/errors.csv) · [confusion](experiments/EXP-097/confusion.csv) · [fits](experiments/EXP-097/fits.csv) · [diagnostics](experiments/EXP-097/diagnostics.csv)
+  - [paired-differences](experiments/EXP-097/paired-differences.png)
+- [EXP-098　每颗细胞拆成三组，患者判断会更准吗？](experiments/EXP-098/meta.json)　拆成三组在四个主任务上都没超过整图摘要。Sidhom 的24人库内参照反向提高25个百分点，不能外推到106人的跨库测试。
+  - [scores](experiments/EXP-098/scores.csv) · [contrasts](experiments/EXP-098/contrasts.csv) · [classes](experiments/EXP-098/classes.csv) · [errors](experiments/EXP-098/errors.csv) · [confusion](experiments/EXP-098/confusion.csv) · [fits](experiments/EXP-098/fits.csv) · [diagnostics](experiments/EXP-098/diagnostics.csv)
+  - [paired-differences](experiments/EXP-098/paired-differences.png)
 - [EXP-099　同一视野换相机，哪种取法更稳？](experiments/EXP-099/meta.json)　两种取法换相机后都下降。图块平均少降2.73个百分点，但区间跨零，暂时无法判断谁更稳。
-  - [scores](experiments/EXP-099/scores.csv) · [contrasts](experiments/EXP-099/contrasts.csv) · [classes](experiments/EXP-099/classes.csv) · [errors](experiments/EXP-099/errors.csv) · [confusion](experiments/EXP-099/confusion.csv) · [fits](experiments/EXP-099/fits.csv)
+  - [scores](experiments/EXP-099/scores.csv) · [contrasts](experiments/EXP-099/contrasts.csv) · [classes](experiments/EXP-099/classes.csv) · [errors](experiments/EXP-099/errors.csv) · [confusion](experiments/EXP-099/confusion.csv) · [fits](experiments/EXP-099/fits.csv) · [diagnostics](experiments/EXP-099/diagnostics.csv)
+  - [paired-differences](experiments/EXP-099/paired-differences.png)
 - [EXP-100　降低异常图块的影响，能比随机删块更好吗？](experiments/EXP-100/meta.json)　外周血换库时，降权把图块平均从61.41%拉到76.02%，仍低于整图摘要78.97%。去异常比等量随机删高13.01个百分点。骨髓上两种处理都未明显改善。
-  - [scores](experiments/EXP-100/scores.csv) · [contrasts](experiments/EXP-100/contrasts.csv) · [classes](experiments/EXP-100/classes.csv) · [errors](experiments/EXP-100/errors.csv) · [confusion](experiments/EXP-100/confusion.csv) · [fits](experiments/EXP-100/fits.csv)
-- [EXP-101　换细胞表示，还是换病例汇总方法？](experiments/EXP-101/meta.json)　
-  - [classes](experiments/EXP-101/classes.csv) · [confusion](experiments/EXP-101/confusion.csv) · [contrasts](experiments/EXP-101/contrasts.csv) · [errors](experiments/EXP-101/errors.csv) · [fits](experiments/EXP-101/fits.csv) · [scores](experiments/EXP-101/scores.csv)
-- [EXP-102　让模型自己挑图块，能多认出哪些细节？](experiments/EXP-102/meta.json)　
+  - [scores](experiments/EXP-100/scores.csv) · [contrasts](experiments/EXP-100/contrasts.csv) · [classes](experiments/EXP-100/classes.csv) · [errors](experiments/EXP-100/errors.csv) · [confusion](experiments/EXP-100/confusion.csv) · [fits](experiments/EXP-100/fits.csv) · [diagnostics](experiments/EXP-100/diagnostics.csv)
+  - [paired-differences](experiments/EXP-100/paired-differences.png)
+- [EXP-101　换细胞表示，还是换病例汇总方法？](experiments/EXP-101/meta.json)　Haemorasis 的病例注意力汇总中，整图摘要为88.60%，图块平均为60.63%。差距来自贫血和正常两类。换到其他队列未出现一致的读出收益。
+  - [scores](experiments/EXP-101/scores.csv) · [contrasts](experiments/EXP-101/contrasts.csv) · [classes](experiments/EXP-101/classes.csv) · [errors](experiments/EXP-101/errors.csv) · [confusion](experiments/EXP-101/confusion.csv) · [fits](experiments/EXP-101/fits.csv) · [diagnostics](experiments/EXP-101/diagnostics.csv)
+  - [paired-differences](experiments/EXP-101/paired-differences.png)
+- [EXP-102　让模型自己挑图块，能多认出哪些细节？](experiments/EXP-102/meta.json)　相同参数量下，四查询未超过整图两层头。单查询在十一项属性上平均高1.04个百分点，但五类跨库和二十三类均未提高。
+  - [scores](experiments/EXP-102/scores.csv) · [contrasts](experiments/EXP-102/contrasts.csv) · [classes](experiments/EXP-102/classes.csv) · [errors](experiments/EXP-102/errors.csv) · [confusion](experiments/EXP-102/confusion.csv) · [fits](experiments/EXP-102/fits.csv) · [diagnostics](experiments/EXP-102/diagnostics.csv)
+  - [paired-differences](experiments/EXP-102/paired-differences.png)
 
 ## 本地登记过的准备和核查
 
 - [EXP-094　核对冻结权重与读出形状](experiments/EXP-094/meta.json)
+- [EXP-103　从本地预测独立复核八项汇总](experiments/EXP-103/meta.json)
 
 ## 复核材料
 
@@ -49,6 +59,7 @@
 - EXP-099　checks.csv　含逐样本列：file
 - EXP-100　checks.csv　含逐样本列：file
 - EXP-101　checks.csv　含逐样本列：file
+- EXP-102　checks.csv　含逐样本列：file
 
 ## 知识库
 

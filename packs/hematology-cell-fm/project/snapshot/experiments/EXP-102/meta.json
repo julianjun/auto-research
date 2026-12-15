@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env CUDA_VISIBLE_DEVICES=2 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 PYTHONPATH=src $CONDA_PREFIX/bin/python -u scripts/cls_readout/run.py 7",
   "params": {
     "round": "T036",
@@ -71,9 +71,9 @@
   ],
   "created": "2026-12-15T16:10:27+08:00",
   "started": "2026-12-15T16:10:27+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T16:10:27+08:00",
+  "ended": "2026-12-15T16:26:36+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:29:13+08:00",
   "git": {
     "commit": null
   },
@@ -82,8 +82,59 @@
     "version": "T036"
   },
   "metrics": {
-    "overall": {},
-    "slices": {}
+    "overall": {
+      "five_wbc / ep - mlp": -3.1902,
+      "five_wbc / single - cls": -1.6008,
+      "five_wbc / ep - cls": -2.7166,
+      "att_cell_size / ep - mlp": 0.1485,
+      "att_cell_size / single - cls": -0.6743,
+      "att_cell_size / ep - cls": -0.8502,
+      "att_cell_shape / ep - mlp": -0.9613,
+      "att_cell_shape / single - cls": 0.2803,
+      "att_cell_shape / ep - cls": -0.3195,
+      "att_nucleus_shape / ep - mlp": -0.3119,
+      "att_nucleus_shape / single - cls": 3.0452,
+      "att_nucleus_shape / ep - cls": 0.2847,
+      "att_nuclear_cytoplasmic_ratio / ep - mlp": -0.1288,
+      "att_nuclear_cytoplasmic_ratio / single - cls": 2.124,
+      "att_nuclear_cytoplasmic_ratio / ep - cls": 2.0319,
+      "att_chromatin_density / ep - mlp": -0.5457,
+      "att_chromatin_density / single - cls": 3.4084,
+      "att_chromatin_density / ep - cls": 0.2216,
+      "att_chromatin_density_mono / ep - mlp": -3.45,
+      "att_chromatin_density_mono / single - cls": -8.1322,
+      "att_chromatin_density_mono / ep - cls": -3.9032,
+      "att_cytoplasm_vacuole / ep - mlp": -2.828,
+      "att_cytoplasm_vacuole / single - cls": 3.3901,
+      "att_cytoplasm_vacuole / ep - cls": -1.3291,
+      "att_cytoplasm_vacuole_mono / ep - mlp": -1.1128,
+      "att_cytoplasm_vacuole_mono / single - cls": -0.0471,
+      "att_cytoplasm_vacuole_mono / ep - cls": -0.8264,
+      "att_cytoplasm_texture / ep - mlp": -0.737,
+      "att_cytoplasm_texture / single - cls": 0.7301,
+      "att_cytoplasm_texture / ep - cls": -0.4687,
+      "att_cytoplasm_colour / ep - mlp": 0.669,
+      "att_cytoplasm_colour / single - cls": -0.5927,
+      "att_cytoplasm_colour / ep - cls": -1.0441,
+      "att_granule_type / ep - mlp": -0.005,
+      "att_granule_type / single - cls": -0.1454,
+      "att_granule_type / ep - cls": -0.0309,
+      "att_granule_colour / ep - mlp": 0.1192,
+      "att_granule_colour / single - cls": -0.0633,
+      "att_granule_colour / ep - cls": 0.0676,
+      "att_granularity / ep - mlp": -0.0657,
+      "att_granularity / single - cls": -0.0838,
+      "att_granularity / ep - cls": -0.0838,
+      "att_macro / ep - mlp": -0.4224,
+      "att_macro / single - cls": 1.0381,
+      "att_macro / ep - cls": -0.1382,
+      "cyto / ep - mlp": -1.503,
+      "cyto / single - cls": -0.7753,
+      "cyto / ep - cls": -0.2934,
+      "五类四查询减同参头（百分点）": -3.1902,
+      "二十三类四查询减同参头（百分点）": -1.503,
+      "属性单查询减线性头（百分点）": 1.0381
+    }
   },
   "human_digest": {
     "category": "research",
@@ -93,11 +144,71 @@
       "单查询比线性头多768个参数，四查询与同参整图头直接比较。",
       "单卡固定一次训练，区间来自成组配对抽样。一小时为目标，不按时间中断。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
-    "display": {}
+    "takeaway": "相同参数量下，四查询未超过整图两层头。单查询在十一项属性上平均高1.04个百分点，但五类跨库和二十三类均未提高。",
+    "headline_metrics": [
+      "五类四查询减同参头（百分点）",
+      "二十三类四查询减同参头（百分点）",
+      "属性单查询减线性头（百分点）"
+    ],
+    "display": {
+      "priority": "main",
+      "title": "让模型自己挑图块，能多认出哪些细节？",
+      "label": "平衡准确率",
+      "unit": "%",
+      "columns": [
+        "五类跨库",
+        "十一属性平均",
+        "二十三类",
+        "单核内空泡",
+        "单核内染色质"
+      ],
+      "rows": [
+        [
+          "整图线性",
+          84.0,
+          90.57,
+          82.66,
+          89.1,
+          68.72
+        ],
+        [
+          "单查询",
+          82.4,
+          91.61,
+          81.88,
+          89.05,
+          60.59
+        ],
+        [
+          "整图同参两层",
+          84.47,
+          90.85,
+          83.87,
+          89.39,
+          68.26
+        ],
+        [
+          "四查询",
+          81.28,
+          90.43,
+          82.36,
+          88.27,
+          64.81
+        ]
+      ],
+      "caption": "单查询比线性头多768个参数。四查询和两层头逐任务核对参数量。整图线性头与第一项的逻辑回归优化方式不同，只在本表内比较。"
+    }
   },
   "purpose": "增加参数本身就可能提高准确率。即使模型关注了细胞核，也未必因此认对更多细胞。",
+  "conclusion": {
+    "verdict": "inconclusive",
+    "at": "2026-12-15T16:27:06+08:00",
+    "by": "codex_coder",
+    "observed": "四查询减同参整图头在五类外测低3.19个百分点，95%区间−4.77到−1.16。二十三类低1.50个点，十一项属性平均低0.42个点，后者区间跨零。",
+    "attribution": "单查询的属性平均提高1.04个百分点，但单核细胞染色质密度反而低8.13个点。额外参数、类别混杂和局部标注都可能影响结果。",
+    "text": "相同参数量下，四查询未超过整图两层头。单查询在十一项属性上平均高1.04个百分点，但五类跨库和二十三类均未提高。",
+    "next": null
+  },
   "config_snapshot": [
     {
       "snapshot": "config/round.json",
@@ -105,8 +216,18 @@
     }
   ],
   "artifacts": {
-    "figures": [],
-    "tables": [],
+    "figures": [
+      "experiments/EXP-102/paired-differences.png"
+    ],
+    "tables": [
+      "experiments/EXP-102/scores.csv",
+      "experiments/EXP-102/contrasts.csv",
+      "experiments/EXP-102/classes.csv",
+      "experiments/EXP-102/errors.csv",
+      "experiments/EXP-102/confusion.csv",
+      "experiments/EXP-102/fits.csv",
+      "experiments/EXP-102/diagnostics.csv"
+    ],
     "badcases": []
   }
 }

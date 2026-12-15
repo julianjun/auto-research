@@ -73,7 +73,7 @@
   "started": "2026-12-15T16:08:04+08:00",
   "ended": "2026-12-15T16:09:25+08:00",
   "exit_code": 0,
-  "updated": "2026-12-15T16:11:11+08:00",
+  "updated": "2026-12-15T16:29:13+08:00",
   "git": {
     "commit": null
   },
@@ -88,7 +88,8 @@
       "camera_shift / patch - cls": 2.7266,
       "view_C2 / patch - cls": 0.2484,
       "view_C1 / patch - cls": 3.4302,
-      "view_shift / patch - cls": 3.1818
+      "view_shift / patch - cls": 3.1818,
+      "换相机前后的读出差之差（百分点）": 2.7266
     }
   },
   "human_digest": {
@@ -101,7 +102,7 @@
     ],
     "takeaway": "两种取法换相机后都下降。图块平均少降2.73个百分点，但区间跨零，暂时无法判断谁更稳。",
     "headline_metrics": [
-      "camera_shift / patch - cls"
+      "换相机前后的读出差之差（百分点）"
     ],
     "display": {
       "priority": "normal",
@@ -150,14 +151,17 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-099/paired-differences.png"
+    ],
     "tables": [
       "experiments/EXP-099/scores.csv",
       "experiments/EXP-099/contrasts.csv",
       "experiments/EXP-099/classes.csv",
       "experiments/EXP-099/errors.csv",
       "experiments/EXP-099/confusion.csv",
-      "experiments/EXP-099/fits.csv"
+      "experiments/EXP-099/fits.csv",
+      "experiments/EXP-099/diagnostics.csv"
     ],
     "badcases": []
   }

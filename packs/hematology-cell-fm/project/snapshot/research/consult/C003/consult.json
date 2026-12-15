@@ -1,0 +1,29 @@
+{
+  "id": "C003",
+  "task": "T036",
+  "line": "T035",
+  "channel": "gemini",
+  "advisor": "Gemini 网页版",
+  "ask": "研究员已批准并完成全部八项，后续明确一小时仅是排程目标，不自动中断。首次看到这些结果，请先根据原始对照独立判断，再看本地小结，接受或反驳都须说明依据。不顺着本地解读，也不为反驳而反驳。只按实测结果写本轮收获，不提新实验，不输出检索日志。能导入仓库请先看 scripts/cls_readout/README.md 的证据索引及各项 scores、contrasts、classes、errors、diagnostics 表，核对关键数字、分组与相反例子。外部解释若超出表中证据须标为推测。全部使用同一版本冻结 DinoBloom-B 和一个训练种子42。平衡准确率是百分数，差值是百分点，区间为按独立单位配对重抽1000次的未校正区间，表中另有同任务对照的 Holm 校正值。另一种训练头或不同任务间不能直接相减。分类按送检样本、患者、母图或底图分组。Acevedo 限共同留出3092张。病例两条跨库均从 Hehr 训练，cAItomorph 与 Hehr 同机构不同年份，未排除复诊。Haemorasis 按涂片或病例，测试贫血13、正常11、骨髓增生异常45。请核对高排序与漏诊并存的例子，Sidhom 跨库时整图加平均的 AUROC 为0.944，却仅识别1/34位 APL，聚类为0/34。不要把24人库内参照和106人跨库测试混排。各任务对照、部分相反结果和未定处同等重视。",
+  "extra": "",
+  "facts": "",
+  "status": "built",
+  "created": "2026-12-15T16:29:55+08:00",
+  "by": "codex_coder",
+  "via": "cli",
+  "replies": [],
+  "decisions": {},
+  "returns": 0,
+  "mode": "results",
+  "experiments": [
+    "EXP-095",
+    "EXP-096",
+    "EXP-097",
+    "EXP-098",
+    "EXP-099",
+    "EXP-100",
+    "EXP-101",
+    "EXP-102"
+  ],
+  "snapshot": "3de308ffb28375e07f50a014884c09847b3248b2562fd04cf1cd606c4ccc4a36"
+}

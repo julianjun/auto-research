@@ -73,7 +73,7 @@
   "started": "2026-12-15T16:08:27+08:00",
   "ended": "2026-12-15T16:11:59+08:00",
   "exit_code": 0,
-  "updated": "2026-12-15T16:12:48+08:00",
+  "updated": "2026-12-15T16:29:13+08:00",
   "git": {
     "commit": null
   },
@@ -104,7 +104,10 @@
       "bone / soft - cls": -1.9479,
       "bone / trim - cls": -1.8872,
       "bone / patch - cls": -2.0051,
-      "bone / random - cls": -1.8023
+      "bone / random - cls": -1.8023,
+      "外周血降权减全均值（百分点）": 14.6044,
+      "外周血去异常减随机删（百分点）": 13.0124,
+      "骨髓降权减全均值（百分点）": 0.0572
     }
   },
   "human_digest": {
@@ -117,7 +120,9 @@
     ],
     "takeaway": "外周血换库时，降权把图块平均从61.41%拉到76.02%，仍低于整图摘要78.97%。去异常比等量随机删高13.01个百分点。骨髓上两种处理都未明显改善。",
     "headline_metrics": [
-      "bone / soft - patch"
+      "外周血降权减全均值（百分点）",
+      "外周血去异常减随机删（百分点）",
+      "骨髓降权减全均值（百分点）"
     ],
     "display": {
       "priority": "main",
@@ -181,14 +186,17 @@
     }
   ],
   "artifacts": {
-    "figures": [],
+    "figures": [
+      "experiments/EXP-100/paired-differences.png"
+    ],
     "tables": [
       "experiments/EXP-100/scores.csv",
       "experiments/EXP-100/contrasts.csv",
       "experiments/EXP-100/classes.csv",
       "experiments/EXP-100/errors.csv",
       "experiments/EXP-100/confusion.csv",
-      "experiments/EXP-100/fits.csv"
+      "experiments/EXP-100/fits.csv",
+      "experiments/EXP-100/diagnostics.csv"
     ],
     "badcases": []
   }

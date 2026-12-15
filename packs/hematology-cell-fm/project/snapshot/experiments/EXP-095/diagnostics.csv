@@ -1,0 +1,13 @@
+task,excluded,eligible,groups,resamples,draws
+blood,0,39209,,,
+five_wbc,,,148,1000,1000
+five_ku,,,55,1000,1000
+six_wbc,,,148,1000,1000
+six_ku,,,55,1000,1003
+matek,0,17914,,,
+matek,,,3092,1000,1000
+five_wbc_aux,,,148,1000,1000
+five_ku_aux,,,55,1000,1000
+six_wbc_aux,,,148,1000,1000
+six_ku_aux,,,55,1000,1003
+matek_aux,,,3092,1000,1000

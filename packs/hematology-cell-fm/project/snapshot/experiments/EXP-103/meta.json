@@ -1,0 +1,55 @@
+{
+  "id": "EXP-103",
+  "title": "从本地预测独立复核八项汇总",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "$CONDA_PREFIX/bin/python -u scripts/cls_readout/verify.py 'experiments/EXP-095-换一个数据集-哪些细胞最容易认错' 'experiments/EXP-096-认得细胞大类-也看得清细微形态吗' 'experiments/EXP-099-同一视野换相机-哪种取法更稳' 'experiments/EXP-097-读中间层-还是读最后一层' 'experiments/EXP-100-降低异常图块的影响-能比随机删块更好吗' 'experiments/EXP-101-换细胞表示-还是换病例汇总方法' 'experiments/EXP-102-让模型自己挑图块-能多认出哪些细节' 'experiments/EXP-098-每颗细胞拆成三组-患者判断会更准吗'",
+  "params": {},
+  "owner": "codex_coder",
+  "task": "T036",
+  "question_ref": "N0042",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-15T16:27:22+08:00",
+  "started": "2026-12-15T16:27:22+08:00",
+  "ended": "2026-12-15T16:27:35+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T16:29:12+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {},
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "核查八项得分、分组和双向错例是否能从预测重算出来。",
+    "how_brief": "用独立工具按每项预测重新计分并检查共用的对照，不输出逐例数据。",
+    "guardrails": [],
+    "takeaway": "八项都通过本地重算，未使用新增训练或测试数据。",
+    "headline_metrics": [],
+    "display": {}
+  },
+  "purpose": "核查八项得分、分组和双向错例是否能从预测重算出来。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-15T16:29:12+08:00",
+    "by": "codex_coder",
+    "observed": "本地预测重算284行分数并核对254行配对对照的区间与重抽数。病例两项共用对照的六组预测逐值相同。外周血跨库重复取特征的概率最大差约0.00228，最终类别全部相同。",
+    "attribution": "核对限已有预测与分母，未重复训练。",
+    "text": "逐项分数和双向错例重算通过，对照任务的分组、真值和类别判定吻合。",
+    "next": null
+  },
+  "config_snapshot": [],
+  "artifacts": {
+    "figures": [],
+    "tables": [],
+    "badcases": []
+  }
+}

@@ -7,3 +7,91 @@ sidhom,even,AML,72,100.0
 sidhom,even,APL,34,5.882352941176471
 sidhom,shuffle,AML,72,100.0
 sidhom,shuffle,APL,34,0.0
+caito,cls,AML,37,94.5945945945946
+caito,cls,donor,99,93.93939393939394
+caito,sphere,AML,37,86.48648648648648
+caito,sphere,donor,99,100.0
+caito,even,AML,37,91.89189189189189
+caito,even,donor,99,100.0
+caito,shuffle,AML,37,97.29729729729729
+caito,shuffle,donor,99,98.98989898989899
+haemo,cls,anemia,13,76.92307692307692
+haemo,cls,mds,45,88.88888888888889
+haemo,cls,normal,11,100.0
+haemo,sphere,anemia,13,84.61538461538461
+haemo,sphere,mds,45,71.11111111111111
+haemo,sphere,normal,11,72.72727272727273
+haemo,even,anemia,13,53.84615384615385
+haemo,even,mds,45,82.22222222222223
+haemo,even,normal,11,63.63636363636363
+haemo,shuffle,anemia,13,30.76923076923077
+haemo,shuffle,mds,45,91.11111111111111
+haemo,shuffle,normal,11,81.81818181818181
+bm49,cls,AA,27,14.814814814814815
+bm49,cls,ALL,21,14.285714285714286
+bm49,cls,AML,51,45.09803921568628
+bm49,cls,BCL,55,1.8181818181818181
+bm49,cls,MDS,20,20.0
+bm49,cls,MM,39,30.76923076923077
+bm49,cls,NonHem,156,69.87179487179488
+bm49,sphere,AA,27,18.51851851851852
+bm49,sphere,ALL,21,19.047619047619047
+bm49,sphere,AML,51,31.372549019607842
+bm49,sphere,BCL,55,5.454545454545454
+bm49,sphere,MDS,20,5.0
+bm49,sphere,MM,39,20.512820512820515
+bm49,sphere,NonHem,156,78.84615384615384
+bm49,even,AA,27,18.51851851851852
+bm49,even,ALL,21,28.571428571428573
+bm49,even,AML,51,29.41176470588235
+bm49,even,BCL,55,1.8181818181818181
+bm49,even,MDS,20,20.0
+bm49,even,MM,39,25.641025641025642
+bm49,even,NonHem,156,74.35897435897436
+bm49,shuffle,AA,27,14.814814814814815
+bm49,shuffle,ALL,21,19.047619047619047
+bm49,shuffle,AML,51,25.49019607843137
+bm49,shuffle,BCL,55,1.8181818181818181
+bm49,shuffle,MDS,20,10.0
+bm49,shuffle,MM,39,10.256410256410257
+bm49,shuffle,NonHem,156,81.41025641025641
+sidhom_internal,cls,AML,12,83.33333333333333
+sidhom_internal,cls,APL,12,8.333333333333334
+sidhom_internal,sphere,AML,12,66.66666666666667
+sidhom_internal,sphere,APL,12,75.0
+sidhom_internal,even,AML,12,91.66666666666667
+sidhom_internal,even,APL,12,8.333333333333334
+sidhom_internal,shuffle,AML,12,91.66666666666667
+sidhom_internal,shuffle,APL,12,8.333333333333334
+caito_internal,cls,Acute leukemia,46,56.52173913043478
+caito_internal,cls,Healthy,99,81.81818181818181
+caito_internal,cls,Lymphoma,57,28.07017543859649
+caito_internal,cls,MDS,38,50.0
+caito_internal,cls,MDS-MPN,22,13.636363636363637
+caito_internal,cls,MPN,48,45.833333333333336
+caito_internal,cls,Plasma cell neoplasm,57,50.87719298245614
+caito_internal,cls,Reactive changes,42,26.19047619047619
+caito_internal,sphere,Acute leukemia,46,65.21739130434783
+caito_internal,sphere,Healthy,99,83.83838383838383
+caito_internal,sphere,Lymphoma,57,35.08771929824562
+caito_internal,sphere,MDS,38,36.8421052631579
+caito_internal,sphere,MDS-MPN,22,4.545454545454546
+caito_internal,sphere,MPN,48,58.333333333333336
+caito_internal,sphere,Plasma cell neoplasm,57,38.59649122807018
+caito_internal,sphere,Reactive changes,42,21.428571428571427
+caito_internal,even,Acute leukemia,46,67.3913043478261
+caito_internal,even,Healthy,99,79.79797979797979
+caito_internal,even,Lymphoma,57,19.29824561403509
+caito_internal,even,MDS,38,28.94736842105263
+caito_internal,even,MDS-MPN,22,4.545454545454546
+caito_internal,even,MPN,48,50.0
+caito_internal,even,Plasma cell neoplasm,57,52.63157894736842
+caito_internal,even,Reactive changes,42,23.80952380952381
+caito_internal,shuffle,Acute leukemia,46,65.21739130434783
+caito_internal,shuffle,Healthy,99,78.78787878787878
+caito_internal,shuffle,Lymphoma,57,28.07017543859649
+caito_internal,shuffle,MDS,38,21.05263157894737
+caito_internal,shuffle,MDS-MPN,22,0.0
+caito_internal,shuffle,MPN,48,50.0
+caito_internal,shuffle,Plasma cell neoplasm,57,47.36842105263158
+caito_internal,shuffle,Reactive changes,42,16.666666666666668
