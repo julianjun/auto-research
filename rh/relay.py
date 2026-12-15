@@ -120,10 +120,11 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
                        todo="把 Codex 的事实核对转给 %s，请它更正后整份重发" % author)
         elif c["status"] == "imported" and c.get("first_analysis") is None and not c.get("checks"):
             out.update(step=1, holder=LOCAL, send_to=LOCAL, todo="对 Codex 说一句，让它核对事实",
-                       message="请核对收获 %s：对照账本里的数值、方向、对照和编号。小处读错的用 fix 就地改，摘原文片段，"
-                               "按它的口吻改正，不换成你的术语；整段建立在错误读数上才记 fact 退回；解读不同记 note 并排保留。"
-                               "夸张的语气不算错。按 research-copilot/references/relay.md 写核对 JSON 后运行 rh consult check %s。"
-                               % (cid, cid))
+                       message="请核对收获 %s，只防幻觉，不加你自己的解读：对照账本里的数值、方向、对照、编号和每项当时的做法。"
+                               "小处读错的用 fix 就地改，摘原文片段，按它的口吻改正，不换成你的术语；整段建立在错误读数上才记 fact 退回；"
+                               "把推测写成定论、把文献结果当成我们测到的、拿不同配置的数字直接比，记 note 并排标出。"
+                               "解读和你想的不一样不算错，夸张的语气也不算错。按 research-copilot/references/relay.md 写核对 JSON 后"
+                               "运行 rh consult check %s，核对完把结果入库并同步。" % (cid, cid))
         elif c["status"] == "imported":
             out.update(step=1, holder=LOCAL, send_to=LOCAL, todo="更正稿已导入，让 Codex 最后核对一次",
                        message="收获 %s 的更正稿已导入，请最后核对一次（rh consult check %s）。小处仍用 fix 就地改，其余只记录，不再退回。" % (cid, cid))
@@ -146,7 +147,10 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
             out["then"] = "补做回复带回后同样保存到 %s（整段原样保存）" % cid
         else:
             out.update(step=1, holder=LOCAL, send_to=LOCAL, todo="对 Codex 说一句，让它审稿",
-                       message="请审阅接力包 %s（%s 写的方案）：按 research-copilot/references/relay.md，先核实引用和事实，"
+                       message="请审阅接力包 %s（%s 写的方案）：按 research-copilot/references/relay.md，你只查对错，"
+                               "不判断值不值得做，也不提新点子。核实引用、事实、硬线、能否解释和本轮时间预算；"
+                               "“核实了引用”只说明原文这么写，不说明结论成立，文献结果不能当作不做的理由。"
+                               "方案把外部结果当成已知事实、而它本可以用小实验测时，指出来。"
                                "先写值得做的地方，再逐条表态。分歧最多 3 条且要写类型，理想条件做不到不算分歧。"
                                "执笔方看不到本地数据：把我跟你说过的数据情况（照录，注明研究员说）和你核查到的事实写进 local_facts。"
                                "有分歧就生成退回意见给我转发；没有就直接起草方案送审。" % (cid, author))
@@ -155,15 +159,17 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
                    todo="把 Codex 的审稿意见转给 %s，请它回应一次（接受或反驳都行）" % author)
     elif c["status"] == "replied":
         out.update(step=3, holder=LOCAL, send_to=LOCAL, todo="修改稿已保存，让 Codex 终审",
-                   message="%s 对 %s 的修改稿已保存。请终审，不再退回：默认按它的第二版做；它讲出道理的地方不要再坚持。"
-                           "只有碰硬线、事实错误、结果无法解释，或会改变做什么、能得出什么结论的分歧才交我拍板，最多 3 条，"
-                           "用大白话问我。没有分歧就起草方案送审，让我在看板上读懂后批准。" % (author, cid))
+                   message="%s 对 %s 的修改稿已保存。请终审，不再退回：默认按它的第二版做；它讲出道理的地方不要再坚持，"
+                           "值不值得做不归你判断。只有碰硬线、事实错误、结果无法解释或明显超出时间预算的分歧才交我拍板，最多 3 条，"
+                           "用大白话问我，每个问题写清两边的说法和各自的代价，让我能原样转给执笔方听听意见。"
+                           "没有分歧就起草方案送审，让我在看板上读懂后批准。" % (author, cid))
     else:
         opened = _open_decisions(project, c)
         stage = disp.get("stage")
         if opened:
-            out.update(step=4, holder="研究员", decisions=opened,
-                       todo="到看板「待我处理」拍板 %s：%s和 Codex 的说法并排，选一个" % ("、".join(opened), author))
+            out.update(step=4, holder="研究员", decisions=opened, ask_author=_ask_author(project, c, opened),
+                       todo="到看板「待我处理」拍板 %s：%s和 Codex 的说法并排，选一个。拿不准可以先问问 %s" %
+                            ("、".join(opened), author, author))
         elif stage in ("awaiting_plan", "changes_requested") or (disp.get("mode") == "mainline"):
             out.update(step=4, holder=LOCAL, send_to=LOCAL, todo="对 Codex 说一句，让它把终审后的方案整理送审",
                        message="%s 已终审。请用 rh consult draft %s 起草方案，保留%s的原话，补齐技术细节和取证后用 rh task plan 送审，"
@@ -172,12 +178,36 @@ def baton(project: Path, cid: str, rows: Optional[List[Dict[str, Any]]] = None) 
             out.update(step=5, holder="研究员", todo="在 %s 待审方案上方复制给 Gemini 讲解并复核，"
                        "有意见先交给 GPT 评估，再勾选决定要跑的实验" % c["task"])
         elif stage == "approved" and task.get("status") not in ("review", "done"):
-            out.update(step=6, holder=LOCAL, todo="Codex 按批准的实验执行。跑完后说“收获 %s”" % c["task"],
-                       message="按 %s 已批准的实验执行，逐项登记、运行和复盘。全部结束后告诉我，并生成收获提示词（rh consult build %s --results）。"
-                               % (c["task"], c["task"]))
+            out.update(step=6, holder=LOCAL, todo="Codex 按批准的实验执行，跑完自动入库并生成收获提示词", message=EXECUTE % (c["task"], c["task"]))
         else:
             out.update(step=6, holder="", todo="本轮已结束。需要复盘时说“收获 %s”" % c["task"])
     return out
+
+
+# After a run the local assistant records; the author reads. Interpretation is not its job here.
+EXECUTE = ("按 %s 已批准的实验执行，逐项登记、运行。入库只记事实：用了哪些数据和划分、生效配置、种子、代码版本、"
+           "数值和区间，以及和跑前判据逐条对照的结果（达到、没达到、分不清），运行失败或偏离方案的地方照实写。"
+           "不推断原因、不下“说明了什么”的结论、不提下一步，这些留给执笔方小结。"
+           "全部结束后推送仓库，直接生成收获提示词（rh consult build %s --results），把要转发的原话交给我。")
+
+
+def _ask_author(project: Path, c: Dict[str, Any], dids: List[str]) -> str:
+    """The open questions as a message the researcher can paste to the author when unsure."""
+    L = ["# 研究员想先听听你的看法（%s · 待拍板的 %d 个问题）" % (c["id"], len(dids)), "",
+         "这是关于你交的修改稿的待定问题。本地助手（Codex，另一个 AI）和你看法不同，研究员拿不准，想先听你怎么看再拍板。"
+         "如果你看不到之前的对话，下面已写全两边的说法。请逐条回答：你倾向哪个选项、理由和依据、选错的代价。"
+         "可以改变主意，也可以坚持，不必迎合任何一方。只回答这些问题，不用重写方案，也不用贴检索记录。", ""]
+    for k, did in enumerate(dids, 1):
+        try:
+            d = records.load(project, did)[0]
+        except RHError:
+            continue
+        L += ["## %d. %s（%s）" % (k, d.get("title") or did, did), "", "问题：" + (d.get("question") or "")]
+        L += ["- %s：%s" % (v.get("who") or "", v.get("text") or "") for v in d.get("views") or []]
+        if d.get("options"):
+            L.append("- 可选：" + "；".join(d["options"]))
+        L.append("")
+    return "\n".join(L).strip()
 
 
 def _lint(project: Path, c: Dict[str, Any], out: Dict[str, Any]) -> None:
@@ -244,6 +274,12 @@ def render(b: Dict[str, Any], full: bool = True) -> str:
                 L += ["", "（%s）" % label, b["short"]]
         else:
             L.append("  要转发的完整内容：rh relay %s" % b["id"])
+    if b.get("ask_author"):
+        if full:
+            L += ["", "──── 拿不准时，复制下面这段问 %s（原对话或新对话都行），再把它的回答和你的想法告诉 Codex ────" % b["author"],
+                  b["ask_author"], "──── 到此为止 ────"]
+        else:
+            L.append("  拿不准时问 %s 的原话：rh relay %s" % (b["author"], b["id"]))
     if b.get("then"):
         L += ["", "拿到回复后，对 Codex 说：", b["then"]]
     if not b.get("briefing") and b.get("send_to") == b["author"] and full:
@@ -259,6 +295,13 @@ class _Parser(argparse.ArgumentParser):
         args = list(args or [])
         if args[:1] == ["rules"]:
             return argparse.Namespace(action="rules", rest=args[1:])
+        if args[:1] == ["budget"]:
+            a = argparse.ArgumentParser(prog="rh relay budget",
+                                        description="一轮实验的总时长（不限实验个数）。不写参数时显示当前设定，默认 2–3 小时")
+            a.add_argument("hours", nargs="*", help="例如 2–3 小时、半天")
+            ns = a.parse_args(args[1:])
+            ns.action = "budget"
+            return ns
         if args[:1] == ["author"]:
             a = argparse.ArgumentParser(prog="rh relay author",
                                         description="默认执笔方：gemini（网页版，默认）、claude（云端）或 agy（本机，额度有限）")
@@ -273,7 +316,8 @@ class _Parser(argparse.ArgumentParser):
 
 def build_parser() -> argparse.ArgumentParser:
     p = _Parser(prog="rh relay", description="接力进度：现在轮到谁、研究员要转发的原话。"
-                "设定默认执笔方：rh relay author gemini|claude|agy；给执笔方手写消息前看 rh relay rules")
+                "设定默认执笔方：rh relay author gemini|claude|agy；一轮总时长：rh relay budget 2–3 小时；"
+                "给执笔方手写消息前看 rh relay rules")
     p.add_argument("id", nargs="?", default="", help="C003 看接力，T003 复制待审方案的 Gemini 讲解提示词。不写列出进行中的接力")
     p.add_argument("--to", choices=sorted(consult.CHANNELS), help="把这个包改交给另一位执笔方（只在等执笔方时可用）")
     p.add_argument("--json", action="store_true")
@@ -285,6 +329,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.action == "rules":
         return handoff.main(args.rest)
     project = find_project()
+    if args.action == "budget":
+        if args.hours:
+            text = consult.set_round_hours(project, " ".join(args.hours))
+            print("以后每轮方案按合计约 %s 设计，实验个数不限。已发出的提示词不变，新生成的才用新时长。" % text)
+        else:
+            print("每轮合计约 %s，实验个数不限。改：rh relay budget 3–4 小时" % consult.round_hours(project))
+        return 0
     if args.action == "author":
         consult.set_default_channel(project, args.channel)
         print("以后默认由 %s 执笔。单次可用 rh consult build T… --to gemini|claude|agy 改，"

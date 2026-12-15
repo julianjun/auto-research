@@ -111,7 +111,10 @@ def _exp_line(x):
         state = {"planned": "已登记", "running": "进行中"}.get(x["status"], "未成功运行")
         return "%s %s" % (x["id"], state)
     verdict = VERDICTS.get(x["verdict"], "待复盘")
-    return "%s（%s）%s" % (x["id"], verdict, x["takeaway"] or "尚无人话结论")
+    # A number means little without the setting it ran under; the next author must see both.
+    how = " ".join((x.get("how") or "").split())
+    how = "（做法：%s）" % (how if len(how) <= 160 else how[:160] + "…") if how else ""
+    return "%s（%s）%s%s" % (x["id"], verdict, x["takeaway"] or "尚无人话结论", how)
 
 
 def render(story: Dict[str, Any], compact: bool = False) -> str:

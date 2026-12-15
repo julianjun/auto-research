@@ -44,6 +44,46 @@ LANE_HINTS: Dict[str, Tuple[str, ...]] = {
     "跨领域": ("跨领域", "跨域", "邻近", "相邻", "其他领域", "不同领域", "cross-domain", "cross domain"),
 }
 
+# A round is sized by wall-clock time, not by a count: cheap experiments that may teach us something
+# are always worth adding, and a round that runs for a day slows the whole loop down.
+ROUND_HOURS = "2–3 小时"
+
+# Researchers lost rounds to plans that took a paper's numbers as settled. Even top venues publish
+# leaked splits, lucky seeds and the odd fabrication. Ideas and methods travel; results are claims
+# until we have run them ourselves, under a configuration we can name.
+EVIDENCE = [
+    "**别人的结果只是参考，我们自己跑出来的才是证据。** 顶会、顶刊、大厂的论文也可能划分泄漏、挑了种子、写错数字，"
+    "甚至造假；workshop、一般 SCI 期刊和预印本更要小心。",
+    "- **从文献里拿什么**：想法、方法设计、动机、作者发现了什么现象、为什么去做、他们自己承认的局限，都可以大胆借。"
+    "具体数值（高了几个点、谁比谁强、某种做法“已被证明”无效）只当大致参考，不当已知事实。",
+    "- **可信度粗分**：有公开代码、配置和可复现输出，且出自大厂或顶会 oral、spotlight、获奖论文的，相对可信；"
+    "普通顶会正文次之；workshop、一般期刊、预印本和博客最弱。哪一档都可能错，差一两个点更说明不了什么。",
+    "- **能自己试就自己试**：方案依赖的外部说法，只要能用一个小实验在本轮时间内验证，就把它设计成本轮的实验去测，"
+    "不要引用它当结论，更不能拿它当“不用做”的理由。只有复现需要大量算力或时间时，才引用它的数值，并写明“文献报告，未经本地验证”。",
+    "- **本地结果也要连着做法读**：引用往轮实验时写实验编号，并说清当时用的数据、划分、配置、种子和读出方式。"
+    "不同配置下的数字不能直接相减或排高下。本地结果和文献对不上时，先查两边设置差在哪，对不上本身可能就是线索。",
+]
+
+EXTERNAL = "依赖的外部结果"
+TIME = "时间预算"
+
+
+def external_table() -> List[str]:
+    return ["| 外部说法（谁、在什么条件下、报告了什么） | 出处与可信度 | 我们自己测过吗（实验编号） | 本轮怎么处理 |",
+            "| --- | --- | --- | --- |"]
+
+
+EXTERNAL_HOW = ("把方案依赖的每条外部数值或结论列成一行。“本轮怎么处理”写“E3 直接验证”、“只借想法，不依赖它的数值”，"
+                "或“只作参考：复现需要多少算力或时间”。方案不依赖任何外部结果时写一句“无”。")
+
+
+def round_rule(hours: str = ROUND_HOURS) -> str:
+    return ("**实验个数不设上限，控制的是总时长。** 本轮全部实验在现有算力上合计约 %s内跑完，能并行的写明并行。"
+            "每个实验的“代价”写预计时长，最后在“%s”里写各项时长和本轮合计。"
+            "又快又便宜、可能带来新信息的实验尽管加，不必为了凑少而删；单项太贵的拆小、换便宜的近似，"
+            "或写进“痛点与方向”并说明需要多少资源。" % (hours, TIME))
+
+
 FRESH = ("**这是一次全新的对话，请只依据本消息工作。** 你看不到之前的任何聊天，本消息已包含需要的全部背景。"
          "如果你导入了 GitHub 仓库，请确认是刚刚导入的：仓库在每一步都会更新，旧对话里的副本已经过期。"
          "请打开联网检索（能用深度研究就用）。")
@@ -62,6 +102,10 @@ NEGOTIATE = [
     "- **它指出的引用或事实问题，先自己重新检索核实。** 确实错了就改正；核实后你是对的，给出原文链接。",
     "- **它对数据或可行性的顾虑，对照本地事实判断。** 真会让实验结果无法解释的才接受；只是不完美的，写明局限照做，"
     "或者提出更合适的公开数据。",
+    "- **它只管对错，不替你判断值不值得做。** 它对事实、引用、能否解释、时间预算的意见要认真对待；"
+    "它流露的“这个大概没用”之类的悲观判断只作参考，按研究员的需求自己拿主意。",
+    "- **文献说法不能当裁判。** 不管是你还是它引用的外部结果，都只是参考。争到“文献说过”时，能用小实验测就改成实验去测。",
+    "- **每个实验都过一遍。** 方案里有几个实验就逐个检查几个，不只改被点名的那几条。",
     "- **研究员的原话优先于你们两个的意见。** 不讨好任何一方，包括研究员。",
 ]
 
@@ -111,15 +155,19 @@ def rules(kind: str = "plan") -> str:
               "## 留出博弈的空间（原样放进消息）", "", *NEGOTIATE]
     if kind in ("plan", "followup", "bounce"):
         L += ["", "## 强制检索（原样放进消息）", "", *search_duty()]
+        L += ["", "## 外部结果只作参考（原样放进消息）", "", *EVIDENCE]
+        L += ["", "## 一轮的大小（原样放进消息）", "", round_rule() + "（时长以课题设定为准）"]
         L += ["", "## 回复格式", "", PLAN_ONLY, "",
               "固定标题：检索记录（表格，每次一行，第二列写五路之一）、第一印象、痛点与方向（D1…）、实验建议（E1…）、"
-              "术语小抄、我不确定的地方、给本地助手的提醒%s。每个实验写：一句话、为什么做、大概怎么做（2–5 步）、"
-              "看到什么算意外、参照做法、来自哪一路、胆量、代价、参考。" % ("、回应审稿（逐条：接受 / 部分接受 / 不接受和理由）"
-                                                         if kind == "bounce" else "")]
+              "%s（表格）、%s、术语小抄、我不确定的地方、给本地助手的提醒%s。每个实验写：一句话、为什么做、大概怎么做（2–5 步）、"
+              "看到什么算意外、参照做法、来自哪一路、胆量、代价（含预计时长）、参考。" % (
+                  EXTERNAL, TIME, "、回应审稿（逐条：接受 / 部分接受 / 不接受和理由）" if kind == "bounce" else ""),
+              "", EXTERNAL_HOW]
         if kind != "plan":
             L.append("请它交完整的新版本：保留的实验按原编号完整重写（没改的也写），撤回的在回应里说明，新增的接着编号。")
     if kind in ("harvest", "harvest_return"):
-        L += ["## 背景", "", "- 主线和本轮的原话、为什么选这一轮、本轮全部结果（数字、单位、对照）。",
+        L += ["## 背景", "", "- 主线和本轮的原话、为什么选这一轮、本轮全部结果（数字、单位、对照）和每项的做法与限制。",
+              "- 解读以本轮实测为准，每个数字连着当时的做法读；文献结果只作背景参考，和本地结果对不上时记成线索，不默认谁错。",
               "- 只返回约定的 JSON。"]
         if kind == "harvest_return":
             L += ["- 它第一次交的 JSON 全文、本地助手认为读错的地方和理由、打算按它的口吻小改的片段。",
@@ -141,11 +189,16 @@ _CHECKS: Dict[str, List[Tuple[str, Tuple[str, ...]]]] = {
     "negotiate": [("留出博弈空间：不盲从、不硬撑、不讨好", ("不要盲从", "全盘接受", "讨好", "奉承"))],
     "complete": [("要求交完整的新版本", ("完整",))],
     "json": [("约定的 JSON 回复格式", ("JSON",))],
+    "evidence": [("外部结果只作参考：自己跑的才是证据，能用小实验验证就自己测", ("只是参考", "只作参考", "未经本地验证"))],
+    "external": [("“%s”表：方案依赖的外部说法、可信度和本轮怎么处理" % EXTERNAL, (EXTERNAL,))],
+    "budget": [("一轮按总时长控制（不限实验个数），每个实验写预计时长", ("总时长", "合计约", TIME))],
 }
-_NEEDS = {"plan": ["fresh", "words", "facts", "format", "precedent", "plan_only"],
-          "followup": ["fresh", "words", "facts", "first_plan", "format", "precedent", "complete", "plan_only"],
-          "bounce": ["fresh", "words", "facts", "first_plan", "review", "negotiate", "complete", "precedent", "plan_only"],
-          "harvest": ["fresh", "json"], "harvest_return": ["fresh", "json", "complete"]}
+_PLAN_RULES = ["evidence", "external", "budget"]
+_NEEDS = {"plan": ["fresh", "words", "facts", "format", "precedent", "plan_only", *_PLAN_RULES],
+          "followup": ["fresh", "words", "facts", "first_plan", "format", "precedent", "complete", "plan_only", *_PLAN_RULES],
+          "bounce": ["fresh", "words", "facts", "first_plan", "review", "negotiate", "complete", "precedent", "plan_only",
+                     *_PLAN_RULES],
+          "harvest": ["fresh", "json", "evidence"], "harvest_return": ["fresh", "json", "complete"]}
 
 
 def lanes_in(text: str) -> List[str]:
@@ -214,7 +267,7 @@ def plan_digest(items: Dict[str, Dict], refs: Dict[str, str], extras: Dict[str, 
         L += ["### " + title, ""]
         for iid, it in rows:
             L += ["#### %s %s" % (iid, it.get("title") or iid), (it.get("text") or "").strip(), ""]
-    for name in ("术语小抄", "我不确定的地方", "给本地助手的提醒"):
+    for name in (EXTERNAL, TIME, "术语小抄", "我不确定的地方", "给本地助手的提醒"):
         if (extras.get(name) or "").strip():
             L += ["### " + name, extras[name].strip(), ""]
     text = "\n".join(L).strip()

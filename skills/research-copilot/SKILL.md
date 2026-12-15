@@ -97,7 +97,7 @@ rh direction set "从导师给的综述方向出发：图像中的小目标识�
 | “跑主实验 / 消融” | `exp-ledger` |
 | “回顾一下 / 当时为什么这么做” | 主线用 `rh task story T001`：每轮原话、为什么、做了什么、结果。全项目用 `rh timeline` |
 | “设计一轮 / 问问 Gemini / 请 Claude 或 Agy 写” | 按 `references/relay.md` 打包原话请执笔方出方案，你审稿，保留原话起草 |
-| “收获 / 小结这一轮” | 同上，加 `--results`，你只核对事实 |
+| “收获 / 小结这一轮” | 同上，加 `--results`，你只防幻觉，不加自己的解读 |
 | “我想试试 X，帮我看看 / 给 AI 派活 / 接一下 T00x” | 按 `references/dispatch.md` 登记或复用原任务，查证后用 `rh task plan` 附 `--evidence` 送审。只读摸底直接答复 |
 | “记一下：…” | `rh note add "…" --type insight`（类型：idea / insight / todo / question / note） |
 | “方向变了 / 导师说换个角度” | `rh direction set "…" --why "…"`，再跑 `rh status` |

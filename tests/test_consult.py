@@ -49,6 +49,7 @@ GOOD_REPLY = """## 检索记录
 - 看到什么算意外：中间层明显好于最后一层。
 - 参照做法：沿用 https://papers.example.org/g 的逐层线性探针，只换读出位置。
 - 胆量：稳妥
+- 代价：约 1 小时，单卡
 - 参考：https://papers.example.org/b [只看了摘要]
 
 #### E2 颜色扰动下的稳定性
@@ -58,7 +59,16 @@ GOOD_REPLY = """## 检索记录
 - 看到什么算意外：平均读出反而更不稳。
 - 参照做法：没找到先例，查过 color jitter readout stability。
 - 胆量：大胆
+- 代价：40 分钟，单卡
 - 参考：https://papers.example.org/f [读过原文]
+
+### 依赖的外部结果
+| 外部说法（谁、在什么条件下、报告了什么） | 出处与可信度 | 我们自己测过吗（实验编号） | 本轮怎么处理 |
+| --- | --- | --- | --- |
+| 逐层探针时中间层更好 | https://papers.example.org/g，普通顶会，有代码 | 没测过 | E1 直接验证 |
+
+### 时间预算
+E1 约 1 小时，E2 约 40 分钟，可以并行，本轮合计约 1 小时。
 
 ### 我不确定的地方
 不确定是否已有人做过。
@@ -268,9 +278,11 @@ class ConsultTest(LineCase):
     def test_human_choice_of_the_advisor_version_must_reach_the_plan(self):
         cid = self.build()["id"]
         self.save(cid, GOOD_REPLY)
-        self.review(cid, [dict(id="D1", stance="adopt", note="主问题"), dict(id="E1", stance="adapt", note="保留", change="改为三个种子"),
-                          dict(id="E2", stance="disagree", kind="value", advisor_view="随机改颜色", local_view="用真实差异",
-                               question="用哪种？")], final=True)
+        rows = [dict(id="D1", stance="adopt", note="主问题"), dict(id="E1", stance="adapt", note="保留", change="改为三个种子")]
+        worth = dict(id="E2", stance="disagree", kind="value", advisor_view="随机改颜色", local_view="用真实差异", question="用哪种？")
+        with self.assertRaisesRegex(RHError, "值不值得做由执笔方和研究员判断"):  # the reviewer checks right or wrong only
+            self.review(cid, rows + [worth], final=True)
+        self.review(cid, rows + [dict(worth, kind="uninterpretable")], final=True)
         did = consult.detail(self.project, cid)["decisions"]["E2"]
         records.resolve_decision(self.project, did, consult._options(consult.DEFAULT_ADVISOR)[0], via="dashboard")
         e1 = card("逐层对比", from_advisor=cid + "#E1", changes="改为三个种子：只跑一次分不清波动")

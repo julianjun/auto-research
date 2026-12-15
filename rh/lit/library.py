@@ -276,7 +276,9 @@ def sync_card(project,p):
 def render(project, library):
     st = read_json(root(project)/"reading_state.json",{}) or {}
     lines = ["# 文献阅读清单","", "出处查无此文或待核的条目可在各调研包的 SUSPECTS.md 中查看。",""]
-    domain = ["# 临床、数据与评测发现",""]
+    domain = ["# 临床、数据与评测发现（文献报告）", "",
+              "> 以下数值和结论都是作者报告的，未经本课题复现，只作参考。我们自己跑出来、配置可查的结果才算证据；"
+              "能用小实验核实的说法，优先设计成实验去测。", ""]
     icons = {"read":"✅","reading":"📖","reproducing":"🔁","skip":"⏭"}
     for tier,heading in (("full","完整保留"),("partial","部分保留"),("shallow","浅层备查")):
         lines.extend(["## "+heading,""])
@@ -298,7 +300,8 @@ def render(project, library):
         if tier=="shallow":
             lines.append("</details>")
         lines.append("")
-    practices = ["# 惯例与反例", "", "只呈现已保留的提取。书目核验不保证内容正确，引用前核查原表与协议。", ""]
+    practices = ["# 惯例与反例", "", "只呈现已保留的提取。书目核验不保证内容正确，引用前核查原表与协议。"
+                 "做法和想法可以借，报告的数值未经本课题复现，只作参考。", ""]
     for p in library:
         if p.get("retention_tier") == "shallow" or not (p.get("practice") or p.get("counterevidence")):
             continue
