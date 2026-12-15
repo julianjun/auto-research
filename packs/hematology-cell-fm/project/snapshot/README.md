@@ -50,6 +50,8 @@
 - [EXP-106　T038 病例袋准备与来源隔离](experiments/EXP-106/meta.json)
 - [EXP-107　T038 单细胞续训池准备](experiments/EXP-107/meta.json)
 - [EXP-108　T038 权重格式和随机输入前向核验](experiments/EXP-108/meta.json)
+- [EXP-109　T038 续训算子与显存预检](experiments/EXP-109/meta.json)
+- [EXP-110　T038 续训输入封装与可见区域检查](experiments/EXP-110/meta.json)
 
 ## 复核材料
 

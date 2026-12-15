@@ -1,0 +1,177 @@
+{
+  "id": "EXP-109",
+  "title": "T038 续训算子与显存预检",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env CUDA_VISIBLE_DEVICES=2 PYTHONPATH=. OPENBLAS_NUM_THREADS=2 $CONDA_PREFIX/bin/python -u -c 'from src.t038.ssl import smoke; smoke()'",
+  "params": {
+    "task": "T038",
+    "approved_version": "6cb5ab49ff74",
+    "seed": 42,
+    "bloom": "e025b6824330fc57b3b9dfe1f66ec5141c1bc4ff",
+    "source": "facebookresearch-dinov2-7764ea0",
+    "train_reference": "marrlab/DinoBloom@6c5e86d",
+    "shift": [
+      "source",
+      "tgtstd",
+      "CBR"
+    ],
+    "C": 1.0,
+    "bootstrap": 1000,
+    "bins": 15,
+    "hue": [
+      0.01,
+      0.03,
+      0.05
+    ],
+    "saturation": [
+      0.05,
+      0.15,
+      0.25
+    ],
+    "mil.haemorasis": 256,
+    "mil.haemorasis_518": 64,
+    "mil.marrow": "all qualifying",
+    "mil.hidden": 128,
+    "mil.epochs": 35,
+    "mil.patience": 6,
+    "mil.batch": 16,
+    "mil.lr": 0.001,
+    "mil.selection": "validation balanced accuracy",
+    "mil.val_fraction": 0.15,
+    "dense.epochs": 6,
+    "dense.lr": 0.003,
+    "dense.width": 32,
+    "dense.layers": [
+      6,
+      9,
+      12
+    ],
+    "dense.heads": [
+      "linear",
+      "mlp",
+      "conv"
+    ],
+    "dense.batch": 64,
+    "dense.mask_side": 224,
+    "dense.val_fraction": 0.15,
+    "dense.thresholds": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "mechanism.calibration": 500,
+    "mechanism.holdout": 2000,
+    "mechanism.max_over_median": 3,
+    "mechanism.norm": 150,
+    "mechanism.topk": 100,
+    "mechanism.cyto": "all held-out boxes",
+    "ssl.base_lr": 0.0002,
+    "ssl.batch": 128,
+    "ssl.micro": 16,
+    "ssl.updates": 800,
+    "ssl.warmup": 100,
+    "ssl.peak_lr": 7.071067811865475e-05,
+    "ssl.ema_start": 0.994,
+    "ssl.ema_end": 1.0,
+    "ssl.layerwise_decay": 1.0,
+    "ssl.wd": [
+      0.04,
+      0.2
+    ],
+    "ssl.teacher_temp": [
+      0.04,
+      0.07
+    ],
+    "ssl.prototypes": 65536,
+    "ssl.clip": 3,
+    "ssl.patch_multiplier": 0.2,
+    "ssl.local_side": 98,
+    "ssl.global_scale": 0.5,
+    "ssl.local_divisor": 18,
+    "ssl.default_koleo": 0.1,
+    "ssl.ibot": 1,
+    "ssl.aux_weight": 0.2,
+    "ssl.value_min": 200,
+    "ssl.saturation_max": 50,
+    "ssl.dtype": "bf16",
+    "ssl.arms.e4": [
+      "A",
+      "B",
+      "C"
+    ],
+    "ssl.arms.e5": [
+      "F0",
+      "F1",
+      "F2",
+      "F3"
+    ]
+  },
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-15T23:35:06+08:00",
+  "started": "2026-12-15T23:35:22+08:00",
+  "ended": "2026-12-15T23:36:10+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T23:36:52+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "verified_steps": 10
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "800 步的预算需要先检查每个更新的实际算量。",
+    "how_brief": "用随机输入覆盖最多局部视图和带前景头的运算路径，计时后丢弃内存对象。",
+    "guardrails": [
+      "没有下游测分或输入样本。"
+    ],
+    "takeaway": "微批 16 的随机输入前后向通过，两种路径峰值均小于 7 GB。",
+    "headline_metrics": [
+      "verified_steps"
+    ],
+    "display": {}
+  },
+  "purpose": "800 步的预算需要先检查每个更新的实际算量。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-15T23:36:52+08:00",
+    "by": "codex_coder",
+    "observed": "两条路径共 10 个合成更新。第二步以后 B 约 0.98–1.25 秒，F3 约 0.80–1.00 秒，峰值显存约 6.1 与 5.0 GB。",
+    "attribution": null,
+    "text": "未计真实图像增强、快照和下游评测开销。",
+    "next": null
+  },
+  "config_snapshot": [
+    {
+      "snapshot": "config/run.json",
+      "source": "configs/t038/run.json"
+    }
+  ],
+  "artifacts": {
+    "figures": [],
+    "tables": [
+      "experiments/EXP-109/timing.csv"
+    ],
+    "badcases": []
+  }
+}

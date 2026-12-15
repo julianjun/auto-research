@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "running",
+  "status": "succeeded",
   "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 $CONDA_PREFIX/bin/python -u scripts/t038/prepare.py mil",
   "params": {},
   "owner": "codex_coder",
@@ -16,15 +16,17 @@
   "tags": [],
   "created": "2026-12-15T23:19:30+08:00",
   "started": "2026-12-15T23:20:27+08:00",
-  "ended": null,
-  "exit_code": null,
-  "updated": "2026-12-15T23:20:27+08:00",
+  "ended": "2026-12-15T23:38:01+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-15T23:38:27+08:00",
   "git": {
     "commit": null
   },
   "dataset": {},
   "metrics": {
-    "overall": {},
+    "overall": {
+      "prepared": 1
+    },
     "slices": {}
   },
   "human_digest": {
@@ -34,11 +36,22 @@
     "guardrails": [
       "仅生成固定名单与本地输入，不运行研究比较。"
     ],
-    "takeaway": "",
-    "headline_metrics": [],
+    "takeaway": "骨髓病例筛选后全取 441 人 24238 个细胞。",
+    "headline_metrics": [
+      "prepared"
+    ],
     "display": {}
   },
   "purpose": "同一尺度各模型使用同一袋。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-15T23:38:27+08:00",
+    "by": "codex_coder",
+    "observed": "Haemorasis 344 份，224 主比较 86458 张，518 对照 21963 张。BM 合格 441 人 6 类，保留 24238 个原标实例。",
+    "attribution": null,
+    "text": "已核原划分和病例成员。",
+    "next": null
+  },
   "config_snapshot": [],
   "artifacts": {
     "figures": [],
