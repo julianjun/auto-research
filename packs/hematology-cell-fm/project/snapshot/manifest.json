@@ -12,7 +12,7 @@
     "checks": 78
   },
   "files": {
-    "BOARD.md": "249d7c29e763f2197218d1c4a38b83bb72e109b405a21241d353cc7842ad81e1",
+    "BOARD.md": "2d1211663d4efb629bcce9dd3fb535232ec8cc16ce7fff28a8e063a1b635b494",
     "README.md": "c9a0cdf2ac5a7c011673e8b4978f02ee97385795c2e155e3847b32ef5361c3f5",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
@@ -329,7 +329,7 @@
     "experiments/EXP-102/scores.csv": "2b99166a39fe226429ef120431e82ff4a29c1e30fc9269748a0de2cfea2e17f3",
     "experiments/EXP-103/meta.json": "e4e2d78a0589d7406d6c2919ebeeb4e87228d2b93e7b97861bd122d8b7c89c0e",
     "lines/T035.md": "46c0b0432949b7959a4e49fec649ff8994fe39e237bddcece3125acda24274b8",
-    "lines/T037.md": "1f11961b224d9e8ac6fb6df1aa9fc6033c34bfa21d498b5e2707d9ddb6d55abf",
+    "lines/T037.md": "d1429cc530e1f28dc988ea695665cdf6f1b2155203463e667e5286da5cd3d9ce",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
     "research/CONSTRAINTS.md": "7734fcf409864225dbd88e0e471170660e7ce36bdfba1aa99f45071d658217b4",
     "research/DIRECTION.md": "d728c696fedc8186db11e124358b82dab64f1e5433f515a0c7bd808096c3d6f8",
@@ -345,8 +345,10 @@
     "research/consult/C003/PROMPT.md": "667ad40a44ea8fd017e7a3a691a0d8d6d5f06c08fb580d75ee22b3e46065819e",
     "research/consult/C003/consult.json": "dfb673228ac5158f7b6c52f13b8b2691fc3bf923026cdafe4d8d94cfc6961fa5",
     "research/consult/C004/PROMPT.md": "3ec8ed091ace6cc6f3ee0ea4d462f3d318ddd7c16f53ded90b09c420d639c9a3",
-    "research/consult/C004/consult.json": "08e09583bed74df148e448c7ec60871444708eb4f93d5c7ac023cc990bf25c19",
+    "research/consult/C004/RETURN-1.md": "cfc73eab87fc47265d95e2eb9ea3e9b1d873909ac131929e624ab0aeeb60445a",
+    "research/consult/C004/consult.json": "989b884c17a94fbddc56ba31b3a13ab2a11c79ff55cb0493d02cd1ab9924f414",
     "research/consult/C004/replies/1.md": "a364ce630367ffce7498972a8b4f4085991c9cf559b3f533d29ed3cf7cd8c676",
+    "research/consult/C004/review-1.json": "3a5ae3b2a994339c7c94c03d57aad858000f8ad1db5c050bd03ed9f3ede9fb5d",
     "research/consult/C005/PROMPT.md": "cf66e938dd0792d3cde9a64831d4b2a16aac31c5e319bbf91ae806e538ddb3d8",
     "research/consult/C005/consult.json": "dcc5d0e0ceec36ab030c3193a64666bcf004f37d39bee25113029ba0425a608f",
     "research/consult/C006/PROMPT.md": "cb13bdd1159a354e1946e50d199f476d15c7c384b27809ad3edf3d425a014f5a",
@@ -544,7 +546,7 @@
     "research/tasks/T035.md": "825a8d020060a488c018e9db96d6c2d4e1de08d93f8b7dc6668b9dbbf5363d6a",
     "research/tasks/T036.md": "28f715701b17518e27de6374a4306251778ac3b1ef2d0b6d95cad0c220f21382",
     "research/tasks/T037.md": "a2ed4c4850cf54898c45c12c8c95551db36200a36564829bd0370c24bfd4d1f0",
-    "research/tasks/T038.md": "b0d966208d7aa5ccb3477e753bedcc5b0989065da55d1e7913ef6e3723db341c",
+    "research/tasks/T038.md": "d591e25718cd20434e2b026ae058f4bc3e83e604065ed44fd2a417dc4156981c",
     "research/tasks/T039.md": "4789d9d85935a451e53c39c2f2433fb73658c71024bcc5f13a677a72ee96109b"
   }
 }

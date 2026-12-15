@@ -1,0 +1,234 @@
+{
+  "consult": "C004",
+  "strengths": "首稿把颜色太敏感和关键颜色线索保留不足并列，也容许两者都不成立。它区分了直接看现有模型与从相同权重出发改变训练条件，这两种证据能回答不同层次的问题。作者主动指出双相机配对、类别映射、标注范围和训练稳定性的局限，值得保留。",
+  "summary": "研究员最新的问题是“到底是什么才启示着我们确实需要改进Dinobloom”。请先独立思考还有哪些可能出问题的地方，也欢迎结合自己的经验推翻首稿。请用自己的话说明每项准备改变哪个判断、期待看到什么真实任务后果、还有什么同样能解释它、什么结果反而削弱改预训练的理由。把从成品模型看见的差异、能排除的其他解释和能归到某个训练选择的证据分开。首轮的目标是寻找线索，全部未见问题或无法区分也允许。公平归因是主线目标，本轮无须证明新方法已经胜出。 本地查阅线索见[原文、图表与代码索引](https://github.com/julianjun/auto-research/blob/main/packs/hematology-cell-fm/project/misc/t038-reading.md)。请打开原始出处独立判断，不用照单采用。补查到 [BloodCellFM 原稿](https://doi.org/10.21203/rs.3.rs-11839172/v1) 的训练段、图 6、讨论和补表 S1/S2。可同时查阅 [DenseDINO 表 2–3](https://www.ijcai.org/proceedings/2023/0188.pdf)、[视觉训练设置与迁移图 2–5](https://doi.org/10.1109/cvpr.2019.00277)、[三维医学图像图 1–2](https://arxiv.org/pdf/2302.05615)、[LIVECell 的表 6](https://doi.org/10.21203/rs.3.rs-10471077/v1) 及索引里的反例。以上是阅读入口，不指定结论和方案。 首稿检索表 16 行，数据和代码各只有一行合并多条查询。方向和实验合计 34 处自标只看摘要，未见标明读过原文。请在新版独立查五路，每路至少两次实质不同的查询，每次单列。对影响取舍的主张读到原文方法、图表或作者实现，说明具体位置、对照和边界。若读不到，照实标注。文献结果只供参考。请按子问题列清能各自决定做不做的实验，不借用本轮其他项目产物。首轮无本线往轮证据，原例不限定选题。",
+  "items": [
+    {
+      "id": "D1",
+      "stance": "adapt",
+      "title": "单细胞居中续训与删去局部裁剪，是否导致完整视野（FOV）定位与亚细胞边界表征退化？",
+      "note": "保留单细胞与完整视野之间是否存在取舍的问题。",
+      "change": "DinoBloom §3 确认删去局部匹配损失，图 3 只示范图块可视化。多种来源和裁图并存，缺逐样本实际采样清单。现有材料不能确认模型已经依赖中心、难以定位或发生遗忘。RedDino 的数据组成和训练选择也不同。首轮要把这些说法保留为可被推翻的问题。"
+    },
+    {
+      "id": "D2",
+      "stance": "adapt",
+      "title": "染色不变性与染色语义保留的冲突：DinoBloom 究竟是对染色太敏感，还是把染色线索抹平了？",
+      "note": "保留过度敏感、过度不变和两者皆无的可能。",
+      "change": "染色、采集设备、颜色属性与人工变换的含义不同。两台相机可能还改变清晰度和几何条件。灰度去色不等于真实染色变化。现象是否伤害判断及其是否来自特定增强是两个问题。颜色敏感由研究员举例，未指定必须保留某种探针。"
+    },
+    {
+      "id": "D3",
+      "stance": "adapt",
+      "title": "异构、部分且带噪声的血细胞标注加入 DINO 预训练：真能增益通用表征，还是会引发坍缩与负样本污染？",
+      "note": "保留异构标注可能有益也可能有害的开放问题。",
+      "change": "已知只标特定目标、漏掉任务内实例、整项标签缺失、标签错误，对应的真值含义不同。血细胞已有多任务先例。现有材料不支持“首次移植”或已经发生坍缩，请分清图像数量、额外监督和方法本身三方面影响。"
+    },
+    {
+      "id": "D4",
+      "stance": "adapt",
+      "title": "通用 ViT/DINO 预训练病灶（高范数伪影、KoLeo 过度排斥、域编码过拟合）在血细胞上的真实后果",
+      "note": "保留推理期可否解释或缓解的边界。",
+      "change": "预训练正则、推理时图块干预、来源可辨和预测失误各有不同证据。原文中的作者动机、定量消融和跨模型比较应分开。某种推理时处理没有修好，不足以断定只有改预训练才有效。"
+    },
+    {
+      "id": "E1",
+      "stance": "disagree",
+      "title": "完整视野定位与亚细胞边界的冻结密集探针体检",
+      "kind": "uninterpretable",
+      "advisor_view": "在相同读出下比较三类现成模型的单细胞边界与视野定位。原稿认为 DinoBloom 比 DINOv2 差可直接坐实单细胞续训引发退化。",
+      "local_view": "这些对照能发现成品模型差异。还同时存在预训练来源与目标、尺度、训练步数、读出和评测对象差异，无法单独定位到居中裁图或删去局部损失。BM-Cells49 有实例轮廓，KRD-WBC 有整细胞前景，均无分开的核质真值。给定某个细胞做分割、在整幅图找细胞、从一个库直接迁移到另一个库是不同结果。本库患者留出不自动构成跨库。研究员已明确撤去 SegPC。",
+      "question": "原先哪些判断仍有匹配的真值和可比条件？哪些现象即使出现也只说明用当前方式读不出来？请说明自己认为什么证据足以改变对预训练的判断，也可据证据反驳。"
+    },
+    {
+      "id": "E2",
+      "stance": "adapt",
+      "title": "染色敏感度与颜色依赖形态属性的双向证伪探针",
+      "note": "两个方向的观察可以分别解释。",
+      "change": "同视野配对只是候选，换机并不单独改变染色。翻转里既有改对也有改错，特征漂移本身不表示受损。WBCAtt+ 的部分大类内颗粒颜色恒定，无法识别类内颜色差异。低分和灰度化后变化小还可能来自属性缺少变化、任务太难或读出能力。空泡也不宜直接称纯几何。原图与灰度的训练和评测条件、可解释的分母与不确定情形需写清。"
+    },
+    {
+      "id": "E3",
+      "stance": "adapt",
+      "title": "冻结表征几何体检：高范数伪影、Gram 退化、域编码与推理期修补对照",
+      "note": "保留对现有特征状态的诊断，明确实际量到什么。",
+      "change": "不同掩膜能支持的结构不同。WBCAtt+ 有核质，BM-Cells49 只有细胞实例，SegPC 已排除。均值加三倍标准差是自定规则，须交代计算层、归一化位置、背景面积和无异常时的解释。图块相似度分离指标并非 DINOv3 原文纵向曲线。来源分类还可能利用类组成、尺寸和底图差异，高可分性未必损害跨库判断。原文的推理寄存器与直接压制图块不同。凡声称修补恢复分数，要写明本项独立的对照与下游真值。"
+    },
+    {
+      "id": "E4",
+      "stance": "disagree",
+      "title": "预训练关键改动四路控制变量微缩续训（局部裁剪 / KoLeo / 视野切片）",
+      "kind": "budget",
+      "advisor_view": "初稿按四张卡同时工作，E4 与 E5 各用四卡一小时，加第一波 40 分钟得 160 分钟。四个训练分支被描述为同数据、同时间下的单因素比较。",
+      "local_view": "本轮日常规划两张 3090。照初稿各项时长，冻结部分合计 130 卡分钟，两批各 240 卡分钟，合计 610 卡分钟，两卡理想下限 305 分钟。即便仅算两批续训的 50 和 55 分钟，八组也需 420 卡分钟。此为初稿估算，未实测，修订后需重算。A 与 B 的裁图数还改变全局损失分母，C 的删除与替换是两种状态，D 同时换视野和数据来源。同总步数也不意味着等量的独立底图或计算。",
+      "question": "在两张卡、并行后最多三小时的条件下，你如何形成一份独立可做的完整版本？每项用时依据、实际只改变了什么、哪些影响无法拆开，都请按你的判断说明。没有最低时长或项数要求。"
+    },
+    {
+      "id": "E5",
+      "stance": "disagree",
+      "title": "异构与选择性漏标数据加入 DINO 续训的“增益 vs 污染”微缩对照",
+      "kind": "uninterpretable",
+      "advisor_view": "原稿拟用 SegPC 的选择性标注比较负样本污染，比较 M2 与 M3 的恢复，并把 M1 的任务下跌解释为表征坍缩。",
+      "local_view": "研究员要求本轮不用 SegPC。即使放下该限制，M2 和 M3 同时改变了未标区域处理、类别监督，并可能再变伪标签来源和噪声水平，改善无法单独归于任何一项。非目标类对特定类别的分割可能是合法负类，对全细胞定位则含义完全不同。迁移分数下降可记录为任务损失，尚未测到表示空间坍缩。",
+      "question": "在研究员给出的数据范围和标注意义下，哪些判断还有可核验的依据？哪些结果不能区分几种解释？是否保留这条举例、如何表述和取舍请独立判断，不预设一定有问题。"
+    },
+    {
+      "id": "E6",
+      "stance": "adapt",
+      "title": "干净跨库单细胞稳健性、校准崩溃与病例级 MIL 的独立复核",
+      "note": "区分域内、真实跨库和可见目标域统计量的三种口径，保留校准与病例任务原问题。",
+      "change": "HemaRAI 的 0.35 是跨编码器与目标库均值。换方向属于检验现象，不能说同协议复现。CytologIA 训练到本库留出是域内。BMC 的骨髓类别与外周五类尚未建立完全对应。利用目标总体统计量应明示为利用无标签目标信息，严格源端与目标适配分开。校准误差需要注明概率、分箱和样本单位，硬标签 1 近邻没有普通的置信度分布。Haemorasis 是涂片或病例，BM-Cells49 疾病名有层级重叠。病例与单细胞问题可独立取舍，不能共用一个条件不明的判断。"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "DinoBloom 原文训练与下游范围",
+      "result": "verified",
+      "url": "https://papers.miccai.org/miccai-2024/paper/3584_paper.pdf",
+      "note": "图 1、§2–3、图 3。删除全局与局部裁图间损失，原文无标准定量检测与分割下游。13 来源含整库外留，不能直接视作实际训练量。"
+    },
+    {
+      "claim": "公开权重示例对应配置和损失分母",
+      "result": "verified",
+      "url": "https://github.com/marrlab/DinoBloom/blob/6c5e86de45a1c40649b61ed0b8b6d50afa363bfc/dinov2/train/ssl_meta_arch.py#L348-L374",
+      "note": "同时对照 configs/ssl_default_config.yaml、configs/train/custom.yaml、utils/config.py、train/train.py、data/augmentations.py。默认叠加示例时的有效分支与原始训练日志分开。"
+    },
+    {
+      "claim": "RedDino 的非重叠 224 切片、局部裁剪及正则讨论",
+      "result": "verified",
+      "url": "https://papers.miccai.org/miccai-2025/paper/4083_paper.pdf",
+      "note": "§2.1、§3.1、图 2 是红细胞场景。公开提交 65d1380 的 train/dinov2/train/ssl_meta_arch.py 第 388 行是条件分支。"
+    },
+    {
+      "claim": "E6 把 34–72% 和 ECE 从 0.004 到 0.35 当成 DinoBloom 单模型读数",
+      "result": "wrong",
+      "url": "https://arxiv.org/pdf/2608.25148",
+      "note": "原文表 1 与校准段的范围覆盖一组编码器，目标 ECE 是 15 个编码器×3 个目标库的均值。不同读出、不同方向不能套用该数。该文补充分析也讨论来源可辨与掉分排序的区别。"
+    },
+    {
+      "claim": "HemaRAI 项目页",
+      "result": "verified",
+      "url": "https://jaishrm07.github.io/hematology-fm-robustness/",
+      "note": "本次访问项目页的 Code 按钮标为 soon。不能据此断定没有其他途径发布代码。"
+    },
+    {
+      "claim": "Uni-Hema 分阶段以及检测分割对照范围",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Rehman_Uni-Hema_Unified_Model_for_Digital_Hematopathology_CVPR_2026_paper.pdf",
+      "note": "§4.1–4.3 给出阶段，表 2 没有 DinoBloom 检测和分割的对照分数。"
+    },
+    {
+      "claim": "DINOv3 长训练的密集表征现象",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2508.10104",
+      "note": "§4.1、图 5–7 是沿训练过程看同一模型族，作者明确区分高范数与空间一致性。"
+    },
+    {
+      "claim": "Two Global Crops Suffice 的实验范围",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2609.28187",
+      "note": "表 2、3，ImageNet-1k，ViT-L/16。对仅用 iBOT 损失的表述限于该文实现和数据，未在本地血细胞验证。"
+    },
+    {
+      "claim": "模型规模与高范数现象",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2309.16588",
+      "note": "图 4、5 按模型规模观察，再测位置预测和重建，不能默认在 S/B 出现同等后果。"
+    },
+    {
+      "claim": "推理期寄存器干预",
+      "result": "verified",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2025/file/51bae6441380c4c4cab87f430be89ac2-Paper-Conference.pdf",
+      "note": "图 2–4 与附录 A.12，识别神经元并干预激活和简单删图块是两种不同操作。"
+    },
+    {
+      "claim": "Vision Transformers Need More Than Registers",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Shi_Vision_Transformers_Need_More_Than_Registers_CVPR_2026_paper.pdf",
+      "note": "表 1、图 2 和表 2。作者分别看高范数和最高分图块是否落在目标内。"
+    },
+    {
+      "claim": "材料图像论文中的 VOC12 线性头描述",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2410.19836",
+      "note": "表 1 比较不同上采样法，线性分类头在双线性插值特征上训练。"
+    },
+    {
+      "claim": "DeAP 与稿中所述三种探针的对应关系",
+      "result": "unverified",
+      "url": "https://openreview.net/forum?id=neMAx4uBlh",
+      "note": "本次 PDF 访问受限，论坛页仅返回浏览器验证，书目检索未定位可读原文。若仍引用，请给出可核实题名、原文版本和位置。"
+    },
+    {
+      "claim": "Virchow2 的小规模消融",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2408.00738",
+      "note": "§5、图 2e。作者同时讨论裁剪、曝光反转、正则和扩展尺度的适用性。"
+    },
+    {
+      "claim": "LEMON 的单核条件",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2603.25802",
+      "note": "40×40 单核图块，删除局部匹配并使用 KDE。训练理由与单因素因果证据分开。"
+    },
+    {
+      "claim": "SparseDet 的稀疏检测标注",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/ICCV2023/papers/Suri_SparseDet_Improving_Sparsely_Annotated_Object_Detection_with_Pseudo-positive_Mining_ICCV_2023_paper.pdf",
+      "note": "图 2、§4.1、表 1、4 的标注删除条件不同，不能据此断言选择性医学标注出现伤害。"
+    },
+    {
+      "claim": "Suave、Daino 基于有标和无标样本的学习",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2306.07483",
+      "note": "算法框图与 ImageNet 实验是分类与无标签数据的组合，不能直接验证给定类别的掩膜偏差。"
+    },
+    {
+      "claim": "BloodCellFM 初始权重、数据、选择偏差和对照模型",
+      "result": "verified",
+      "url": "https://doi.org/10.21203/rs.3.rs-11839172/v1",
+      "note": "2026-11-30 预印本。已查正文、补表 S1、S2 和五个对照，作者说明选第 50,000 步时参考过外部基准。"
+    },
+    {
+      "claim": "PCMMD 的标注范围",
+      "result": "verified",
+      "url": "https://www.nature.com/articles/s41597-025-04459-1",
+      "note": "Cell Labeling 图 2。红细胞作背景，边缘不完整对象有未标案例。本地原包 JSON 文件数与非空轮廓文件数有别，不能倒推全视野漏标率。"
+    },
+    {
+      "claim": "首稿检索表把 CytologIA 标签许可写为 CC BY 3.0 / Etalab 2.0",
+      "result": "wrong",
+      "url": "https://www.data.gouv.fr/datasets/cytologia",
+      "note": "本地保存的官方元数据 license 为 lov2，即法国开放许可 2.0。既有 DataCite 核查另列 CC BY 4.0，未核到 3.0 的依据。"
+    },
+    {
+      "claim": "其他领域的实验边界与新补查的原文出处",
+      "result": "verified",
+      "url": "https://github.com/julianjun/auto-research/blob/main/packs/hematology-cell-fm/project/misc/t038-reading.md",
+      "note": "正文逐篇记录原文位置与选读深度。部分书目服务限流，原始出版方文件可读时单独说明。"
+    },
+    {
+      "claim": "两组名录中的 18 个数据名称逐库核对",
+      "result": "verified",
+      "url": "https://github.com/julianjun/auto-research/blob/main/packs/hematology-cell-fm/project/misc/t038-data.md",
+      "note": "分开记录框、轮廓、核质、全细胞与混合前景，另核预训练接触和发布许可。"
+    }
+  ],
+  "at": "2026-12-15T20:35:08+08:00",
+  "by": "codex_coder",
+  "researcher": "我说一下，你也帮忙搜一下文献，提示Gemini去查阅即可不需要诱导它要怎么怎么做，然后Review，按照项目要求来进行流程即可。让你读文献是因为它读的比较少，好像有些偷懒。\n对于分割和检测的数据集，可以选用这几个：\nBM-Cells49、Raabin-WBC（只分Crop的图）、SegPC 2021——这个不要用因为只给了浆细胞的label、WBCAtt+、SSL Seg · WBC、PCMMD · MMDB（应该是没办法整个视野来分的，因为我观察到了漏标，很奇怪不知道是怎么一回事）、KRD-WBC、WBC Nuclei · Backes、BBBC041Seg、UNIVALI Leukocyte\n检测层面：BM-Cells49、LeukemiaAttri、ALLocate、BCCD、BCDD · Aslan、TXL-PBC、LZF5411 · WBC、UNIVALI Leukocyte、Pediatric Leukemia WSI、Bio-Net\n这些数据集逐个核实，这轮Review需要告诉它这些内容才行，省得规划实验不知道用啥数据集\n这轮交给Gemini的时候，我希望Gemini好好思考做什么实验可以抓到“到底是什么才启示着我们确实需要改进Dinobloom，而不是我没有任何理由”——关于这一点你现在就可以开始阅读通用视觉领域/其他领域相关的文献（例如也和Dino相关）然后发给它这些paper。实验最好能够抓到真问题，我们不假设一定有问题，但是至少需要考虑到可能出问题的点然后就去做实验——可以基于AI的经验也应该从人家paper中吸取经验，这是我的建议。你可以帮它一些，Prompt也需要注意",
+  "local_facts": [
+    "本轮 T038 最新要求优先于第一稿和附录。两份清单各 10 项，去重 18 个名称，并非要求全做。研究员明确本轮排除 SegPC 2021，在训练、评测和特征诊断中都不用，涉及原 E1、E3、E5。Raabin-WBC 分割只做裁图。下列摘录均为本地版本，逐库原始链接、许可和限制见[数据核查表](https://github.com/julianjun/auto-research/blob/main/packs/hematology-cell-fm/project/misc/t038-data.md)。",
+    "分割、检测共用两库。BM-Cells49 v2 有 487 人、2,466 个视野、49 类、27,587 个带框与轮廓的实例，按患者五折，首折测试 98 人、510 图。轮廓是实例级，未给逐像素核质区分。5 张无实例记录不能断定阴性。UNIVALI Leukocyte 的 YOLO 包为 11,651 图、13,026 行多边形、14 类，含碎片 986、伪影 160、幼红细胞 44。11,836 是排除三类后的子数。外接框是派生量。上游有拉伸与增强，母图链不完整。两库许可均 CC BY 4.0。",
+    "分割。Raabin-WBC 只限裁图 1,145 对，927 对能分核质，218 对嗜碱粒仅整细胞。前一组按名称有 6 个候选母图键跨训练测试，不能声称患者隔离。两模型预训练均列此来源。WBCAtt+ 为 10,298 对，按字节有 10,284 种内容，6 组跨区。与 Acevedo PBC、WBCAtt 按底图关联。掩膜有胞质、核、血小板、红细胞、空泡。部分大类内的颗粒颜色只有一个取值。",
+    "分割。SSL Seg · WBC 为 300 和 100 对，核、胞质、背景分别 255、128、0。作者说明专家描画，警告涉及补充的分类标签。DinoBloom 明列 SSLSeg，原站致谢与数据权限需核。KRD-WBC v2 为 600 对整细胞 JPEG 掩膜，CC BY 4.0，无核质分区。它在仓库资源表出现，不能据此断言参与预训练。SegPC 2021 原说明只标选定浆细胞，按研究员要求排除。",
+    "分割。研究员说：“PCMMD · MMDB（应该是没办法整个视野来分的，因为我观察到了漏标，很奇怪不知道是怎么一回事）”。原文 Cell Labeling 和图 2 记载红细胞作背景，并有边缘截断对象未标。未复核研究员所见每一处。作者包的 3,546 张裁图有 6 张缺同名 JSON，24 份没有轮廓，3,516 张含至少一个多边形。这不能换算成视野漏标率。检测训练分支与另 10 例分支分开，非浆细胞不保证是白细胞。CC BY 4.0。",
+    "分割。WBC Nuclei · Backes 为 367 张核掩膜，无整细胞和胞质，BCCD 的全部 364 张底图与其重合。BBBC041Seg 是 1,328 对二次标注，混合红细胞、白细胞、感染细胞前景，不能从二值图中拆出白细胞。上游 BBBC041 为 CC BY-NC-SA 3.0。Backes 与二次包的授权范围待核。",
+    "检测。LeukemiaAttri 本地 11 组、22 份标注、104,941 行框，49 行宽或高非正，含 none。原文列 12 组。本地未见独立 L_10X_C1。倍率和机位有重拍及转标。100 倍双相机 1,841 对只核到同名同号同类候选。作者公开研究入口，未见单独数据许可。ALLocate 为公开的 20 图小样，1,887 框含 Normal 992、Artifact 515、Blast 380，患者未知，Zenodo 记录 Apache-2.0。",
+    "检测。BCCD 的 364 张图有 4,888 框，白细胞 372 个，DinoBloom 和 RedDino 列相关来源。BCDD · Aslan 的 100 张图有 2,339 框，白细胞 103 个，DinoBloom 列 Aslan。TXL-PBC 合并重标 BCCD、BCDD、PBC、Raabin-WBC，1,260 图、18,143 框，其中白细胞 1,298 个。三个仓库标 MIT，底图各核上游条款，不能当互相独立复验。",
+    "检测。LZF5411 · WBC 4,983 张图、5,166 行五类框记录，其中 2 行非正面积。三种标注格式不重复计，既有资料提示 PBC、Raabin、LISC 同源风险。Bio-Net 检测分支 2,005 份 XML、113,862 框，WBC 2,613，另有 dog 90 框及拼写异名。2,002 份 XML 找到同主干名图片，未逐图确认。与 BCCD 的关系待核。两库授权待核。",
+    "检测。Pediatric Leukemia WSI 发布口径 245 例、49 类、47,176 框。本地仅 114 个系列的区域缓存回执，合计 17,907 行，不能等同全量或独立病例。矩形框没有细胞轮廓。按同片和病例归组，CC BY 4.0。全量约 2.37 TB，按已有要求暂缓网络下载。",
+    "对照条件。CytologIA 23 类，按原图分区。训练区到本库留出为域内。BMC 是骨髓，公开镜像没有患者键，与外周五类的对应不能默认。Haemorasis 分组是涂片或病例，344 个单位，现有分区 241/34/69，严格患者身份未知。BM-Cells49 发布表的 19 种原始诊断含大类、亚类和待查诊断。",
+    "日常按两张 RTX 3090 估算，本轮并行后上限 180 分钟，不设下限。之前 T036 的四卡安排只适用当时一轮。本次只读核查，没有启动模型、测速或续训。DinoBloom 公开提交 6c5e86d 的示例配置为 B/14，局部裁图数 1 时跳过局部损失，但全局损失分母还含裁图数。默认叠加示例时 KoLeo 权重 0.1，iBOT 权重 1，掩码概率 0.5、比例 0.1–0.5，独立头、Sinkhorn-Knopp。默认增强含颜色抖动和随机灰度。未见原跑次日志。"
+  ]
+}
