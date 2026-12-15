@@ -9,8 +9,9 @@ const marker = (label, extra="") => h("span",{class:"eyebrow "+extra},label);
 
 function briefText(text,classes="abstract",limit=150){
   if(!text)return null;
-  if(text.length<=limit&&text.split("\n").length<=4)return h("p",{class:classes},text);
-  const preview=text.slice(0,limit).split("\n").slice(0,4).join("\n").trimEnd();
+  const chars=Array.from(text);
+  if(chars.length<=limit&&text.split("\n").length<=4)return h("p",{class:classes},text);
+  const preview=chars.slice(0,limit).join("").split("\n").slice(0,4).join("\n").trimEnd();
   const line=h("p",{class:classes},preview+"…");
   const toggle=button("展开全文",()=>{
     const show=toggle.getAttribute("aria-expanded")!=="true";
@@ -475,8 +476,9 @@ function digestContent(hv){
 function compactAction(a, labels){
   const priority=a.kind==="approval"||a.kind==="decision";
   return h("details",{class:"todo-line"+(priority?" urgent":"")},
-    h("summary",{},marker(labels[a.kind]||a.kind),h("span",{class:"short-title"},a.title)),
-    attnRow(a,labels),
+    h("summary",{},h("span",{class:"row"},marker(labels[a.kind]||a.kind),h("span",{class:"id"},a.id)),
+      h("span",{class:"short-title"},a.title)),
+    attnRow(a),
     WRITABLE && (a.kind==="review"||a.kind==="courier"||a.kind==="ingest")?
       button("移入回收站",()=>confirmItems([a],"records","archive"),"link remove"):null);
 }
@@ -910,7 +912,73 @@ async function loadBin(){
     h("details",{class:"reveal"},h("summary",{},"想法与笔记 · "+forgotten.length),forgotten.length?forgotten.map(n=>h("div",{class:"collection-line"},
       h("span",{},n.title),WRITABLE?button("恢复",()=>n.note_type==="direction"?directionChange(n,"restore"):applyThoughts([n],"restore"),"link"):null)):h("p",{class:"empty"},"这里是空的。")));
 }
+function setupOverviewSplitter(){
+  const handle=$("#overview-splitter"), grid=handle.parentElement;
+  const key="rh-overview-left-percent";
+  let preferred=50, value=50, min=0, max=100, width=0, drag=null;
+  try {
+    const stored=Number(localStorage.getItem(key));
+    if(stored>0 && stored<100)preferred=stored;
+  } catch {} // Browsers can disable local storage.
+
+  function show(percent){
+    value=Math.max(min,Math.min(max,percent));
+    grid.style.setProperty("--overview-left",String(value/100));
+    const left=Math.round(value);
+    handle.setAttribute("aria-valuenow",left);
+    handle.setAttribute("aria-valuetext","左栏 "+left+"%，右栏 "+(100-left)+"%");
+  }
+  function save(percent){
+    show(percent);
+    preferred=value;
+    try {localStorage.setItem(key,String(value))} catch {}
+  }
+  function resize(){
+    // Ignore height changes while opening a long review. Keep the preferred ratio on wider screens.
+    const available=handle.offsetWidth ? grid.clientWidth-handle.offsetWidth : 0;
+    if(width===available)return;
+    width=available;
+    if(!width)return;
+    min=Math.min(50,Math.ceil(320/width*100));
+    max=Math.max(50,Math.floor(100-340/width*100));
+    handle.setAttribute("aria-valuemin",min);
+    handle.setAttribute("aria-valuemax",max);
+    show(preferred);
+  }
+  resize();
+  new ResizeObserver(resize).observe(grid);
+
+  handle.addEventListener("pointerdown",e=>{
+    if(e.button!==0 || !e.isPrimary || !width)return;
+    e.preventDefault();
+    handle.focus({preventScroll:true});
+    handle.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,start:value};
+    grid.classList.add("resizing");
+  });
+  handle.addEventListener("pointermove",e=>{
+    if(drag?.id===e.pointerId && width)show(drag.start+(e.clientX-drag.x)*100/width);
+  });
+  function finish(e){
+    if(drag?.id!==e.pointerId)return;
+    drag=null;
+    grid.classList.remove("resizing");
+    if(e.type==="pointerup")save(value);
+    else show(preferred);
+  }
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])handle.addEventListener(type,finish);
+  handle.addEventListener("dblclick",()=>save(50));
+  handle.addEventListener("keydown",e=>{
+    const step=e.shiftKey?10:2;
+    const target={ArrowLeft:value-step,ArrowRight:value+step,Home:min,End:max,Enter:50};
+    if(!Object.hasOwn(target,e.key))return;
+    e.preventDefault();
+    save(target[e.key]);
+  });
+}
+
 function bootReader(){
+  setupOverviewSplitter();
   $("#manage").onclick=()=>openManager();
   $("#batch").onclick=()=>openManager(true);
   $("#expand-filters").onclick=()=>{

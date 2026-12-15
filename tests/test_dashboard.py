@@ -57,6 +57,26 @@ class DashboardTest(ProjectCase):
         self.assertIn(b"/api/summary", body)
         self.assertEqual(json.loads(self.get("/api/health")[1])["ok"], True)
 
+    def test_overview_splitter_and_chinese_text(self):
+        def read_utf8(path):
+            code, body, ctype = self.get(path)
+            self.assertEqual(code, 200, path)
+            self.assertIn("charset=utf-8", ctype.lower())
+            text = body.decode("utf-8")
+            self.assertNotIn("\ufffd", text, path)
+            return text
+
+        page = read_utf8("/")
+        read_utf8("/reader.css")
+        read_utf8("/reader.js")
+        self.assertIn("待我处理", page)
+        self.assertIn('id="overview-results"', page)
+        self.assertIn('id="overview-desk"', page)
+        splitter = page.split('id="overview-splitter"', 1)[-1].split(">", 1)[0]
+        for attribute in ('role="separator"', 'tabindex="0"', 'aria-orientation="vertical"',
+                          'aria-controls="overview-results overview-desk"', 'aria-valuenow="50"'):
+            self.assertIn(attribute, splitter)
+
     def test_preview_forwarding_uses_bound_port(self):
         with mock.patch.object(server, "serve") as serve, mock.patch("builtins.print") as output:
             serve.return_value.server_address = ("127.0.0.1", 45678)

@@ -194,7 +194,7 @@ h3 { font-size: 14.5px; margin: 16px 0 8px; font-weight: 650; }
 .stack { display: grid; gap: 9px; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.homegrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(310px, 1fr); gap: 18px; align-items: start; }
+.homegrid { display: grid; align-items: start; }
 .qgrid { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2.35fr); gap: 18px; align-items: start; }
 .qgrid > .card:first-child { padding: 16px 12px; max-height: 80vh; overflow: auto; }
 .grid2 > *, .grid3 > *, .homegrid > *, .qgrid > *, .stack > *, .row > *, .ev > *, .attn-row > *, .kv > * { min-width: 0; max-width: 100%; }
@@ -255,11 +255,7 @@ h3 { font-size: 14.5px; margin: 16px 0 8px; font-weight: 650; }
 
 /* Attention & Action Cards */
 .attn { display: grid; gap: 10px; }
-.attn-row {
-  display: grid; grid-template-columns: auto auto 1fr; gap: 8px 12px; align-items: start;
-  padding: 14px 16px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border);
-}
-.attn-row > div:last-child { grid-column: 1 / -1; }
+.attn-row { overflow-wrap: anywhere; }
 .plan-box {
   background: var(--surface-1); border: 1px solid var(--border); border-radius: 11px;
   padding: 12px 14px; margin: 8px 0; display: grid; gap: 7px;
@@ -499,7 +495,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
   .sidefoot { margin: 0; padding: 0; border: none; }
   nav { grid-column: 1 / -1; grid-row: 2; flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
   nav button { width: auto; padding: 8px 12px; gap: 6px; }
-  .grid2, .grid3, .homegrid { grid-template-columns: minmax(0, 1fr) !important; }
+  .grid2, .grid3 { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @media (max-width: 740px) {
   main { padding: 0 12px 48px; }
@@ -592,7 +588,7 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
   <!-- 1. 研究总览 -->
   <section id="overview">
     <div class="homegrid reading-layout">
-      <div class="results-column">
+      <div class="results-column" id="overview-results">
         <div class="card funnel" id="funnel" role="navigation" aria-label="研究漏斗：硬约束到方法"></div>
         <div class="card" id="starred-card" hidden>
           <h2>你标红的发现与痛点 <button class="link" data-go="findings">全部 ↗</button></h2>
@@ -605,7 +601,10 @@ pre { background: var(--surface-2); padding: 11px 13px; border-radius: 10px; ove
           <div id="recent-exps"></div>
         </section>
       </div>
-      <div class="desk-column">
+      <div id="overview-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-label="调整研究总览左右栏宽度" aria-controls="overview-results overview-desk"
+           aria-valuenow="50" title="左右拖动调整栏宽，双击恢复均分。也可用左右方向键调整，按回车恢复均分。"></div>
+      <div class="desk-column" id="overview-desk">
         <div class="card" id="hard-card">
           <h2>硬约束 <span class="small muted">AI 每一步都必须遵守</span></h2>
           <div id="hard-list"></div>
@@ -1454,8 +1453,8 @@ function renderGuardrails(guards) {
   return h("div", { class: "guard-list" }, guards.map((g) => h("span", { class: "guard-chip" }, g)));
 }
 
-function attnRow(a, KIND) {
-  const body = h("div", {}, h("div", { style: "font-weight:600;font-size:14.5px" }, a.title || ""));
+function attnRow(a) {
+  const body = h("div", { class: "attn-row" });
   if (a.kind === "approval") {
     const plan = a.human_plan;
     const disp = a.dispatch;
@@ -1573,7 +1572,7 @@ function attnRow(a, KIND) {
   } else {
     body.append(h("div", { class: "small muted", style: "margin-top:4px" }, a.action));
   }
-  return h("div", { class: "attn-row" }, h("div", {}, pill(a.level, KIND[a.kind] || a.kind)), h("div", { class: "id" }, a.id), body);
+  return body;
 }
 
 async function loadOverview() {
