@@ -131,10 +131,10 @@
     "branch:spatial"
   ],
   "created": "2026-12-15T23:47:10+08:00",
-  "started": "2026-12-15T23:47:59+08:00",
+  "started": "2026-12-16T00:08:32+08:00",
   "ended": null,
   "exit_code": null,
-  "updated": "2026-12-15T23:47:59+08:00",
+  "updated": "2026-12-16T00:08:32+08:00",
   "git": {
     "commit": null
   },
@@ -167,8 +167,7 @@
   "artifacts": {
     "figures": [],
     "tables": [
-      "experiments/EXP-112/scores.csv",
-      "experiments/EXP-112/slices.csv"
+      "experiments/EXP-112/scores.csv"
     ],
     "badcases": []
   }

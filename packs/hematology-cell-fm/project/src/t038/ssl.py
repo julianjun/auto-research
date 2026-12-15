@@ -249,8 +249,24 @@ def continuation(r):
     job=r.job
     if job=='e5':
         audit=meta('ignore');log('training mask summary',audit);save(OUT/'ignoring.json',audit)
-    data=Streams(job);checkpoints=[('base',None)]
+    # Retry can use only this experiment's fully completed fixed-step trajectories.
+    # Require an explicit command-line environment flag and all of the original step logs.
+    resume=os.environ.get('T038_SAVED_TEACHERS')==os.environ['RH_EXP_ID']
+    data=None if resume else Streams(job)
+    checkpoints=[('base',None)]
     for arm in S['arms'][job]:
+        if resume:
+            with (OUT/(arm+'-updates.csv')).open() as file:
+                hist=list(csv.DictReader(file))
+            assert [int(row['step']) for row in hist]==list(range(801))
+            assert int(hist[0]['seed'])==SEED and int(hist[0]['micro'])==16
+            assert all(abs(float(row['lr'])-S['peak_lr'])<1e-12 for row in hist[100:])
+            for it in ([400,800] if job=='e4' else [800]):
+                path=r.private/arm/f'teacher-{it}.pt'
+                assert path.is_file()
+                log('reuse fixed snapshot within experiment',arm,it)
+                checkpoints.append((arm+'-'+str(it) if job=='e4' else arm,path))
+            continue
         failed=False
         try:ck=train_arm(arm,data,r.private)
         except FloatingPointError as e:

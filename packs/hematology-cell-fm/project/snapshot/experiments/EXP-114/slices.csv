@@ -1,0 +1,1688 @@
+model,task,label,n,recall,prediction_counts,bin_id,confidence,accuracy
+dino-s,ace.within,BA,346,0.976878612716763,338 1 2 3 2,,,
+dino-s,ace.within,EO,924,0.9794372294372294,4 905 1 7 7,,,
+dino-s,ace.within,LY,367,0.9673024523160763,1 3 355 5 3,,,
+dino-s,ace.within,MO,444,0.9594594594594594,3 2 6 426 7,,,
+dino-s,ace.within,PNN,1011,0.9881305637982196,0 4 0 8 999,,,
+dino-s,ace.within,,1,,,5,0.37344313,0.0
+dino-s,ace.within,,1,,,6,0.46459255,0.0
+dino-s,ace.within,,7,,,7,0.51309377,0.42857142857142855
+dino-s,ace.within,,16,,,8,0.5618926,0.375
+dino-s,ace.within,,18,,,9,0.6344831,0.4444444444444444
+dino-s,ace.within,,14,,,10,0.69812816,0.5714285714285714
+dino-s,ace.within,,24,,,11,0.76477593,0.7083333333333334
+dino-s,ace.within,,32,,,12,0.83247644,0.78125
+dino-s,ace.within,,55,,,13,0.906103,0.9090909090909091
+dino-s,ace.within,,2924,,,14,0.9979596,0.993844049247606
+dino-s,ace.within.1nn,BA,346,0.8265895953757225,286 5 37 13 5,,,
+dino-s,ace.within.1nn,EO,924,0.8712121212121212,11 805 17 37 54,,,
+dino-s,ace.within.1nn,LY,367,0.8937329700272479,15 2 328 16 6,,,
+dino-s,ace.within.1nn,MO,444,0.75,12 35 36 333 28,,,
+dino-s,ace.within.1nn,PNN,1011,0.9149357072205737,11 43 5 27 925,,,
+dino-s,ace-cyto.natural.source,BA,431,0.2505800464037123,108 266 5 37 15,,,
+dino-s,ace-cyto.natural.source,EO,1050,0.861904761904762,2 905 8 117 18,,,
+dino-s,ace-cyto.natural.source,LY,902,0.3203991130820399,1 44 289 565 3,,,
+dino-s,ace-cyto.natural.source,MO,1192,0.9521812080536913,2 42 4 1135 9,,,
+dino-s,ace-cyto.natural.source,PNN,2935,0.4262350936967632,0 1062 4 618 1251,,,
+dino-s,ace-cyto.natural.source,,1,,,5,0.38357523,1.0
+dino-s,ace-cyto.natural.source,,19,,,6,0.43780145,0.15789473684210525
+dino-s,ace-cyto.natural.source,,112,,,7,0.5102181,0.32142857142857145
+dino-s,ace-cyto.natural.source,,152,,,8,0.56622076,0.29605263157894735
+dino-s,ace-cyto.natural.source,,154,,,9,0.632425,0.38311688311688313
+dino-s,ace-cyto.natural.source,,163,,,10,0.70063424,0.3987730061349693
+dino-s,ace-cyto.natural.source,,212,,,11,0.76634276,0.37735849056603776
+dino-s,ace-cyto.natural.source,,273,,,12,0.8348559,0.4065934065934066
+dino-s,ace-cyto.natural.source,,403,,,13,0.9023601,0.40694789081885857
+dino-s,ace-cyto.natural.source,,5021,,,14,0.99365693,0.6221868153754232
+dino-s,ace-cyto.natural.source.1nn,BA,431,0.17633410672853828,76 90 5 162 98,,,
+dino-s,ace-cyto.natural.source.1nn,EO,1050,0.2361904761904762,22 248 1 517 262,,,
+dino-s,ace-cyto.natural.source.1nn,LY,902,0.09534368070953436,14 207 86 539 56,,,
+dino-s,ace-cyto.natural.source.1nn,MO,1192,0.8154362416107382,10 48 3 972 159,,,
+dino-s,ace-cyto.natural.source.1nn,PNN,2935,0.6477001703577513,14 344 3 673 1901,,,
+dino-s,ace-cyto.natural.tgtstd,BA,431,0.7610208816705336,328 79 3 2 19,,,
+dino-s,ace-cyto.natural.tgtstd,EO,1050,0.8628571428571429,50 906 10 23 61,,,
+dino-s,ace-cyto.natural.tgtstd,LY,902,0.6585365853658537,28 30 594 235 15,,,
+dino-s,ace-cyto.natural.tgtstd,MO,1192,0.7575503355704698,23 111 31 903 124,,,
+dino-s,ace-cyto.natural.tgtstd,PNN,2935,0.7771720613287905,24 549 13 68 2281,,,
+dino-s,ace-cyto.natural.tgtstd,,4,,,4,0.30992436,0.0
+dino-s,ace-cyto.natural.tgtstd,,14,,,5,0.37673718,0.21428571428571427
+dino-s,ace-cyto.natural.tgtstd,,22,,,6,0.4431791,0.36363636363636365
+dino-s,ace-cyto.natural.tgtstd,,142,,,7,0.50865304,0.5
+dino-s,ace-cyto.natural.tgtstd,,242,,,8,0.5683997,0.49173553719008267
+dino-s,ace-cyto.natural.tgtstd,,250,,,9,0.63443834,0.504
+dino-s,ace-cyto.natural.tgtstd,,257,,,10,0.7024686,0.5136186770428015
+dino-s,ace-cyto.natural.tgtstd,,299,,,11,0.7692975,0.6020066889632107
+dino-s,ace-cyto.natural.tgtstd,,375,,,12,0.83478177,0.6213333333333333
+dino-s,ace-cyto.natural.tgtstd,,552,,,13,0.9030781,0.6503623188405797
+dino-s,ace-cyto.natural.tgtstd,,4353,,,14,0.9894463,0.86859637031932
+dino-s,ace-cyto.natural.tgtstd.1nn,BA,431,0.7424593967517401,320 53 10 12 36,,,
+dino-s,ace-cyto.natural.tgtstd.1nn,EO,1050,0.5295238095238095,144 556 31 142 177,,,
+dino-s,ace-cyto.natural.tgtstd.1nn,LY,902,0.7239467849223947,62 45 653 124 18,,,
+dino-s,ace-cyto.natural.tgtstd.1nn,MO,1192,0.587248322147651,66 168 68 700 190,,,
+dino-s,ace-cyto.natural.tgtstd.1nn,PNN,2935,0.7332197614991482,32 611 29 111 2152,,,
+dino-s,ace-cyto.natural.cbr,BA,431,0.46867749419953597,202 184 6 4 35,,,
+dino-s,ace-cyto.natural.cbr,EO,1050,0.8961904761904762,4 941 7 17 81,,,
+dino-s,ace-cyto.natural.cbr,LY,902,0.458980044345898,9 65 414 389 25,,,
+dino-s,ace-cyto.natural.cbr,MO,1192,0.7197986577181208,5 130 6 858 193,,,
+dino-s,ace-cyto.natural.cbr,PNN,2935,0.8095400340715503,0 515 3 41 2376,,,
+dino-s,ace-cyto.natural.cbr,,5,,,5,0.37218833,0.2
+dino-s,ace-cyto.natural.cbr,,22,,,6,0.44009736,0.3181818181818182
+dino-s,ace-cyto.natural.cbr,,121,,,7,0.5105323,0.35537190082644626
+dino-s,ace-cyto.natural.cbr,,205,,,8,0.56632394,0.4195121951219512
+dino-s,ace-cyto.natural.cbr,,199,,,9,0.63182116,0.4824120603015075
+dino-s,ace-cyto.natural.cbr,,225,,,10,0.69927615,0.5066666666666667
+dino-s,ace-cyto.natural.cbr,,277,,,11,0.7678627,0.5415162454873647
+dino-s,ace-cyto.natural.cbr,,335,,,12,0.8371919,0.5522388059701493
+dino-s,ace-cyto.natural.cbr,,530,,,13,0.9022821,0.5679245283018868
+dino-s,ace-cyto.natural.cbr,,4591,,,14,0.9908117,0.8294489218035287
+dino-s,ace-cyto.natural.cbr.1nn,BA,431,0.531322505800464,229 110 12 17 63,,,
+dino-s,ace-cyto.natural.cbr.1nn,EO,1050,0.54,39 567 16 172 256,,,
+dino-s,ace-cyto.natural.cbr.1nn,LY,902,0.6119733924611973,51 73 552 186 40,,,
+dino-s,ace-cyto.natural.cbr.1nn,MO,1192,0.6115771812080537,20 171 24 729 248,,,
+dino-s,ace-cyto.natural.cbr.1nn,PNN,2935,0.7887563884156729,8 492 8 112 2315,,,
+dino-s,ace-cyto.heavy.source,BA,183,0.24043715846994534,44 113 2 20 4,,,
+dino-s,ace-cyto.heavy.source,EO,183,0.8743169398907104,1 160 2 15 5,,,
+dino-s,ace-cyto.heavy.source,LY,183,0.3224043715846995,0 10 59 114 0,,,
+dino-s,ace-cyto.heavy.source,MO,183,0.9726775956284153,1 4 0 178 0,,,
+dino-s,ace-cyto.heavy.source,PNN,2928,0.42691256830601093,0 1057 4 617 1250,,,
+dino-s,ace-cyto.heavy.source,,1,,,5,0.38357523,1.0
+dino-s,ace-cyto.heavy.source,,17,,,6,0.4399406,0.17647058823529413
+dino-s,ace-cyto.heavy.source,,89,,,7,0.50998574,0.3146067415730337
+dino-s,ace-cyto.heavy.source,,119,,,8,0.56590223,0.2689075630252101
+dino-s,ace-cyto.heavy.source,,116,,,9,0.6326389,0.3793103448275862
+dino-s,ace-cyto.heavy.source,,122,,,10,0.6997463,0.36885245901639346
+dino-s,ace-cyto.heavy.source,,159,,,11,0.765886,0.33962264150943394
+dino-s,ace-cyto.heavy.source,,193,,,12,0.83472306,0.39378238341968913
+dino-s,ace-cyto.heavy.source,,288,,,13,0.9020499,0.3854166666666667
+dino-s,ace-cyto.heavy.source,,2556,,,14,0.99104875,0.5074334898278561
+dino-s,ace-cyto.heavy.source.1nn,BA,183,0.20218579234972678,37 32 1 74 39,,,
+dino-s,ace-cyto.heavy.source.1nn,EO,183,0.20218579234972678,3 37 0 89 54,,,
+dino-s,ace-cyto.heavy.source.1nn,LY,183,0.09289617486338798,5 41 17 113 7,,,
+dino-s,ace-cyto.heavy.source.1nn,MO,183,0.825136612021858,1 8 0 151 23,,,
+dino-s,ace-cyto.heavy.source.1nn,PNN,2928,0.6478825136612022,14 343 3 671 1897,,,
+dino-s,ace-cyto.heavy.tgtstd,BA,183,0.825136612021858,151 23 5 2 2,,,
+dino-s,ace-cyto.heavy.tgtstd,EO,183,0.7759562841530054,21 142 7 8 5,,,
+dino-s,ace-cyto.heavy.tgtstd,LY,183,0.6721311475409836,4 2 123 54 0,,,
+dino-s,ace-cyto.heavy.tgtstd,MO,183,0.9016393442622951,6 3 9 165 0,,,
+dino-s,ace-cyto.heavy.tgtstd,PNN,2928,0.5218579234972678,82 885 85 348 1528,,,
+dino-s,ace-cyto.heavy.tgtstd,,2,,,4,0.27853483,0.0
+dino-s,ace-cyto.heavy.tgtstd,,18,,,5,0.37808514,0.3333333333333333
+dino-s,ace-cyto.heavy.tgtstd,,46,,,6,0.4344494,0.41304347826086957
+dino-s,ace-cyto.heavy.tgtstd,,154,,,7,0.5030617,0.36363636363636365
+dino-s,ace-cyto.heavy.tgtstd,,177,,,8,0.5646634,0.4011299435028249
+dino-s,ace-cyto.heavy.tgtstd,,180,,,9,0.63710845,0.37222222222222223
+dino-s,ace-cyto.heavy.tgtstd,,179,,,10,0.70165104,0.4245810055865922
+dino-s,ace-cyto.heavy.tgtstd,,257,,,11,0.76757514,0.4591439688715953
+dino-s,ace-cyto.heavy.tgtstd,,274,,,12,0.83612895,0.43795620437956206
+dino-s,ace-cyto.heavy.tgtstd,,365,,,13,0.9013742,0.4876712328767123
+dino-s,ace-cyto.heavy.tgtstd,,2008,,,14,0.9869171,0.6962151394422311
+dino-s,ace-cyto.heavy.tgtstd.1nn,BA,183,0.8087431693989071,148 18 4 9 4,,,
+dino-s,ace-cyto.heavy.tgtstd.1nn,EO,183,0.453551912568306,36 83 13 33 18,,,
+dino-s,ace-cyto.heavy.tgtstd.1nn,LY,183,0.7158469945355191,17 2 131 31 2,,,
+dino-s,ace-cyto.heavy.tgtstd.1nn,MO,183,0.6338797814207651,25 16 12 116 14,,,
+dino-s,ace-cyto.heavy.tgtstd.1nn,PNN,2928,0.5665983606557377,111 805 90 263 1659,,,
+dino-s,ace-cyto.heavy.cbr,BA,183,0.5573770491803278,102 67 3 3 8,,,
+dino-s,ace-cyto.heavy.cbr,EO,183,0.8961748633879781,2 164 2 2 13,,,
+dino-s,ace-cyto.heavy.cbr,LY,183,0.5355191256830601,2 9 98 71 3,,,
+dino-s,ace-cyto.heavy.cbr,MO,183,0.8032786885245902,1 11 3 147 21,,,
+dino-s,ace-cyto.heavy.cbr,PNN,2928,0.7657103825136612,0 614 5 67 2242,,,
+dino-s,ace-cyto.heavy.cbr,,4,,,5,0.38476276,0.5
+dino-s,ace-cyto.heavy.cbr,,8,,,6,0.4447546,0.375
+dino-s,ace-cyto.heavy.cbr,,82,,,7,0.51089686,0.4268292682926829
+dino-s,ace-cyto.heavy.cbr,,103,,,8,0.56546956,0.47572815533980584
+dino-s,ace-cyto.heavy.cbr,,116,,,9,0.63365674,0.6120689655172413
+dino-s,ace-cyto.heavy.cbr,,127,,,10,0.69972295,0.5354330708661418
+dino-s,ace-cyto.heavy.cbr,,171,,,11,0.7662219,0.5087719298245614
+dino-s,ace-cyto.heavy.cbr,,196,,,12,0.83429265,0.5663265306122449
+dino-s,ace-cyto.heavy.cbr,,272,,,13,0.90225816,0.6911764705882353
+dino-s,ace-cyto.heavy.cbr,,2581,,,14,0.9901691,0.8287485470747772
+dino-s,ace-cyto.heavy.cbr.1nn,BA,183,0.5792349726775956,106 49 4 7 17,,,
+dino-s,ace-cyto.heavy.cbr.1nn,EO,183,0.5191256830601093,8 95 4 39 37,,,
+dino-s,ace-cyto.heavy.cbr.1nn,LY,183,0.6010928961748634,12 12 110 43 6,,,
+dino-s,ace-cyto.heavy.cbr.1nn,MO,183,0.639344262295082,6 20 2 117 38,,,
+dino-s,ace-cyto.heavy.cbr.1nn,PNN,2928,0.757172131147541,10 552 9 140 2217,,,
+dino-s,cyto.within,BA,431,0.974477958236659,420 3 3 0 5,,,
+dino-s,cyto.within,EO,1050,0.9542857142857143,4 1002 6 10 28,,,
+dino-s,cyto.within,LY,902,0.9379157427937915,3 4 846 37 12,,,
+dino-s,cyto.within,MO,1192,0.950503355704698,5 18 19 1133 17,,,
+dino-s,cyto.within,PNN,2935,0.9877342419080068,0 15 7 14 2899,,,
+dino-s,cyto.within,,2,,,5,0.38510776,0.0
+dino-s,cyto.within,,1,,,6,0.42064324,0.0
+dino-s,cyto.within,,24,,,7,0.5077129,0.5833333333333334
+dino-s,cyto.within,,21,,,8,0.56473655,0.47619047619047616
+dino-s,cyto.within,,40,,,9,0.6310569,0.5
+dino-s,cyto.within,,25,,,10,0.6946618,0.44
+dino-s,cyto.within,,36,,,11,0.77212167,0.6388888888888888
+dino-s,cyto.within,,62,,,12,0.8372277,0.7741935483870968
+dino-s,cyto.within,,95,,,13,0.9063827,0.7789473684210526
+dino-s,cyto.within,,6204,,,14,0.9982387,0.9832366215344939
+dino-s,cyto.within.1nn,BA,431,0.9048723897911833,390 19 9 2 11,,,
+dino-s,cyto.within.1nn,EO,1050,0.8180952380952381,28 859 13 42 108,,,
+dino-s,cyto.within.1nn,LY,902,0.9512195121951219,4 5 858 29 6,,,
+dino-s,cyto.within.1nn,MO,1192,0.8598993288590604,15 27 75 1025 50,,,
+dino-s,cyto.within.1nn,PNN,2935,0.9666098807495741,12 50 11 25 2837,,,
+dino-s,cyto-ace.natural.source,BA,346,0.1676300578034682,58 18 0 28 242,,,
+dino-s,cyto-ace.natural.source,EO,924,0.5303030303030303,2 490 0 17 415,,,
+dino-s,cyto-ace.natural.source,LY,367,0.01907356948228883,7 5 7 35 313,,,
+dino-s,cyto-ace.natural.source,MO,444,0.6283783783783784,0 9 1 279 155,,,
+dino-s,cyto-ace.natural.source,PNN,1011,0.9940652818991098,0 4 0 2 1005,,,
+dino-s,cyto-ace.natural.source,,8,,,5,0.37376666,0.25
+dino-s,cyto-ace.natural.source,,11,,,6,0.43984908,0.36363636363636365
+dino-s,cyto-ace.natural.source,,60,,,7,0.5080863,0.3333333333333333
+dino-s,cyto-ace.natural.source,,95,,,8,0.5723583,0.4105263157894737
+dino-s,cyto-ace.natural.source,,87,,,9,0.636282,0.4367816091954023
+dino-s,cyto-ace.natural.source,,112,,,10,0.7002577,0.41964285714285715
+dino-s,cyto-ace.natural.source,,118,,,11,0.7654712,0.4067796610169492
+dino-s,cyto-ace.natural.source,,154,,,12,0.8341766,0.38961038961038963
+dino-s,cyto-ace.natural.source,,237,,,13,0.90246224,0.39662447257383965
+dino-s,cyto-ace.natural.source,,2210,,,14,0.99172133,0.6728506787330317
+dino-s,cyto-ace.natural.source.1nn,BA,346,0.031791907514450865,11 94 8 230 3,,,
+dino-s,cyto-ace.natural.source.1nn,EO,924,0.474025974025974,0 438 1 353 132,,,
+dino-s,cyto-ace.natural.source.1nn,LY,367,0.16348773841961853,5 47 60 252 3,,,
+dino-s,cyto-ace.natural.source.1nn,MO,444,0.7612612612612613,0 84 6 338 16,,,
+dino-s,cyto-ace.natural.source.1nn,PNN,1011,0.33926805143422356,0 142 2 524 343,,,
+dino-s,cyto-ace.natural.tgtstd,BA,346,0.5144508670520231,178 22 21 41 84,,,
+dino-s,cyto-ace.natural.tgtstd,EO,924,0.7186147186147186,18 664 27 52 163,,,
+dino-s,cyto-ace.natural.tgtstd,LY,367,0.5858310626702997,10 13 215 40 89,,,
+dino-s,cyto-ace.natural.tgtstd,MO,444,0.7657657657657657,1 11 46 340 46,,,
+dino-s,cyto-ace.natural.tgtstd,PNN,1011,0.9485657764589516,2 10 12 28 959,,,
+dino-s,cyto-ace.natural.tgtstd,,1,,,4,0.3005186,0.0
+dino-s,cyto-ace.natural.tgtstd,,11,,,5,0.37242144,0.2727272727272727
+dino-s,cyto-ace.natural.tgtstd,,14,,,6,0.43642455,0.14285714285714285
+dino-s,cyto-ace.natural.tgtstd,,59,,,7,0.512037,0.423728813559322
+dino-s,cyto-ace.natural.tgtstd,,77,,,8,0.5661674,0.44155844155844154
+dino-s,cyto-ace.natural.tgtstd,,85,,,9,0.6339344,0.3764705882352941
+dino-s,cyto-ace.natural.tgtstd,,88,,,10,0.6980145,0.4318181818181818
+dino-s,cyto-ace.natural.tgtstd,,101,,,11,0.7697942,0.49504950495049505
+dino-s,cyto-ace.natural.tgtstd,,122,,,12,0.832586,0.5491803278688525
+dino-s,cyto-ace.natural.tgtstd,,162,,,13,0.90469766,0.5370370370370371
+dino-s,cyto-ace.natural.tgtstd,,2372,,,14,0.9939492,0.8507588532883642
+dino-s,cyto-ace.natural.tgtstd.1nn,BA,346,0.48554913294797686,168 44 69 52 13,,,
+dino-s,cyto-ace.natural.tgtstd.1nn,EO,924,0.3852813852813853,66 356 58 88 356,,,
+dino-s,cyto-ace.natural.tgtstd.1nn,LY,367,0.7683923705722071,34 12 282 30 9,,,
+dino-s,cyto-ace.natural.tgtstd.1nn,MO,444,0.5518018018018018,9 50 95 245 45,,,
+dino-s,cyto-ace.natural.tgtstd.1nn,PNN,1011,0.8397626112759644,5 51 19 87 849,,,
+dino-s,cyto-ace.natural.cbr,BA,346,0.20809248554913296,72 26 3 33 212,,,
+dino-s,cyto-ace.natural.cbr,EO,924,0.5606060606060606,2 518 2 21 381,,,
+dino-s,cyto-ace.natural.cbr,LY,367,0.23978201634877383,4 11 88 25 239,,,
+dino-s,cyto-ace.natural.cbr,MO,444,0.6306306306306306,0 12 9 280 143,,,
+dino-s,cyto-ace.natural.cbr,PNN,1011,0.9930761622156281,0 3 0 4 1004,,,
+dino-s,cyto-ace.natural.cbr,,5,,,5,0.36608768,0.4
+dino-s,cyto-ace.natural.cbr,,9,,,6,0.4429859,0.1111111111111111
+dino-s,cyto-ace.natural.cbr,,42,,,7,0.50827086,0.3333333333333333
+dino-s,cyto-ace.natural.cbr,,44,,,8,0.5713528,0.3409090909090909
+dino-s,cyto-ace.natural.cbr,,72,,,9,0.63396436,0.375
+dino-s,cyto-ace.natural.cbr,,72,,,10,0.70045257,0.4444444444444444
+dino-s,cyto-ace.natural.cbr,,85,,,11,0.7671017,0.43529411764705883
+dino-s,cyto-ace.natural.cbr,,106,,,12,0.83212703,0.4056603773584906
+dino-s,cyto-ace.natural.cbr,,174,,,13,0.9050142,0.4425287356321839
+dino-s,cyto-ace.natural.cbr,,2483,,,14,0.99468684,0.6902939991945227
+dino-s,cyto-ace.natural.cbr.1nn,BA,346,0.3872832369942196,134 70 32 54 56,,,
+dino-s,cyto-ace.natural.cbr.1nn,EO,924,0.2846320346320346,17 263 10 58 576,,,
+dino-s,cyto-ace.natural.cbr.1nn,LY,367,0.6021798365122616,19 19 221 42 66,,,
+dino-s,cyto-ace.natural.cbr.1nn,MO,444,0.5022522522522522,7 74 33 223 107,,,
+dino-s,cyto-ace.natural.cbr.1nn,PNN,1011,0.9149357072205737,0 42 2 42 925,,,
+dino-s,cyto-ace.heavy.source,BA,63,0.2222222222222222,14 3 0 6 40,,,
+dino-s,cyto-ace.heavy.source,EO,63,0.5079365079365079,0 32 0 2 29,,,
+dino-s,cyto-ace.heavy.source,LY,63,0.015873015873015872,2 1 1 5 54,,,
+dino-s,cyto-ace.heavy.source,MO,63,0.6349206349206349,0 1 0 40 22,,,
+dino-s,cyto-ace.heavy.source,PNN,1008,0.9940476190476191,0 4 0 2 1002,,,
+dino-s,cyto-ace.heavy.source,,1,,,6,0.43547133,1.0
+dino-s,cyto-ace.heavy.source,,3,,,7,0.5068717,0.3333333333333333
+dino-s,cyto-ace.heavy.source,,13,,,8,0.57241684,0.3076923076923077
+dino-s,cyto-ace.heavy.source,,10,,,9,0.64286065,0.5
+dino-s,cyto-ace.heavy.source,,15,,,10,0.70216024,0.4666666666666667
+dino-s,cyto-ace.heavy.source,,15,,,11,0.774916,0.26666666666666666
+dino-s,cyto-ace.heavy.source,,16,,,12,0.8363795,0.3125
+dino-s,cyto-ace.heavy.source,,36,,,13,0.9048033,0.5555555555555556
+dino-s,cyto-ace.heavy.source,,1151,,,14,0.9970805,0.9052997393570807
+dino-s,cyto-ace.heavy.source.1nn,BA,63,0.031746031746031744,2 23 2 36 0,,,
+dino-s,cyto-ace.heavy.source.1nn,EO,63,0.47619047619047616,0 30 0 25 8,,,
+dino-s,cyto-ace.heavy.source.1nn,LY,63,0.12698412698412698,1 14 8 40 0,,,
+dino-s,cyto-ace.heavy.source.1nn,MO,63,0.8412698412698413,0 6 2 53 2,,,
+dino-s,cyto-ace.heavy.source.1nn,PNN,1008,0.3392857142857143,0 142 2 522 342,,,
+dino-s,cyto-ace.heavy.tgtstd,BA,63,0.6190476190476191,39 9 2 12 1,,,
+dino-s,cyto-ace.heavy.tgtstd,EO,63,0.873015873015873,0 55 2 6 0,,,
+dino-s,cyto-ace.heavy.tgtstd,LY,63,0.6349206349206349,5 4 40 11 3,,,
+dino-s,cyto-ace.heavy.tgtstd,MO,63,0.7301587301587301,0 7 10 46 0,,,
+dino-s,cyto-ace.heavy.tgtstd,PNN,1008,0.7222222222222222,19 86 73 102 728,,,
+dino-s,cyto-ace.heavy.tgtstd,,6,,,5,0.3804123,0.16666666666666666
+dino-s,cyto-ace.heavy.tgtstd,,11,,,6,0.43455032,0.45454545454545453
+dino-s,cyto-ace.heavy.tgtstd,,27,,,7,0.5078937,0.3333333333333333
+dino-s,cyto-ace.heavy.tgtstd,,44,,,8,0.56521565,0.5
+dino-s,cyto-ace.heavy.tgtstd,,36,,,9,0.64057094,0.5
+dino-s,cyto-ace.heavy.tgtstd,,46,,,10,0.69862807,0.43478260869565216
+dino-s,cyto-ace.heavy.tgtstd,,57,,,11,0.7652777,0.42105263157894735
+dino-s,cyto-ace.heavy.tgtstd,,63,,,12,0.8376921,0.49206349206349204
+dino-s,cyto-ace.heavy.tgtstd,,89,,,13,0.9028454,0.5617977528089888
+dino-s,cyto-ace.heavy.tgtstd,,881,,,14,0.9924341,0.8263337116912599
+dino-s,cyto-ace.heavy.tgtstd.1nn,BA,63,0.4444444444444444,28 6 15 14 0,,,
+dino-s,cyto-ace.heavy.tgtstd.1nn,EO,63,0.36507936507936506,11 23 8 11 10,,,
+dino-s,cyto-ace.heavy.tgtstd.1nn,LY,63,0.8095238095238095,5 1 51 5 1,,,
+dino-s,cyto-ace.heavy.tgtstd.1nn,MO,63,0.5873015873015873,0 8 16 37 2,,,
+dino-s,cyto-ace.heavy.tgtstd.1nn,PNN,1008,0.6507936507936508,25 118 71 138 656,,,
+dino-s,cyto-ace.heavy.cbr,BA,63,0.31746031746031744,20 9 0 6 28,,,
+dino-s,cyto-ace.heavy.cbr,EO,63,0.6825396825396826,0 43 0 3 17,,,
+dino-s,cyto-ace.heavy.cbr,LY,63,0.2222222222222222,2 6 14 6 35,,,
+dino-s,cyto-ace.heavy.cbr,MO,63,0.6825396825396826,0 2 1 43 17,,,
+dino-s,cyto-ace.heavy.cbr,PNN,1008,0.9841269841269841,0 7 0 9 992,,,
+dino-s,cyto-ace.heavy.cbr,,7,,,7,0.50735515,0.42857142857142855
+dino-s,cyto-ace.heavy.cbr,,11,,,8,0.56602865,0.7272727272727273
+dino-s,cyto-ace.heavy.cbr,,8,,,9,0.63619983,0.375
+dino-s,cyto-ace.heavy.cbr,,10,,,10,0.703315,0.4
+dino-s,cyto-ace.heavy.cbr,,12,,,11,0.7629655,0.3333333333333333
+dino-s,cyto-ace.heavy.cbr,,22,,,12,0.8339226,0.36363636363636365
+dino-s,cyto-ace.heavy.cbr,,29,,,13,0.9123856,0.41379310344827586
+dino-s,cyto-ace.heavy.cbr,,1161,,,14,0.99801123,0.921619293712317
+dino-s,cyto-ace.heavy.cbr.1nn,BA,63,0.3333333333333333,21 23 0 12 7,,,
+dino-s,cyto-ace.heavy.cbr.1nn,EO,63,0.31746031746031744,1 20 1 7 34,,,
+dino-s,cyto-ace.heavy.cbr.1nn,LY,63,0.49206349206349204,0 9 31 8 15,,,
+dino-s,cyto-ace.heavy.cbr.1nn,MO,63,0.5238095238095238,0 16 2 33 12,,,
+dino-s,cyto-ace.heavy.cbr.1nn,PNN,1008,0.8799603174603174,0 64 1 56 887,,,
+bloom-s,ace.within,BA,346,0.9971098265895953,345 0 0 1 0,,,
+bloom-s,ace.within,EO,924,0.9967532467532467,0 921 1 0 2,,,
+bloom-s,ace.within,LY,367,0.989100817438692,0 0 363 3 1,,,
+bloom-s,ace.within,MO,444,0.990990990990991,0 0 1 440 3,,,
+bloom-s,ace.within,PNN,1011,1.0,0 0 0 0 1011,,,
+bloom-s,ace.within,,2,,,7,0.49947736,1.0
+bloom-s,ace.within,,3,,,8,0.55633134,0.0
+bloom-s,ace.within,,1,,,9,0.6442676,1.0
+bloom-s,ace.within,,2,,,11,0.7775699,0.5
+bloom-s,ace.within,,9,,,12,0.82177126,0.6666666666666666
+bloom-s,ace.within,,16,,,13,0.8973483,0.875
+bloom-s,ace.within,,3059,,,14,0.999298,0.9990192873488069
+bloom-s,ace.within.1nn,BA,346,0.9971098265895953,345 1 0 0 0,,,
+bloom-s,ace.within.1nn,EO,924,0.9891774891774892,1 914 1 4 4,,,
+bloom-s,ace.within.1nn,LY,367,0.9809264305177112,0 1 360 6 0,,,
+bloom-s,ace.within.1nn,MO,444,0.9864864864864865,1 2 1 438 2,,,
+bloom-s,ace.within.1nn,PNN,1011,0.990108803165183,0 6 2 2 1001,,,
+bloom-s,ace-cyto.natural.source,BA,431,0.9327146171693735,402 5 1 5 18,,,
+bloom-s,ace-cyto.natural.source,EO,1050,0.9266666666666666,0 973 0 31 46,,,
+bloom-s,ace-cyto.natural.source,LY,902,0.6019955654101996,16 26 543 227 90,,,
+bloom-s,ace-cyto.natural.source,MO,1192,0.988255033557047,2 3 1 1178 8,,,
+bloom-s,ace-cyto.natural.source,PNN,2935,0.9717206132879046,1 33 6 43 2852,,,
+bloom-s,ace-cyto.natural.source,,2,,,4,0.28840727,0.0
+bloom-s,ace-cyto.natural.source,,11,,,5,0.36535856,0.18181818181818182
+bloom-s,ace-cyto.natural.source,,36,,,6,0.43605778,0.4166666666666667
+bloom-s,ace-cyto.natural.source,,90,,,7,0.50856835,0.4111111111111111
+bloom-s,ace-cyto.natural.source,,124,,,8,0.56656766,0.43548387096774194
+bloom-s,ace-cyto.natural.source,,115,,,9,0.63343847,0.5478260869565217
+bloom-s,ace-cyto.natural.source,,117,,,10,0.7000461,0.6239316239316239
+bloom-s,ace-cyto.natural.source,,147,,,11,0.7676074,0.6394557823129252
+bloom-s,ace-cyto.natural.source,,179,,,12,0.8348609,0.7094972067039106
+bloom-s,ace-cyto.natural.source,,301,,,13,0.90356904,0.813953488372093
+bloom-s,ace-cyto.natural.source,,5388,,,14,0.994289,0.9721603563474388
+bloom-s,ace-cyto.natural.source.1nn,BA,431,0.9675174013921114,417 2 5 4 3,,,
+bloom-s,ace-cyto.natural.source.1nn,EO,1050,0.7857142857142857,8 825 2 128 87,,,
+bloom-s,ace-cyto.natural.source.1nn,LY,902,0.6452328159645233,66 3 582 240 11,,,
+bloom-s,ace-cyto.natural.source.1nn,MO,1192,0.9840604026845637,6 1 3 1173 9,,,
+bloom-s,ace-cyto.natural.source.1nn,PNN,2935,0.9206132879045996,10 72 27 124 2702,,,
+bloom-s,ace-cyto.natural.tgtstd,BA,431,0.9675174013921114,417 8 0 1 5,,,
+bloom-s,ace-cyto.natural.tgtstd,EO,1050,0.9752380952380952,2 1024 0 4 20,,,
+bloom-s,ace-cyto.natural.tgtstd,LY,902,0.6929046563192904,42 97 625 86 52,,,
+bloom-s,ace-cyto.natural.tgtstd,MO,1192,0.9639261744966443,15 22 2 1149 4,,,
+bloom-s,ace-cyto.natural.tgtstd,PNN,2935,0.945144804088586,3 129 12 17 2774,,,
+bloom-s,ace-cyto.natural.tgtstd,,4,,,4,0.3212166,0.0
+bloom-s,ace-cyto.natural.tgtstd,,13,,,5,0.37720597,0.15384615384615385
+bloom-s,ace-cyto.natural.tgtstd,,34,,,6,0.440429,0.47058823529411764
+bloom-s,ace-cyto.natural.tgtstd,,104,,,7,0.50364864,0.4807692307692308
+bloom-s,ace-cyto.natural.tgtstd,,109,,,8,0.5671365,0.5779816513761468
+bloom-s,ace-cyto.natural.tgtstd,,142,,,9,0.63502985,0.5492957746478874
+bloom-s,ace-cyto.natural.tgtstd,,144,,,10,0.70003754,0.6666666666666666
+bloom-s,ace-cyto.natural.tgtstd,,191,,,11,0.76767606,0.6492146596858639
+bloom-s,ace-cyto.natural.tgtstd,,222,,,12,0.8350067,0.7837837837837838
+bloom-s,ace-cyto.natural.tgtstd,,407,,,13,0.9033008,0.8624078624078624
+bloom-s,ace-cyto.natural.tgtstd,,5140,,,14,0.9924721,0.9795719844357976
+bloom-s,ace-cyto.natural.tgtstd.1nn,BA,431,0.988399071925754,426 2 1 1 1,,,
+bloom-s,ace-cyto.natural.tgtstd.1nn,EO,1050,0.9085714285714286,11 954 3 38 44,,,
+bloom-s,ace-cyto.natural.tgtstd.1nn,LY,902,0.6507760532150776,75 15 587 211 14,,,
+bloom-s,ace-cyto.natural.tgtstd.1nn,MO,1192,0.9739932885906041,15 2 4 1161 10,,,
+bloom-s,ace-cyto.natural.tgtstd.1nn,PNN,2935,0.9318568994889267,13 122 5 60 2735,,,
+bloom-s,ace-cyto.natural.cbr,BA,431,0.9048723897911833,390 13 1 1 26,,,
+bloom-s,ace-cyto.natural.cbr,EO,1050,0.9533333333333334,0 1001 0 6 43,,,
+bloom-s,ace-cyto.natural.cbr,LY,902,0.5809312638580931,13 69 524 95 201,,,
+bloom-s,ace-cyto.natural.cbr,MO,1192,0.9672818791946308,4 13 1 1153 21,,,
+bloom-s,ace-cyto.natural.cbr,PNN,2935,0.9846678023850085,1 33 3 8 2890,,,
+bloom-s,ace-cyto.natural.cbr,,4,,,4,0.32452533,0.75
+bloom-s,ace-cyto.natural.cbr,,18,,,5,0.37354246,0.16666666666666666
+bloom-s,ace-cyto.natural.cbr,,34,,,6,0.4385625,0.29411764705882354
+bloom-s,ace-cyto.natural.cbr,,65,,,7,0.5067012,0.4461538461538462
+bloom-s,ace-cyto.natural.cbr,,87,,,8,0.5658603,0.5057471264367817
+bloom-s,ace-cyto.natural.cbr,,122,,,9,0.63125485,0.4262295081967213
+bloom-s,ace-cyto.natural.cbr,,111,,,10,0.70439905,0.5135135135135135
+bloom-s,ace-cyto.natural.cbr,,117,,,11,0.7673221,0.46153846153846156
+bloom-s,ace-cyto.natural.cbr,,171,,,12,0.8370379,0.6842105263157895
+bloom-s,ace-cyto.natural.cbr,,253,,,13,0.90265447,0.782608695652174
+bloom-s,ace-cyto.natural.cbr,,5528,,,14,0.9956272,0.9752170767004341
+bloom-s,ace-cyto.natural.cbr.1nn,BA,431,0.9605568445475638,414 4 2 6 5,,,
+bloom-s,ace-cyto.natural.cbr.1nn,EO,1050,0.8914285714285715,6 936 5 30 73,,,
+bloom-s,ace-cyto.natural.cbr.1nn,LY,902,0.6607538802660754,47 15 596 213 31,,,
+bloom-s,ace-cyto.natural.cbr.1nn,MO,1192,0.9798657718120806,8 2 3 1168 11,,,
+bloom-s,ace-cyto.natural.cbr.1nn,PNN,2935,0.9567291311754685,3 73 6 45 2808,,,
+bloom-s,ace-cyto.heavy.source,BA,183,0.9508196721311475,174 0 0 2 7,,,
+bloom-s,ace-cyto.heavy.source,EO,183,0.8961748633879781,0 164 0 1 18,,,
+bloom-s,ace-cyto.heavy.source,LY,183,0.6174863387978142,2 8 113 45 15,,,
+bloom-s,ace-cyto.heavy.source,MO,183,0.9836065573770492,1 0 0 180 2,,,
+bloom-s,ace-cyto.heavy.source,PNN,2928,0.9716530054644809,1 33 6 43 2845,,,
+bloom-s,ace-cyto.heavy.source,,1,,,5,0.37879494,0.0
+bloom-s,ace-cyto.heavy.source,,13,,,6,0.43933773,0.46153846153846156
+bloom-s,ace-cyto.heavy.source,,33,,,7,0.5101813,0.3333333333333333
+bloom-s,ace-cyto.heavy.source,,42,,,8,0.56672794,0.47619047619047616
+bloom-s,ace-cyto.heavy.source,,35,,,9,0.63731396,0.6571428571428571
+bloom-s,ace-cyto.heavy.source,,55,,,10,0.6982692,0.6545454545454545
+bloom-s,ace-cyto.heavy.source,,57,,,11,0.76585984,0.6666666666666666
+bloom-s,ace-cyto.heavy.source,,70,,,12,0.83677644,0.7428571428571429
+bloom-s,ace-cyto.heavy.source,,136,,,13,0.9020959,0.8897058823529411
+bloom-s,ace-cyto.heavy.source,,3218,,,14,0.9947257,0.9847731510254817
+bloom-s,ace-cyto.heavy.source.1nn,BA,183,0.9781420765027322,179 1 2 0 1,,,
+bloom-s,ace-cyto.heavy.source.1nn,EO,183,0.7540983606557377,0 138 1 19 25,,,
+bloom-s,ace-cyto.heavy.source.1nn,LY,183,0.6830601092896175,13 1 125 43 1,,,
+bloom-s,ace-cyto.heavy.source.1nn,MO,183,0.9726775956284153,2 1 0 178 2,,,
+bloom-s,ace-cyto.heavy.source.1nn,PNN,2928,0.9204234972677595,10 72 27 124 2695,,,
+bloom-s,ace-cyto.heavy.tgtstd,BA,183,0.9836065573770492,180 1 0 2 0,,,
+bloom-s,ace-cyto.heavy.tgtstd,EO,183,0.9672131147540983,0 177 0 0 6,,,
+bloom-s,ace-cyto.heavy.tgtstd,LY,183,0.5901639344262295,9 25 108 41 0,,,
+bloom-s,ace-cyto.heavy.tgtstd,MO,183,0.9836065573770492,1 2 0 180 0,,,
+bloom-s,ace-cyto.heavy.tgtstd,PNN,2928,0.707308743169399,16 616 41 184 2071,,,
+bloom-s,ace-cyto.heavy.tgtstd,,5,,,4,0.3162054,0.0
+bloom-s,ace-cyto.heavy.tgtstd,,19,,,5,0.37013435,0.6842105263157895
+bloom-s,ace-cyto.heavy.tgtstd,,54,,,6,0.44061446,0.4074074074074074
+bloom-s,ace-cyto.heavy.tgtstd,,151,,,7,0.5042369,0.44370860927152317
+bloom-s,ace-cyto.heavy.tgtstd,,185,,,8,0.5653444,0.5243243243243243
+bloom-s,ace-cyto.heavy.tgtstd,,183,,,9,0.63437223,0.546448087431694
+bloom-s,ace-cyto.heavy.tgtstd,,214,,,10,0.6999813,0.5420560747663551
+bloom-s,ace-cyto.heavy.tgtstd,,240,,,11,0.7682509,0.5708333333333333
+bloom-s,ace-cyto.heavy.tgtstd,,283,,,12,0.8350775,0.6431095406360424
+bloom-s,ace-cyto.heavy.tgtstd,,408,,,13,0.90281,0.7352941176470589
+bloom-s,ace-cyto.heavy.tgtstd,,1918,,,14,0.984223,0.8769551616266945
+bloom-s,ace-cyto.heavy.tgtstd.1nn,BA,183,0.9890710382513661,181 1 0 1 0,,,
+bloom-s,ace-cyto.heavy.tgtstd.1nn,EO,183,0.907103825136612,2 166 0 9 6,,,
+bloom-s,ace-cyto.heavy.tgtstd.1nn,LY,183,0.546448087431694,17 4 100 62 0,,,
+bloom-s,ace-cyto.heavy.tgtstd.1nn,MO,183,0.9672131147540983,4 0 1 177 1,,,
+bloom-s,ace-cyto.heavy.tgtstd.1nn,PNN,2928,0.8459699453551912,32 271 11 137 2477,,,
+bloom-s,ace-cyto.heavy.cbr,BA,183,0.9180327868852459,168 4 0 1 10,,,
+bloom-s,ace-cyto.heavy.cbr,EO,183,0.9289617486338798,0 170 0 0 13,,,
+bloom-s,ace-cyto.heavy.cbr,LY,183,0.5737704918032787,1 14 105 25 38,,,
+bloom-s,ace-cyto.heavy.cbr,MO,183,0.9672131147540983,1 2 0 177 3,,,
+bloom-s,ace-cyto.heavy.cbr,PNN,2928,0.9818989071038251,1 39 2 11 2875,,,
+bloom-s,ace-cyto.heavy.cbr,,3,,,4,0.31612405,0.0
+bloom-s,ace-cyto.heavy.cbr,,3,,,5,0.36548856,0.6666666666666666
+bloom-s,ace-cyto.heavy.cbr,,2,,,6,0.4279198,0.0
+bloom-s,ace-cyto.heavy.cbr,,15,,,7,0.50571203,0.4666666666666667
+bloom-s,ace-cyto.heavy.cbr,,28,,,8,0.565929,0.42857142857142855
+bloom-s,ace-cyto.heavy.cbr,,33,,,9,0.62989926,0.5454545454545454
+bloom-s,ace-cyto.heavy.cbr,,36,,,10,0.70291126,0.4722222222222222
+bloom-s,ace-cyto.heavy.cbr,,51,,,11,0.76931757,0.5294117647058824
+bloom-s,ace-cyto.heavy.cbr,,57,,,12,0.83315,0.7017543859649122
+bloom-s,ace-cyto.heavy.cbr,,99,,,13,0.9075531,0.8484848484848485
+bloom-s,ace-cyto.heavy.cbr,,3333,,,14,0.99656767,0.9864986498649865
+bloom-s,ace-cyto.heavy.cbr.1nn,BA,183,0.9726775956284153,178 2 0 2 1,,,
+bloom-s,ace-cyto.heavy.cbr.1nn,EO,183,0.9180327868852459,1 168 1 3 10,,,
+bloom-s,ace-cyto.heavy.cbr.1nn,LY,183,0.6502732240437158,10 4 119 47 3,,,
+bloom-s,ace-cyto.heavy.cbr.1nn,MO,183,0.9672131147540983,3 0 1 177 2,,,
+bloom-s,ace-cyto.heavy.cbr.1nn,PNN,2928,0.9532103825136612,3 80 6 48 2791,,,
+bloom-s,cyto.within,BA,431,0.9953596287703016,429 0 0 2 0,,,
+bloom-s,cyto.within,EO,1050,0.9809523809523809,0 1030 3 4 13,,,
+bloom-s,cyto.within,LY,902,0.9733924611973392,0 1 878 17 6,,,
+bloom-s,cyto.within,MO,1192,0.9731543624161074,2 3 19 1160 8,,,
+bloom-s,cyto.within,PNN,2935,0.9938671209540034,1 7 6 4 2917,,,
+bloom-s,cyto.within,,1,,,6,0.46008322,0.0
+bloom-s,cyto.within,,8,,,7,0.5018905,0.125
+bloom-s,cyto.within,,8,,,8,0.5652864,0.375
+bloom-s,cyto.within,,10,,,9,0.6215903,0.5
+bloom-s,cyto.within,,19,,,10,0.695224,0.7368421052631579
+bloom-s,cyto.within,,19,,,11,0.7648605,0.631578947368421
+bloom-s,cyto.within,,25,,,12,0.842088,0.8
+bloom-s,cyto.within,,55,,,13,0.9029097,0.8363636363636363
+bloom-s,cyto.within,,6365,,,14,0.99907845,0.9918303220738414
+bloom-s,cyto.within.1nn,BA,431,0.9907192575406032,427 0 1 1 2,,,
+bloom-s,cyto.within.1nn,EO,1050,0.9695238095238096,1 1018 3 6 22,,,
+bloom-s,cyto.within.1nn,LY,902,0.9656319290465631,0 2 871 23 6,,,
+bloom-s,cyto.within.1nn,MO,1192,0.9823825503355704,4 2 12 1171 3,,,
+bloom-s,cyto.within.1nn,PNN,2935,0.9894378194207837,1 19 3 8 2904,,,
+bloom-s,cyto-ace.natural.source,BA,346,0.9248554913294798,320 0 10 3 13,,,
+bloom-s,cyto-ace.natural.source,EO,924,0.8127705627705628,5 751 6 40 122,,,
+bloom-s,cyto-ace.natural.source,LY,367,0.2670299727520436,9 0 98 22 238,,,
+bloom-s,cyto-ace.natural.source,MO,444,0.9324324324324325,0 0 2 414 28,,,
+bloom-s,cyto-ace.natural.source,PNN,1011,0.9218595450049456,0 2 18 59 932,,,
+bloom-s,cyto-ace.natural.source,,1,,,4,0.32349405,0.0
+bloom-s,cyto-ace.natural.source,,1,,,5,0.39777383,0.0
+bloom-s,cyto-ace.natural.source,,11,,,6,0.43527177,0.18181818181818182
+bloom-s,cyto-ace.natural.source,,39,,,7,0.5072594,0.3333333333333333
+bloom-s,cyto-ace.natural.source,,61,,,8,0.56786954,0.47540983606557374
+bloom-s,cyto-ace.natural.source,,68,,,9,0.6323795,0.5
+bloom-s,cyto-ace.natural.source,,62,,,10,0.69826823,0.46774193548387094
+bloom-s,cyto-ace.natural.source,,73,,,11,0.7690687,0.547945205479452
+bloom-s,cyto-ace.natural.source,,92,,,12,0.83252084,0.5652173913043478
+bloom-s,cyto-ace.natural.source,,146,,,13,0.9028301,0.6986301369863014
+bloom-s,cyto-ace.natural.source,,2538,,,14,0.9944669,0.8723404255319149
+bloom-s,cyto-ace.natural.source.1nn,BA,346,0.9479768786127167,328 8 1 9 0,,,
+bloom-s,cyto-ace.natural.source.1nn,EO,924,0.9512987012987013,11 879 8 6 20,,,
+bloom-s,cyto-ace.natural.source.1nn,LY,367,0.8991825613079019,25 0 330 5 7,,,
+bloom-s,cyto-ace.natural.source.1nn,MO,444,0.9076576576576577,7 9 14 403 11,,,
+bloom-s,cyto-ace.natural.source.1nn,PNN,1011,0.8773491592482691,3 106 6 9 887,,,
+bloom-s,cyto-ace.natural.tgtstd,BA,346,0.9450867052023122,327 0 7 0 12,,,
+bloom-s,cyto-ace.natural.tgtstd,EO,924,0.9253246753246753,5 855 3 3 58,,,
+bloom-s,cyto-ace.natural.tgtstd,LY,367,0.3760217983651226,11 0 138 4 214,,,
+bloom-s,cyto-ace.natural.tgtstd,MO,444,0.8806306306306306,3 1 6 391 43,,,
+bloom-s,cyto-ace.natural.tgtstd,PNN,1011,0.9386745796241345,0 13 18 31 949,,,
+bloom-s,cyto-ace.natural.tgtstd,,3,,,5,0.37958565,0.0
+bloom-s,cyto-ace.natural.tgtstd,,8,,,6,0.43219918,0.625
+bloom-s,cyto-ace.natural.tgtstd,,39,,,7,0.50769913,0.41025641025641024
+bloom-s,cyto-ace.natural.tgtstd,,38,,,8,0.5649,0.4473684210526316
+bloom-s,cyto-ace.natural.tgtstd,,47,,,9,0.63391083,0.5319148936170213
+bloom-s,cyto-ace.natural.tgtstd,,48,,,10,0.697781,0.5625
+bloom-s,cyto-ace.natural.tgtstd,,54,,,11,0.7693582,0.6481481481481481
+bloom-s,cyto-ace.natural.tgtstd,,74,,,12,0.8368739,0.5405405405405406
+bloom-s,cyto-ace.natural.tgtstd,,106,,,13,0.9006208,0.6509433962264151
+bloom-s,cyto-ace.natural.tgtstd,,2675,,,14,0.9958795,0.9069158878504673
+bloom-s,cyto-ace.natural.tgtstd.1nn,BA,346,0.9624277456647399,333 1 4 6 2,,,
+bloom-s,cyto-ace.natural.tgtstd.1nn,EO,924,0.9448051948051948,7 873 3 2 39,,,
+bloom-s,cyto-ace.natural.tgtstd.1nn,LY,367,0.9645776566757494,5 0 354 0 8,,,
+bloom-s,cyto-ace.natural.tgtstd.1nn,MO,444,0.9346846846846847,2 1 23 415 3,,,
+bloom-s,cyto-ace.natural.tgtstd.1nn,PNN,1011,0.973293768545994,1 15 0 11 984,,,
+bloom-s,cyto-ace.natural.cbr,BA,346,0.9104046242774566,315 0 5 0 26,,,
+bloom-s,cyto-ace.natural.cbr,EO,924,0.9415584415584416,2 870 0 2 50,,,
+bloom-s,cyto-ace.natural.cbr,LY,367,0.19346049046321526,3 1 71 4 288,,,
+bloom-s,cyto-ace.natural.cbr,MO,444,0.8355855855855856,0 2 3 371 68,,,
+bloom-s,cyto-ace.natural.cbr,PNN,1011,0.9752720079129574,0 10 2 13 986,,,
+bloom-s,cyto-ace.natural.cbr,,3,,,6,0.45392725,0.3333333333333333
+bloom-s,cyto-ace.natural.cbr,,17,,,7,0.50841284,0.058823529411764705
+bloom-s,cyto-ace.natural.cbr,,39,,,8,0.57224584,0.6153846153846154
+bloom-s,cyto-ace.natural.cbr,,32,,,9,0.6287248,0.59375
+bloom-s,cyto-ace.natural.cbr,,37,,,10,0.696504,0.5405405405405406
+bloom-s,cyto-ace.natural.cbr,,53,,,11,0.76632,0.4716981132075472
+bloom-s,cyto-ace.natural.cbr,,66,,,12,0.8306545,0.5303030303030303
+bloom-s,cyto-ace.natural.cbr,,95,,,13,0.9036873,0.6210526315789474
+bloom-s,cyto-ace.natural.cbr,,2750,,,14,0.99701935,0.8832727272727273
+bloom-s,cyto-ace.natural.cbr.1nn,BA,346,0.9653179190751445,334 1 4 5 2,,,
+bloom-s,cyto-ace.natural.cbr.1nn,EO,924,0.9534632034632035,1 881 1 1 40,,,
+bloom-s,cyto-ace.natural.cbr.1nn,LY,367,0.9564032697547684,4 0 351 0 12,,,
+bloom-s,cyto-ace.natural.cbr.1nn,MO,444,0.9301801801801802,1 4 20 413 6,,,
+bloom-s,cyto-ace.natural.cbr.1nn,PNN,1011,0.9812067260138477,1 13 0 5 992,,,
+bloom-s,cyto-ace.heavy.source,BA,63,0.9206349206349206,58 0 1 2 2,,,
+bloom-s,cyto-ace.heavy.source,EO,63,0.8095238095238095,2 51 0 4 6,,,
+bloom-s,cyto-ace.heavy.source,LY,63,0.15873015873015872,0 0 10 5 48,,,
+bloom-s,cyto-ace.heavy.source,MO,63,0.9365079365079365,0 0 1 59 3,,,
+bloom-s,cyto-ace.heavy.source,PNN,1008,0.9226190476190477,0 2 18 58 930,,,
+bloom-s,cyto-ace.heavy.source,,4,,,6,0.42482248,0.0
+bloom-s,cyto-ace.heavy.source,,10,,,7,0.510868,0.2
+bloom-s,cyto-ace.heavy.source,,18,,,8,0.5681153,0.5555555555555556
+bloom-s,cyto-ace.heavy.source,,21,,,9,0.63548887,0.47619047619047616
+bloom-s,cyto-ace.heavy.source,,18,,,10,0.70147055,0.5555555555555556
+bloom-s,cyto-ace.heavy.source,,27,,,11,0.76877236,0.6296296296296297
+bloom-s,cyto-ace.heavy.source,,38,,,12,0.8318386,0.6052631578947368
+bloom-s,cyto-ace.heavy.source,,55,,,13,0.9017252,0.7636363636363637
+bloom-s,cyto-ace.heavy.source,,1069,,,14,0.9950914,0.9298409728718429
+bloom-s,cyto-ace.heavy.source.1nn,BA,63,0.9047619047619048,57 2 1 3 0,,,
+bloom-s,cyto-ace.heavy.source.1nn,EO,63,0.9523809523809523,2 60 0 0 1,,,
+bloom-s,cyto-ace.heavy.source.1nn,LY,63,0.9365079365079365,3 0 59 0 1,,,
+bloom-s,cyto-ace.heavy.source.1nn,MO,63,0.9206349206349206,2 1 2 58 0,,,
+bloom-s,cyto-ace.heavy.source.1nn,PNN,1008,0.876984126984127,3 106 6 9 884,,,
+bloom-s,cyto-ace.heavy.tgtstd,BA,63,0.9841269841269841,62 0 0 0 1,,,
+bloom-s,cyto-ace.heavy.tgtstd,EO,63,0.9682539682539683,1 61 0 1 0,,,
+bloom-s,cyto-ace.heavy.tgtstd,LY,63,0.4126984126984127,13 0 26 2 22,,,
+bloom-s,cyto-ace.heavy.tgtstd,MO,63,0.9365079365079365,1 0 2 59 1,,,
+bloom-s,cyto-ace.heavy.tgtstd,PNN,1008,0.7103174603174603,8 144 57 83 716,,,
+bloom-s,cyto-ace.heavy.tgtstd,,1,,,4,0.3204621,0.0
+bloom-s,cyto-ace.heavy.tgtstd,,5,,,5,0.37303105,0.0
+bloom-s,cyto-ace.heavy.tgtstd,,14,,,6,0.43784735,0.35714285714285715
+bloom-s,cyto-ace.heavy.tgtstd,,41,,,7,0.5097168,0.2926829268292683
+bloom-s,cyto-ace.heavy.tgtstd,,40,,,8,0.5618295,0.475
+bloom-s,cyto-ace.heavy.tgtstd,,46,,,9,0.63470274,0.6304347826086957
+bloom-s,cyto-ace.heavy.tgtstd,,50,,,10,0.70213807,0.4
+bloom-s,cyto-ace.heavy.tgtstd,,47,,,11,0.7657033,0.5106382978723404
+bloom-s,cyto-ace.heavy.tgtstd,,61,,,12,0.83791125,0.5409836065573771
+bloom-s,cyto-ace.heavy.tgtstd,,92,,,13,0.90189135,0.5760869565217391
+bloom-s,cyto-ace.heavy.tgtstd,,863,,,14,0.9916819,0.8447276940903824
+bloom-s,cyto-ace.heavy.tgtstd.1nn,BA,63,0.9206349206349206,58 0 2 3 0,,,
+bloom-s,cyto-ace.heavy.tgtstd.1nn,EO,63,0.9841269841269841,0 62 0 0 1,,,
+bloom-s,cyto-ace.heavy.tgtstd.1nn,LY,63,0.9047619047619048,4 0 57 1 1,,,
+bloom-s,cyto-ace.heavy.tgtstd.1nn,MO,63,0.9365079365079365,2 0 2 59 0,,,
+bloom-s,cyto-ace.heavy.tgtstd.1nn,PNN,1008,0.9246031746031746,2 52 3 19 932,,,
+bloom-s,cyto-ace.heavy.cbr,BA,63,0.9523809523809523,60 0 1 0 2,,,
+bloom-s,cyto-ace.heavy.cbr,EO,63,0.9682539682539683,0 61 0 0 2,,,
+bloom-s,cyto-ace.heavy.cbr,LY,63,0.12698412698412698,2 0 8 0 53,,,
+bloom-s,cyto-ace.heavy.cbr,MO,63,0.8253968253968254,0 0 1 52 10,,,
+bloom-s,cyto-ace.heavy.cbr,PNN,1008,0.9613095238095238,0 20 2 17 969,,,
+bloom-s,cyto-ace.heavy.cbr,,3,,,6,0.4330219,0.0
+bloom-s,cyto-ace.heavy.cbr,,7,,,7,0.50068676,0.14285714285714285
+bloom-s,cyto-ace.heavy.cbr,,19,,,8,0.57174927,0.3684210526315789
+bloom-s,cyto-ace.heavy.cbr,,10,,,9,0.62532127,0.5
+bloom-s,cyto-ace.heavy.cbr,,15,,,10,0.7011135,0.6
+bloom-s,cyto-ace.heavy.cbr,,16,,,11,0.7639424,0.625
+bloom-s,cyto-ace.heavy.cbr,,22,,,12,0.84190196,0.45454545454545453
+bloom-s,cyto-ace.heavy.cbr,,20,,,13,0.9026817,0.8
+bloom-s,cyto-ace.heavy.cbr,,1148,,,14,0.99728596,0.9512195121951219
+bloom-s,cyto-ace.heavy.cbr.1nn,BA,63,0.9206349206349206,58 1 2 1 1,,,
+bloom-s,cyto-ace.heavy.cbr.1nn,EO,63,0.9841269841269841,0 62 0 0 1,,,
+bloom-s,cyto-ace.heavy.cbr.1nn,LY,63,0.9682539682539683,0 0 61 0 2,,,
+bloom-s,cyto-ace.heavy.cbr.1nn,MO,63,0.9365079365079365,1 0 3 59 0,,,
+bloom-s,cyto-ace.heavy.cbr.1nn,PNN,1008,0.9722222222222222,1 17 0 10 980,,,
+red-s,ace.within,BA,346,0.9913294797687862,343 0 0 2 1,,,
+red-s,ace.within,EO,924,0.9902597402597403,3 915 2 2 2,,,
+red-s,ace.within,LY,367,0.9754768392370572,2 2 358 3 2,,,
+red-s,ace.within,MO,444,0.9842342342342343,1 0 3 437 3,,,
+red-s,ace.within,PNN,1011,0.9950544015825915,1 1 0 3 1006,,,
+red-s,ace.within,,2,,,5,0.3467975,0.5
+red-s,ace.within,,9,,,7,0.51349413,0.7777777777777778
+red-s,ace.within,,10,,,8,0.5640704,0.4
+red-s,ace.within,,9,,,9,0.63874865,0.6666666666666666
+red-s,ace.within,,11,,,10,0.70427597,0.6363636363636364
+red-s,ace.within,,9,,,11,0.76321465,0.7777777777777778
+red-s,ace.within,,30,,,12,0.83759034,0.8666666666666667
+red-s,ace.within,,45,,,13,0.9052547,0.9333333333333333
+red-s,ace.within,,2967,,,14,0.9972673,0.9973036737445231
+red-s,ace.within.1nn,BA,346,0.7832369942196532,271 6 56 10 3,,,
+red-s,ace.within.1nn,EO,924,0.8755411255411255,15 809 7 30 63,,,
+red-s,ace.within.1nn,LY,367,0.8664850136239782,31 1 318 13 4,,,
+red-s,ace.within.1nn,MO,444,0.704954954954955,26 46 27 313 32,,,
+red-s,ace.within.1nn,PNN,1011,0.913946587537092,6 56 3 22 924,,,
+red-s,ace-cyto.natural.source,BA,431,0.2273781902552204,98 43 0 289 1,,,
+red-s,ace-cyto.natural.source,EO,1050,0.047619047619047616,2 50 0 933 65,,,
+red-s,ace-cyto.natural.source,LY,902,0.0,8 1 0 891 2,,,
+red-s,ace-cyto.natural.source,MO,1192,0.9991610738255033,0 0 0 1191 1,,,
+red-s,ace-cyto.natural.source,PNN,2935,0.2695059625212947,2 58 0 2084 791,,,
+red-s,ace-cyto.natural.source,,2,,,5,0.38074774,0.0
+red-s,ace-cyto.natural.source,,6,,,6,0.44474456,0.3333333333333333
+red-s,ace-cyto.natural.source,,48,,,7,0.5084993,0.5625
+red-s,ace-cyto.natural.source,,98,,,8,0.568278,0.3979591836734694
+red-s,ace-cyto.natural.source,,101,,,9,0.63550675,0.4158415841584158
+red-s,ace-cyto.natural.source,,105,,,10,0.69831926,0.4857142857142857
+red-s,ace-cyto.natural.source,,125,,,11,0.76928973,0.368
+red-s,ace-cyto.natural.source,,165,,,12,0.83609426,0.3333333333333333
+red-s,ace-cyto.natural.source,,213,,,13,0.9024631,0.3286384976525822
+red-s,ace-cyto.natural.source,,5647,,,14,0.99632895,0.3183991499911457
+red-s,ace-cyto.natural.source.1nn,BA,431,0.0,0 2 1 428 0,,,
+red-s,ace-cyto.natural.source.1nn,EO,1050,0.01619047619047619,1 17 0 1006 26,,,
+red-s,ace-cyto.natural.source.1nn,LY,902,0.007760532150776054,5 21 7 864 5,,,
+red-s,ace-cyto.natural.source.1nn,MO,1192,0.9958053691275168,0 1 0 1187 4,,,
+red-s,ace-cyto.natural.source.1nn,PNN,2935,0.0565587734241908,1 19 0 2749 166,,,
+red-s,ace-cyto.natural.tgtstd,BA,431,0.4872389791183295,210 179 1 9 32,,,
+red-s,ace-cyto.natural.tgtstd,EO,1050,0.6761904761904762,44 710 25 41 230,,,
+red-s,ace-cyto.natural.tgtstd,LY,902,0.12195121951219512,236 28 110 511 17,,,
+red-s,ace-cyto.natural.tgtstd,MO,1192,0.6686241610738255,110 40 61 797 184,,,
+red-s,ace-cyto.natural.tgtstd,PNN,2935,0.7202725724020443,14 692 55 60 2114,,,
+red-s,ace-cyto.natural.tgtstd,,4,,,4,0.3133013,0.5
+red-s,ace-cyto.natural.tgtstd,,22,,,5,0.37340078,0.18181818181818182
+red-s,ace-cyto.natural.tgtstd,,85,,,6,0.4385297,0.29411764705882354
+red-s,ace-cyto.natural.tgtstd,,224,,,7,0.50783676,0.3794642857142857
+red-s,ace-cyto.natural.tgtstd,,277,,,8,0.56598145,0.41155234657039713
+red-s,ace-cyto.natural.tgtstd,,309,,,9,0.63289416,0.39158576051779936
+red-s,ace-cyto.natural.tgtstd,,335,,,10,0.7004266,0.4716417910447761
+red-s,ace-cyto.natural.tgtstd,,353,,,11,0.7678579,0.5014164305949008
+red-s,ace-cyto.natural.tgtstd,,445,,,12,0.8338677,0.5348314606741573
+red-s,ace-cyto.natural.tgtstd,,682,,,13,0.90418553,0.5586510263929618
+red-s,ace-cyto.natural.tgtstd,,3774,,,14,0.9870156,0.6984631690514044
+red-s,ace-cyto.natural.tgtstd.1nn,BA,431,0.48259860788863107,208 103 35 78 7,,,
+red-s,ace-cyto.natural.tgtstd.1nn,EO,1050,0.5904761904761905,65 620 38 165 162,,,
+red-s,ace-cyto.natural.tgtstd.1nn,LY,902,0.401330376940133,100 20 362 413 7,,,
+red-s,ace-cyto.natural.tgtstd.1nn,MO,1192,0.6208053691275168,101 195 39 740 117,,,
+red-s,ace-cyto.natural.tgtstd.1nn,PNN,2935,0.81396933560477,10 392 39 105 2389,,,
+red-s,ace-cyto.natural.cbr,BA,431,0.3805104408352668,164 141 12 55 59,,,
+red-s,ace-cyto.natural.cbr,EO,1050,0.32857142857142857,12 345 93 308 292,,,
+red-s,ace-cyto.natural.cbr,LY,902,0.09977827050997783,30 6 90 761 15,,,
+red-s,ace-cyto.natural.cbr,MO,1192,0.9261744966442953,13 4 36 1104 35,,,
+red-s,ace-cyto.natural.cbr,PNN,2935,0.6841567291311754,3 224 165 535 2008,,,
+red-s,ace-cyto.natural.cbr,,1,,,4,0.3316399,0.0
+red-s,ace-cyto.natural.cbr,,26,,,5,0.37309298,0.2692307692307692
+red-s,ace-cyto.natural.cbr,,75,,,6,0.4387267,0.26666666666666666
+red-s,ace-cyto.natural.cbr,,216,,,7,0.5082072,0.3888888888888889
+red-s,ace-cyto.natural.cbr,,272,,,8,0.56615424,0.39705882352941174
+red-s,ace-cyto.natural.cbr,,236,,,9,0.6318287,0.4491525423728814
+red-s,ace-cyto.natural.cbr,,307,,,10,0.7002101,0.41368078175895767
+red-s,ace-cyto.natural.cbr,,370,,,11,0.76672465,0.43513513513513513
+red-s,ace-cyto.natural.cbr,,437,,,12,0.8352959,0.45537757437070936
+red-s,ace-cyto.natural.cbr,,590,,,13,0.90196824,0.5067796610169492
+red-s,ace-cyto.natural.cbr,,3980,,,14,0.98883134,0.6532663316582915
+red-s,ace-cyto.natural.cbr.1nn,BA,431,0.3642691415313225,157 97 36 126 15,,,
+red-s,ace-cyto.natural.cbr.1nn,EO,1050,0.41714285714285715,28 438 39 258 287,,,
+red-s,ace-cyto.natural.cbr.1nn,LY,902,0.41685144124168516,66 15 376 436 9,,,
+red-s,ace-cyto.natural.cbr.1nn,MO,1192,0.7156040268456376,41 120 31 853 147,,,
+red-s,ace-cyto.natural.cbr.1nn,PNN,2935,0.8844974446337308,2 185 27 125 2596,,,
+red-s,ace-cyto.heavy.source,BA,183,0.24043715846994534,44 22 0 117 0,,,
+red-s,ace-cyto.heavy.source,EO,183,0.0546448087431694,0 10 0 157 16,,,
+red-s,ace-cyto.heavy.source,LY,183,0.0,3 0 0 180 0,,,
+red-s,ace-cyto.heavy.source,MO,183,1.0,0 0 0 183 0,,,
+red-s,ace-cyto.heavy.source,PNN,2928,0.2694672131147541,2 58 0 2079 789,,,
+red-s,ace-cyto.heavy.source,,1,,,5,0.39882526,0.0
+red-s,ace-cyto.heavy.source,,4,,,6,0.4447065,0.5
+red-s,ace-cyto.heavy.source,,38,,,7,0.50884956,0.5789473684210527
+red-s,ace-cyto.heavy.source,,79,,,8,0.5679799,0.45569620253164556
+red-s,ace-cyto.heavy.source,,84,,,9,0.6367104,0.44047619047619047
+red-s,ace-cyto.heavy.source,,78,,,10,0.6973789,0.5512820512820513
+red-s,ace-cyto.heavy.source,,102,,,11,0.76995087,0.4019607843137255
+red-s,ace-cyto.heavy.source,,135,,,12,0.83571583,0.35555555555555557
+red-s,ace-cyto.heavy.source,,170,,,13,0.9038066,0.36470588235294116
+red-s,ace-cyto.heavy.source,,2969,,,14,0.99447906,0.2475581003704951
+red-s,ace-cyto.heavy.source.1nn,BA,183,0.0,0 1 0 182 0,,,
+red-s,ace-cyto.heavy.source.1nn,EO,183,0.01092896174863388,0 2 0 176 5,,,
+red-s,ace-cyto.heavy.source.1nn,LY,183,0.01092896174863388,1 3 2 176 1,,,
+red-s,ace-cyto.heavy.source.1nn,MO,183,0.994535519125683,0 0 0 182 1,,,
+red-s,ace-cyto.heavy.source.1nn,PNN,2928,0.05669398907103825,1 19 0 2742 166,,,
+red-s,ace-cyto.heavy.tgtstd,BA,183,0.639344262295082,117 56 1 7 2,,,
+red-s,ace-cyto.heavy.tgtstd,EO,183,0.6174863387978142,39 113 10 10 11,,,
+red-s,ace-cyto.heavy.tgtstd,LY,183,0.1366120218579235,61 1 25 96 0,,,
+red-s,ace-cyto.heavy.tgtstd,MO,183,0.7431693989071039,40 1 3 136 3,,,
+red-s,ace-cyto.heavy.tgtstd,PNN,2928,0.5324453551912568,111 774 171 313 1559,,,
+red-s,ace-cyto.heavy.tgtstd,,2,,,4,0.31442893,0.5
+red-s,ace-cyto.heavy.tgtstd,,14,,,5,0.3778698,0.5
+red-s,ace-cyto.heavy.tgtstd,,58,,,6,0.43869397,0.3620689655172414
+red-s,ace-cyto.heavy.tgtstd,,124,,,7,0.5049467,0.3951612903225806
+red-s,ace-cyto.heavy.tgtstd,,199,,,8,0.5656617,0.40703517587939697
+red-s,ace-cyto.heavy.tgtstd,,200,,,9,0.630924,0.39
+red-s,ace-cyto.heavy.tgtstd,,193,,,10,0.7002304,0.37305699481865284
+red-s,ace-cyto.heavy.tgtstd,,216,,,11,0.767071,0.4444444444444444
+red-s,ace-cyto.heavy.tgtstd,,275,,,12,0.83522683,0.44727272727272727
+red-s,ace-cyto.heavy.tgtstd,,414,,,13,0.9026343,0.5024154589371981
+red-s,ace-cyto.heavy.tgtstd,,1965,,,14,0.9859645,0.6178117048346056
+red-s,ace-cyto.heavy.tgtstd.1nn,BA,183,0.5245901639344263,96 29 21 37 0,,,
+red-s,ace-cyto.heavy.tgtstd.1nn,EO,183,0.453551912568306,31 83 7 52 10,,,
+red-s,ace-cyto.heavy.tgtstd.1nn,LY,183,0.3825136612021858,15 1 70 97 0,,,
+red-s,ace-cyto.heavy.tgtstd.1nn,MO,183,0.6775956284153005,27 16 11 124 5,,,
+red-s,ace-cyto.heavy.tgtstd.1nn,PNN,2928,0.5898224043715847,68 730 106 297 1727,,,
+red-s,ace-cyto.heavy.cbr,BA,183,0.4918032786885246,90 55 5 18 15,,,
+red-s,ace-cyto.heavy.cbr,EO,183,0.34972677595628415,5 64 19 58 37,,,
+red-s,ace-cyto.heavy.cbr,LY,183,0.16393442622950818,8 1 30 144 0,,,
+red-s,ace-cyto.heavy.cbr,MO,183,0.9398907103825137,7 0 1 172 3,,,
+red-s,ace-cyto.heavy.cbr,PNN,2928,0.6273907103825137,4 219 217 651 1837,,,
+red-s,ace-cyto.heavy.cbr,,18,,,5,0.37304884,0.3333333333333333
+red-s,ace-cyto.heavy.cbr,,30,,,6,0.4380357,0.2
+red-s,ace-cyto.heavy.cbr,,113,,,7,0.5044471,0.45132743362831856
+red-s,ace-cyto.heavy.cbr,,170,,,8,0.56334937,0.3764705882352941
+red-s,ace-cyto.heavy.cbr,,137,,,9,0.6335937,0.5036496350364964
+red-s,ace-cyto.heavy.cbr,,172,,,10,0.69928116,0.4418604651162791
+red-s,ace-cyto.heavy.cbr,,203,,,11,0.76617265,0.5172413793103449
+red-s,ace-cyto.heavy.cbr,,255,,,12,0.8351153,0.5294117647058824
+red-s,ace-cyto.heavy.cbr,,367,,,13,0.9040477,0.4713896457765668
+red-s,ace-cyto.heavy.cbr,,2195,,,14,0.9878085,0.6870159453302961
+red-s,ace-cyto.heavy.cbr.1nn,BA,183,0.3989071038251366,73 34 21 52 3,,,
+red-s,ace-cyto.heavy.cbr.1nn,EO,183,0.48633879781420764,9 89 6 44 35,,,
+red-s,ace-cyto.heavy.cbr.1nn,LY,183,0.3825136612021858,10 2 70 100 1,,,
+red-s,ace-cyto.heavy.cbr.1nn,MO,183,0.7595628415300546,11 16 4 139 13,,,
+red-s,ace-cyto.heavy.cbr.1nn,PNN,2928,0.825136612021858,8 272 38 194 2416,,,
+red-s,cyto.within,BA,431,0.9860788863109049,425 1 1 0 4,,,
+red-s,cyto.within,EO,1050,0.9657142857142857,1 1014 5 5 25,,,
+red-s,cyto.within,LY,902,0.9567627494456763,2 2 863 25 10,,,
+red-s,cyto.within,MO,1192,0.9572147651006712,1 9 29 1141 12,,,
+red-s,cyto.within,PNN,2935,0.9887563884156729,2 9 9 13 2902,,,
+red-s,cyto.within,,1,,,4,0.30430174,0.0
+red-s,cyto.within,,3,,,6,0.44953653,0.3333333333333333
+red-s,cyto.within,,18,,,7,0.50992155,0.6666666666666666
+red-s,cyto.within,,27,,,8,0.56888115,0.4074074074074074
+red-s,cyto.within,,32,,,9,0.63050765,0.625
+red-s,cyto.within,,33,,,10,0.70076513,0.696969696969697
+red-s,cyto.within,,38,,,11,0.7695467,0.5263157894736842
+red-s,cyto.within,,52,,,12,0.84091145,0.8461538461538461
+red-s,cyto.within,,105,,,13,0.9045439,0.8285714285714286
+red-s,cyto.within,,6201,,,14,0.99797535,0.9880664408966295
+red-s,cyto.within.1nn,BA,431,0.9095127610208816,392 21 13 3 2,,,
+red-s,cyto.within.1nn,EO,1050,0.861904761904762,27 905 6 30 82,,,
+red-s,cyto.within.1nn,LY,902,0.9545454545454546,6 1 861 27 7,,,
+red-s,cyto.within.1nn,MO,1192,0.8842281879194631,11 24 65 1054 38,,,
+red-s,cyto.within.1nn,PNN,2935,0.9662691652470188,1 48 6 44 2836,,,
+red-s,cyto-ace.natural.source,BA,346,0.0,0 11 57 13 265,,,
+red-s,cyto-ace.natural.source,EO,924,0.04112554112554113,0 38 16 3 867,,,
+red-s,cyto-ace.natural.source,LY,367,0.42779291553133514,0 3 157 0 207,,,
+red-s,cyto-ace.natural.source,MO,444,0.09684684684684684,0 12 49 43 340,,,
+red-s,cyto-ace.natural.source,PNN,1011,0.990108803165183,0 6 0 4 1001,,,
+red-s,cyto-ace.natural.source,,7,,,5,0.3840124,0.14285714285714285
+red-s,cyto-ace.natural.source,,9,,,6,0.43375665,0.1111111111111111
+red-s,cyto-ace.natural.source,,54,,,7,0.5112052,0.2222222222222222
+red-s,cyto-ace.natural.source,,86,,,8,0.5682572,0.20930232558139536
+red-s,cyto-ace.natural.source,,79,,,9,0.6359363,0.31645569620253167
+red-s,cyto-ace.natural.source,,98,,,10,0.6983622,0.23469387755102042
+red-s,cyto-ace.natural.source,,88,,,11,0.76995474,0.20454545454545456
+red-s,cyto-ace.natural.source,,122,,,12,0.8351987,0.1885245901639344
+red-s,cyto-ace.natural.source,,224,,,13,0.90408885,0.19642857142857142
+red-s,cyto-ace.natural.source,,2325,,,14,0.9916278,0.4619354838709677
+red-s,cyto-ace.natural.source.1nn,BA,346,0.008670520231213872,3 119 0 2 222,,,
+red-s,cyto-ace.natural.source.1nn,EO,924,0.05519480519480519,1 51 0 8 864,,,
+red-s,cyto-ace.natural.source.1nn,LY,367,0.0,9 83 0 0 275,,,
+red-s,cyto-ace.natural.source.1nn,MO,444,0.1463963963963964,0 53 0 65 326,,,
+red-s,cyto-ace.natural.source.1nn,PNN,1011,0.9703264094955489,0 22 0 8 981,,,
+red-s,cyto-ace.natural.tgtstd,BA,346,0.20520231213872833,71 44 81 116 34,,,
+red-s,cyto-ace.natural.tgtstd,EO,924,0.4751082251082251,29 439 51 33 372,,,
+red-s,cyto-ace.natural.tgtstd,LY,367,0.6648501362397821,11 21 244 37 54,,,
+red-s,cyto-ace.natural.tgtstd,MO,444,0.39864864864864863,13 76 81 177 97,,,
+red-s,cyto-ace.natural.tgtstd,PNN,1011,0.9198813056379822,3 48 6 24 930,,,
+red-s,cyto-ace.natural.tgtstd,,2,,,4,0.30626887,0.0
+red-s,cyto-ace.natural.tgtstd,,10,,,5,0.37565982,0.4
+red-s,cyto-ace.natural.tgtstd,,35,,,6,0.43555912,0.17142857142857143
+red-s,cyto-ace.natural.tgtstd,,104,,,7,0.50395733,0.28846153846153844
+red-s,cyto-ace.natural.tgtstd,,101,,,8,0.5693385,0.39603960396039606
+red-s,cyto-ace.natural.tgtstd,,122,,,9,0.6345866,0.32786885245901637
+red-s,cyto-ace.natural.tgtstd,,113,,,10,0.7001984,0.4336283185840708
+red-s,cyto-ace.natural.tgtstd,,146,,,11,0.76672554,0.4041095890410959
+red-s,cyto-ace.natural.tgtstd,,175,,,12,0.8377444,0.44
+red-s,cyto-ace.natural.tgtstd,,237,,,13,0.9026799,0.4810126582278481
+red-s,cyto-ace.natural.tgtstd,,2047,,,14,0.989901,0.7044455300439668
+red-s,cyto-ace.natural.tgtstd.1nn,BA,346,0.36416184971098264,126 34 146 33 7,,,
+red-s,cyto-ace.natural.tgtstd.1nn,EO,924,0.37337662337662336,68 345 47 96 368,,,
+red-s,cyto-ace.natural.tgtstd.1nn,LY,367,0.6757493188010899,52 34 248 16 17,,,
+red-s,cyto-ace.natural.tgtstd.1nn,MO,444,0.5585585585585585,36 34 81 248 45,,,
+red-s,cyto-ace.natural.tgtstd.1nn,PNN,1011,0.8298714144411474,8 86 14 64 839,,,
+red-s,cyto-ace.natural.cbr,BA,346,0.14739884393063585,51 16 60 47 172,,,
+red-s,cyto-ace.natural.cbr,EO,924,0.08333333333333333,11 77 10 4 822,,,
+red-s,cyto-ace.natural.cbr,LY,367,0.46321525885558584,9 9 170 12 167,,,
+red-s,cyto-ace.natural.cbr,MO,444,0.17117117117117117,6 34 49 76 279,,,
+red-s,cyto-ace.natural.cbr,PNN,1011,0.9871414441147379,2 8 0 3 998,,,
+red-s,cyto-ace.natural.cbr,,3,,,5,0.38881683,0.6666666666666666
+red-s,cyto-ace.natural.cbr,,9,,,6,0.44000766,0.1111111111111111
+red-s,cyto-ace.natural.cbr,,41,,,7,0.5078658,0.3170731707317073
+red-s,cyto-ace.natural.cbr,,49,,,8,0.56521416,0.24489795918367346
+red-s,cyto-ace.natural.cbr,,61,,,9,0.63317,0.2786885245901639
+red-s,cyto-ace.natural.cbr,,80,,,10,0.69917893,0.3125
+red-s,cyto-ace.natural.cbr,,82,,,11,0.76576036,0.3048780487804878
+red-s,cyto-ace.natural.cbr,,103,,,12,0.83558357,0.2621359223300971
+red-s,cyto-ace.natural.cbr,,146,,,13,0.89784104,0.2465753424657534
+red-s,cyto-ace.natural.cbr,,2518,,,14,0.9946252,0.48212867355043687
+red-s,cyto-ace.natural.cbr.1nn,BA,346,0.3815028901734104,132 64 101 28 21,,,
+red-s,cyto-ace.natural.cbr.1nn,EO,924,0.20887445887445888,31 193 11 53 636,,,
+red-s,cyto-ace.natural.cbr.1nn,LY,367,0.547683923705722,40 40 201 8 78,,,
+red-s,cyto-ace.natural.cbr.1nn,MO,444,0.44144144144144143,32 35 44 196 137,,,
+red-s,cyto-ace.natural.cbr.1nn,PNN,1011,0.9357072205736894,4 43 1 17 946,,,
+red-s,cyto-ace.heavy.source,BA,63,0.0,0 2 10 3 48,,,
+red-s,cyto-ace.heavy.source,EO,63,0.015873015873015872,0 1 1 0 61,,,
+red-s,cyto-ace.heavy.source,LY,63,0.3492063492063492,0 1 22 0 40,,,
+red-s,cyto-ace.heavy.source,MO,63,0.047619047619047616,0 3 6 3 51,,,
+red-s,cyto-ace.heavy.source,PNN,1008,0.9900793650793651,0 6 0 4 998,,,
+red-s,cyto-ace.heavy.source,,3,,,5,0.37892786,0.0
+red-s,cyto-ace.heavy.source,,1,,,6,0.40692943,0.0
+red-s,cyto-ace.heavy.source,,13,,,7,0.51774275,0.3076923076923077
+red-s,cyto-ace.heavy.source,,14,,,8,0.5696398,0.07142857142857142
+red-s,cyto-ace.heavy.source,,12,,,9,0.638535,0.5
+red-s,cyto-ace.heavy.source,,12,,,10,0.69861406,0.08333333333333333
+red-s,cyto-ace.heavy.source,,13,,,11,0.775939,0.0
+red-s,cyto-ace.heavy.source,,11,,,12,0.8338255,0.18181818181818182
+red-s,cyto-ace.heavy.source,,39,,,13,0.90262836,0.4358974358974359
+red-s,cyto-ace.heavy.source,,1142,,,14,0.9965025,0.8695271453590193
+red-s,cyto-ace.heavy.source.1nn,BA,63,0.0,0 30 0 0 33,,,
+red-s,cyto-ace.heavy.source.1nn,EO,63,0.07936507936507936,0 5 0 1 57,,,
+red-s,cyto-ace.heavy.source.1nn,LY,63,0.0,1 12 0 0 50,,,
+red-s,cyto-ace.heavy.source.1nn,MO,63,0.2222222222222222,0 8 0 14 41,,,
+red-s,cyto-ace.heavy.source.1nn,PNN,1008,0.9702380952380952,0 22 0 8 978,,,
+red-s,cyto-ace.heavy.tgtstd,BA,63,0.3333333333333333,21 6 23 13 0,,,
+red-s,cyto-ace.heavy.tgtstd,EO,63,0.6031746031746031,4 38 14 3 4,,,
+red-s,cyto-ace.heavy.tgtstd,LY,63,0.7619047619047619,2 6 48 4 3,,,
+red-s,cyto-ace.heavy.tgtstd,MO,63,0.36507936507936506,2 17 17 23 4,,,
+red-s,cyto-ace.heavy.tgtstd,PNN,1008,0.6825396825396826,7 171 60 82 688,,,
+red-s,cyto-ace.heavy.tgtstd,,1,,,4,0.321457,1.0
+red-s,cyto-ace.heavy.tgtstd,,7,,,5,0.3791861,0.2857142857142857
+red-s,cyto-ace.heavy.tgtstd,,12,,,6,0.43860373,0.5833333333333334
+red-s,cyto-ace.heavy.tgtstd,,30,,,7,0.5080134,0.23333333333333334
+red-s,cyto-ace.heavy.tgtstd,,41,,,8,0.5630162,0.4634146341463415
+red-s,cyto-ace.heavy.tgtstd,,41,,,9,0.6399275,0.4146341463414634
+red-s,cyto-ace.heavy.tgtstd,,63,,,10,0.70203775,0.3492063492063492
+red-s,cyto-ace.heavy.tgtstd,,49,,,11,0.76305443,0.42857142857142855
+red-s,cyto-ace.heavy.tgtstd,,65,,,12,0.83519614,0.49230769230769234
+red-s,cyto-ace.heavy.tgtstd,,117,,,13,0.90209615,0.452991452991453
+red-s,cyto-ace.heavy.tgtstd,,834,,,14,0.9887585,0.7637889688249401
+red-s,cyto-ace.heavy.tgtstd.1nn,BA,63,0.36507936507936506,23 4 32 4 0,,,
+red-s,cyto-ace.heavy.tgtstd.1nn,EO,63,0.31746031746031744,20 20 6 10 7,,,
+red-s,cyto-ace.heavy.tgtstd.1nn,LY,63,0.7936507936507936,7 5 50 1 0,,,
+red-s,cyto-ace.heavy.tgtstd.1nn,MO,63,0.5873015873015873,7 3 13 37 3,,,
+red-s,cyto-ace.heavy.tgtstd.1nn,PNN,1008,0.6061507936507936,37 153 62 145 611,,,
+red-s,cyto-ace.heavy.cbr,BA,63,0.23809523809523808,15 3 15 6 24,,,
+red-s,cyto-ace.heavy.cbr,EO,63,0.06349206349206349,0 4 1 0 58,,,
+red-s,cyto-ace.heavy.cbr,LY,63,0.6031746031746031,1 2 38 3 19,,,
+red-s,cyto-ace.heavy.cbr,MO,63,0.14285714285714285,0 5 8 9 41,,,
+red-s,cyto-ace.heavy.cbr,PNN,1008,0.9841269841269841,2 10 1 3 992,,,
+red-s,cyto-ace.heavy.cbr,,4,,,6,0.42877668,0.5
+red-s,cyto-ace.heavy.cbr,,6,,,7,0.5120638,0.16666666666666666
+red-s,cyto-ace.heavy.cbr,,8,,,8,0.5727111,0.25
+red-s,cyto-ace.heavy.cbr,,11,,,9,0.63470274,0.36363636363636365
+red-s,cyto-ace.heavy.cbr,,10,,,10,0.70247346,0.2
+red-s,cyto-ace.heavy.cbr,,14,,,11,0.77906084,0.35714285714285715
+red-s,cyto-ace.heavy.cbr,,17,,,12,0.84683824,0.47058823529411764
+red-s,cyto-ace.heavy.cbr,,33,,,13,0.9032128,0.36363636363636365
+red-s,cyto-ace.heavy.cbr,,1157,,,14,0.9979055,0.8833189282627485
+red-s,cyto-ace.heavy.cbr.1nn,BA,63,0.42857142857142855,27 7 21 8 0,,,
+red-s,cyto-ace.heavy.cbr.1nn,EO,63,0.30158730158730157,4 19 0 6 34,,,
+red-s,cyto-ace.heavy.cbr.1nn,LY,63,0.5079365079365079,12 12 32 1 6,,,
+red-s,cyto-ace.heavy.cbr.1nn,MO,63,0.6190476190476191,6 4 5 39 9,,,
+red-s,cyto-ace.heavy.cbr.1nn,PNN,1008,0.8779761904761905,9 68 5 41 885,,,
+dino-b,ace.within,BA,346,0.9913294797687862,343 1 1 1 0,,,
+dino-b,ace.within,EO,924,0.9880952380952381,1 913 3 1 6,,,
+dino-b,ace.within,LY,367,0.9727520435967303,1 1 357 5 3,,,
+dino-b,ace.within,MO,444,0.9797297297297297,0 2 3 435 4,,,
+dino-b,ace.within,PNN,1011,0.9930761622156281,1 1 0 5 1004,,,
+dino-b,ace.within,,2,,,5,0.35744298,0.5
+dino-b,ace.within,,9,,,7,0.5092864,0.4444444444444444
+dino-b,ace.within,,11,,,8,0.5734265,0.9090909090909091
+dino-b,ace.within,,8,,,9,0.6347519,0.5
+dino-b,ace.within,,10,,,10,0.6939112,0.7
+dino-b,ace.within,,21,,,11,0.76149315,0.8095238095238095
+dino-b,ace.within,,18,,,12,0.83738697,0.7777777777777778
+dino-b,ace.within,,42,,,13,0.9051243,0.8809523809523809
+dino-b,ace.within,,2971,,,14,0.99836504,0.9956243688993605
+dino-b,ace.within.1nn,BA,346,0.861271676300578,298 13 20 5 10,,,
+dino-b,ace.within.1nn,EO,924,0.8495670995670995,20 785 11 30 78,,,
+dino-b,ace.within.1nn,LY,367,0.8801089918256131,11 7 323 20 6,,,
+dino-b,ace.within.1nn,MO,444,0.795045045045045,12 28 28 353 23,,,
+dino-b,ace.within.1nn,PNN,1011,0.9099901088031652,9 51 9 22 920,,,
+dino-b,ace-cyto.natural.source,BA,431,0.19721577726218098,85 84 0 235 27,,,
+dino-b,ace-cyto.natural.source,EO,1050,0.6838095238095238,0 718 0 287 45,,,
+dino-b,ace-cyto.natural.source,LY,902,0.009977827050997782,0 2 9 888 3,,,
+dino-b,ace-cyto.natural.source,MO,1192,0.9907718120805369,0 5 2 1181 4,,,
+dino-b,ace-cyto.natural.source,PNN,2935,0.47393526405451447,0 130 0 1414 1391,,,
+dino-b,ace-cyto.natural.source,,4,,,5,0.39338672,0.0
+dino-b,ace-cyto.natural.source,,15,,,6,0.44235554,0.26666666666666666
+dino-b,ace-cyto.natural.source,,65,,,7,0.50979674,0.4461538461538462
+dino-b,ace-cyto.natural.source,,128,,,8,0.5674505,0.5078125
+dino-b,ace-cyto.natural.source,,112,,,9,0.630826,0.38392857142857145
+dino-b,ace-cyto.natural.source,,124,,,10,0.70196694,0.49193548387096775
+dino-b,ace-cyto.natural.source,,158,,,11,0.7641721,0.5063291139240507
+dino-b,ace-cyto.natural.source,,186,,,12,0.83604,0.4946236559139785
+dino-b,ace-cyto.natural.source,,309,,,13,0.9040887,0.4854368932038835
+dino-b,ace-cyto.natural.source,,5409,,,14,0.9955228,0.5287483823257534
+dino-b,ace-cyto.natural.source.1nn,BA,431,0.037122969837587005,16 216 1 77 121,,,
+dino-b,ace-cyto.natural.source.1nn,EO,1050,0.56,2 588 1 249 210,,,
+dino-b,ace-cyto.natural.source.1nn,LY,902,0.005543237250554324,5 519 5 309 64,,,
+dino-b,ace-cyto.natural.source.1nn,MO,1192,0.625,11 286 1 745 149,,,
+dino-b,ace-cyto.natural.source.1nn,PNN,2935,0.40545144804088584,2 1375 1 367 1190,,,
+dino-b,ace-cyto.natural.tgtstd,BA,431,0.7262180974477959,313 71 6 6 35,,,
+dino-b,ace-cyto.natural.tgtstd,EO,1050,0.8866666666666667,14 931 11 17 77,,,
+dino-b,ace-cyto.natural.tgtstd,LY,902,0.6452328159645233,30 36 582 246 8,,,
+dino-b,ace-cyto.natural.tgtstd,MO,1192,0.7223154362416108,30 182 57 861 62,,,
+dino-b,ace-cyto.natural.tgtstd,PNN,2935,0.7931856899488927,20 457 11 119 2328,,,
+dino-b,ace-cyto.natural.tgtstd,,3,,,4,0.32658014,0.3333333333333333
+dino-b,ace-cyto.natural.tgtstd,,10,,,5,0.36437985,0.3
+dino-b,ace-cyto.natural.tgtstd,,49,,,6,0.4427827,0.3673469387755102
+dino-b,ace-cyto.natural.tgtstd,,158,,,7,0.50753236,0.4620253164556962
+dino-b,ace-cyto.natural.tgtstd,,205,,,8,0.5670503,0.5317073170731708
+dino-b,ace-cyto.natural.tgtstd,,250,,,9,0.6348933,0.504
+dino-b,ace-cyto.natural.tgtstd,,292,,,10,0.70015335,0.5171232876712328
+dino-b,ace-cyto.natural.tgtstd,,279,,,11,0.767055,0.5125448028673835
+dino-b,ace-cyto.natural.tgtstd,,407,,,12,0.83447295,0.6068796068796068
+dino-b,ace-cyto.natural.tgtstd,,591,,,13,0.90382653,0.6565143824027073
+dino-b,ace-cyto.natural.tgtstd,,4266,,,14,0.98952883,0.8804500703234881
+dino-b,ace-cyto.natural.tgtstd.1nn,BA,431,0.6682134570765661,288 67 19 30 27,,,
+dino-b,ace-cyto.natural.tgtstd.1nn,EO,1050,0.5580952380952381,124 586 23 111 206,,,
+dino-b,ace-cyto.natural.tgtstd.1nn,LY,902,0.46008869179600886,68 75 415 329 15,,,
+dino-b,ace-cyto.natural.tgtstd.1nn,MO,1192,0.6098993288590604,68 143 78 727 176,,,
+dino-b,ace-cyto.natural.tgtstd.1nn,PNN,2935,0.6385008517887564,98 704 36 223 1874,,,
+dino-b,ace-cyto.natural.cbr,BA,431,0.5266821345707656,227 92 4 42 66,,,
+dino-b,ace-cyto.natural.cbr,EO,1050,0.8161904761904762,3 857 3 47 140,,,
+dino-b,ace-cyto.natural.cbr,LY,902,0.3215077605321508,10 24 290 567 11,,,
+dino-b,ace-cyto.natural.cbr,MO,1192,0.9026845637583892,5 55 5 1076 51,,,
+dino-b,ace-cyto.natural.cbr,PNN,2935,0.8361158432708689,1 199 2 279 2454,,,
+dino-b,ace-cyto.natural.cbr,,11,,,5,0.37131387,0.45454545454545453
+dino-b,ace-cyto.natural.cbr,,46,,,6,0.43829063,0.4782608695652174
+dino-b,ace-cyto.natural.cbr,,127,,,7,0.5084054,0.47244094488188976
+dino-b,ace-cyto.natural.cbr,,197,,,8,0.5655786,0.467005076142132
+dino-b,ace-cyto.natural.cbr,,184,,,9,0.63447046,0.5380434782608695
+dino-b,ace-cyto.natural.cbr,,218,,,10,0.7021193,0.5321100917431193
+dino-b,ace-cyto.natural.cbr,,262,,,11,0.7679463,0.4961832061068702
+dino-b,ace-cyto.natural.cbr,,318,,,12,0.83399415,0.5628930817610063
+dino-b,ace-cyto.natural.cbr,,458,,,13,0.9040549,0.6681222707423581
+dino-b,ace-cyto.natural.cbr,,4689,,,14,0.9911815,0.8306675197270207
+dino-b,ace-cyto.natural.cbr.1nn,BA,431,0.5220417633410673,225 80 16 60 50,,,
+dino-b,ace-cyto.natural.cbr.1nn,EO,1050,0.4847619047619048,51 509 10 197 283,,,
+dino-b,ace-cyto.natural.cbr.1nn,LY,902,0.3580931263858093,48 81 323 430 20,,,
+dino-b,ace-cyto.natural.cbr.1nn,MO,1192,0.7080536912751678,24 89 27 844 208,,,
+dino-b,ace-cyto.natural.cbr.1nn,PNN,2935,0.7291311754684838,22 491 12 270 2140,,,
+dino-b,ace-cyto.heavy.source,BA,183,0.20218579234972678,37 39 0 96 11,,,
+dino-b,ace-cyto.heavy.source,EO,183,0.6994535519125683,0 128 0 44 11,,,
+dino-b,ace-cyto.heavy.source,LY,183,0.00546448087431694,0 1 1 181 0,,,
+dino-b,ace-cyto.heavy.source,MO,183,0.994535519125683,0 0 0 182 1,,,
+dino-b,ace-cyto.heavy.source,PNN,2928,0.47404371584699456,0 130 0 1410 1388,,,
+dino-b,ace-cyto.heavy.source,,4,,,5,0.3933869,0.0
+dino-b,ace-cyto.heavy.source,,11,,,6,0.44106352,0.36363636363636365
+dino-b,ace-cyto.heavy.source,,51,,,7,0.5106144,0.47058823529411764
+dino-b,ace-cyto.heavy.source,,92,,,8,0.56695914,0.532608695652174
+dino-b,ace-cyto.heavy.source,,85,,,9,0.6318371,0.38823529411764707
+dino-b,ace-cyto.heavy.source,,82,,,10,0.70401925,0.5121951219512195
+dino-b,ace-cyto.heavy.source,,112,,,11,0.7679215,0.5357142857142857
+dino-b,ace-cyto.heavy.source,,131,,,12,0.83659416,0.5267175572519084
+dino-b,ace-cyto.heavy.source,,207,,,13,0.9022644,0.48792270531400966
+dino-b,ace-cyto.heavy.source,,2885,,,14,0.9943436,0.46932409012131715
+dino-b,ace-cyto.heavy.source.1nn,BA,183,0.0273224043715847,5 93 1 36 48,,,
+dino-b,ace-cyto.heavy.source.1nn,EO,183,0.6010928961748634,1 110 0 40 32,,,
+dino-b,ace-cyto.heavy.source.1nn,LY,183,0.01092896174863388,1 105 2 60 15,,,
+dino-b,ace-cyto.heavy.source.1nn,MO,183,0.644808743169399,2 48 0 118 15,,,
+dino-b,ace-cyto.heavy.source.1nn,PNN,2928,0.40505464480874315,2 1373 1 366 1186,,,
+dino-b,ace-cyto.heavy.tgtstd,BA,183,0.7923497267759563,145 26 3 3 6,,,
+dino-b,ace-cyto.heavy.tgtstd,EO,183,0.9344262295081968,3 171 1 4 4,,,
+dino-b,ace-cyto.heavy.tgtstd,LY,183,0.6721311475409836,1 4 123 55 0,,,
+dino-b,ace-cyto.heavy.tgtstd,MO,183,0.825136612021858,4 19 9 151 0,,,
+dino-b,ace-cyto.heavy.tgtstd,PNN,2928,0.5116120218579235,64 913 64 389 1498,,,
+dino-b,ace-cyto.heavy.tgtstd,,5,,,4,0.29245502,0.2
+dino-b,ace-cyto.heavy.tgtstd,,14,,,5,0.37576875,0.07142857142857142
+dino-b,ace-cyto.heavy.tgtstd,,56,,,6,0.44013467,0.30357142857142855
+dino-b,ace-cyto.heavy.tgtstd,,147,,,7,0.5054805,0.36054421768707484
+dino-b,ace-cyto.heavy.tgtstd,,150,,,8,0.5662209,0.3933333333333333
+dino-b,ace-cyto.heavy.tgtstd,,179,,,9,0.6354055,0.3463687150837989
+dino-b,ace-cyto.heavy.tgtstd,,208,,,10,0.69867873,0.3894230769230769
+dino-b,ace-cyto.heavy.tgtstd,,213,,,11,0.7669338,0.47417840375586856
+dino-b,ace-cyto.heavy.tgtstd,,266,,,12,0.8321996,0.48120300751879697
+dino-b,ace-cyto.heavy.tgtstd,,374,,,13,0.9024163,0.42780748663101603
+dino-b,ace-cyto.heavy.tgtstd,,2048,,,14,0.9865278,0.69580078125
+dino-b,ace-cyto.heavy.tgtstd.1nn,BA,183,0.726775956284153,133 22 10 13 5,,,
+dino-b,ace-cyto.heavy.tgtstd.1nn,EO,183,0.5136612021857924,30 94 9 31 19,,,
+dino-b,ace-cyto.heavy.tgtstd.1nn,LY,183,0.4918032786885246,11 11 90 71 0,,,
+dino-b,ace-cyto.heavy.tgtstd.1nn,MO,183,0.6830601092896175,15 15 18 125 10,,,
+dino-b,ace-cyto.heavy.tgtstd.1nn,PNN,2928,0.4771174863387978,208 796 102 425 1397,,,
+dino-b,ace-cyto.heavy.cbr,BA,183,0.6065573770491803,111 34 2 19 17,,,
+dino-b,ace-cyto.heavy.cbr,EO,183,0.8360655737704918,1 153 0 8 21,,,
+dino-b,ace-cyto.heavy.cbr,LY,183,0.31693989071038253,2 4 58 119 0,,,
+dino-b,ace-cyto.heavy.cbr,MO,183,0.9562841530054644,2 4 1 175 1,,,
+dino-b,ace-cyto.heavy.cbr,PNN,2928,0.75,3 256 5 468 2196,,,
+dino-b,ace-cyto.heavy.cbr,,7,,,5,0.3725109,0.42857142857142855
+dino-b,ace-cyto.heavy.cbr,,20,,,6,0.43234104,0.2
+dino-b,ace-cyto.heavy.cbr,,63,,,7,0.50747323,0.47619047619047616
+dino-b,ace-cyto.heavy.cbr,,125,,,8,0.5664109,0.512
+dino-b,ace-cyto.heavy.cbr,,118,,,9,0.63215476,0.4745762711864407
+dino-b,ace-cyto.heavy.cbr,,130,,,10,0.7044667,0.49230769230769234
+dino-b,ace-cyto.heavy.cbr,,146,,,11,0.76685333,0.5753424657534246
+dino-b,ace-cyto.heavy.cbr,,194,,,12,0.8318711,0.5773195876288659
+dino-b,ace-cyto.heavy.cbr,,308,,,13,0.90259594,0.5584415584415584
+dino-b,ace-cyto.heavy.cbr,,2549,,,14,0.99110615,0.8254217340133385
+dino-b,ace-cyto.heavy.cbr.1nn,BA,183,0.5846994535519126,107 25 14 27 10,,,
+dino-b,ace-cyto.heavy.cbr.1nn,EO,183,0.4808743169398907,12 88 4 45 34,,,
+dino-b,ace-cyto.heavy.cbr.1nn,LY,183,0.273224043715847,15 11 50 106 1,,,
+dino-b,ace-cyto.heavy.cbr.1nn,MO,183,0.7704918032786885,6 16 3 141 17,,,
+dino-b,ace-cyto.heavy.cbr.1nn,PNN,2928,0.6082650273224044,55 651 23 418 1781,,,
+dino-b,cyto.within,BA,431,0.9721577726218097,419 6 1 0 5,,,
+dino-b,cyto.within,EO,1050,0.9657142857142857,4 1014 9 4 19,,,
+dino-b,cyto.within,LY,902,0.9578713968957872,3 2 864 26 7,,,
+dino-b,cyto.within,MO,1192,0.9706375838926175,3 5 17 1157 10,,,
+dino-b,cyto.within,PNN,2935,0.9931856899488927,3 7 4 6 2915,,,
+dino-b,cyto.within,,1,,,6,0.40660003,1.0
+dino-b,cyto.within,,11,,,7,0.51450473,0.45454545454545453
+dino-b,cyto.within,,27,,,8,0.5679008,0.5925925925925926
+dino-b,cyto.within,,18,,,9,0.63376087,0.5555555555555556
+dino-b,cyto.within,,27,,,10,0.69883084,0.7037037037037037
+dino-b,cyto.within,,30,,,11,0.765492,0.7333333333333333
+dino-b,cyto.within,,35,,,12,0.8328089,0.6571428571428571
+dino-b,cyto.within,,74,,,13,0.9021608,0.7837837837837838
+dino-b,cyto.within,,6287,,,14,0.99856,0.9885477970415142
+dino-b,cyto.within.1nn,BA,431,0.9025522041763341,389 16 9 9 8,,,
+dino-b,cyto.within.1nn,EO,1050,0.88,27 924 10 24 65,,,
+dino-b,cyto.within.1nn,LY,902,0.9356984478935698,2 7 844 40 9,,,
+dino-b,cyto.within.1nn,MO,1192,0.8783557046979866,13 22 60 1047 50,,,
+dino-b,cyto.within.1nn,PNN,2935,0.9621805792163544,9 58 10 34 2824,,,
+dino-b,cyto-ace.natural.source,BA,346,0.18497109826589594,64 47 0 53 182,,,
+dino-b,cyto-ace.natural.source,EO,924,0.7673160173160173,2 709 0 55 158,,,
+dino-b,cyto-ace.natural.source,LY,367,0.0326975476839237,0 44 12 164 147,,,
+dino-b,cyto-ace.natural.source,MO,444,0.9121621621621622,0 6 1 405 32,,,
+dino-b,cyto-ace.natural.source,PNN,1011,0.9357072205736894,0 9 0 56 946,,,
+dino-b,cyto-ace.natural.source,,1,,,4,0.31900197,1.0
+dino-b,cyto-ace.natural.source,,15,,,5,0.37458536,0.06666666666666667
+dino-b,cyto-ace.natural.source,,41,,,6,0.43248987,0.3170731707317073
+dino-b,cyto-ace.natural.source,,103,,,7,0.50282997,0.33980582524271846
+dino-b,cyto-ace.natural.source,,120,,,8,0.56425804,0.30833333333333335
+dino-b,cyto-ace.natural.source,,113,,,9,0.63459146,0.39823008849557523
+dino-b,cyto-ace.natural.source,,142,,,10,0.7042871,0.323943661971831
+dino-b,cyto-ace.natural.source,,152,,,11,0.7658269,0.45394736842105265
+dino-b,cyto-ace.natural.source,,169,,,12,0.8353851,0.42011834319526625
+dino-b,cyto-ace.natural.source,,246,,,13,0.90374804,0.540650406504065
+dino-b,cyto-ace.natural.source,,1990,,,14,0.9904886,0.8467336683417085
+dino-b,cyto-ace.natural.source.1nn,BA,346,0.1069364161849711,37 118 14 121 56,,,
+dino-b,cyto-ace.natural.source.1nn,EO,924,0.24242424242424243,5 224 32 356 307,,,
+dino-b,cyto-ace.natural.source.1nn,LY,367,0.11716621253405994,2 48 43 211 63,,,
+dino-b,cyto-ace.natural.source.1nn,MO,444,0.7905405405405406,2 35 16 351 40,,,
+dino-b,cyto-ace.natural.source.1nn,PNN,1011,0.4797230464886251,2 94 7 423 485,,,
+dino-b,cyto-ace.natural.tgtstd,BA,346,0.4913294797687861,170 12 21 16 127,,,
+dino-b,cyto-ace.natural.tgtstd,EO,924,0.683982683982684,24 632 18 35 215,,,
+dino-b,cyto-ace.natural.tgtstd,LY,367,0.6076294277929155,1 8 223 40 95,,,
+dino-b,cyto-ace.natural.tgtstd,MO,444,0.8243243243243243,0 8 20 366 50,,,
+dino-b,cyto-ace.natural.tgtstd,PNN,1011,0.9663699307616221,2 5 3 24 977,,,
+dino-b,cyto-ace.natural.tgtstd,,1,,,4,0.29742968,0.0
+dino-b,cyto-ace.natural.tgtstd,,9,,,5,0.37988815,0.3333333333333333
+dino-b,cyto-ace.natural.tgtstd,,34,,,6,0.4369971,0.3235294117647059
+dino-b,cyto-ace.natural.tgtstd,,70,,,7,0.5080014,0.4142857142857143
+dino-b,cyto-ace.natural.tgtstd,,91,,,8,0.5669104,0.43956043956043955
+dino-b,cyto-ace.natural.tgtstd,,87,,,9,0.6325724,0.5287356321839081
+dino-b,cyto-ace.natural.tgtstd,,101,,,10,0.69792825,0.48514851485148514
+dino-b,cyto-ace.natural.tgtstd,,122,,,11,0.76930815,0.5163934426229508
+dino-b,cyto-ace.natural.tgtstd,,124,,,12,0.834908,0.46774193548387094
+dino-b,cyto-ace.natural.tgtstd,,217,,,13,0.9036857,0.576036866359447
+dino-b,cyto-ace.natural.tgtstd,,2236,,,14,0.9930528,0.8694096601073346
+dino-b,cyto-ace.natural.tgtstd.1nn,BA,346,0.47398843930635837,164 41 51 46 44,,,
+dino-b,cyto-ace.natural.tgtstd.1nn,EO,924,0.37662337662337664,42 348 52 139 343,,,
+dino-b,cyto-ace.natural.tgtstd.1nn,LY,367,0.7302452316076294,12 15 268 52 20,,,
+dino-b,cyto-ace.natural.tgtstd.1nn,MO,444,0.6509009009009009,6 36 74 289 39,,,
+dino-b,cyto-ace.natural.tgtstd.1nn,PNN,1011,0.7606330365974283,17 111 7 107 769,,,
+dino-b,cyto-ace.natural.cbr,BA,346,0.28901734104046245,100 21 2 19 204,,,
+dino-b,cyto-ace.natural.cbr,EO,924,0.6309523809523809,4 583 1 28 308,,,
+dino-b,cyto-ace.natural.cbr,LY,367,0.2098092643051771,0 18 77 66 206,,,
+dino-b,cyto-ace.natural.cbr,MO,444,0.8018018018018018,0 5 7 356 76,,,
+dino-b,cyto-ace.natural.cbr,PNN,1011,0.9821958456973294,0 2 0 16 993,,,
+dino-b,cyto-ace.natural.cbr,,1,,,4,0.31955588,0.0
+dino-b,cyto-ace.natural.cbr,,5,,,5,0.376229,0.0
+dino-b,cyto-ace.natural.cbr,,14,,,6,0.43035007,0.35714285714285715
+dino-b,cyto-ace.natural.cbr,,51,,,7,0.5046652,0.37254901960784315
+dino-b,cyto-ace.natural.cbr,,89,,,8,0.56776375,0.4044943820224719
+dino-b,cyto-ace.natural.cbr,,85,,,9,0.63555896,0.35294117647058826
+dino-b,cyto-ace.natural.cbr,,80,,,10,0.7007972,0.3375
+dino-b,cyto-ace.natural.cbr,,90,,,11,0.7670364,0.45555555555555555
+dino-b,cyto-ace.natural.cbr,,128,,,12,0.83432066,0.3828125
+dino-b,cyto-ace.natural.cbr,,185,,,13,0.9057663,0.43783783783783786
+dino-b,cyto-ace.natural.cbr,,2364,,,14,0.99361473,0.7703045685279187
+dino-b,cyto-ace.natural.cbr.1nn,BA,346,0.32947976878612717,114 56 31 59 86,,,
+dino-b,cyto-ace.natural.cbr.1nn,EO,924,0.38311688311688313,9 354 14 112 435,,,
+dino-b,cyto-ace.natural.cbr.1nn,LY,367,0.553133514986376,9 22 203 82 51,,,
+dino-b,cyto-ace.natural.cbr.1nn,MO,444,0.7072072072072072,3 38 37 314 52,,,
+dino-b,cyto-ace.natural.cbr.1nn,PNN,1011,0.8140454995054401,4 89 0 95 823,,,
+dino-b,cyto-ace.heavy.source,BA,63,0.12698412698412698,8 7 0 10 38,,,
+dino-b,cyto-ace.heavy.source,EO,63,0.8095238095238095,0 51 0 5 7,,,
+dino-b,cyto-ace.heavy.source,LY,63,0.0,0 5 0 28 30,,,
+dino-b,cyto-ace.heavy.source,MO,63,0.873015873015873,0 3 0 55 5,,,
+dino-b,cyto-ace.heavy.source,PNN,1008,0.9365079365079365,0 9 0 55 944,,,
+dino-b,cyto-ace.heavy.source,,3,,,5,0.37112448,0.0
+dino-b,cyto-ace.heavy.source,,6,,,6,0.43558013,0.0
+dino-b,cyto-ace.heavy.source,,24,,,7,0.5070053,0.3333333333333333
+dino-b,cyto-ace.heavy.source,,26,,,8,0.5658707,0.3076923076923077
+dino-b,cyto-ace.heavy.source,,29,,,9,0.6384226,0.4482758620689655
+dino-b,cyto-ace.heavy.source,,34,,,10,0.70829785,0.2647058823529412
+dino-b,cyto-ace.heavy.source,,47,,,11,0.7696488,0.5319148936170213
+dino-b,cyto-ace.heavy.source,,40,,,12,0.8367783,0.5
+dino-b,cyto-ace.heavy.source,,71,,,13,0.90558636,0.7464788732394366
+dino-b,cyto-ace.heavy.source,,980,,,14,0.99344987,0.9408163265306122
+dino-b,cyto-ace.heavy.source.1nn,BA,63,0.14285714285714285,9 15 2 29 8,,,
+dino-b,cyto-ace.heavy.source.1nn,EO,63,0.2698412698412698,0 17 4 25 17,,,
+dino-b,cyto-ace.heavy.source.1nn,LY,63,0.09523809523809523,0 6 6 39 12,,,
+dino-b,cyto-ace.heavy.source.1nn,MO,63,0.746031746031746,0 7 1 47 8,,,
+dino-b,cyto-ace.heavy.source.1nn,PNN,1008,0.4801587301587302,2 94 7 421 484,,,
+dino-b,cyto-ace.heavy.tgtstd,BA,63,0.746031746031746,47 3 3 4 6,,,
+dino-b,cyto-ace.heavy.tgtstd,EO,63,0.8888888888888888,1 56 1 3 2,,,
+dino-b,cyto-ace.heavy.tgtstd,LY,63,0.7142857142857143,3 5 45 6 4,,,
+dino-b,cyto-ace.heavy.tgtstd,MO,63,0.8571428571428571,1 2 6 54 0,,,
+dino-b,cyto-ace.heavy.tgtstd,PNN,1008,0.7946428571428571,17 78 15 97 801,,,
+dino-b,cyto-ace.heavy.tgtstd,,1,,,4,0.286912,0.0
+dino-b,cyto-ace.heavy.tgtstd,,6,,,5,0.36994442,0.3333333333333333
+dino-b,cyto-ace.heavy.tgtstd,,10,,,6,0.43072224,0.4
+dino-b,cyto-ace.heavy.tgtstd,,31,,,7,0.49824792,0.3548387096774194
+dino-b,cyto-ace.heavy.tgtstd,,44,,,8,0.5652019,0.45454545454545453
+dino-b,cyto-ace.heavy.tgtstd,,42,,,9,0.6334267,0.5238095238095238
+dino-b,cyto-ace.heavy.tgtstd,,39,,,10,0.70142996,0.6153846153846154
+dino-b,cyto-ace.heavy.tgtstd,,45,,,11,0.7643652,0.5111111111111111
+dino-b,cyto-ace.heavy.tgtstd,,66,,,12,0.83791226,0.6212121212121212
+dino-b,cyto-ace.heavy.tgtstd,,90,,,13,0.9029854,0.6
+dino-b,cyto-ace.heavy.tgtstd,,886,,,14,0.9916575,0.9051918735891648
+dino-b,cyto-ace.heavy.tgtstd.1nn,BA,63,0.38095238095238093,24 7 15 13 4,,,
+dino-b,cyto-ace.heavy.tgtstd.1nn,EO,63,0.31746031746031744,1 20 10 23 9,,,
+dino-b,cyto-ace.heavy.tgtstd.1nn,LY,63,0.7619047619047619,5 2 48 5 3,,,
+dino-b,cyto-ace.heavy.tgtstd.1nn,MO,63,0.5873015873015873,2 5 18 37 1,,,
+dino-b,cyto-ace.heavy.tgtstd.1nn,PNN,1008,0.5843253968253969,28 159 33 199 589,,,
+dino-b,cyto-ace.heavy.cbr,BA,63,0.3333333333333333,21 3 2 4 33,,,
+dino-b,cyto-ace.heavy.cbr,EO,63,0.6825396825396826,0 43 1 4 15,,,
+dino-b,cyto-ace.heavy.cbr,LY,63,0.6031746031746031,0 1 38 5 19,,,
+dino-b,cyto-ace.heavy.cbr,MO,63,0.7777777777777778,0 2 6 49 6,,,
+dino-b,cyto-ace.heavy.cbr,PNN,1008,0.9702380952380952,0 3 3 24 978,,,
+dino-b,cyto-ace.heavy.cbr,,1,,,5,0.3749468,1.0
+dino-b,cyto-ace.heavy.cbr,,2,,,6,0.44783586,0.5
+dino-b,cyto-ace.heavy.cbr,,6,,,7,0.5157394,0.3333333333333333
+dino-b,cyto-ace.heavy.cbr,,11,,,8,0.5663572,0.5454545454545454
+dino-b,cyto-ace.heavy.cbr,,15,,,9,0.6359959,0.4
+dino-b,cyto-ace.heavy.cbr,,23,,,10,0.69794,0.5652173913043478
+dino-b,cyto-ace.heavy.cbr,,18,,,11,0.75848114,0.5555555555555556
+dino-b,cyto-ace.heavy.cbr,,31,,,12,0.83893913,0.41935483870967744
+dino-b,cyto-ace.heavy.cbr,,46,,,13,0.9046915,0.6304347826086957
+dino-b,cyto-ace.heavy.cbr,,1107,,,14,0.99686587,0.9467028003613369
+dino-b,cyto-ace.heavy.cbr.1nn,BA,63,0.3333333333333333,21 7 13 13 9,,,
+dino-b,cyto-ace.heavy.cbr.1nn,EO,63,0.3333333333333333,0 21 6 12 24,,,
+dino-b,cyto-ace.heavy.cbr.1nn,LY,63,0.7301587301587301,2 1 46 9 5,,,
+dino-b,cyto-ace.heavy.cbr.1nn,MO,63,0.6984126984126984,0 4 9 44 6,,,
+dino-b,cyto-ace.heavy.cbr.1nn,PNN,1008,0.7946428571428571,4 84 6 113 801,,,
+bloom-b,ace.within,BA,346,0.9942196531791907,344 0 1 0 1,,,
+bloom-b,ace.within,EO,924,0.9989177489177489,0 923 1 0 0,,,
+bloom-b,ace.within,LY,367,0.9918256130790191,0 0 364 2 1,,,
+bloom-b,ace.within,MO,444,0.9932432432432432,1 0 0 441 2,,,
+bloom-b,ace.within,PNN,1011,1.0,0 0 0 0 1011,,,
+bloom-b,ace.within,,2,,,7,0.5204586,0.5
+bloom-b,ace.within,,5,,,8,0.56927216,1.0
+bloom-b,ace.within,,3,,,9,0.63271517,0.6666666666666666
+bloom-b,ace.within,,1,,,10,0.718273,1.0
+bloom-b,ace.within,,4,,,11,0.77247167,0.75
+bloom-b,ace.within,,5,,,12,0.840267,0.8
+bloom-b,ace.within,,11,,,13,0.90653384,0.8181818181818182
+bloom-b,ace.within,,3061,,,14,0.99943346,0.9990199281280627
+bloom-b,ace.within.1nn,BA,346,0.9971098265895953,345 0 0 1 0,,,
+bloom-b,ace.within.1nn,EO,924,0.9902597402597403,3 915 1 2 3,,,
+bloom-b,ace.within.1nn,LY,367,0.989100817438692,0 0 363 3 1,,,
+bloom-b,ace.within.1nn,MO,444,0.9842342342342343,0 0 3 437 4,,,
+bloom-b,ace.within.1nn,PNN,1011,0.9970326409495549,0 1 0 2 1008,,,
+bloom-b,ace-cyto.natural.source,BA,431,0.8120649651972158,350 2 1 26 52,,,
+bloom-b,ace-cyto.natural.source,EO,1050,0.8323809523809523,0 874 1 84 91,,,
+bloom-b,ace-cyto.natural.source,LY,902,0.5842572062084257,1 0 527 212 162,,,
+bloom-b,ace-cyto.natural.source,MO,1192,0.9865771812080537,1 1 1 1176 13,,,
+bloom-b,ace-cyto.natural.source,PNN,2935,0.9931856899488927,0 4 1 15 2915,,,
+bloom-b,ace-cyto.natural.source,,18,,,5,0.3773939,0.4444444444444444
+bloom-b,ace-cyto.natural.source,,27,,,6,0.43564236,0.4444444444444444
+bloom-b,ace-cyto.natural.source,,99,,,7,0.5046142,0.3939393939393939
+bloom-b,ace-cyto.natural.source,,116,,,8,0.5651363,0.46551724137931033
+bloom-b,ace-cyto.natural.source,,116,,,9,0.6346484,0.5086206896551724
+bloom-b,ace-cyto.natural.source,,125,,,10,0.6995784,0.6
+bloom-b,ace-cyto.natural.source,,150,,,11,0.76780814,0.56
+bloom-b,ace-cyto.natural.source,,195,,,12,0.8344024,0.6717948717948717
+bloom-b,ace-cyto.natural.source,,310,,,13,0.90295863,0.7548387096774194
+bloom-b,ace-cyto.natural.source,,5354,,,14,0.9947792,0.961150541651102
+bloom-b,ace-cyto.natural.source.1nn,BA,431,0.9002320185614849,388 16 2 12 13,,,
+bloom-b,ace-cyto.natural.source.1nn,EO,1050,0.8904761904761904,3 935 1 55 56,,,
+bloom-b,ace-cyto.natural.source.1nn,LY,902,0.746119733924612,14 4 673 197 14,,,
+bloom-b,ace-cyto.natural.source.1nn,MO,1192,0.9840604026845637,4 0 2 1173 13,,,
+bloom-b,ace-cyto.natural.source.1nn,PNN,2935,0.9679727427597956,5 34 4 51 2841,,,
+bloom-b,ace-cyto.natural.tgtstd,BA,431,0.9071925754060325,391 32 0 0 8,,,
+bloom-b,ace-cyto.natural.tgtstd,EO,1050,0.9838095238095238,0 1033 2 2 13,,,
+bloom-b,ace-cyto.natural.tgtstd,LY,902,0.7372505543237251,13 99 665 60 65,,,
+bloom-b,ace-cyto.natural.tgtstd,MO,1192,0.9639261744966443,6 23 3 1149 11,,,
+bloom-b,ace-cyto.natural.tgtstd,PNN,2935,0.9475298126064736,11 136 2 5 2781,,,
+bloom-b,ace-cyto.natural.tgtstd,,1,,,3,0.26079693,1.0
+bloom-b,ace-cyto.natural.tgtstd,,20,,,5,0.3693698,0.2
+bloom-b,ace-cyto.natural.tgtstd,,41,,,6,0.44192705,0.34146341463414637
+bloom-b,ace-cyto.natural.tgtstd,,90,,,7,0.5045376,0.4
+bloom-b,ace-cyto.natural.tgtstd,,105,,,8,0.5621847,0.5047619047619047
+bloom-b,ace-cyto.natural.tgtstd,,150,,,9,0.6340003,0.5866666666666667
+bloom-b,ace-cyto.natural.tgtstd,,154,,,10,0.7007527,0.6753246753246753
+bloom-b,ace-cyto.natural.tgtstd,,131,,,11,0.76692003,0.6335877862595419
+bloom-b,ace-cyto.natural.tgtstd,,230,,,12,0.83529544,0.7304347826086957
+bloom-b,ace-cyto.natural.tgtstd,,350,,,13,0.90354717,0.8771428571428571
+bloom-b,ace-cyto.natural.tgtstd,,5238,,,14,0.9929801,0.9852997327224131
+bloom-b,ace-cyto.natural.tgtstd.1nn,BA,431,0.9605568445475638,414 11 1 3 2,,,
+bloom-b,ace-cyto.natural.tgtstd.1nn,EO,1050,0.9428571428571428,8 990 1 31 20,,,
+bloom-b,ace-cyto.natural.tgtstd.1nn,LY,902,0.7937915742793792,24 8 716 147 7,,,
+bloom-b,ace-cyto.natural.tgtstd.1nn,MO,1192,0.9748322147651006,9 1 4 1162 16,,,
+bloom-b,ace-cyto.natural.tgtstd.1nn,PNN,2935,0.9427597955706984,11 131 2 24 2767,,,
+bloom-b,ace-cyto.natural.cbr,BA,431,0.8631090487238979,372 22 0 0 37,,,
+bloom-b,ace-cyto.natural.cbr,EO,1050,0.959047619047619,0 1007 1 3 39,,,
+bloom-b,ace-cyto.natural.cbr,LY,902,0.6352549889135255,3 26 573 65 235,,,
+bloom-b,ace-cyto.natural.cbr,MO,1192,0.9588926174496645,2 9 2 1143 36,,,
+bloom-b,ace-cyto.natural.cbr,PNN,2935,0.9945485519591142,0 14 1 1 2919,,,
+bloom-b,ace-cyto.natural.cbr,,14,,,5,0.3784111,0.5714285714285714
+bloom-b,ace-cyto.natural.cbr,,37,,,6,0.43692654,0.2972972972972973
+bloom-b,ace-cyto.natural.cbr,,69,,,7,0.5036296,0.5217391304347826
+bloom-b,ace-cyto.natural.cbr,,67,,,8,0.5658175,0.4925373134328358
+bloom-b,ace-cyto.natural.cbr,,95,,,9,0.63338315,0.5263157894736842
+bloom-b,ace-cyto.natural.cbr,,91,,,10,0.7044402,0.5384615384615384
+bloom-b,ace-cyto.natural.cbr,,107,,,11,0.76876515,0.6074766355140186
+bloom-b,ace-cyto.natural.cbr,,134,,,12,0.83667684,0.6716417910447762
+bloom-b,ace-cyto.natural.cbr,,243,,,13,0.9034651,0.7407407407407407
+bloom-b,ace-cyto.natural.cbr,,5653,,,14,0.9958647,0.9715195471431098
+bloom-b,ace-cyto.natural.cbr.1nn,BA,431,0.9234338747099768,398 17 1 7 8,,,
+bloom-b,ace-cyto.natural.cbr.1nn,EO,1050,0.9314285714285714,6 978 0 32 34,,,
+bloom-b,ace-cyto.natural.cbr.1nn,LY,902,0.7849223946784922,16 6 708 149 23,,,
+bloom-b,ace-cyto.natural.cbr.1nn,MO,1192,0.9714765100671141,3 1 5 1158 25,,,
+bloom-b,ace-cyto.natural.cbr.1nn,PNN,2935,0.9741056218057922,3 57 2 14 2859,,,
+bloom-b,ace-cyto.heavy.source,BA,183,0.819672131147541,150 1 0 11 21,,,
+bloom-b,ace-cyto.heavy.source,EO,183,0.825136612021858,0 151 0 11 21,,,
+bloom-b,ace-cyto.heavy.source,LY,183,0.5300546448087432,0 0 97 52 34,,,
+bloom-b,ace-cyto.heavy.source,MO,183,0.9890710382513661,0 0 0 181 2,,,
+bloom-b,ace-cyto.heavy.source,PNN,2928,0.9931693989071039,0 4 1 15 2908,,,
+bloom-b,ace-cyto.heavy.source,,5,,,5,0.36520338,0.4
+bloom-b,ace-cyto.heavy.source,,7,,,6,0.43455315,0.5714285714285714
+bloom-b,ace-cyto.heavy.source,,22,,,7,0.5087354,0.4090909090909091
+bloom-b,ace-cyto.heavy.source,,32,,,8,0.5718592,0.5
+bloom-b,ace-cyto.heavy.source,,32,,,9,0.63353145,0.59375
+bloom-b,ace-cyto.heavy.source,,35,,,10,0.6966185,0.6285714285714286
+bloom-b,ace-cyto.heavy.source,,47,,,11,0.7645001,0.574468085106383
+bloom-b,ace-cyto.heavy.source,,56,,,12,0.83541596,0.75
+bloom-b,ace-cyto.heavy.source,,86,,,13,0.9029922,0.7674418604651163
+bloom-b,ace-cyto.heavy.source,,3338,,,14,0.9968043,0.9826243259436789
+bloom-b,ace-cyto.heavy.source.1nn,BA,183,0.9180327868852459,168 8 0 3 4,,,
+bloom-b,ace-cyto.heavy.source.1nn,EO,183,0.8852459016393442,1 162 0 6 14,,,
+bloom-b,ace-cyto.heavy.source.1nn,LY,183,0.6830601092896175,3 0 125 51 4,,,
+bloom-b,ace-cyto.heavy.source.1nn,MO,183,0.9781420765027322,1 0 1 179 2,,,
+bloom-b,ace-cyto.heavy.source.1nn,PNN,2928,0.9682377049180327,5 33 4 51 2835,,,
+bloom-b,ace-cyto.heavy.tgtstd,BA,183,0.8743169398907104,160 22 0 1 0,,,
+bloom-b,ace-cyto.heavy.tgtstd,EO,183,0.9836065573770492,0 180 0 1 2,,,
+bloom-b,ace-cyto.heavy.tgtstd,LY,183,0.6666666666666666,1 27 122 32 1,,,
+bloom-b,ace-cyto.heavy.tgtstd,MO,183,0.9672131147540983,2 3 1 177 0,,,
+bloom-b,ace-cyto.heavy.tgtstd,PNN,2928,0.7271174863387978,26 702 14 57 2129,,,
+bloom-b,ace-cyto.heavy.tgtstd,,1,,,3,0.24360892,0.0
+bloom-b,ace-cyto.heavy.tgtstd,,7,,,4,0.3135941,0.2857142857142857
+bloom-b,ace-cyto.heavy.tgtstd,,38,,,5,0.36697158,0.3157894736842105
+bloom-b,ace-cyto.heavy.tgtstd,,56,,,6,0.43511304,0.39285714285714285
+bloom-b,ace-cyto.heavy.tgtstd,,120,,,7,0.5062057,0.35833333333333334
+bloom-b,ace-cyto.heavy.tgtstd,,168,,,8,0.56697166,0.5119047619047619
+bloom-b,ace-cyto.heavy.tgtstd,,174,,,9,0.63320833,0.5172413793103449
+bloom-b,ace-cyto.heavy.tgtstd,,200,,,10,0.7005531,0.585
+bloom-b,ace-cyto.heavy.tgtstd,,209,,,11,0.7674118,0.6028708133971292
+bloom-b,ace-cyto.heavy.tgtstd,,277,,,12,0.8354482,0.6064981949458483
+bloom-b,ace-cyto.heavy.tgtstd,,417,,,13,0.9019872,0.7194244604316546
+bloom-b,ace-cyto.heavy.tgtstd,,1993,,,14,0.98499167,0.9041645760160562
+bloom-b,ace-cyto.heavy.tgtstd.1nn,BA,183,0.9726775956284153,178 4 0 1 0,,,
+bloom-b,ace-cyto.heavy.tgtstd.1nn,EO,183,0.9453551912568307,1 173 0 5 4,,,
+bloom-b,ace-cyto.heavy.tgtstd.1nn,LY,183,0.7213114754098361,6 1 132 43 1,,,
+bloom-b,ace-cyto.heavy.tgtstd.1nn,MO,183,0.9781420765027322,2 0 1 179 1,,,
+bloom-b,ace-cyto.heavy.tgtstd.1nn,PNN,2928,0.8732923497267759,22 277 6 66 2557,,,
+bloom-b,ace-cyto.heavy.cbr,BA,183,0.8633879781420765,158 11 0 0 14,,,
+bloom-b,ace-cyto.heavy.cbr,EO,183,0.9398907103825137,0 172 0 1 10,,,
+bloom-b,ace-cyto.heavy.cbr,LY,183,0.5956284153005464,1 7 109 16 50,,,
+bloom-b,ace-cyto.heavy.cbr,MO,183,0.9562841530054644,1 2 1 175 4,,,
+bloom-b,ace-cyto.heavy.cbr,PNN,2928,0.9941939890710383,0 14 1 2 2911,,,
+bloom-b,ace-cyto.heavy.cbr,,4,,,5,0.37824792,0.75
+bloom-b,ace-cyto.heavy.cbr,,5,,,6,0.42964864,0.2
+bloom-b,ace-cyto.heavy.cbr,,21,,,7,0.5111618,0.42857142857142855
+bloom-b,ace-cyto.heavy.cbr,,23,,,8,0.570716,0.4782608695652174
+bloom-b,ace-cyto.heavy.cbr,,26,,,9,0.6352964,0.5384615384615384
+bloom-b,ace-cyto.heavy.cbr,,24,,,10,0.70487666,0.625
+bloom-b,ace-cyto.heavy.cbr,,36,,,11,0.768918,0.5555555555555556
+bloom-b,ace-cyto.heavy.cbr,,33,,,12,0.836524,0.7575757575757576
+bloom-b,ace-cyto.heavy.cbr,,71,,,13,0.9058636,0.7887323943661971
+bloom-b,ace-cyto.heavy.cbr,,3417,,,14,0.99763703,0.9865378987415862
+bloom-b,ace-cyto.heavy.cbr.1nn,BA,183,0.9453551912568307,173 4 0 2 4,,,
+bloom-b,ace-cyto.heavy.cbr.1nn,EO,183,0.9234972677595629,1 169 0 5 8,,,
+bloom-b,ace-cyto.heavy.cbr.1nn,LY,183,0.73224043715847,4 1 134 39 5,,,
+bloom-b,ace-cyto.heavy.cbr.1nn,MO,183,0.9726775956284153,1 0 1 178 3,,,
+bloom-b,ace-cyto.heavy.cbr.1nn,PNN,2928,0.9743852459016393,3 56 2 14 2853,,,
+bloom-b,cyto.within,BA,431,0.9953596287703016,429 0 0 1 1,,,
+bloom-b,cyto.within,EO,1050,0.9809523809523809,0 1030 4 1 15,,,
+bloom-b,cyto.within,LY,902,0.9745011086474501,0 0 879 16 7,,,
+bloom-b,cyto.within,MO,1192,0.9781879194630873,2 4 14 1166 6,,,
+bloom-b,cyto.within,PNN,2935,0.9955706984667803,0 3 4 6 2922,,,
+bloom-b,cyto.within,,1,,,6,0.4005751,0.0
+bloom-b,cyto.within,,6,,,7,0.50488687,0.6666666666666666
+bloom-b,cyto.within,,13,,,8,0.56897485,0.5384615384615384
+bloom-b,cyto.within,,8,,,9,0.6506128,0.5
+bloom-b,cyto.within,,11,,,10,0.70198584,0.45454545454545453
+bloom-b,cyto.within,,13,,,11,0.76756203,0.6153846153846154
+bloom-b,cyto.within,,20,,,12,0.82993907,0.75
+bloom-b,cyto.within,,38,,,13,0.90441865,0.6578947368421053
+bloom-b,cyto.within,,6400,,,14,0.9992024,0.9934375
+bloom-b,cyto.within.1nn,BA,431,0.9953596287703016,429 1 0 1 0,,,
+bloom-b,cyto.within.1nn,EO,1050,0.9761904761904762,1 1025 2 7 15,,,
+bloom-b,cyto.within.1nn,LY,902,0.975609756097561,0 1 880 16 5,,,
+bloom-b,cyto.within.1nn,MO,1192,0.9815436241610739,1 3 13 1170 5,,,
+bloom-b,cyto.within.1nn,PNN,2935,0.9911413969335605,2 15 2 7 2909,,,
+bloom-b,cyto-ace.natural.source,BA,346,0.7456647398843931,258 0 2 30 56,,,
+bloom-b,cyto-ace.natural.source,EO,924,0.9242424242424242,0 854 0 27 43,,,
+bloom-b,cyto-ace.natural.source,LY,367,0.4359673024523161,3 0 160 18 186,,,
+bloom-b,cyto-ace.natural.source,MO,444,0.9819819819819819,0 0 4 436 4,,,
+bloom-b,cyto-ace.natural.source,PNN,1011,0.9851632047477745,0 1 0 14 996,,,
+bloom-b,cyto-ace.natural.source,,12,,,6,0.44104707,0.3333333333333333
+bloom-b,cyto-ace.natural.source,,31,,,7,0.50697047,0.3225806451612903
+bloom-b,cyto-ace.natural.source,,55,,,8,0.5657689,0.4727272727272727
+bloom-b,cyto-ace.natural.source,,45,,,9,0.6340279,0.5111111111111111
+bloom-b,cyto-ace.natural.source,,60,,,10,0.70319545,0.5833333333333334
+bloom-b,cyto-ace.natural.source,,61,,,11,0.76559067,0.5409836065573771
+bloom-b,cyto-ace.natural.source,,90,,,12,0.83250046,0.5222222222222223
+bloom-b,cyto-ace.natural.source,,148,,,13,0.90347517,0.6081081081081081
+bloom-b,cyto-ace.natural.source,,2590,,,14,0.9952404,0.9405405405405406
+bloom-b,cyto-ace.natural.source.1nn,BA,346,0.9884393063583815,342 2 2 0 0,,,
+bloom-b,cyto-ace.natural.source.1nn,EO,924,0.9761904761904762,3 902 2 4 13,,,
+bloom-b,cyto-ace.natural.source.1nn,LY,367,0.9427792915531336,12 1 346 5 3,,,
+bloom-b,cyto-ace.natural.source.1nn,MO,444,0.9819819819819819,3 2 3 436 0,,,
+bloom-b,cyto-ace.natural.source.1nn,PNN,1011,0.9554896142433235,1 22 1 21 966,,,
+bloom-b,cyto-ace.natural.tgtstd,BA,346,0.846820809248555,293 0 10 0 43,,,
+bloom-b,cyto-ace.natural.tgtstd,EO,924,0.9242424242424242,1 854 2 11 56,,,
+bloom-b,cyto-ace.natural.tgtstd,LY,367,0.7547683923705722,5 0 277 0 85,,,
+bloom-b,cyto-ace.natural.tgtstd,MO,444,0.8783783783783784,1 0 39 390 14,,,
+bloom-b,cyto-ace.natural.tgtstd,PNN,1011,0.9950544015825915,0 1 1 3 1006,,,
+bloom-b,cyto-ace.natural.tgtstd,,1,,,4,0.29964125,0.0
+bloom-b,cyto-ace.natural.tgtstd,,2,,,5,0.35606855,0.0
+bloom-b,cyto-ace.natural.tgtstd,,9,,,6,0.42720726,0.3333333333333333
+bloom-b,cyto-ace.natural.tgtstd,,22,,,7,0.51607,0.45454545454545453
+bloom-b,cyto-ace.natural.tgtstd,,45,,,8,0.56880695,0.4666666666666667
+bloom-b,cyto-ace.natural.tgtstd,,55,,,9,0.63924634,0.5272727272727272
+bloom-b,cyto-ace.natural.tgtstd,,56,,,10,0.6988944,0.6428571428571429
+bloom-b,cyto-ace.natural.tgtstd,,80,,,11,0.7687589,0.7
+bloom-b,cyto-ace.natural.tgtstd,,91,,,12,0.83624583,0.7692307692307693
+bloom-b,cyto-ace.natural.tgtstd,,136,,,13,0.9001568,0.75
+bloom-b,cyto-ace.natural.tgtstd,,2595,,,14,0.9952371,0.9606936416184971
+bloom-b,cyto-ace.natural.tgtstd.1nn,BA,346,0.9826589595375722,340 0 4 2 0,,,
+bloom-b,cyto-ace.natural.tgtstd.1nn,EO,924,0.908008658008658,9 839 3 8 65,,,
+bloom-b,cyto-ace.natural.tgtstd.1nn,LY,367,0.9700272479564033,3 0 356 2 6,,,
+bloom-b,cyto-ace.natural.tgtstd.1nn,MO,444,0.9662162162162162,4 0 10 429 1,,,
+bloom-b,cyto-ace.natural.tgtstd.1nn,PNN,1011,0.9742828882294757,0 5 0 21 985,,,
+bloom-b,cyto-ace.natural.cbr,BA,346,0.7254335260115607,251 0 2 3 90,,,
+bloom-b,cyto-ace.natural.cbr,EO,924,0.9285714285714286,0 858 0 2 64,,,
+bloom-b,cyto-ace.natural.cbr,LY,367,0.47411444141689374,0 0 174 2 191,,,
+bloom-b,cyto-ace.natural.cbr,MO,444,0.8806306306306306,1 1 28 391 23,,,
+bloom-b,cyto-ace.natural.cbr,PNN,1011,0.9980217606330366,0 1 0 1 1009,,,
+bloom-b,cyto-ace.natural.cbr,,1,,,5,0.3635515,0.0
+bloom-b,cyto-ace.natural.cbr,,23,,,7,0.5152726,0.5217391304347826
+bloom-b,cyto-ace.natural.cbr,,48,,,8,0.5705783,0.5625
+bloom-b,cyto-ace.natural.cbr,,55,,,9,0.6364432,0.6
+bloom-b,cyto-ace.natural.cbr,,58,,,10,0.7010269,0.4482758620689655
+bloom-b,cyto-ace.natural.cbr,,72,,,11,0.76463985,0.5972222222222222
+bloom-b,cyto-ace.natural.cbr,,79,,,12,0.8327377,0.620253164556962
+bloom-b,cyto-ace.natural.cbr,,130,,,13,0.90437514,0.6538461538461539
+bloom-b,cyto-ace.natural.cbr,,2626,,,14,0.9955588,0.916984006092917
+bloom-b,cyto-ace.natural.cbr.1nn,BA,346,0.9710982658959537,336 1 5 2 2,,,
+bloom-b,cyto-ace.natural.cbr.1nn,EO,924,0.920995670995671,1 851 3 4 65,,,
+bloom-b,cyto-ace.natural.cbr.1nn,LY,367,0.9618528610354223,3 0 353 2 9,,,
+bloom-b,cyto-ace.natural.cbr.1nn,MO,444,0.9707207207207207,3 1 8 431 1,,,
+bloom-b,cyto-ace.natural.cbr.1nn,PNN,1011,0.9871414441147379,0 2 0 11 998,,,
+bloom-b,cyto-ace.heavy.source,BA,63,0.7301587301587301,46 0 0 7 10,,,
+bloom-b,cyto-ace.heavy.source,EO,63,0.9682539682539683,0 61 0 2 0,,,
+bloom-b,cyto-ace.heavy.source,LY,63,0.47619047619047616,0 0 30 2 31,,,
+bloom-b,cyto-ace.heavy.source,MO,63,0.9682539682539683,0 0 1 61 1,,,
+bloom-b,cyto-ace.heavy.source,PNN,1008,0.9851190476190477,0 1 0 14 993,,,
+bloom-b,cyto-ace.heavy.source,,1,,,6,0.42603466,0.0
+bloom-b,cyto-ace.heavy.source,,6,,,7,0.50940484,0.16666666666666666
+bloom-b,cyto-ace.heavy.source,,4,,,8,0.5695873,1.0
+bloom-b,cyto-ace.heavy.source,,12,,,9,0.63406545,0.5833333333333334
+bloom-b,cyto-ace.heavy.source,,20,,,10,0.7039223,0.55
+bloom-b,cyto-ace.heavy.source,,18,,,11,0.76550823,0.5
+bloom-b,cyto-ace.heavy.source,,17,,,12,0.83524525,0.5294117647058824
+bloom-b,cyto-ace.heavy.source,,37,,,13,0.9017766,0.8378378378378378
+bloom-b,cyto-ace.heavy.source,,1145,,,14,0.99751073,0.977292576419214
+bloom-b,cyto-ace.heavy.source.1nn,BA,63,0.9523809523809523,60 1 2 0 0,,,
+bloom-b,cyto-ace.heavy.source.1nn,EO,63,1.0,0 63 0 0 0,,,
+bloom-b,cyto-ace.heavy.source.1nn,LY,63,0.9365079365079365,2 1 59 1 0,,,
+bloom-b,cyto-ace.heavy.source.1nn,MO,63,0.9841269841269841,1 0 0 62 0,,,
+bloom-b,cyto-ace.heavy.source.1nn,PNN,1008,0.9563492063492064,1 22 1 20 964,,,
+bloom-b,cyto-ace.heavy.tgtstd,BA,63,0.9365079365079365,59 0 4 0 0,,,
+bloom-b,cyto-ace.heavy.tgtstd,EO,63,1.0,0 63 0 0 0,,,
+bloom-b,cyto-ace.heavy.tgtstd,LY,63,0.9841269841269841,0 1 62 0 0,,,
+bloom-b,cyto-ace.heavy.tgtstd,MO,63,0.8888888888888888,1 1 5 56 0,,,
+bloom-b,cyto-ace.heavy.tgtstd,PNN,1008,0.8988095238095238,6 32 19 45 906,,,
+bloom-b,cyto-ace.heavy.tgtstd,,1,,,5,0.39983517,0.0
+bloom-b,cyto-ace.heavy.tgtstd,,4,,,6,0.44685042,0.25
+bloom-b,cyto-ace.heavy.tgtstd,,12,,,7,0.4986112,0.5833333333333334
+bloom-b,cyto-ace.heavy.tgtstd,,24,,,8,0.56720656,0.4583333333333333
+bloom-b,cyto-ace.heavy.tgtstd,,23,,,9,0.6362458,0.7391304347826086
+bloom-b,cyto-ace.heavy.tgtstd,,26,,,10,0.6963902,0.6923076923076923
+bloom-b,cyto-ace.heavy.tgtstd,,33,,,11,0.7654005,0.6363636363636364
+bloom-b,cyto-ace.heavy.tgtstd,,45,,,12,0.83186066,0.7111111111111111
+bloom-b,cyto-ace.heavy.tgtstd,,73,,,13,0.9041812,0.7945205479452054
+bloom-b,cyto-ace.heavy.tgtstd,,1019,,,14,0.9932336,0.9627085377821394
+bloom-b,cyto-ace.heavy.tgtstd.1nn,BA,63,0.9841269841269841,62 0 1 0 0,,,
+bloom-b,cyto-ace.heavy.tgtstd.1nn,EO,63,0.9841269841269841,1 62 0 0 0,,,
+bloom-b,cyto-ace.heavy.tgtstd.1nn,LY,63,0.9682539682539683,0 0 61 1 1,,,
+bloom-b,cyto-ace.heavy.tgtstd.1nn,MO,63,0.9682539682539683,1 0 1 61 0,,,
+bloom-b,cyto-ace.heavy.tgtstd.1nn,PNN,1008,0.933531746031746,5 24 1 37 941,,,
+bloom-b,cyto-ace.heavy.cbr,BA,63,0.7936507936507936,50 0 0 0 13,,,
+bloom-b,cyto-ace.heavy.cbr,EO,63,0.9841269841269841,0 62 0 0 1,,,
+bloom-b,cyto-ace.heavy.cbr,LY,63,0.5396825396825397,0 0 34 0 29,,,
+bloom-b,cyto-ace.heavy.cbr,MO,63,0.873015873015873,1 0 4 55 3,,,
+bloom-b,cyto-ace.heavy.cbr,PNN,1008,0.998015873015873,0 1 0 1 1006,,,
+bloom-b,cyto-ace.heavy.cbr,,1,,,6,0.40355882,1.0
+bloom-b,cyto-ace.heavy.cbr,,3,,,7,0.5062167,0.3333333333333333
+bloom-b,cyto-ace.heavy.cbr,,8,,,8,0.5609565,0.5
+bloom-b,cyto-ace.heavy.cbr,,2,,,9,0.6386385,0.5
+bloom-b,cyto-ace.heavy.cbr,,10,,,10,0.6944419,0.6
+bloom-b,cyto-ace.heavy.cbr,,11,,,11,0.7619169,0.36363636363636365
+bloom-b,cyto-ace.heavy.cbr,,12,,,12,0.83241135,0.6666666666666666
+bloom-b,cyto-ace.heavy.cbr,,19,,,13,0.90193516,0.8421052631578947
+bloom-b,cyto-ace.heavy.cbr,,1194,,,14,0.99827427,0.9765494137353434
+bloom-b,cyto-ace.heavy.cbr.1nn,BA,63,0.9365079365079365,59 0 3 0 1,,,
+bloom-b,cyto-ace.heavy.cbr.1nn,EO,63,0.9047619047619048,1 57 0 0 5,,,
+bloom-b,cyto-ace.heavy.cbr.1nn,LY,63,0.9523809523809523,0 0 60 1 2,,,
+bloom-b,cyto-ace.heavy.cbr.1nn,MO,63,0.9682539682539683,1 0 1 61 0,,,
+bloom-b,cyto-ace.heavy.cbr.1nn,PNN,1008,0.9861111111111112,0 3 0 11 994,,,
+red-b,ace.within,BA,346,0.9913294797687862,343 0 2 1 0,,,
+red-b,ace.within,EO,924,0.9945887445887446,1 919 1 1 2,,,
+red-b,ace.within,LY,367,0.9727520435967303,2 0 357 4 4,,,
+red-b,ace.within,MO,444,0.9842342342342343,0 1 4 437 2,,,
+red-b,ace.within,PNN,1011,0.9950544015825915,0 1 0 4 1006,,,
+red-b,ace.within,,1,,,6,0.45187172,0.0
+red-b,ace.within,,5,,,7,0.51497453,0.6
+red-b,ace.within,,17,,,8,0.5774702,0.5294117647058824
+red-b,ace.within,,7,,,9,0.6309642,0.7142857142857143
+red-b,ace.within,,8,,,10,0.7036658,0.625
+red-b,ace.within,,8,,,11,0.7597725,0.75
+red-b,ace.within,,14,,,12,0.83536965,0.9285714285714286
+red-b,ace.within,,38,,,13,0.90350664,0.868421052631579
+red-b,ace.within,,2994,,,14,0.9978429,0.9979959919839679
+red-b,ace.within.1nn,BA,346,0.8034682080924855,278 15 32 11 10,,,
+red-b,ace.within.1nn,EO,924,0.7738095238095238,16 715 14 41 138,,,
+red-b,ace.within.1nn,LY,367,0.8583106267029973,14 13 315 15 10,,,
+red-b,ace.within.1nn,MO,444,0.6756756756756757,9 61 30 300 44,,,
+red-b,ace.within.1nn,PNN,1011,0.8150346191889218,10 131 19 27 824,,,
+red-b,ace-cyto.natural.source,BA,431,0.025522041763341066,11 163 0 256 1,,,
+red-b,ace-cyto.natural.source,EO,1050,0.6761904761904762,0 710 0 315 25,,,
+red-b,ace-cyto.natural.source,LY,902,0.0,0 12 0 888 2,,,
+red-b,ace-cyto.natural.source,MO,1192,0.9907718120805369,0 9 0 1181 2,,,
+red-b,ace-cyto.natural.source,PNN,2935,0.5137989778534924,0 464 0 963 1508,,,
+red-b,ace-cyto.natural.source,,3,,,5,0.37772188,0.3333333333333333
+red-b,ace-cyto.natural.source,,12,,,6,0.44083396,0.5
+red-b,ace-cyto.natural.source,,77,,,7,0.5117125,0.3116883116883117
+red-b,ace-cyto.natural.source,,141,,,8,0.56792295,0.46099290780141844
+red-b,ace-cyto.natural.source,,139,,,9,0.6337075,0.41007194244604317
+red-b,ace-cyto.natural.source,,145,,,10,0.7017213,0.41379310344827586
+red-b,ace-cyto.natural.source,,165,,,11,0.7653855,0.41818181818181815
+red-b,ace-cyto.natural.source,,241,,,12,0.83617026,0.43568464730290457
+red-b,ace-cyto.natural.source,,346,,,13,0.9014797,0.41040462427745666
+red-b,ace-cyto.natural.source,,5241,,,14,0.9948433,0.5497042549131845
+red-b,ace-cyto.natural.source.1nn,BA,431,0.0,0 15 0 356 60,,,
+red-b,ace-cyto.natural.source.1nn,EO,1050,0.11714285714285715,0 123 0 804 123,,,
+red-b,ace-cyto.natural.source.1nn,LY,902,0.0,0 3 0 890 9,,,
+red-b,ace-cyto.natural.source.1nn,MO,1192,0.9513422818791947,0 29 0 1134 29,,,
+red-b,ace-cyto.natural.source.1nn,PNN,2935,0.05178875638841567,0 184 1 2598 152,,,
+red-b,ace-cyto.natural.tgtstd,BA,431,0.6450116009280742,278 121 2 19 11,,,
+red-b,ace-cyto.natural.tgtstd,EO,1050,0.7361904761904762,37 773 31 51 158,,,
+red-b,ace-cyto.natural.tgtstd,LY,902,0.13082039911308205,10 155 118 609 10,,,
+red-b,ace-cyto.natural.tgtstd,MO,1192,0.8389261744966443,12 117 11 1000 52,,,
+red-b,ace-cyto.natural.tgtstd,PNN,2935,0.9291311754684838,6 138 16 48 2727,,,
+red-b,ace-cyto.natural.tgtstd,,2,,,4,0.30320874,0.5
+red-b,ace-cyto.natural.tgtstd,,11,,,5,0.3805431,0.36363636363636365
+red-b,ace-cyto.natural.tgtstd,,43,,,6,0.43915328,0.3023255813953488
+red-b,ace-cyto.natural.tgtstd,,151,,,7,0.5083814,0.44370860927152317
+red-b,ace-cyto.natural.tgtstd,,189,,,8,0.5664795,0.35978835978835977
+red-b,ace-cyto.natural.tgtstd,,166,,,9,0.6322561,0.3795180722891566
+red-b,ace-cyto.natural.tgtstd,,210,,,10,0.7009504,0.44285714285714284
+red-b,ace-cyto.natural.tgtstd,,209,,,11,0.76558834,0.48325358851674644
+red-b,ace-cyto.natural.tgtstd,,295,,,12,0.8350669,0.5694915254237288
+red-b,ace-cyto.natural.tgtstd,,408,,,13,0.9031719,0.6544117647058824
+red-b,ace-cyto.natural.tgtstd,,4826,,,14,0.99230283,0.8394115209283051
+red-b,ace-cyto.natural.tgtstd.1nn,BA,431,0.4988399071925754,215 129 11 44 32,,,
+red-b,ace-cyto.natural.tgtstd.1nn,EO,1050,0.44952380952380955,64 472 35 153 326,,,
+red-b,ace-cyto.natural.tgtstd.1nn,LY,902,0.4401330376940133,61 102 397 314 28,,,
+red-b,ace-cyto.natural.tgtstd.1nn,MO,1192,0.5956375838926175,54 199 55 710 174,,,
+red-b,ace-cyto.natural.tgtstd.1nn,PNN,2935,0.727427597955707,58 508 79 155 2135,,,
+red-b,ace-cyto.natural.cbr,BA,431,0.31786542923433875,137 176 2 93 23,,,
+red-b,ace-cyto.natural.cbr,EO,1050,0.5857142857142857,0 615 42 139 254,,,
+red-b,ace-cyto.natural.cbr,LY,902,0.08758314855875832,0 51 79 763 9,,,
+red-b,ace-cyto.natural.cbr,MO,1192,0.9286912751677853,0 32 8 1107 45,,,
+red-b,ace-cyto.natural.cbr,PNN,2935,0.9505962521294719,0 38 19 88 2790,,,
+red-b,ace-cyto.natural.cbr,,1,,,4,0.31092408,1.0
+red-b,ace-cyto.natural.cbr,,13,,,5,0.3692612,0.3076923076923077
+red-b,ace-cyto.natural.cbr,,22,,,6,0.43543613,0.18181818181818182
+red-b,ace-cyto.natural.cbr,,105,,,7,0.5088533,0.38095238095238093
+red-b,ace-cyto.natural.cbr,,136,,,8,0.56606954,0.4264705882352941
+red-b,ace-cyto.natural.cbr,,137,,,9,0.63587785,0.43795620437956206
+red-b,ace-cyto.natural.cbr,,153,,,10,0.6998282,0.4117647058823529
+red-b,ace-cyto.natural.cbr,,156,,,11,0.7688899,0.3525641025641026
+red-b,ace-cyto.natural.cbr,,238,,,12,0.8368939,0.47058823529411764
+red-b,ace-cyto.natural.cbr,,347,,,13,0.903321,0.5619596541786743
+red-b,ace-cyto.natural.cbr,,5202,,,14,0.99407715,0.7950788158400616
+red-b,ace-cyto.natural.cbr.1nn,BA,431,0.29466357308584684,127 135 22 85 62,,,
+red-b,ace-cyto.natural.cbr.1nn,EO,1050,0.3352380952380952,15 352 34 203 446,,,
+red-b,ace-cyto.natural.cbr.1nn,LY,902,0.44789356984478934,31 88 404 354 25,,,
+red-b,ace-cyto.natural.cbr.1nn,MO,1192,0.6778523489932886,17 137 27 808 203,,,
+red-b,ace-cyto.natural.cbr.1nn,PNN,2935,0.802725724020443,20 315 65 179 2356,,,
+red-b,ace-cyto.heavy.source,BA,183,0.02185792349726776,4 61 0 118 0,,,
+red-b,ace-cyto.heavy.source,EO,183,0.6612021857923497,0 121 0 54 8,,,
+red-b,ace-cyto.heavy.source,LY,183,0.0,0 3 0 180 0,,,
+red-b,ace-cyto.heavy.source,MO,183,0.994535519125683,0 1 0 182 0,,,
+red-b,ace-cyto.heavy.source,PNN,2928,0.5136612021857924,0 462 0 962 1504,,,
+red-b,ace-cyto.heavy.source,,3,,,5,0.37772155,0.3333333333333333
+red-b,ace-cyto.heavy.source,,11,,,6,0.43892756,0.45454545454545453
+red-b,ace-cyto.heavy.source,,59,,,7,0.510562,0.3728813559322034
+red-b,ace-cyto.heavy.source,,108,,,8,0.5681614,0.49074074074074076
+red-b,ace-cyto.heavy.source,,107,,,9,0.63012,0.40186915887850466
+red-b,ace-cyto.heavy.source,,110,,,10,0.6998497,0.39090909090909093
+red-b,ace-cyto.heavy.source,,122,,,11,0.76455504,0.4180327868852459
+red-b,ace-cyto.heavy.source,,186,,,12,0.8360582,0.41935483870967744
+red-b,ace-cyto.heavy.source,,267,,,13,0.9016933,0.40823970037453183
+red-b,ace-cyto.heavy.source,,2687,,,14,0.99266595,0.5232601414216599
+red-b,ace-cyto.heavy.source.1nn,BA,183,0.0,0 9 0 141 33,,,
+red-b,ace-cyto.heavy.source.1nn,EO,183,0.10382513661202186,0 19 0 148 16,,,
+red-b,ace-cyto.heavy.source.1nn,LY,183,0.0,0 1 0 182 0,,,
+red-b,ace-cyto.heavy.source.1nn,MO,183,0.9726775956284153,0 4 0 178 1,,,
+red-b,ace-cyto.heavy.source.1nn,PNN,2928,0.05157103825136612,0 184 1 2592 151,,,
+red-b,ace-cyto.heavy.tgtstd,BA,183,0.6502732240437158,119 45 1 18 0,,,
+red-b,ace-cyto.heavy.tgtstd,EO,183,0.7486338797814208,10 137 6 20 10,,,
+red-b,ace-cyto.heavy.tgtstd,LY,183,0.07103825136612021,1 16 13 153 0,,,
+red-b,ace-cyto.heavy.tgtstd,MO,183,0.9453551912568307,2 6 1 173 1,,,
+red-b,ace-cyto.heavy.tgtstd,PNN,2928,0.6383196721311475,49 620 79 311 1869,,,
+red-b,ace-cyto.heavy.tgtstd,,2,,,4,0.31356034,0.5
+red-b,ace-cyto.heavy.tgtstd,,14,,,5,0.37654898,0.2857142857142857
+red-b,ace-cyto.heavy.tgtstd,,46,,,6,0.4364443,0.2391304347826087
+red-b,ace-cyto.heavy.tgtstd,,118,,,7,0.5067714,0.3644067796610169
+red-b,ace-cyto.heavy.tgtstd,,153,,,8,0.56578714,0.39215686274509803
+red-b,ace-cyto.heavy.tgtstd,,158,,,9,0.63485754,0.34177215189873417
+red-b,ace-cyto.heavy.tgtstd,,196,,,10,0.7002184,0.5204081632653061
+red-b,ace-cyto.heavy.tgtstd,,191,,,11,0.76750433,0.4607329842931937
+red-b,ace-cyto.heavy.tgtstd,,257,,,12,0.834017,0.47470817120622566
+red-b,ace-cyto.heavy.tgtstd,,305,,,13,0.9028773,0.5836065573770491
+red-b,ace-cyto.heavy.tgtstd,,2220,,,14,0.9883869,0.7423423423423423
+red-b,ace-cyto.heavy.tgtstd.1nn,BA,183,0.5737704918032787,105 44 1 27 6,,,
+red-b,ace-cyto.heavy.tgtstd.1nn,EO,183,0.4262295081967213,18 78 8 55 24,,,
+red-b,ace-cyto.heavy.tgtstd.1nn,LY,183,0.41530054644808745,8 10 76 86 3,,,
+red-b,ace-cyto.heavy.tgtstd.1nn,MO,183,0.7650273224043715,9 17 9 140 8,,,
+red-b,ace-cyto.heavy.tgtstd.1nn,PNN,2928,0.5457650273224044,140 735 155 300 1598,,,
+red-b,ace-cyto.heavy.cbr,BA,183,0.30601092896174864,56 74 1 46 6,,,
+red-b,ace-cyto.heavy.cbr,EO,183,0.6612021857923497,0 121 5 25 32,,,
+red-b,ace-cyto.heavy.cbr,LY,183,0.0273224043715847,0 8 5 170 0,,,
+red-b,ace-cyto.heavy.cbr,MO,183,0.9672131147540983,1 2 1 177 2,,,
+red-b,ace-cyto.heavy.cbr,PNN,2928,0.9016393442622951,0 107 22 159 2640,,,
+red-b,ace-cyto.heavy.cbr,,3,,,5,0.37041318,0.3333333333333333
+red-b,ace-cyto.heavy.cbr,,9,,,6,0.43815064,0.5555555555555556
+red-b,ace-cyto.heavy.cbr,,48,,,7,0.50811416,0.3125
+red-b,ace-cyto.heavy.cbr,,66,,,8,0.5694923,0.45454545454545453
+red-b,ace-cyto.heavy.cbr,,81,,,9,0.6316043,0.4567901234567901
+red-b,ace-cyto.heavy.cbr,,84,,,10,0.7001764,0.44047619047619047
+red-b,ace-cyto.heavy.cbr,,83,,,11,0.7684231,0.6626506024096386
+red-b,ace-cyto.heavy.cbr,,117,,,12,0.8359082,0.5384615384615384
+red-b,ace-cyto.heavy.cbr,,178,,,13,0.9005763,0.6853932584269663
+red-b,ace-cyto.heavy.cbr,,2991,,,14,0.99450743,0.880641925777332
+red-b,ace-cyto.heavy.cbr.1nn,BA,183,0.2568306010928962,47 65 7 40 24,,,
+red-b,ace-cyto.heavy.cbr.1nn,EO,183,0.3825136612021858,4 70 2 44 63,,,
+red-b,ace-cyto.heavy.cbr.1nn,LY,183,0.3551912568306011,6 13 65 93 6,,,
+red-b,ace-cyto.heavy.cbr.1nn,MO,183,0.726775956284153,2 22 4 133 22,,,
+red-b,ace-cyto.heavy.cbr.1nn,PNN,2928,0.7486338797814208,21 427 52 236 2192,,,
+red-b,cyto.within,BA,431,0.988399071925754,426 2 0 0 3,,,
+red-b,cyto.within,EO,1050,0.9752380952380952,1 1024 5 2 18,,,
+red-b,cyto.within,LY,902,0.9645232815964523,2 1 870 22 7,,,
+red-b,cyto.within,MO,1192,0.9672818791946308,3 4 22 1153 10,,,
+red-b,cyto.within,PNN,2935,0.9925042589437819,2 6 6 8 2913,,,
+red-b,cyto.within,,3,,,6,0.43890902,0.3333333333333333
+red-b,cyto.within,,8,,,7,0.5144756,0.5
+red-b,cyto.within,,22,,,8,0.5698683,0.5
+red-b,cyto.within,,17,,,9,0.6380645,0.47058823529411764
+red-b,cyto.within,,28,,,10,0.7081092,0.6071428571428571
+red-b,cyto.within,,34,,,11,0.76311123,0.5294117647058824
+red-b,cyto.within,,37,,,12,0.83466995,0.7567567567567568
+red-b,cyto.within,,82,,,13,0.9024059,0.8170731707317073
+red-b,cyto.within,,6279,,,14,0.9985989,0.9925147316451665
+red-b,cyto.within.1nn,BA,431,0.9002320185614849,388 28 2 8 5,,,
+red-b,cyto.within.1nn,EO,1050,0.840952380952381,40 883 8 34 85,,,
+red-b,cyto.within.1nn,LY,902,0.9467849223946785,4 4 854 35 5,,,
+red-b,cyto.within.1nn,MO,1192,0.8758389261744967,8 31 71 1044 38,,,
+red-b,cyto.within.1nn,PNN,2935,0.9492333901192505,10 92 8 39 2786,,,
+red-b,cyto-ace.natural.source,BA,346,0.0,0 147 0 3 196,,,
+red-b,cyto-ace.natural.source,EO,924,0.8474025974025974,0 783 0 1 140,,,
+red-b,cyto-ace.natural.source,LY,367,0.0,0 164 0 1 202,,,
+red-b,cyto-ace.natural.source,MO,444,0.3783783783783784,0 140 0 168 136,,,
+red-b,cyto-ace.natural.source,PNN,1011,0.7705242334322453,0 231 0 1 779,,,
+red-b,cyto-ace.natural.source,,3,,,5,0.38540494,0.0
+red-b,cyto-ace.natural.source,,11,,,6,0.44145077,0.0
+red-b,cyto-ace.natural.source,,95,,,7,0.5118878,0.3473684210526316
+red-b,cyto-ace.natural.source,,140,,,8,0.56808734,0.4
+red-b,cyto-ace.natural.source,,127,,,9,0.6347141,0.3779527559055118
+red-b,cyto-ace.natural.source,,145,,,10,0.7025544,0.3310344827586207
+red-b,cyto-ace.natural.source,,166,,,11,0.76771235,0.4759036144578313
+red-b,cyto-ace.natural.source,,216,,,12,0.8356383,0.4583333333333333
+red-b,cyto-ace.natural.source,,344,,,13,0.90369,0.4622093023255814
+red-b,cyto-ace.natural.source,,1845,,,14,0.98549896,0.6547425474254742
+red-b,cyto-ace.natural.source.1nn,BA,346,0.0,0 187 0 106 53,,,
+red-b,cyto-ace.natural.source.1nn,EO,924,0.4577922077922078,0 423 0 189 312,,,
+red-b,cyto-ace.natural.source.1nn,LY,367,0.0,0 121 0 117 129,,,
+red-b,cyto-ace.natural.source.1nn,MO,444,0.4954954954954955,0 150 0 220 74,,,
+red-b,cyto-ace.natural.source.1nn,PNN,1011,0.4352126607319486,0 428 0 143 440,,,
+red-b,cyto-ace.natural.tgtstd,BA,346,0.3063583815028902,106 29 21 10 180,,,
+red-b,cyto-ace.natural.tgtstd,EO,924,0.5378787878787878,18 497 57 56 296,,,
+red-b,cyto-ace.natural.tgtstd,LY,367,0.3106267029972752,3 35 114 30 185,,,
+red-b,cyto-ace.natural.tgtstd,MO,444,0.5405405405405406,2 12 60 240 130,,,
+red-b,cyto-ace.natural.tgtstd,PNN,1011,0.8882294757665677,13 57 27 16 898,,,
+red-b,cyto-ace.natural.tgtstd,,1,,,3,0.2522222,0.0
+red-b,cyto-ace.natural.tgtstd,,1,,,4,0.33277047,0.0
+red-b,cyto-ace.natural.tgtstd,,11,,,5,0.3726225,0.18181818181818182
+red-b,cyto-ace.natural.tgtstd,,49,,,6,0.43916032,0.3469387755102041
+red-b,cyto-ace.natural.tgtstd,,110,,,7,0.50747144,0.45454545454545453
+red-b,cyto-ace.natural.tgtstd,,115,,,8,0.5647532,0.41739130434782606
+red-b,cyto-ace.natural.tgtstd,,124,,,9,0.6332969,0.45161290322580644
+red-b,cyto-ace.natural.tgtstd,,116,,,10,0.69974816,0.49137931034482757
+red-b,cyto-ace.natural.tgtstd,,126,,,11,0.7626016,0.5079365079365079
+red-b,cyto-ace.natural.tgtstd,,175,,,12,0.8350892,0.49142857142857144
+red-b,cyto-ace.natural.tgtstd,,261,,,13,0.9032436,0.5363984674329502
+red-b,cyto-ace.natural.tgtstd,,2003,,,14,0.9899622,0.6665002496255616
+red-b,cyto-ace.natural.tgtstd.1nn,BA,346,0.36416184971098264,126 43 43 44 90,,,
+red-b,cyto-ace.natural.tgtstd.1nn,EO,924,0.23593073593073594,57 218 22 220 407,,,
+red-b,cyto-ace.natural.tgtstd.1nn,LY,367,0.44141689373297005,15 32 162 58 100,,,
+red-b,cyto-ace.natural.tgtstd.1nn,MO,444,0.6441441441441441,13 38 49 286 58,,,
+red-b,cyto-ace.natural.tgtstd.1nn,PNN,1011,0.7576656775469832,10 126 7 102 766,,,
+red-b,cyto-ace.natural.cbr,BA,346,0.26878612716763006,93 32 9 3 209,,,
+red-b,cyto-ace.natural.cbr,EO,924,0.5335497835497836,13 493 37 6 375,,,
+red-b,cyto-ace.natural.cbr,LY,367,0.22615803814713897,3 42 83 2 237,,,
+red-b,cyto-ace.natural.cbr,MO,444,0.3355855855855856,2 31 68 149 194,,,
+red-b,cyto-ace.natural.cbr,PNN,1011,0.9218595450049456,12 50 16 1 932,,,
+red-b,cyto-ace.natural.cbr,,1,,,4,0.32142338,1.0
+red-b,cyto-ace.natural.cbr,,12,,,5,0.3712987,0.4166666666666667
+red-b,cyto-ace.natural.cbr,,21,,,6,0.44573307,0.14285714285714285
+red-b,cyto-ace.natural.cbr,,63,,,7,0.50446343,0.3968253968253968
+red-b,cyto-ace.natural.cbr,,115,,,8,0.5678125,0.3739130434782609
+red-b,cyto-ace.natural.cbr,,82,,,9,0.6350273,0.5121951219512195
+red-b,cyto-ace.natural.cbr,,100,,,10,0.6997612,0.45
+red-b,cyto-ace.natural.cbr,,117,,,11,0.7676997,0.39316239316239315
+red-b,cyto-ace.natural.cbr,,164,,,12,0.8340272,0.4634146341463415
+red-b,cyto-ace.natural.cbr,,204,,,13,0.90265447,0.5
+red-b,cyto-ace.natural.cbr,,2213,,,14,0.9916847,0.6154541346588341
+red-b,cyto-ace.natural.cbr.1nn,BA,346,0.30057803468208094,104 55 34 22 131,,,
+red-b,cyto-ace.natural.cbr.1nn,EO,924,0.1829004329004329,41 169 15 74 625,,,
+red-b,cyto-ace.natural.cbr.1nn,LY,367,0.38419618528610355,13 36 141 16 161,,,
+red-b,cyto-ace.natural.cbr.1nn,MO,444,0.5247747747747747,16 35 53 233 107,,,
+red-b,cyto-ace.natural.cbr.1nn,PNN,1011,0.8694362017804155,7 79 4 42 879,,,
+red-b,cyto-ace.heavy.source,BA,63,0.0,0 21 0 0 42,,,
+red-b,cyto-ace.heavy.source,EO,63,0.8253968253968254,0 52 0 0 11,,,
+red-b,cyto-ace.heavy.source,LY,63,0.0,0 31 0 1 31,,,
+red-b,cyto-ace.heavy.source,MO,63,0.3492063492063492,0 22 0 22 19,,,
+red-b,cyto-ace.heavy.source,PNN,1008,0.7718253968253969,0 229 0 1 778,,,
+red-b,cyto-ace.heavy.source,,1,,,6,0.40920898,0.0
+red-b,cyto-ace.heavy.source,,44,,,7,0.5152624,0.4090909090909091
+red-b,cyto-ace.heavy.source,,68,,,8,0.56953675,0.5147058823529411
+red-b,cyto-ace.heavy.source,,49,,,9,0.63730496,0.4897959183673469
+red-b,cyto-ace.heavy.source,,63,,,10,0.70274097,0.4126984126984127
+red-b,cyto-ace.heavy.source,,88,,,11,0.7667261,0.6363636363636364
+red-b,cyto-ace.heavy.source,,95,,,12,0.8370428,0.5789473684210527
+red-b,cyto-ace.heavy.source,,142,,,13,0.9024879,0.5985915492957746
+red-b,cyto-ace.heavy.source,,710,,,14,0.98412305,0.7788732394366197
+red-b,cyto-ace.heavy.source.1nn,BA,63,0.0,0 32 0 21 10,,,
+red-b,cyto-ace.heavy.source.1nn,EO,63,0.5396825396825397,0 34 0 6 23,,,
+red-b,cyto-ace.heavy.source.1nn,LY,63,0.0,0 27 0 24 12,,,
+red-b,cyto-ace.heavy.source.1nn,MO,63,0.5555555555555556,0 21 0 35 7,,,
+red-b,cyto-ace.heavy.source.1nn,PNN,1008,0.43452380952380953,0 427 0 143 438,,,
+red-b,cyto-ace.heavy.tgtstd,BA,63,0.36507936507936506,23 4 5 3 28,,,
+red-b,cyto-ace.heavy.tgtstd,EO,63,0.6349206349206349,0 40 10 5 8,,,
+red-b,cyto-ace.heavy.tgtstd,LY,63,0.4126984126984127,1 5 26 10 21,,,
+red-b,cyto-ace.heavy.tgtstd,MO,63,0.5873015873015873,0 2 14 37 10,,,
+red-b,cyto-ace.heavy.tgtstd,PNN,1008,0.7182539682539683,23 139 58 64 724,,,
+red-b,cyto-ace.heavy.tgtstd,,12,,,5,0.37061444,0.16666666666666666
+red-b,cyto-ace.heavy.tgtstd,,17,,,6,0.43864495,0.29411764705882354
+red-b,cyto-ace.heavy.tgtstd,,41,,,7,0.5035452,0.24390243902439024
+red-b,cyto-ace.heavy.tgtstd,,45,,,8,0.5670131,0.5777777777777777
+red-b,cyto-ace.heavy.tgtstd,,50,,,9,0.63466644,0.44
+red-b,cyto-ace.heavy.tgtstd,,52,,,10,0.70431703,0.34615384615384615
+red-b,cyto-ace.heavy.tgtstd,,77,,,11,0.76707214,0.5324675324675324
+red-b,cyto-ace.heavy.tgtstd,,69,,,12,0.8337424,0.5217391304347826
+red-b,cyto-ace.heavy.tgtstd,,133,,,13,0.8998507,0.6240601503759399
+red-b,cyto-ace.heavy.tgtstd,,764,,,14,0.98824906,0.7945026178010471
+red-b,cyto-ace.heavy.tgtstd.1nn,BA,63,0.4444444444444444,28 5 12 12 6,,,
+red-b,cyto-ace.heavy.tgtstd.1nn,EO,63,0.23809523809523808,9 15 5 20 14,,,
+red-b,cyto-ace.heavy.tgtstd.1nn,LY,63,0.49206349206349204,5 8 31 8 11,,,
+red-b,cyto-ace.heavy.tgtstd.1nn,MO,63,0.746031746031746,1 3 7 47 5,,,
+red-b,cyto-ace.heavy.tgtstd.1nn,PNN,1008,0.5972222222222222,24 170 17 195 602,,,
+red-b,cyto-ace.heavy.cbr,BA,63,0.2222222222222222,14 4 2 1 42,,,
+red-b,cyto-ace.heavy.cbr,EO,63,0.5555555555555556,0 35 3 0 25,,,
+red-b,cyto-ace.heavy.cbr,LY,63,0.25396825396825395,1 6 16 2 38,,,
+red-b,cyto-ace.heavy.cbr,MO,63,0.3968253968253968,0 4 11 25 23,,,
+red-b,cyto-ace.heavy.cbr,PNN,1008,0.9176587301587301,9 54 18 2 925,,,
+red-b,cyto-ace.heavy.cbr,,4,,,5,0.36865532,0.0
+red-b,cyto-ace.heavy.cbr,,3,,,6,0.44024238,0.6666666666666666
+red-b,cyto-ace.heavy.cbr,,11,,,7,0.5068766,0.5454545454545454
+red-b,cyto-ace.heavy.cbr,,29,,,8,0.5630434,0.4482758620689655
+red-b,cyto-ace.heavy.cbr,,26,,,9,0.64107,0.5
+red-b,cyto-ace.heavy.cbr,,27,,,10,0.70603603,0.5555555555555556
+red-b,cyto-ace.heavy.cbr,,30,,,11,0.76459986,0.5
+red-b,cyto-ace.heavy.cbr,,33,,,12,0.835942,0.6666666666666666
+red-b,cyto-ace.heavy.cbr,,53,,,13,0.90160716,0.4716981132075472
+red-b,cyto-ace.heavy.cbr,,1044,,,14,0.9951471,0.8659003831417624
+red-b,cyto-ace.heavy.cbr.1nn,BA,63,0.3968253968253968,25 9 7 5 17,,,
+red-b,cyto-ace.heavy.cbr.1nn,EO,63,0.19047619047619047,5 12 3 5 38,,,
+red-b,cyto-ace.heavy.cbr.1nn,LY,63,0.38095238095238093,4 8 24 2 25,,,
+red-b,cyto-ace.heavy.cbr.1nn,MO,63,0.6349206349206349,1 2 6 40 14,,,
+red-b,cyto-ace.heavy.cbr.1nn,PNN,1008,0.8571428571428571,10 82 3 49 864,,,

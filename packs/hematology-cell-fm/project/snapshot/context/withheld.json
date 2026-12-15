@@ -46,5 +46,11 @@
     "file": "checks.csv",
     "category": "tables",
     "reason": "含逐样本列：file"
+  },
+  {
+    "exp": "EXP-112",
+    "file": "slices.csv",
+    "category": "tables",
+    "reason": "超过 5000 行，像逐样本表"
   }
 ]

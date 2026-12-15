@@ -41,16 +41,18 @@
   - [scores](experiments/EXP-102/scores.csv) · [contrasts](experiments/EXP-102/contrasts.csv) · [classes](experiments/EXP-102/classes.csv) · [errors](experiments/EXP-102/errors.csv) · [confusion](experiments/EXP-102/confusion.csv) · [fits](experiments/EXP-102/fits.csv) · [diagnostics](experiments/EXP-102/diagnostics.csv)
   - [paired-differences](experiments/EXP-102/paired-differences.png)
 - [EXP-112　E1 分割和视野定位的分层与三档读出](experiments/EXP-112/meta.json)　
-  - [scores](experiments/EXP-112/scores.csv) · [slices](experiments/EXP-112/slices.csv)
-- [EXP-113　E2 人工色偏、换机与类内显色属性](experiments/EXP-113/meta.json)　
-  - [scores](experiments/EXP-113/scores.csv) · [slices](experiments/EXP-113/slices.csv)
+  - [scores](experiments/EXP-112/scores.csv)
+- [EXP-113　E2 人工色偏、换机与类内显色属性](experiments/EXP-113/meta.json)　23 类测试中 DinoBloom-B 原图 80.91%，轻度正偏色 80.88%，去色 74.60%。单核胞质色比 DINOv2-B 低 2.17 个百分点，区间跨零。
+  - [scores](experiments/EXP-113/scores.csv) · [paired](experiments/EXP-113/paired.csv) · [slices](experiments/EXP-113/slices.csv)
+  - [paired](experiments/EXP-113/paired.png)
 - [EXP-114　E6甲 双向跨库分类、概率校准与无标签校正](experiments/EXP-114/meta.json)　
+  - [scores](experiments/EXP-114/scores.csv) · [slices](experiments/EXP-114/slices.csv)
 - [EXP-115　E6乙 独立的病例级多实例分类](experiments/EXP-115/meta.json)　
 - [EXP-116　E3 高范数图块、背景相似度与推理期干预](experiments/EXP-116/meta.json)　
 - [EXP-117　E4 在同一起点恢复局部匹配或关闭近邻正则](experiments/EXP-117/meta.json)　
-  - [A-updates](experiments/EXP-117/A-updates.csv)
+  - [A-updates](experiments/EXP-117/A-updates.csv) · [B-updates](experiments/EXP-117/B-updates.csv) · [C-updates](experiments/EXP-117/C-updates.csv)
 - [EXP-118　E5 同源单细胞、视野切片与模拟漏标监督](experiments/EXP-118/meta.json)　
-  - [F0-updates](experiments/EXP-118/F0-updates.csv)
+  - [F0-updates](experiments/EXP-118/F0-updates.csv) · [F1-updates](experiments/EXP-118/F1-updates.csv) · [F2-updates](experiments/EXP-118/F2-updates.csv) · [F3-updates](experiments/EXP-118/F3-updates.csv)
 
 ## 本地登记过的准备和核查
 
@@ -64,6 +66,7 @@
 - [EXP-109　T038 续训算子与显存预检](experiments/EXP-109/meta.json)
 - [EXP-110　T038 续训输入封装与可见区域检查](experiments/EXP-110/meta.json)
 - [EXP-111　T038 读出与配对实现自检](experiments/EXP-111/meta.json)
+- [EXP-119　T038 颜色对照表与区间图核验](experiments/EXP-119/meta.json)
 
 ## 复核材料
 
@@ -81,6 +84,7 @@
 - EXP-100　checks.csv　含逐样本列：file
 - EXP-101　checks.csv　含逐样本列：file
 - EXP-102　checks.csv　含逐样本列：file
+- EXP-112　slices.csv　超过 5000 行，像逐样本表
 
 ## 知识库
 

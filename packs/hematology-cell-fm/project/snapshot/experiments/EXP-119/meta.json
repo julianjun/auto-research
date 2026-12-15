@@ -1,0 +1,63 @@
+{
+  "id": "EXP-119",
+  "title": "T038 颜色对照表与区间图核验",
+  "kind": "other",
+  "hypothesis": null,
+  "baseline": null,
+  "compare_to": null,
+  "status": "succeeded",
+  "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 $CONDA_PREFIX/bin/python -u scripts/t038/render.py 'experiments/EXP-113-e2-人工色偏-换机与类内显色属性/'",
+  "params": {},
+  "owner": "codex_coder",
+  "task": "T038",
+  "question_ref": "N0047",
+  "expectation": null,
+  "lens": null,
+  "tags": [],
+  "created": "2026-12-16T00:09:57+08:00",
+  "started": "2026-12-16T00:12:21+08:00",
+  "ended": "2026-12-16T00:12:26+08:00",
+  "exit_code": 0,
+  "updated": "2026-12-16T00:13:47+08:00",
+  "git": {
+    "commit": null
+  },
+  "dataset": {},
+  "metrics": {
+    "overall": {
+      "checked_contrasts": 408
+    },
+    "slices": {}
+  },
+  "human_digest": {
+    "category": "infra",
+    "why_human": "让表格与实际分数保持一致。",
+    "how_brief": "复算每对汇总差，生成区间图。",
+    "guardrails": [
+      "不访问病例，不跑模型。"
+    ],
+    "takeaway": "E2 共 408 项配对差的计算复核通过。",
+    "headline_metrics": [
+      "checked_contrasts"
+    ],
+    "display": {}
+  },
+  "purpose": "让表格与实际分数保持一致。",
+  "conclusion": {
+    "verdict": "n/a",
+    "at": "2026-12-16T00:13:47+08:00",
+    "by": "codex_coder",
+    "observed": "从 E2 汇总表核对 408 条配对差值，图中只用汇总量。",
+    "attribution": null,
+    "text": "配对差图与汇总表数值对应，未做新的模型运行。",
+    "next": null
+  },
+  "config_snapshot": [],
+  "artifacts": {
+    "figures": [
+      "experiments/EXP-113/paired.png"
+    ],
+    "tables": [],
+    "badcases": []
+  }
+}

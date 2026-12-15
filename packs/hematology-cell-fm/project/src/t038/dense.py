@@ -220,7 +220,7 @@ def runprobe(r,name,net,k,allheads=False,full=False,shift=None):
             good=[i for i,a in enumerate(ext) if not ({a['px'],a.get('h')} & src)]
             targets[t]=([ext[i] for i in good],good,patches(net,imgs(t,name),layers,good)[0])
     buf,cls=patches(net,x,layers)
-    if k=='bm' and not allheads:
+    if k=='bm' and not allheads and shift is None:
         te=indices(rows,'test')
         p=buf[12][te].reshape(len(te),-1,net.embed_dim).float()
         r.add(name,'bm','rank',rank(cls[te]))

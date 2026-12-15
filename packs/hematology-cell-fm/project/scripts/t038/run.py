@@ -26,6 +26,15 @@ def main(job):
             r.flush()
             del net;gc.collect();torch.cuda.empty_cache()
     r.finish()
+    # This postprocessing reads only aggregated rows; no sample IDs or source images.
+    from tables import parse,plot
+    try:
+        number=int(os.environ['RH_EXP_ID'].split('-')[1])
+        panel,columns,pairs=parse(OUT,number)
+        save(OUT/'display.json',panel)
+        plot(OUT/'paired.png',number,panel,columns,pairs)
+    except Exception as exc:
+        log('table validation requires manual review',str(exc))
 
 if __name__=='__main__':
     os.umask(0o077)

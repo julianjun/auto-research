@@ -167,7 +167,9 @@
   "artifacts": {
     "figures": [],
     "tables": [
-      "experiments/EXP-117/A-updates.csv"
+      "experiments/EXP-117/A-updates.csv",
+      "experiments/EXP-117/B-updates.csv",
+      "experiments/EXP-117/C-updates.csv"
     ],
     "badcases": []
   }

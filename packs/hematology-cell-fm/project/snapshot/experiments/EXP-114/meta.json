@@ -5,7 +5,7 @@
   "hypothesis": null,
   "baseline": null,
   "compare_to": null,
-  "status": "planned",
+  "status": "running",
   "command": "env PYTHONPATH=. OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 OMP_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1 $CONDA_PREFIX/bin/python -u scripts/t038/run.py e6a",
   "params": {
     "task": "T038",
@@ -131,10 +131,10 @@
     "branch:robustness"
   ],
   "created": "2026-12-15T23:47:11+08:00",
-  "started": null,
+  "started": "2026-12-16T00:12:01+08:00",
   "ended": null,
   "exit_code": null,
-  "updated": "2026-12-15T23:47:11+08:00",
+  "updated": "2026-12-16T00:12:01+08:00",
   "git": {
     "commit": null
   },
@@ -166,7 +166,10 @@
   ],
   "artifacts": {
     "figures": [],
-    "tables": [],
+    "tables": [
+      "experiments/EXP-114/scores.csv",
+      "experiments/EXP-114/slices.csv"
+    ],
     "badcases": []
   }
 }
