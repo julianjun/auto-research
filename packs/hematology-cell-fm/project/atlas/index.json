@@ -72,7 +72,8 @@
     "files": [
       "methods_core-000.jsonl.gz",
       "methods_core-001.jsonl.gz"
-    ]
+    ],
+    "format": "paper-overrides-v1"
   },
   "wr025_evidence": {
     "columns": [

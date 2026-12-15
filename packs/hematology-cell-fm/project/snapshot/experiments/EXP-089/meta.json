@@ -259,14 +259,14 @@
   "artifacts": {
     "figures": [],
     "tables": [
-      "experiments/EXP-089/denominators.csv",
-      "experiments/EXP-089/examples.csv",
-      "experiments/EXP-089/lr.csv",
-      "experiments/EXP-089/paired.csv",
-      "experiments/EXP-089/scores.csv",
-      "experiments/EXP-089/seeds.csv",
-      "experiments/EXP-089/sources.csv",
-      "experiments/EXP-089/strata.csv"
+      "experiments/EXP-088/denominators.csv",
+      "experiments/EXP-088/examples.csv",
+      "experiments/EXP-088/lr.csv",
+      "experiments/EXP-088/paired.csv",
+      "experiments/EXP-088/scores.csv",
+      "experiments/EXP-088/seeds.csv",
+      "experiments/EXP-088/sources.csv",
+      "experiments/EXP-088/strata.csv"
     ],
     "badcases": []
   }

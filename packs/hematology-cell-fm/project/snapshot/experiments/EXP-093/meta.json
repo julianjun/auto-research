@@ -258,19 +258,19 @@
   ],
   "artifacts": {
     "figures": [
-      "experiments/EXP-093/gaps-DINOv2.png",
-      "experiments/EXP-093/gaps-DINOv3.png"
+      "experiments/EXP-092/gaps-DINOv2.png",
+      "experiments/EXP-092/gaps-DINOv3.png"
     ],
     "tables": [
-      "experiments/EXP-093/bn.csv",
-      "experiments/EXP-093/change.csv",
-      "experiments/EXP-093/denominators.csv",
-      "experiments/EXP-093/diagnostics.csv",
-      "experiments/EXP-093/examples.csv",
-      "experiments/EXP-093/lr.csv",
-      "experiments/EXP-093/paired.csv",
-      "experiments/EXP-093/scores.csv",
-      "experiments/EXP-093/seeds.csv"
+      "experiments/EXP-092/bn.csv",
+      "experiments/EXP-092/change.csv",
+      "experiments/EXP-092/denominators.csv",
+      "experiments/EXP-092/diagnostics.csv",
+      "experiments/EXP-092/examples.csv",
+      "experiments/EXP-092/lr.csv",
+      "experiments/EXP-092/paired.csv",
+      "experiments/EXP-092/scores.csv",
+      "experiments/EXP-092/seeds.csv"
     ],
     "badcases": []
   }

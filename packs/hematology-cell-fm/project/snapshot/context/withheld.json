@@ -1,5 +1,11 @@
 [
   {
+    "exp": "EXP-092",
+    "file": "bn.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
     "exp": "EXP-085",
     "file": "synthetic.csv",
     "category": "tables",
@@ -236,12 +242,6 @@
   {
     "exp": "EXP-091",
     "file": "uni.csv",
-    "category": "tables",
-    "reason": "不在活动实验目录的顶层"
-  },
-  {
-    "exp": "EXP-092",
-    "file": "bn.csv",
     "category": "tables",
     "reason": "不在活动实验目录的顶层"
   },

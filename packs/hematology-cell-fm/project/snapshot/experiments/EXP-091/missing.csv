@@ -1,7 +1,0 @@
-src,dst,shots,head,model,reason
-bm,uni,1,last,all,缺可核的增强母图对应，按协议只做直接外测
-bm,uni,5,last,all,缺可核的增强母图对应，按协议只做直接外测
-Backes,Backes,0,last,all,核标注研究许可尚未明确
-wb,Backes,0,last,all,核标注研究许可尚未明确
-wb,Backes,1,last,all,核标注研究许可尚未明确
-wb,Backes,5,last,all,核标注研究许可尚未明确

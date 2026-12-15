@@ -68,6 +68,7 @@
 
 这些文件像病例图、裁图或逐样本表，按约定不公开。需要时请研究员在服务器查看。
 
+- EXP-092　bn.csv　不在活动实验目录的顶层
 - EXP-085　synthetic.csv　路径不安全或文件缺失
 - EXP-089　rb-rb-0-last-DinoBloom-B.jpg　不在活动实验目录的顶层
 - EXP-089　rb-rb-0-last-RedDino-B.jpg　不在活动实验目录的顶层
@@ -108,7 +109,6 @@
 - EXP-091　bb.csv　不在活动实验目录的顶层
 - EXP-091　bm.csv　不在活动实验目录的顶层
 - EXP-091　uni.csv　不在活动实验目录的顶层
-- EXP-092　bn.csv　不在活动实验目录的顶层
 - EXP-093　bb-bb-0-last-DinoBloom-B.jpg　不在活动实验目录的顶层
 - EXP-093　bb-bb-0-last-RedDino-B.jpg　不在活动实验目录的顶层
 - EXP-093　bm-bm-0-last-DinoBloom-B.jpg　不在活动实验目录的顶层
