@@ -1,0 +1,362 @@
+[
+  {
+    "exp": "EXP-085",
+    "file": "synthetic.csv",
+    "category": "tables",
+    "reason": "路径不安全或文件缺失"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-rb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-rb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-seg-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-seg-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-seg-1-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-seg-1-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-seg-5-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-seg-5-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl1-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl1-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl1-1-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl1-1-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl1-5-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl1-5-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl2-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl2-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl2-1-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl2-1-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl2-5-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-ssl2-5-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-wb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-wb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-wb-1-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb-wb-1-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "krd.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "rb.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "ssl1.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-089",
+    "file": "ssl2.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bb-bb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bb-bb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bm-bm-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bm-bm-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bm-uni-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bm-uni-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bm6-bm6-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bm6-bm6-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bb.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "bm.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-091",
+    "file": "uni.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-092",
+    "file": "bn.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "bb-bb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "bb-bb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "bm-bm-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "bm-bm-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "rb-rb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "rb-rb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "rb-seg-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "rb-seg-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "rb-wb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "rb-wb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "wb-rb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "wb-rb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "wb-seg-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "wb-seg-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "wb-wb-0-last-DinoBloom-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "wb-wb-0-last-RedDino-B.jpg",
+    "category": "figures",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "bb.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "bm.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  },
+  {
+    "exp": "EXP-093",
+    "file": "rb.csv",
+    "category": "tables",
+    "reason": "不在活动实验目录的顶层"
+  }
+]

@@ -254,7 +254,10 @@
   ],
   "artifacts": {
     "figures": [],
-    "tables": [],
+    "tables": [
+      "experiments/EXP-084/splits.csv",
+      "experiments/EXP-084/overlaps.csv"
+    ],
     "badcases": []
   }
 }

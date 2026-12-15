@@ -257,8 +257,21 @@
     }
   ],
   "artifacts": {
-    "figures": [],
-    "tables": [],
+    "figures": [
+      "experiments/EXP-091/gaps-DINOv2.png",
+      "experiments/EXP-091/gaps-DINOv3.png"
+    ],
+    "tables": [
+      "experiments/EXP-091/denominators.csv",
+      "experiments/EXP-091/examples.csv",
+      "experiments/EXP-091/lr.csv",
+      "experiments/EXP-091/missing.csv",
+      "experiments/EXP-091/paired.csv",
+      "experiments/EXP-091/scores.csv",
+      "experiments/EXP-091/seeds.csv",
+      "experiments/EXP-091/sources.csv",
+      "experiments/EXP-091/strata.csv"
+    ],
     "badcases": []
   }
 }

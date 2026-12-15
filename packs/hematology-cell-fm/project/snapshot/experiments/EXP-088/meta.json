@@ -375,10 +375,12 @@
       "experiments/EXP-088/scores.csv",
       "experiments/EXP-088/paired.csv",
       "experiments/EXP-088/sources.csv",
+      "experiments/EXP-088/support.csv",
       "experiments/EXP-088/strata.csv",
       "experiments/EXP-088/lr.csv",
       "experiments/EXP-088/seeds.csv",
-      "experiments/EXP-088/denominators.csv"
+      "experiments/EXP-088/denominators.csv",
+      "experiments/EXP-088/examples.csv"
     ],
     "badcases": []
   }

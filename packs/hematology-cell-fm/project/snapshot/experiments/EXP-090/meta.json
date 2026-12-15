@@ -342,7 +342,8 @@
       "experiments/EXP-090/strata.csv",
       "experiments/EXP-090/lr.csv",
       "experiments/EXP-090/seeds.csv",
-      "experiments/EXP-090/denominators.csv"
+      "experiments/EXP-090/denominators.csv",
+      "experiments/EXP-090/examples.csv"
     ],
     "badcases": []
   }
