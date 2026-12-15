@@ -6,6 +6,7 @@
 
 - [T035　DinoBloom 特征怎么用？血细胞任务中被忽略的惯例与例外](lines/T035.md)
   - [T036](research/tasks/T036.md)　待验收
+  - [T039](research/tasks/T039.md)　待设计
 - [T037　DinoBloom 的预训练有哪些局限？同等数据规模下，怎样让血细胞基础模型更稳健？](lines/T037.md)
   - [T038](research/tasks/T038.md)　待设计
 

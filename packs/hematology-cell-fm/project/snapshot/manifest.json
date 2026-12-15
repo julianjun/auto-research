@@ -1,8 +1,8 @@
 {
   "counts": {
-    "tasks": 29,
+    "tasks": 30,
     "lines": 2,
-    "notes": 34,
+    "notes": 35,
     "decisions": 2,
     "constraints": 20,
     "research": 8,
@@ -12,8 +12,8 @@
     "checks": 78
   },
   "files": {
-    "BOARD.md": "c9cee215c5c088bfdfc9ed76d452613594b30ce887072c8e8cb3148fe79205c8",
-    "README.md": "e91c6f060abdc01943d278b348ef02fcf6ffea6b427c6fc16fc0612cc211ddb1",
+    "BOARD.md": "249d7c29e763f2197218d1c4a38b83bb72e109b405a21241d353cc7842ad81e1",
+    "README.md": "c9a0cdf2ac5a7c011673e8b4978f02ee97385795c2e155e3847b32ef5361c3f5",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
     "cards/alfasly2024-rotation-agnostic-image-representati.md": "3d5f409d55606c055267673e5d86bb79e467358cc0f0f6f3962e0baf5829ffcf",
@@ -230,7 +230,7 @@
     "context/focus.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/gradients.json": "5938e89931e190f3f73901546221e20381703f20b89d3a97ab1d22a624d07f74",
     "context/handoffs.json": "06cf3cd5399c5f74299076954c0c3139c471eddf527270bceda709ef8fb1668a",
-    "context/notes.json": "5d91ddb713babd38b7702beff0fcf6f7654cf712079a54bc60024e64181cbe06",
+    "context/notes.json": "24d602a4a19c5c2643771d777cf83ab50e88d723c9e5bd178768d013b124ea8f",
     "context/packs.json": "8746f69c0934e46851c66569c1756d514ef985f32b4305faae46c73a5e7916f1",
     "context/project.json": "096eebb1f7a219c2b569ff538fc9d1e27805df6b7cff46d6f0754a45b788da41",
     "context/venue-audit/audit.md": "c196a9ce64b78bb96aebabeae31e9dede2035f674cad24483148f58746685145",
@@ -328,7 +328,7 @@
     "experiments/EXP-102/paired-differences.png": "1e6106bc064c33a2b6f32803e20e95fead5c71accfc7049af5270c0cf0aa90c8",
     "experiments/EXP-102/scores.csv": "2b99166a39fe226429ef120431e82ff4a29c1e30fc9269748a0de2cfea2e17f3",
     "experiments/EXP-103/meta.json": "e4e2d78a0589d7406d6c2919ebeeb4e87228d2b93e7b97861bd122d8b7c89c0e",
-    "lines/T035.md": "fe7a7dcdec86ebadd70fca4bb85d87952bc1d48590ff9eb065494eeded8aebfb",
+    "lines/T035.md": "46c0b0432949b7959a4e49fec649ff8994fe39e237bddcece3125acda24274b8",
     "lines/T037.md": "1f11961b224d9e8ac6fb6df1aa9fc6033c34bfa21d498b5e2707d9ddb6d55abf",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
     "research/CONSTRAINTS.md": "7734fcf409864225dbd88e0e471170660e7ce36bdfba1aa99f45071d658217b4",
@@ -349,6 +349,8 @@
     "research/consult/C004/replies/1.md": "a364ce630367ffce7498972a8b4f4085991c9cf559b3f533d29ed3cf7cd8c676",
     "research/consult/C005/PROMPT.md": "cf66e938dd0792d3cde9a64831d4b2a16aac31c5e319bbf91ae806e538ddb3d8",
     "research/consult/C005/consult.json": "dcc5d0e0ceec36ab030c3193a64666bcf004f37d39bee25113029ba0425a608f",
+    "research/consult/C006/PROMPT.md": "cb13bdd1159a354e1946e50d199f476d15c7c384b27809ad3edf3d425a014f5a",
+    "research/consult/C006/consult.json": "6acbe7e09aa7f64475ddc9de0314fd608ba9a94e81aeb3505bcf215da41d55b8",
     "research/decisions/D001.md": "ba411b4269aec93ee533c5d40049568a2a188236dd9069779365e29f0fc63416",
     "research/decisions/D002.md": "52950bfc0d583855624dd2661c1a26a1da2530777228aa7109376ed6406947db",
     "research/lit/DOMAIN_TAKEAWAYS.md": "e075a0b5ed4ef4286da044b014d31c29eb1e76e216649a7ec0e73fde80e0edb4",
@@ -542,6 +544,7 @@
     "research/tasks/T035.md": "825a8d020060a488c018e9db96d6c2d4e1de08d93f8b7dc6668b9dbbf5363d6a",
     "research/tasks/T036.md": "28f715701b17518e27de6374a4306251778ac3b1ef2d0b6d95cad0c220f21382",
     "research/tasks/T037.md": "a2ed4c4850cf54898c45c12c8c95551db36200a36564829bd0370c24bfd4d1f0",
-    "research/tasks/T038.md": "3f26c6000defce1f3ca11fbc85839aa5968d8beaa70076eb4771084b121f5fb7"
+    "research/tasks/T038.md": "b0d966208d7aa5ccb3477e753bedcc5b0989065da55d1e7913ef6e3723db341c",
+    "research/tasks/T039.md": "4789d9d85935a451e53c39c2f2433fb73658c71024bcc5f13a677a72ee96109b"
   }
 }
