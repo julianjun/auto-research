@@ -1,0 +1,250 @@
+{
+  "consult": "C008",
+  "strengths": "第二版给分类标注添加了同步数的直接对照，把少标注适配放到独立支持池，并让低维聚类与同维截断、主成分正面对照。即使平均差异接近零，也有条件区分该配置下效果小、训练信号未生效和样本精度不足。",
+  "summary": "首轮三处分歧均解决，无需研究员在两版间裁决。保留四支九项供逐项审批。以详细步骤落实拼贴访问量，补明不可测的颜色诊断、来源替补、协议隔离、区间边界和因果限制。完整技术口径见 misc/t041-final.md。尚未批准或执行。",
+  "items": [
+    {
+      "id": "D1",
+      "stance": "adopt",
+      "title": "[支线一·混合监督] 同主干 DINO 续训下，多源异构分类标注的净效应与隔离必要性",
+      "note": "把标注帮助和来源偏差作为对等可能。单独回答是否加分类、是否多用一个令牌。"
+    },
+    {
+      "id": "D2",
+      "stance": "adopt",
+      "title": "[支线一·混合监督] 用层级形态文本统一异构词表与稀疏属性（超越纯 CLIP 双塔）",
+      "note": "保留和血细胞图文先例的区别，只问在同一自蒸馏内加入整套文本目标的净变化。"
+    },
+    {
+      "id": "D3",
+      "stance": "adopt",
+      "title": "[支线二·颜色] 血液显微成像色偏建模与自然图像颜色增强的适用边界",
+      "note": "色偏模型能否代表真实设备差异、自然图增强会不会破坏形态线索都留给实测。"
+    },
+    {
+      "id": "D4",
+      "stance": "adopt",
+      "title": "[支线二·颜色] 干净教师不对称蒸馏与双头颜色解耦能否超越纯染色增强？",
+      "note": "保留强增强参照。两个头的作用允许相同、相反或测不出，不预设分离成功。"
+    },
+    {
+      "id": "D5",
+      "stance": "adopt",
+      "title": "[支线三·跨域分割] 拆分检验“域内领先、0-shot 落后、少标注反超”的适用范围与成因",
+      "note": "保留已有反例。按域内、直接迁移、有限标注三个判断分别报告。"
+    },
+    {
+      "id": "D6",
+      "stance": "adopt",
+      "title": "[支线三·跨域分割] 预训练居中偏置与绝对位置相关性对白细胞 0-shot 跨域分割的影响",
+      "note": "保留白细胞跨库分割和位置投影的对照，范围与既有红细胞分类、骨髓框检测不同。"
+    },
+    {
+      "id": "D7",
+      "stance": "adopt",
+      "title": "[支线四·训练机制 · 已选 E8] 领域续训中的图块空间几何漂移与格拉姆锚定边界",
+      "note": "保留短程内几何漂移可能不明显的反例，漂移量与下游分开看。"
+    },
+    {
+      "id": "D8",
+      "stance": "adopt",
+      "title": "[支线四·训练机制 · 已选 E9] 单码本 iBOT vs. 嵌套维度多码本聚类（Matryoshka Clustering）",
+      "note": "保持掩码不变，只考察嵌套聚类整套改动。前缀信息量不足以证明学到谱系。"
+    },
+    {
+      "id": "E1",
+      "stance": "adapt",
+      "title": "[支线一·混合监督] 同主干单令牌 vs. 双令牌多源分类混合监督（双臂受控对照）",
+      "note": "同一步数直接挂分类与双令牌两臂齐全，原分歧解决。",
+      "change": "看板压缩长句并保留原稿索引。同一主读出为准，附加令牌拼接只补报。若镜像不能核实，按来稿备选重算成五个类标来源，监督占68%。半学习率重试另列，不能充当同配置胜负。"
+    },
+    {
+      "id": "E2",
+      "stance": "adapt",
+      "title": "[支线一·混合监督] DINO 自蒸馏内嵌层级血液学文本与形态属性对齐",
+      "note": "接受组合检验与多正例处理。",
+      "change": "看板压缩长句并保留原稿索引。把同文算作正确集合，词表只由训练区及预定类名构建。跨库五类视觉读出与两种全类文本匹配分表，不设事后可用门槛。回退文本塔另标。"
+    },
+    {
+      "id": "E3",
+      "stance": "adapt",
+      "title": "[支线一·混合监督] 纯正向 RoIAlign 对象框与轮廓内一致性辅助监督（零未标负例）",
+      "note": "轮廓外不施加背景负例，保留已标对象之间的对比。",
+      "change": "看板压缩长句并保留原稿索引。按全部全局视图计有效框覆盖。名义含框量不等于有效监督。处于15%到20%之间只描述实际效果，不排除充分覆盖时的收益。"
+    },
+    {
+      "id": "E4",
+      "stance": "adapt",
+      "title": "[支线二·颜色] 源域光学密度（OD）染色基扰动对照（关闭灰度化）",
+      "note": "保留关闭灰度与光密度扰动的组合对照。",
+      "change": "看板压缩长句并保留原稿索引。训练区缺可核对的核质分区真值，95%保序率标不可测，不借留出掩膜。用原稿的32张训练样例、实际扰动分布和双机均对率核查，不能单归因于去灰度。"
+    },
+    {
+      "id": "E5",
+      "stance": "adapt",
+      "title": "[支线二·颜色] 干净教师不对称蒸馏 + LooC 双头色彩解耦预训练",
+      "note": "单选自带简单增强和纯自监督，保留主干统一读出。",
+      "change": "看板压缩长句并保留原稿索引。梯度余弦只在共用主干相同参数上算。两头输出维度不同，不直接点乘。教师、额外视图和颜色头只能整体解释。"
+    },
+    {
+      "id": "E6",
+      "stance": "adapt",
+      "title": "[支线三·跨域分割] 既有模型四方向多语义 0-shot、无标 BN 与少标注反超诊断（锁定查询集）",
+      "note": "支持池与查询集分离且恢复逐层前向，原分歧解决。",
+      "change": "看板压缩长句并保留原稿索引。每个迁移方向从同一未适配权重独立起步，禁止反向头或查询信息回流。按母图整组锁定，张数为目标。无标重估只动读出层统计，追平不能证明骨干无损。"
+    },
+    {
+      "id": "E7",
+      "stance": "adapt",
+      "title": "[支线三·跨域分割] 抗居中偏置预训练采样 + 原版后处理 RASA 位置去偏（2×2 因子拆解）",
+      "note": "保留训练采样组合与训练后位置投影交叉的四格。",
+      "change": "看板压缩长句并保留原稿索引。以第二版详细步骤为准。固定512000个输入，预期原图访问849920次。曝光并未对齐，单独识别的是投影增量，采样、骨髓比例、曝光合并解释。"
+    },
+    {
+      "id": "E8",
+      "stance": "adapt",
+      "title": "[支线四·训练机制 · 已选 1] DINOv3 格拉姆锚定（Gram Anchoring）防密集几何漂移",
+      "note": "保留干净教师与学生同几何，限定无掩码视图。",
+      "change": "看板压缩长句并保留原稿索引。按实际掩码和几何记录断言256个图块对应。漂移与任务效果分别判，不将掉分直接归因于自然图像与血细胞冲突。"
+    },
+    {
+      "id": "E9",
+      "stance": "adapt",
+      "title": "[支线四·训练机制 · 已选 2] Franca 嵌套套娃多头聚类（纯单变量消融，不含 CyclicMask）",
+      "note": "去掉循环掩码且同库同维比较，原分歧解决。",
+      "change": "看板压缩长句并保留原稿索引。主表仍用统一768维。压缩另用单个384维主令牌及其前缀，主成分只在训练区拟合。两种类表分母不同，2个百分点的优势需同时超过截断和主成分对照。"
+    },
+    {
+      "id": "E10",
+      "stance": "defer",
+      "title": "[支线四·训练机制 · 备选 3] 去均匀先验长尾改造（关闭 KoLeo + 软化 Sinkhorn）",
+      "note": "研究员本轮未选，不排期。部分内容与红细胞研究有交集，中心化方向相反。"
+    },
+    {
+      "id": "E11",
+      "stance": "defer",
+      "title": "[支线四·训练机制 · 备选 4] NeurIPS 2025 随机投影头拓扑正则（RMLP）",
+      "note": "研究员本轮未选，不排期。随机投影头仅留出处。"
+    },
+    {
+      "id": "E12",
+      "stance": "defer",
+      "title": "[支线四·训练机制 · 备选 5] I-JEPA 连续潜空间块预测替代离散 iBOT",
+      "note": "研究员本轮未选，不排期。连续预测同时更换预测器、采样与损失。"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "本稿自报24次检索，五路都至少4次",
+      "result": "wrong",
+      "url": "",
+      "note": "实际表格有27行，依次12、5、4、3、3，满足本次回信的五路基本要求。条目数和阅读标签不能证明每次检索或全文阅读。"
+    },
+    {
+      "claim": "RedDino 已做红细胞单细胞与切块等对照",
+      "result": "verified",
+      "url": "https://papers.miccai.org/miccai-2025/paper/4083_paper.pdf",
+      "note": "§2.1、3.1和图2。本轮不再单测切块，未见该文比较白细胞跨库分割的四格设计或 E8、E9。"
+    },
+    {
+      "claim": "Uni-Hema 是血细胞多任务先例",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Rehman_Uni-Hema_Unified_Model_for_Digital_Hematopathology_CVPR_2026_paper.pdf",
+      "note": "§4.2 包含多阶段分类、检测、分割，不能把检测器的 DINO 当成同名自监督训练。"
+    },
+    {
+      "claim": "WBC-CLIP 已用属性转文字训练并外测",
+      "result": "verified",
+      "url": "https://github.com/unica-visual-intelligence-lab/WBC-CLIP/blob/main/README.md",
+      "note": "期刊 DOI 10.1016/j.imavis.2026.106019 及作者说明。E2 对照的是同一 DINO 联合续训内的净增量。"
+    },
+    {
+      "claim": "CLIP-CMDF 整项等价",
+      "result": "unverified",
+      "url": "https://doi.org/10.21203/rs.3.rs-7166904/v1",
+      "note": "书目及摘要不够，排除在关键依据外。"
+    },
+    {
+      "claim": "冻结文本塔的权属和用途",
+      "result": "verified",
+      "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+      "note": "Microsoft 官方模型卡标 MIT。使用官方模型卡替换非官方的 EndoVLM 引用，尚未加载权重。"
+    },
+    {
+      "claim": "未标对象不能直接当背景负例",
+      "result": "verified",
+      "url": "https://cedric.cnam.fr/fichiers/art_4325.pdf",
+      "note": "Petit 等 §2 的像素权重屏蔽。E3 没有硬负例臂，无法反推硬负例造成了多大损失。"
+    },
+    {
+      "claim": "目标统计重估即完整 Tent",
+      "result": "wrong",
+      "url": "https://arxiv.org/pdf/2006.10726",
+      "note": "Tent 还通过熵最小化更新仿射参数，E6 仅用 AdaBN 思路。"
+    },
+    {
+      "claim": "AdaBN 基于目标统计量",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/1603.04779",
+      "note": "本地仅更新分割头的均值方差，用独立无标支持池，冻结其他部分。"
+    },
+    {
+      "claim": "Rein 逐层改变特征",
+      "result": "verified",
+      "url": "https://openaccess.thecvf.com/content/CVPR2024/papers/Wei_Stronger_Fewer__Superior_Harnessing_Vision_Foundation_Models_for_Domain_CVPR_2024_paper.pdf",
+      "note": "图2。保留144次真实逐层拟合，低秩与参数比例需按两种尺寸实数登记。"
+    },
+    {
+      "claim": "Franca 的位置去偏为训练后迭代投影",
+      "result": "verified",
+      "url": "https://github.com/valeoai/Franca/blob/main/rasa/src/rasa_head.py",
+      "note": "§2.3、图7、RASAHead.decompose_pos_2D。训练池和分辨率为本地改法，要计入投影开销。"
+    },
+    {
+      "claim": "嵌套头和循环掩码可以区分",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2507.14137",
+      "note": "Franca §2.1–2.2。只改两类投影头，码本容量、头数及维度的改动仍属于一套。"
+    },
+    {
+      "claim": "DINOv3 支持保留干净几何裁图并另算图块相似度",
+      "result": "verified",
+      "url": "https://github.com/facebookresearch/dinov3/blob/main/dinov3/loss/gram_loss.py",
+      "note": "§4 与官方 augmentations.py、gram_loss.py。最初教师全程不变是本地改法。"
+    },
+    {
+      "claim": "医学预训练也有锚定增益有限的反例",
+      "result": "verified",
+      "url": "https://arxiv.org/pdf/2509.02379",
+      "note": "MedDINOv3 的 CT-3M 分阶段比较写明第二阶段额外增益有限，不外推到血细胞。"
+    },
+    {
+      "claim": "高斯模糊实际概率为0、0.9、0.5",
+      "result": "verified",
+      "url": "https://github.com/facebookresearch/dinov3/blob/main/dinov3/data/transforms.py",
+      "note": "官方 transforms.py 中 keep_p=1-p，结合 augmentations.py 的三个传参。与本地 src/t038/ssl.py 一致。"
+    },
+    {
+      "claim": "所有主指标既有区间半宽均为0.5至0.8个百分点",
+      "result": "wrong",
+      "url": "",
+      "note": "EXP-113 部分颜色切片远宽于此。阈值作为预设的实际差异，不能当检验能力保证。"
+    },
+    {
+      "claim": "四卡全选预计395分钟",
+      "result": "verified",
+      "url": "",
+      "note": "30 + max(345,330,335,230) + 20。只核对了外推量级与算术，时长不作承诺。"
+    }
+  ],
+  "at": "2026-12-16T10:20:19+08:00",
+  "by": "codex_coder",
+  "local_facts": [
+    "研究员说「支线四选择gemini推荐的2项即可，LeukemiaAttri可以入。」相应执行项为E8、E9，仍等看板批准。C23 仅本轮取消时限。",
+    "主配比合计100000。若 BMC 镜像来源不符则按第二版替补，骨髓单细胞来源减少，必须重算所有监督分母。",
+    "Raabin 核质927张的官方739与188跨6个推定母图键。核质裁图和218整细胞嗜碱粒分开。原分类训练最多8681张需再排 Test B。",
+    "WBCAtt+ 与 Acevedo 五类同底图，6156、1028、3092按同组联动。CytologIA 清理后框22621和6510分别按实际母图分组。",
+    "LeukemiaAttri 排除55个训练与测试重名视野和双相机同源组。双机测试1791对、670组。215种属性与类别组合来自较大的九组清单，不保证抽样后仍全部出现。",
+    "EXP-112 在原口径 WBCAtt+ 到 Raabin 同规格差为+2.15和+2.27个百分点。新空泡映射与锁定集需重新计分。EXP-117 B 单卡800步训练828.16秒，仅作估时。"
+  ]
+}

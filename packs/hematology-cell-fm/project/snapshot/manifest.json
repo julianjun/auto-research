@@ -12,8 +12,8 @@
     "checks": 84
   },
   "files": {
-    "BOARD.md": "dce143eb531acd0ac8cc50a4cc99e8390d8f1d55fe54815839a9caab347b002d",
-    "README.md": "a9e8744593ef2b36e38293c984b5c51db2b247d9fa78fa203de8b788f47469c0",
+    "BOARD.md": "d59ae51ed235720fee24cce0f0d9cb0caff236ab48ae447578a7238ee03a6d49",
+    "README.md": "7176e0b237c2c700c7eb849fe21e8036662297cc22c1ff7b771c65d56e927a12",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
     "cards/alawode2026-from-multi-resolution-cells.md": "be2fe07e16f385bbfb1f099b55f5cf500459b16ea75422acd4f3e17fc607f6fb",
@@ -568,7 +568,7 @@
     "experiments/EXP-121/meta.json": "37fb941e086b1907521c1fdbd2e7384c1a478bc18fa4043f9ac0a0748cf3e72f",
     "lines/T035.md": "e1ff1a45a638820a82190bb673aa97a500ee561cbe1045635063ca24ef348420",
     "lines/T037.md": "af013172442d77ee8162d8c1f8fc7045d17d23befb3f6781aa7da07c0d096006",
-    "lines/T040.md": "e810aa3177a2bcfcbf66fb262d6466f0a6644b3cebba0c0717702b1aa128aeef",
+    "lines/T040.md": "94516684544d760181f25be01456716991fe01d1fedf4ae9fb0c38389dbc210e",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
     "research/CONSTRAINTS.md": "4ed836f857febaf3719a5f760f3182809bd8c3c1fa21cde4d76916bdcc7541a0",
     "research/DIRECTION.md": "d728c696fedc8186db11e124358b82dab64f1e5433f515a0c7bd808096c3d6f8",
@@ -603,9 +603,11 @@
     "research/consult/C007/consult.json": "23e67061a1dbc913d91598eaa6a652002ba073ad6e823fc8ba1c2f3dcea8ae92",
     "research/consult/C008/PROMPT.md": "5862b19b4f2688bcb2de6c047d40b661892f53c38b46ea066b48e5e15f2e2e63",
     "research/consult/C008/RETURN-1.md": "a8b527df41607c7158d3925efefa8b59f1448eebaacb49bf7e78f4a5db87db2a",
-    "research/consult/C008/consult.json": "4a22cd0de53793a1cb49a4c7b507ce50e218952bce6941e255affbfcb669e52d",
+    "research/consult/C008/consult.json": "94f8c14e9716cd58d60408370aaffd48a26468b438fcb81fe897cb3a61affebd",
     "research/consult/C008/replies/1.md": "221361d1ef916dbb0bd3c05d7b22a315e2a5a2a2eff19bf3ad468351fc39bcdc",
+    "research/consult/C008/replies/2.md": "79be729938fd1aecb83738ddbd01111c8f5d95a187a918fb85081435baceca18",
     "research/consult/C008/review-1.json": "dbcb7f2510706c857807899c68cd767675729e0cab8194599f3814dbc8eb7a0f",
+    "research/consult/C008/review.json": "43179f26374650ccede252dbf6abd769c3ee404d7b6aa8aec633b4e1203193d6",
     "research/decisions/D001.md": "ba411b4269aec93ee533c5d40049568a2a188236dd9069779365e29f0fc63416",
     "research/decisions/D002.md": "52950bfc0d583855624dd2661c1a26a1da2530777228aa7109376ed6406947db",
     "research/lit/DOMAIN_TAKEAWAYS.md": "9e2af0e9962a0aa5a1efd682352410be0774b938bff4d9245a4a1fdd3f7a3d8a",
@@ -694,6 +696,10 @@
     "research/lit/L041-t041-未标前景-染色与跨库退化反例/results.jsonl": "6f1fb343f8af9418747f5aee780da41244ddb992de995d7b78b4fe6046180262",
     "research/lit/L042-t041-区分预训练和下游适配-血细胞颜色-gr/log.md": "2e915e84b97a0601a1858d2e31310e482b18e22c946814ab45f7841a29ff021b",
     "research/lit/L042-t041-区分预训练和下游适配-血细胞颜色-gr/results.jsonl": "ba55c96c4dfc4b78dd96e5f6ff845b73ddf22053d5c5ebb270bd60ea15041409",
+    "research/lit/L043-hematology-foundation-model-bloo/log.md": "f0a1b9815788d6441ddc1c1f0cca549b0f953cf6a6da9280e2f998ba6697d594",
+    "research/lit/L043-hematology-foundation-model-bloo/results.jsonl": "bd87d91838e5235f50f4bfd386dd2976504d2740c609f731e3f7b1885abc4357",
+    "research/lit/L044-blood-cell-foundation-pretrainin/log.md": "562f4bb3c5ae330991d27a7c344c8377b05adb02391d32896176df88cb1af414",
+    "research/lit/L044-blood-cell-foundation-pretrainin/results.jsonl": "a8752ca70a50160ffe30339785772275a3e10f6e56cdb01add50064b5a4b12fc",
     "research/lit/PRACTICES.md": "de0a6490bc4c292d79a58344b6f42318aab9de88202e90060273726439172c7a",
     "research/lit/READING_LIST.md": "8fb57e738c782012d5efbada3aa30531148df1fbbd50f084fdd0dc10f2306806",
     "research/lit/cards.json": "980de25dbd66a7ef0ccc22017d1be59c51a686317de65db6e2267821229efa94",
@@ -846,6 +852,6 @@
     "research/tasks/T038.md": "85687f2980bff38d97beed9a45fd409eb1cc7beb3982135c028c8b0114cb5b49",
     "research/tasks/T039.md": "6898ed68dc74031c6511c4376bf95eb46acdb3e3208169158cea8f43f6dcb304",
     "research/tasks/T040.md": "c04097d5955ed888b42e49b356b1abe41f5680e1b9fcf84e6ed05d549fff15a1",
-    "research/tasks/T041.md": "746f0238a8968b2f89b68a56023632fde0cfd9d4922420c2110e053571af7f94"
+    "research/tasks/T041.md": "3f5d22d25121043cddd2ffaabe6ac79d2e100c4814ff2167a572697f1446e329"
   }
 }
