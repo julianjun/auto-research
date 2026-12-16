@@ -10,7 +10,7 @@
 - [T037　DinoBloom 的预训练有哪些局限？同等数据规模下，怎样让血细胞基础模型更稳健？](lines/T037.md)
   - [T038](research/tasks/T038.md)　方案已批
 - [T040　临时主线｜从预训练改进 DinoBloom，四条支线并行探索](lines/T040.md)
-  - [T041](research/tasks/T041.md)　方案待审
+  - [T041](research/tasks/T041.md)　方案已批
 
 ## 待研究员决定
 
