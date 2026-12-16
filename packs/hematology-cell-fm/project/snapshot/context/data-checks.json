@@ -1925,5 +1925,192 @@
     "manifest_checked": true,
     "changed": [],
     "version_mismatch": false
+  },
+  {
+    "id": "t041-bmc-hf-namelist",
+    "name": "BMC · Matek 骨髓",
+    "version": "ekim15/bone_marrow_cell_dataset@a9c0cf3bf5ea1f0b502f50de40fece30a82f3aed",
+    "scope": "16个本机分片逐一算 SHA-256，逐行读图名和类别，与 WBCAtt+ 的 bmc_all.csv 交叉。",
+    "group": "按原图名，缺患者键。",
+    "facts": "16个分片合计6935845206字节，哈希全部符合发布树。171374行图名唯一、21类，前缀与标签全符。与另表同名同类171373条。镜像独有1条 PMO，另有1条 MYB 在交集中但本机全解码验收失败。排除两者剩171372条、21类。",
+    "limit": "前一下载方式已停用。本机无 TCIA 原始哈希表可用。TCIA 页 Images=171375，不能由总数差或文件名对应推断镜像像素一致或确定哪张缺失。",
+    "manifests": {
+      "bmc/_provenance/huggingface/tree.json": "64038ba6343d3a98a5eed0cda536fe33d4c0e97f4b897a1fc13c1181490077bc",
+      "bmc/_provenance/huggingface/repo_info.json": "1143b09b7951d05ae947c48f226d64b25b858adb61a60388094dcc287bd6aeb2",
+      "bmc/download_status.json": "862298b5605d1285af4194d6d130536490527658d962c023a561760cb3190ab6",
+      "_paper_union/audit_20261107/bmc_recommended_exclusions.csv": "18bcbd186ffb1dd9089495f66b3b2fda20e77f728c612554a33970778304f3bc",
+      "wbcatt_plus/data/wbcattplus-main/wbcattplus-main/dataset_txt/bmc_all.csv": "66eb8c342d4c7b4ff9656884a8b86b23be6261665e21ed5e820c9e6f03d4b4cb"
+    },
+    "sources": {
+      "scratch/t041-final/bmc.py": "39a443fff934ee8fee880393c549be3afa3b6570a0ff9adab1a74f2b1de5aa66",
+      "scratch/t041-final/bmc.txt": "fd4457f2e2f0625340aca15eb7b6519c93ab6afacb8705fafcbc65e24e26d31f",
+      "scratch/t041-final/bmc-keys.py": "ae40589da5fbcd1e91337d443206016e8ccf958a1e50d8696579d342d1867ebc",
+      "scratch/t041-final/bmc-keys.txt": "034c19643efe558f585d49701bf3411d36d1cd2f4bf6e384e200c18b65eefa6e"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-aml-pair-manifests",
+    "name": "AML-Matek 与 AML-Hehr",
+    "version": "TCIA 两份本机原始 sums 清单",
+    "scope": "核清单逐名存在性、分组和两份原 MD5 的交集",
+    "group": "Matek 仅图级，Hehr 采用病例目录。",
+    "facts": "Matek 18365张、15类、18365种 MD5，最少类11张。Hehr 81214张、189个目录、81213种 MD5。两份清单中的所有文件均存在，两库 MD5 交集为零。",
+    "limit": "复用此前整库验收的文件内容校验，本次未再读全部图像。MD5 不排除重拍、转码或同患者。",
+    "manifests": {
+      "aml-matek/PKG - AML-Cytomorphology_LMU/AML-Cytomorphology.sums": "dd7a17eb5a3b82dff4314ebe2ade5bbb19563287cf52876e9e9d189c2f15bf2a",
+      "aml-hehr/AML-Cytomorphology_MLL_Helmholtz_v1.sums": "887b13786bb669f40c9ffdef7940179a8b120c31975917ef454e0f23494a2525"
+    },
+    "sources": {
+      "scratch/t041-final/inventory.py": "7f772ad3149aa180a2ee06beeec89b5fa3d7db826c762c3deb32633eafbc29ec",
+      "scratch/t041-final/md5s.txt": "be0f28aed645078e104f4acbe8fea659cc96e74cd61ed6c40da943a81fe7000f"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-raabin-testb-bytes",
+    "name": "Raabin-WBC",
+    "version": "Cropped_double_labeled 和 GroundTruths_bmpformat",
+    "scope": "按名排重后，重算剩余训练图与 Test B 字节 SHA-256",
+    "group": "沿用推定母图键。Test B 单段名只能比内容。",
+    "facts": "过滤后8681张字节各异，Test B 2119张字节各异，交集0。核质739和188有6个推定母图键跨区。",
+    "limit": "没有排除近重复或其他库同源。",
+    "manifests": {},
+    "sources": {
+      "scratch/t041-final/inventory.py": "7f772ad3149aa180a2ee06beeec89b5fa3d7db826c762c3deb32633eafbc29ec",
+      "scratch/t041-final/exact.py": "eac38f5cf10d4f992efa3f4ebefc712759adf9461461a1547ed8df2333de06cb",
+      "scratch/t041-final/exact.txt": "70bd45722ba171dd70e452e28c11ea58c0cfac9a48abd0520d502939653f304d",
+      "scratch/t041-final/md5s.txt": "be0f28aed645078e104f4acbe8fea659cc96e74cd61ed6c40da943a81fe7000f",
+      "scratch/t041-final/recount.txt": "9a846b9d61914f71a3b7bda7d04507c2699f5ca613912a587b756682444890c7"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-cyto-raw-sha",
+    "name": "CytologIA",
+    "version": "原图 ZIP、发布 CSV 和关联挑战赛名单",
+    "scope": "本次重算原图 SHA-256 与每个框的对应",
+    "group": "按同字节母图排除训练留出交叉，区内合并同框，剔除冲突。",
+    "facts": "52种图像字节跨区。清理后训练48285种母图、52612框，五类14742种母图15094框。留出20685种母图、22621框，五类6333种母图6510框。预留2000个训练母图作开发后还剩46285个。",
+    "limit": "无患者键。仅核字节级同图、同框。PNN 跨库标签定义可能并不完全一致。",
+    "manifests": {
+      "cytologia/cytologia_labels.csv": "b11a4dc3e5f7b552ff502a9ad7e2957fb6b8a9fd181002d93229e3df4eda9783",
+      "cytologia/_provenance/split_reference/cytologia_original_train.csv": "b51ecd00c4832e33042c690ffef223ae74b77c28ecab20cb80750bb9f2d56c94",
+      "cytologia/_provenance/split_reference/cytologia_original_test.csv": "92084bb631145e8c6a7a8b41df5c8a8dc8738956797dca7a19176ce0c42f735a"
+    },
+    "sources": {
+      "scratch/t041-final/inventory.py": "7f772ad3149aa180a2ee06beeec89b5fa3d7db826c762c3deb32633eafbc29ec",
+      "scratch/t041-final/cyto.txt": "edf3a5179ceef78badd0454da89cf1e7c2510fc6702cd31557adcb2940b66f7a"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-leuk-11-candidate",
+    "name": "LeukemiaAttri",
+    "version": "本机11个设备组合的官方标签表",
+    "scope": "九组训练正尺寸具名框，先排全部测试同名，再同时排 H_100X 两机位训练同名，复核框内界。",
+    "group": "保守按视野名隔离，设备内 cell_id 有重复，不能只靠编号配对。",
+    "facts": "48514个候选，排全部测试同名后48439，再排双机训练同名后40863，均在表列图像边界内。6371种视野名、13类，类别与七属性组合由215降至188。各设备内视野名与细胞编号组合合计40356个。",
+    "limit": "同名未必同视野，跨倍率与重拍仍需核实。40863为框行数，不能当独立细胞数或实际入选词表数。",
+    "manifests": {
+      "leukemiaattri/raw/H_100X_C1/json_labels/test.json": "21985f8b575e6c2c551d9a7e0aae0dac9d8b20998a938eda9874f9469fc20d3f",
+      "leukemiaattri/raw/H_100X_C2/json_labels/test.json": "1af084be0ac0895b9a08200880b9c3e985975369ad14e610a9abb81c1eb5811c"
+    },
+    "sources": {
+      "scratch/t041-final/inventory.py": "7f772ad3149aa180a2ee06beeec89b5fa3d7db826c762c3deb32633eafbc29ec",
+      "scratch/t041-final/bm.txt": "2b60ca5ab3662386a9853eb09a216574cb654913c07ce5de77ff7dbd9d9d5857",
+      "scratch/t041-final/leuka-check.py": "bffded07de27bec5d1a9e83bfb6f62d0311d2c61c4fba6dea0cf243b5aa8d959",
+      "scratch/t041-final/leuka.txt": "a76ebf8091a618be89a3e25b1844cd1ee2b7b7b914afbb204fa911e4c14914f3"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-krd-duplicate-mask",
+    "name": "KRD-WBC v2",
+    "version": "Mendeley 原版 v2 ZIP",
+    "scope": "逐图 SHA-256，核对重复图的配对掩膜。",
+    "group": "原图字节分组。",
+    "facts": "600对图和掩膜，599种原图。重复组两份掩膜灰度不同1346个像素，按128二值化后仍有93个像素不同。剔除整组后598张无此冲突，扣100支持余498。",
+    "limit": "不判哪份标注正确。其余图的近重复与逐像素准确性未定。",
+    "manifests": {},
+    "sources": {
+      "scratch/t041-final/inventory.py": "7f772ad3149aa180a2ee06beeec89b5fa3d7db826c762c3deb32633eafbc29ec",
+      "scratch/t041-final/md5s.txt": "be0f28aed645078e104f4acbe8fea659cc96e74cd61ed6c40da943a81fe7000f",
+      "scratch/t041-final/exact.py": "eac38f5cf10d4f992efa3f4ebefc712759adf9461461a1547ed8df2333de06cb",
+      "scratch/t041-final/exact.txt": "70bd45722ba171dd70e452e28c11ea58c0cfac9a48abd0520d502939653f304d"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-ace-eight-index",
+    "name": "Acevedo PBC 与 WBCAtt+",
+    "version": "Mendeley 原版 v1 双层压缩包、WBCAtt+ 原包和属性表",
+    "scope": "逐图重算同源五类和八类文字匹配的候选数",
+    "group": "同底图分区联动，排同字节冲突。",
+    "facts": "五类复核训练6156、开发1028、留出3092。原包17092张，17075种字节。其他三类去重后未成熟粒细胞2892、血小板2348、有核红细胞1551。加五类留出共9883张八类候选。",
+    "limit": "仍需排跨库及近重复。不能用八类总分说明五类视觉增益。",
+    "manifests": {
+      "wbcatt_plus/data/wbcattplus-main/wbcattplus-main/dataset_txt/pbc_attr_v1_ccrop_all.csv": "5061872d1eaef209231895aac66a1af2a201019755ce9d64d9bcb80408f128cd"
+    },
+    "sources": {
+      "scratch/t041-final/inventory.py": "7f772ad3149aa180a2ee06beeec89b5fa3d7db826c762c3deb32633eafbc29ec",
+      "scratch/t041-final/ace.txt": "794cc930a51a168b26e8ab40bab004fbd007f2e44ccdcdb5b783ec93acaeb666"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": true,
+    "changed": [],
+    "version_mismatch": false
+  },
+  {
+    "id": "t041-hrls-five-names",
+    "name": "HRLS",
+    "version": "Figshare 22680517 原始 Labelled 分类目录",
+    "scope": "逐类重数 BMP",
+    "group": "原图级，无患者键。",
+    "facts": "九类共16027。取分叶中性粒3201、淋巴3046、单核2040、嗜酸1017、嗜碱1023共10327。排杆状99、两类原始及有核红细胞。",
+    "limit": "此为分叶口径，不能证明各源标注定义等价。待排重。",
+    "manifests": {},
+    "sources": {
+      "scratch/t041-final/inventory.py": "7f772ad3149aa180a2ee06beeec89b5fa3d7db826c762c3deb32633eafbc29ec",
+      "scratch/t041-final/md5s.txt": "be0f28aed645078e104f4acbe8fea659cc96e74cd61ed6c40da943a81fe7000f"
+    },
+    "aliases": [],
+    "recorded": "2026-12-16T10:37:21+08:00",
+    "by": "codex_coder",
+    "manifest_checked": false,
+    "changed": [],
+    "version_mismatch": false
   }
 ]
