@@ -2,7 +2,7 @@
   "counts": {
     "tasks": 32,
     "lines": 3,
-    "notes": 41,
+    "notes": 42,
     "decisions": 2,
     "constraints": 26,
     "research": 15,
@@ -12,7 +12,7 @@
     "checks": 92
   },
   "files": {
-    "BOARD.md": "7269341a7d4e72ac696f12c1576608ce297ddac208c0743681ec95727c048c01",
+    "BOARD.md": "fd6700ee74c10e2df7858c5683976a019281f5caf960dc40a065d2dc9433d1e0",
     "README.md": "7176e0b237c2c700c7eb849fe21e8036662297cc22c1ff7b771c65d56e927a12",
     "cards/abdelmoula2026-advancing-morphological-profiling.md": "d36f8360fc319294bc3beda42eff015a5e6a8a985e35f92a6ecee27aaa0672de",
     "cards/agrawal2026-satellite-pretraining-is-not.md": "c228f55693dbc1fdb11e0d44cecb3c15364fd9314c0b0d5d4506198e8dcc6324",
@@ -401,7 +401,7 @@
     "context/focus.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "context/gradients.json": "5938e89931e190f3f73901546221e20381703f20b89d3a97ab1d22a624d07f74",
     "context/handoffs.json": "06cf3cd5399c5f74299076954c0c3139c471eddf527270bceda709ef8fb1668a",
-    "context/notes.json": "e5410ac550d563ec671cb155cfb0d5edd63fea2e9255c4bf4083979ed3c22ca4",
+    "context/notes.json": "94d85e97862414820cf80c2caf870550bf18959f465d4f6ff5270f623dd9ef9e",
     "context/packs.json": "8746f69c0934e46851c66569c1756d514ef985f32b4305faae46c73a5e7916f1",
     "context/project.json": "096eebb1f7a219c2b569ff538fc9d1e27805df6b7cff46d6f0754a45b788da41",
     "context/venue-audit/audit.md": "c196a9ce64b78bb96aebabeae31e9dede2035f674cad24483148f58746685145",
@@ -568,7 +568,7 @@
     "experiments/EXP-121/meta.json": "37fb941e086b1907521c1fdbd2e7384c1a478bc18fa4043f9ac0a0748cf3e72f",
     "lines/T035.md": "e1ff1a45a638820a82190bb673aa97a500ee561cbe1045635063ca24ef348420",
     "lines/T037.md": "af013172442d77ee8162d8c1f8fc7045d17d23befb3f6781aa7da07c0d096006",
-    "lines/T040.md": "101d7389c4199c2730fb4039d1609a4e0b34503b6a374cf8d67d58d753f002cf",
+    "lines/T040.md": "dac9529b3617683ae09cc337c4c25ecb3c8c6247ee9e8b69ab1fc31115e75554",
     "materials/t036-final-6coA4Xtf/att-readme.md": "549dfb1e125102e9fd6964ecbdd1481604caeec371fdce60026b772b363ec8b9",
     "research/CONSTRAINTS.md": "4ed836f857febaf3719a5f760f3182809bd8c3c1fa21cde4d76916bdcc7541a0",
     "research/DIRECTION.md": "d728c696fedc8186db11e124358b82dab64f1e5433f515a0c7bd808096c3d6f8",
@@ -852,6 +852,6 @@
     "research/tasks/T038.md": "85687f2980bff38d97beed9a45fd409eb1cc7beb3982135c028c8b0114cb5b49",
     "research/tasks/T039.md": "6898ed68dc74031c6511c4376bf95eb46acdb3e3208169158cea8f43f6dcb304",
     "research/tasks/T040.md": "c04097d5955ed888b42e49b356b1abe41f5680e1b9fcf84e6ed05d549fff15a1",
-    "research/tasks/T041.md": "6180480349dfa86db6a4b48bf7710f8cfa71273b3b5bcd4cc7f39a3d03f2a068"
+    "research/tasks/T041.md": "2b9d35e6e832339fb917d98ad28cdbdafffea9d7ef16167bc5721971da66f0ba"
   }
 }
